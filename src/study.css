@@ -1,0 +1,9 @@
+.clip{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0;color:#c1c3cc}
+.clip button:disabled{opacity:.65;cursor:default}
+.clip small{overflow-wrap:anywhere}
+mark{background:#64442b;color:#ffdfac;border-radius:3px}
+.entry{display:block;border-top:1px solid #41414b;margin:18px 0;padding:18px 0 0;overflow-wrap:anywhere}
+.entry label{display:block;margin:10px 0}
+.entry input:not([type=checkbox]),.entry select{display:block;background:#101114;color:white;border:1px solid #40414b;border-radius:6px;padding:8px;font:inherit;margin-top:6px}
+.entry input:not([type=checkbox]){width:100%}
+.queue button{width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:12px}

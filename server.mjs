@@ -1,0 +1,53 @@
+import {randomUUID} from 'node:crypto'
+import {runtime} from './runner/runtime.mjs'
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {fileURLToPath} from 'node:url'
+
+export const origin='http://127.0.0.1:4173'
+export function serve(base){
+  const token=randomUUID()
+  const kernel=runtime(base)
+  return createServer(async (req,res)=>{
+    const {host,origin:from}=req.headers
+    if(host!==new URL(origin).host || (from && from!==origin)){
+      return res.writeHead(403).end()
+    }
+    if(req.url==='/api/python' && req.method==='POST'){
+      if(from!==origin||req.headers['x-caio-token']!==token) return res.writeHead(403).end()
+      res.setHeader('Content-Type','application/json')
+      res.setHeader('Cache-Control','no-store')
+      try {
+        let body=''
+        req.setEncoding('utf8')
+        for await(const chunk of req){
+          body+=chunk
+          if(body.length>650000) return res.writeHead(413).end()
+        }
+        res.end(JSON.stringify(await kernel.run(JSON.parse(body))))
+      } catch(error){
+        res.end(JSON.stringify({status:'runner-error',message:error.code==='ENOENT'
+          ? 'Python unavailable. Follow the runner setup in README.md.' : error.message}))
+      }
+      return
+    }
+    if(req.method!=='GET') return res.writeHead(405).end()
+    if(req.url==='/api/session'){
+      return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store',
+        'Cross-Origin-Resource-Policy':'same-origin'}).end(JSON.stringify({token}))
+    }
+    const path=req.url==='/'?'/index.html':req.url
+    if(path!=='/index.html'&&!/^\/assets\/[\w-]+\.(js|css)$/.test(path)) return res.writeHead(404).end()
+    try {
+      const data=await readFile(new URL('./dist'+path,import.meta.url))
+      res.writeHead(200,{
+        'Content-Type':{html:'text/html',js:'text/javascript',css:'text/css'}[path.split('.').pop()]+'; charset=utf-8',
+        'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'",
+        'Cache-Control':'no-store'
+      }).end(data)
+    } catch {res.writeHead(404).end()}
+  }).on('close',()=>kernel.stop()).listen(4173,'127.0.0.1')
+}
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  serve().once('listening',()=>console.log(origin))
+}

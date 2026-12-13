@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+
+export async function checkStudy(page,start,stop,routes){
+  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const saved=()=>page.getByText('Saved locally').waitFor()
+  const retry=()=>page.getByRole('spinbutton')
+  const go=async route=>{
+    await page.goto(route)
+    await page.locator('article').getByText(route.split('/').pop(),{exact:true}).waitFor()
+    await click('Learn')
+  }
+  await go(routes[0])
+  await page.locator('[data-block=explanation]').evaluate(p=>{
+    const range=document.createRange()
+    range.setStart(p.firstChild,0)
+    range.setEnd(p.firstChild,12)
+    window.getSelection().removeAllRanges()
+    window.getSelection().addRange(range)
+  })
+  await click('Add to notes')
+  await click('Notes')
+  await page.getByLabel('Annotation').fill('sample annotation')
+  await saved()
+  // Independent expected answers for the first variant of each skill.
+  const answers=[44,5,3136,4,7,32,6,12,40,33]
+  for(const [i,route] of routes.entries()){
+    await go(route)
+    await page.getByLabel('Your answer').fill('sample response')
+    await click('Review')
+    await page.getByText('Record a self-assessment').click()
+    await page.locator('.entry select').first().selectOption('1')
+    await click('Save assessment')
+    await page.getByLabel('Cause').fill('sample mistake')
+    await click('Start skill retry')
+    assert.equal(await page.getByText('sample response').count(),0)
+    await retry().fill(String(answers[i]))
+    if(i!==0){
+      await click('Check retry')
+      await page.getByText('Correct · Answer '+answers[i],{exact:true}).waitFor()
+    }
+    await saved()
+  }
+  await stop()
+  page=await start()
+  await click('Review')
+  await page.getByText('Correct · Answer 33').waitFor()
+  await page.locator('.queue button').click()
+  assert.equal(await retry().inputValue(),'44')
+  await click('Notes')
+  assert.equal(await page.getByLabel('Annotation').inputValue(),'sample annotation')
+  await click('Jump to source')
+  await page.locator('mark:focus').waitFor()
+  await page.getByLabel('Your answer').fill('changed')
+  await click('Review')
+  assert.equal(await retry().inputValue(),'44')
+  await retry().fill('43')
+  await click('Check retry')
+  await page.getByText('Try again · Answer 44').waitFor()
+  await page.getByText(/Retry due/).waitFor()
+  await page.getByText(/Original submission/).click()
+  await page.getByText('answer — sample response').waitFor()
+  assert.equal(await page.getByLabel('Cause').inputValue(),'sample mistake')
+  await click('Start skill retry')
+  await retry().fill('50')
+  await click('Check retry')
+  await page.getByText('Correct · Answer 50').waitFor()
+  assert.equal(await page.getByText(/Retry due/).count(),0)
+  await saved()
+  console.log('Highlights, assessment snapshots, ten skill checks and interrupted retry passed')
+}
