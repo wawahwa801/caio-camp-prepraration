@@ -24,7 +24,9 @@ export function Passage({block,text,quotes}:{block:string,text:string,quotes:Hig
   })}</p>
 }
 
-export function Clip({problem,save}:{problem:Problem,save:Save}){
+export function Clip({problem,save,quotes,headings}:{problem:Problem,save:Save,quotes:Highlight[],headings:{key:string;title:string}[]}){
+  const [heading,assign]=useState('')
+  const [replace,target]=useState('')
   const [clip,setClip]=useState<Highlight>()
   const [message,report]=useState('')
   useEffect(()=>{
@@ -32,7 +34,8 @@ export function Clip({problem,save}:{problem:Problem,save:Save}){
       const selection=window.getSelection()
       if(!selection?.rangeCount || !selection.toString().trim()) return
       const range=selection.getRangeAt(0)
-      const p=range.startContainer.parentElement?.closest<HTMLElement>('[data-block]')
+      const node=range.startContainer
+      const p=(node instanceof Element?node:node.parentElement)?.closest<HTMLElement>('[data-block]')
       if(!p || !p.contains(range.endContainer)){
         setClip(undefined)
         return
@@ -52,11 +55,21 @@ export function Clip({problem,save}:{problem:Problem,save:Save}){
   },[problem.id,problem.solutionId])
   return <div className="clip">
     <button disabled={!clip} onClick={()=>{
-      save(clip!)
+      const existing=quotes.find(q=>q.id===replace)
+      save(existing?{...clip!,id:existing.id,annotation:existing.annotation,heading:existing.heading}:{...clip!,heading:heading||undefined})
+      target('')
       setClip(undefined)
       window.getSelection()?.removeAllRanges()
-      report('Added to Notes')
-    }}>Add to notes</button>
+      report(existing?'Highlight reattached':'Added to Notes')
+    }}>{replace?'Reattach highlight':'Add to notes'}</button>
+    {clip&&!replace&&<select aria-label="Note heading" value={heading} onChange={e=>assign(e.target.value)}>
+      <option value="">This lesson</option>
+      {headings.map(h=><option key={h.key} value={h.key}>{h.title}</option>)}
+    </select>}
+    {quotes.length>0&&<select aria-label="Highlight destination" value={replace} onChange={e=>target(e.target.value)}>
+      <option value="">New highlight</option>
+      {quotes.map(q=><option key={q.id} value={q.id}>Replace · {q.quote.slice(0,36)}</option>)}
+    </select>}
     <small>{message|| (clip?'“'+clip.quote.slice(0,48)+'”':'Select text in one lesson paragraph')}</small>
   </div>
 }
@@ -143,7 +156,11 @@ function RecordView({entry:e,save}:{entry:Review,save:Save}){
             update({days,due:deadline(days)})
           }}>{[1,3,7,14].map(n=><option key={n} value={n}>In {n} {n===1?'day':'days'}</option>)}</select>
         </label>}
-        <button onClick={()=>update({checks:[...e.checks,variant(e.problemId,e.checks.length)]})}>Start skill retry</button>
+        {/^(D05|D06)\./.test(e.problemId)?<button onClick={()=>update({checks:[...e.checks,variant(e.problemId,e.checks.length)]})}>Start skill retry</button>:
+          e.due&&<>
+            <p>Redo the missed step without notes and record your correction above.</p>
+            <button disabled={!e.fix.trim()} onClick={()=>update({due:''})}>Mark correction reviewed</button>
+          </>}
       </>}
     </>}
   </section>

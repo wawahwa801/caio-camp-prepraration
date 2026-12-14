@@ -1,14 +1,10 @@
-import {useMemo,useState} from 'react'
-import type {Run,EditorEvent} from './contracts'
+import {labs,projectFor} from './labs'
+import {useMemo,useRef,useState} from 'react'
+import {divider,Experiments,fresh,snapshot,type Entry,type Project,type Result} from './Experiments'
+import './runner.css'
 
-type Result = {
-  status:'ok'|'failed'|'runner-error'
-  message?:string; output?:string; check?:string; csv?:string; plot?:string
-  metric?:Run['metric']; parameters?:Run['parameters']
-}
-type Entry = Result & {source:string; dataset:string; action:string; event?:EditorEvent}
-
-async function request(body:object):Promise<Result>{
+type Setup={packages:Record<string,string>;free:number;fashion:string;epochs:number[]}
+async function request(body:object):Promise<Result & {archive?:string;setup?:Setup}>{
   try {
     const {token}=await (await fetch('/api/session')).json()
     const response=await fetch('/api/python',{method:'POST',headers:{
@@ -19,89 +15,232 @@ async function request(body:object):Promise<Result>{
   } catch(error){return {status:'runner-error',message:String(error)}}
 }
 
-const checks:Record<string,string>={
-  'D05.2':'Test checks model for three finite scores per row.',
-  'D05.3':'Test reloads a fresh model.pt into model and checks ten scores per image.',
-  'D05.4':'Test checks model for ten finite scores per image.',
-  'D05.5':'Test checks rates, patience and three rows in sweep.',
-  'D06.2':'Test checks five macro F1 values in scores.',
-  'D06.3':'Test checks train_score, test_score and fit_time in the last result.',
-  'D06.4':'Test checks submission.csv against all 40 original IDs and binary targets.'
+function ValidationGrid({grid}:{grid:number[][]}){
+  const best=Math.max(...grid.flat())
+  return <table>
+    <caption>Validation accuracy</caption>
+    <thead><tr><th>C / γ</th><th>scale</th><th>0.1</th><th>10</th></tr></thead>
+    <tbody>{grid.map((row,i)=><tr key={i}><th>{[0.1,1,100][i]}</th>
+      {row.map((score,j)=><td key={j}>{score===best?<b>{score.toFixed(3)} ★</b>:score.toFixed(3)}</td>)}
+    </tr>)}</tbody>
+  </table>
 }
-export function Runner({id,source,history,save,restore}:{
-  id:string;source:string;history:string|undefined;save:(value:string)=>void;restore:(source:string)=>void
+export const stopRun=()=>request({action:"stop"})
+export function Runner({simulation=false,id,source,history,save,edit,workspace,update,busy,setBusy}:{
+  simulation?:boolean;id:string;source:string;history?:string;workspace?:string;busy:boolean
+  save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
-  const [mode,setMode]=useState('quick')
-  const [busy,setBusy]=useState(false)
+  const [file,select]=useState('main.py')
+  const [setup,setSetup]=useState<Setup>()
   const [notice,setNotice]=useState('')
-  const fashion=id==='D05.3'||id==='D05.5'
-  const table=id.startsWith('D06')
+  const editor=useRef<HTMLTextAreaElement>(null)
+  const project=useMemo<Project>(()=>workspace?JSON.parse(workspace):fresh,[workspace])
+  const {files,mode,notebook}=project
+  const lab=labs[id]
+  const fashion=lab.dataset==='FashionMNIST'
+  const practical=['D12','D19','D23'].includes(projectFor(id))
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
+  const cells=source.split(divider)
+  const dataset=fashion?(mode==='fallback'?'Synthetic stripes v1':'FashionMNIST v1 '+mode)
+    :lab.dataset
+  const split=lab.split
+  async function finalScore(entry:Entry){
+    if(!entry.csv||!confirm('Score this saved CSV on the sealed synthetic split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
+    setBusy(true)
+    try {
+      const result=await request({project:id,action:'score',mode,source:entry.csv,files})
+      if(result.holdout===undefined){
+        setNotice(result.message??result.output?.trim().split('\n').at(-1)??'Submission could not be scored.')
+        return
+      }
+      setNotice('')
+      record(entries.map(e=>e===entry?{...e,holdout:result.holdout}:e))
+    } finally {setBusy(false)}
+  }
+  function change(fields:Partial<Project>){
+    if(fields.mode&&fields.mode!==mode) setSetup(undefined)
+    update(JSON.stringify({...project,...fields}))
+  }
+  function record(next:Entry[]){save(JSON.stringify(next))}
+  function restore(entry:Entry){
+    if(!confirm('Restore this project as a new draft? The current draft will stay in history.')) return
+    record([{status:'draft',source,project,dataset,action:'before restore'},...entries])
+    edit(entry.source)
+    if(entry.project) change(entry.project)
+    select('main.py')
+    setNotice('Draft restored. Run when ready.')
+  }
+  function addFile(){
+    const name=prompt('Python module name, for example features.py')?.trim()
+    if(!name) return
+    if(!/^[A-Za-z][A-Za-z0-9_]{0,47}\.py$/.test(name)||/^(main|run|caio_project|caio_data)\.py$/i.test(name)
+      ||Object.keys(files).some(k=>k.toLowerCase()===name.toLowerCase())){
+      setNotice('Choose a new .py name starting with a letter. Use letters, numbers and underscores.')
+      return
+    }
+    change({notebook:false,files:{...files,[name]:''}})
+    select(name)
+    setNotice('')
+  }
+  function removeFile(){
+    if(!confirm('Remove '+file+' from the project?')) return
+    const copy={...files}
+    delete copy[file]
+    change({files:copy})
+    select('main.py')
+  }
 
-  async function execute(action:string){
+  async function execute(action:string,cell?:number){
     if(action==='stop'){
       const result=await request({action})
-      setNotice(result.message??'Kernel cleared. Files and saved drafts remain.')
+      setNotice(result.message??'Kernel cleared. Files and drafts remain.')
       return
+    }
+    let code=source
+    if(action==='cell'){
+      const area=editor.current
+      code=cell!==undefined?cells[cell]:area?source.slice(area.selectionStart,area.selectionEnd):''
+      if(!code.trim()){setNotice('Select lines in main.py or run a nonempty notebook cell.');return}
     }
     setBusy(true)
     setNotice('')
-    const editor=document.querySelector<HTMLTextAreaElement>('textarea.code')!
-    const code=action==='cell'?source.slice(editor.selectionStart,editor.selectionEnd):source
-    const dataset=fashion?(mode==='fallback'?'Synthetic stripes v1':'FashionMNIST v1 '+mode)
-      :table?'Mixed rows v1':'Seeded tensors v1'
-    const result=code.trim()?await request({project:id,action,mode,source:code})
-      :{status:'runner-error' as const,message:'Select Python lines in main.py first.'}
-    const entry:Entry={...result,source:code,action,dataset}
-    if(result.status==='runner-error'){
-      entry.event={type:'runner-error',message:result.message!}
-    }else if(result.status==='ok'&&result.metric){
-      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))
-      entry.event={type:'result',run:{
-        projectId:id,id:crypto.randomUUID(),seed:42,datasetVersion:dataset,
-        codeVersion:Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''),
-        split:fashion?'80/20':id==='D06.4'?'240 train / 40 predict':table?'5-fold stratified':id==='D05.2'?'160/40':'debug batch',
-        metric:result.metric,parameters:result.parameters??{},artifacts:result.csv?['submission.csv']:result.check&&id==='D05.3'?['model.pt']:[]
-      }}
-    }
-    save(JSON.stringify([entry,...entries]))
-    setBusy(false)
+    const draft:Entry={task:id,source,project,action,cell,dataset,status:'interrupted',
+      snippet:action==='cell'?code:undefined,message:'No final result received. Check your draft and retry.'}
+    const running=action!=='export'&&action!=='inspect'
+    if(action!=='export') setSetup(undefined)
+    if(running) record([draft,...entries])
+    try {
+      const result=await request({simulation,project:id,action,mode,source:code,files,notebook:notebook&&action!=='cell'})
+      if(action==='inspect'){
+        setSetup(result.setup)
+        if(!result.setup) setNotice(result.message??'Could not check local setup.')
+        return
+      }
+      if(action==='export'){
+        if(!result.archive){setNotice(result.message??'Export failed.');return}
+        const link=document.createElement('a')
+        link.download=id+'.zip'
+        link.href='data:application/zip;base64,'+result.archive
+        link.click()
+        setNotice('Project ZIP prepared.')
+        return
+      }
+      const entry:Entry={...draft,message:undefined,...result}
+      if(result.status==='runner-error'){
+        entry.event={type:'runner-error',message:result.message!}
+      }else if(result.status==='ok'&&result.metric){
+        const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(snapshot(source,project)))
+        entry.event={type:'result',run:{
+          projectId:projectFor(id),id:crypto.randomUUID(),seed:result.seed??42,datasetVersion:dataset,
+          codeVersion:Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''),
+          split:result.split??split,metric:result.metric,parameters:result.parameters??{},
+          artifacts:result.csv?['submission.csv']:result.check&&['D05.3','D17.3'].includes(id)?['model.pt']:result.check&&id==='D19.3'?['model.joblib']:[]
+        }}
+      }
+      record([entry,...entries])
+    } finally {setBusy(false)}
   }
+
+  function renderCell(code:string,i:number){
+    const match=entries.find(e=>e.dataset===dataset&&e.project&&(e.cell===i||e.cells?.[i])&&
+      JSON.stringify(e.project.files)===JSON.stringify(files)&&
+      e.source.split(divider).slice(0,i+1).join(divider)===cells.slice(0,i+1).join(divider))
+    const result=match?.cells?.[i]??match
+    function move(offset:number){
+      const copy=cells.slice()
+      copy.splice(i,1)
+      copy.splice(i+offset,0,code)
+      edit(copy.join(divider))
+    }
+    return <div key={i} className="cell">
+      <div className="tools">
+        <label htmlFor={'cell-'+i}>Cell {i+1}</label>
+        <button disabled={busy} onClick={()=>execute('cell',i)}>Run cell</button>
+        <button aria-label={'Move cell '+(i+1)+' up'} disabled={!i} onClick={()=>move(-1)}>↑</button>
+        <button aria-label={'Move cell '+(i+1)+' down'} disabled={i===cells.length-1} onClick={()=>move(1)}>↓</button>
+        <button disabled={cells.length===1} onClick={()=>{
+          if(!code||confirm('Remove this cell?')) edit(cells.filter((_,j)=>j!==i).join(divider))
+        }}>Remove</button>
+      </div>
+      <textarea className="code" id={'cell-'+i} spellCheck={false} value={code}
+        onChange={e=>edit(cells.map((s,j)=>i===j?e.target.value:s).join(divider))}/>
+      {result&&<div className="cell-output">Saved output
+        {result.output&&<pre>{result.output}</pre>}
+        {result.plot&&<img alt={'Cell '+(i+1)+' figure'} src={'data:image/png;base64,'+result.plot}/>}
+      </div>}
+    </div>
+  }
+
   return <section className="runner">
+    <div className="setup">
+      <div><b>{lab.group?lab.group+' shared project':id}</b> · {dataset} · {split}</div>
+      {lab.group&&<div>Edits and runs are shared across this day’s coding tasks. Test checks {id}.</div>}
+      {practical&&<div>Use train.csv for development. Write submission.csv in sample_submission.csv order for test.csv. Final scoring is separate.</div>}
+      <div>{lab.check}</div>
+    </div>
+    <div className="tools files">
+      <button aria-pressed={notebook} onClick={()=>{change({notebook:true});select('main.py')}}>Notebook</button>
+      {['main.py',...Object.keys(files)].map(name=><button key={name} aria-pressed={!notebook&&name===file}
+        onClick={()=>{change({notebook:false});select(name)}}>{name}</button>)}
+      <button disabled={Object.keys(files).length>=12} onClick={addFile}>+ File</button>
+    </div>
+    {notebook?<>{cells.map(renderCell)}
+      <button disabled={cells.length>=64} onClick={()=>edit(source+divider)}>+ Cell</button>
+    </>:<>
+      <textarea className="code" ref={editor} aria-label={file} spellCheck={false} value={file==='main.py'?source:files[file]}
+        onChange={e=>file==='main.py'?edit(e.target.value):change({files:{...files,[file]:e.target.value}})}/>
+      {file!=='main.py'&&<div className="tools">Import this module in main.py. <button onClick={removeFile}>Remove file</button></div>}
+    </>}
     <div className="controls">
-      {fashion&&<select aria-label="Training data" disabled={busy} value={mode} onChange={e=>setMode(e.target.value)}>
+      {fashion&&<select aria-label="Training data" disabled={busy} value={mode} onChange={e=>change({mode:e.target.value})}>
         <option value="quick">Quick · 2,000 images</option>
         <option value="full">Full · 60,000 images</option>
         <option value="fallback">Fallback · synthetic stripes</option>
       </select>}
       <button disabled={busy} onClick={()=>execute('run')}>Run all</button>
-      <button disabled={busy} onClick={()=>execute('cell')}>Run cell</button>
+      {!notebook&&file==='main.py'&&<button disabled={busy} onClick={()=>execute('cell')}>Run cell</button>}
       <button disabled={busy} onClick={()=>execute('test')}>Test</button>
       <button onClick={()=>execute('stop')}>Stop</button>
       <button disabled={busy} onClick={()=>execute('stop')}>Restart kernel</button>
+      <button disabled={busy} onClick={()=>execute('export')}>Download project</button>
       <a download="main.py" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(source)}>Download main.py</a>
     </div>
-    <details><summary>Trusted local Python · CPU</summary>
-      Select lines to run a cell. Cells share variables until you run all, test, switch running projects or restart.
-      Only run code you trust. The Mac sandbox permits changes to project files. {checks[id]}
-      {' '}Checks provide feedback only. To record a higher-is-better metric, call
-      <code> report("accuracy", accuracy, baseline, lr=0.001)</code> with the starter seed and split.
+    <details><summary>Local setup · CPU</summary>
+      <div className="tools">
+        <button disabled={busy} onClick={()=>execute('inspect')}>Check setup</button>
+        <span>Verify installed packages, data and checkpoints.</span>
+      </div>
+      {setup&&<div className="setup">
+        <div>{(setup.free/2**30).toFixed(1)} GiB free</div>
+        <div>FashionMNIST · {setup.fashion}</div>
+        <div>Synthetic images and mixed rows are generated locally.</div>
+        <div>{id} · {mode} · {setup.epochs.length?'Verified epochs '+setup.epochs.join(', '):'No verified training checkpoint'}</div>
+        <div>{Object.entries(setup.packages).map(([k,v])=>k+' '+v).join(' · ')}</div>
+      </div>}
+    </details>
+    <details><summary>How to run trusted Python</summary>
+      Notebook and main.py share one draft. A line containing <code># %%</code> separates cells.
+      Run all and Test start fresh from main.py. Run cell shares variables until you restart, change modules,
+      or run another project or mode. Saved outputs are historical. Only run trusted code.
+      The Mac sandbox permits changes to project files. Checks give feedback only.
+      <p>Record a metric with <code>report("accuracy", accuracy, baseline, lr=0.001)</code>.
+      Use <code>direction="min"</code> for loss. Override seed and split when changing the starter protocol.</p>
+      {(fashion||/^D(05|11|18|24)/.test(id))&&<p>After creating your model and optimizer, call <code>state = resume_checkpoint(model, opt)</code>.
+        Continue from <code>state["epoch"] + 1</code>. After each epoch call <code>save_checkpoint(epoch, model, opt)</code>.
+        Keep the best model.pt separate.</p>}
     </details>
     <h3>Console</h3>
-    <div aria-live="polite">{busy?'Running on CPU…':notice||(!latest?'Ready':latest.dataset+' · '+latest.action)}</div>
-    {!busy&&latest&&<>
+    <div aria-live="polite">{busy?'Working on CPU…':notice||(!latest?'Ready':(latest.task??id)+' · '+latest.dataset+' · '+latest.action+' · '+latest.status)}</div>
+    {!busy&&latest&&latest.status!=='draft'&&<>
       <pre>{[latest.message,latest.output,latest.check&&'Passed · '+latest.check].filter(Boolean).join('\n')||'Finished'}</pre>
+      {latest.grid&&<ValidationGrid grid={latest.grid}/>}
       {latest.plot&&<img alt="Last Python figure" src={'data:image/png;base64,'+latest.plot}/>}
       {latest.csv&&<a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(latest.csv)}>Download submission.csv</a>}
+      {!simulation&&practical&&latest.csv&&latest.status==='ok'&&(latest.holdout===undefined?
+        <button onClick={()=>finalScore(latest)}>Score final submission</button>:
+        <b>Synthetic holdout macro F1 · {latest.holdout.toFixed(4)}</b>)}
     </>}
-    {entries.length>0&&<details><summary>Run history ({entries.length})</summary>
-      {entries.map((e,i)=><details key={entries.length-i}><summary>{e.dataset} · {e.action} · {e.status}
-        {e.metric&&' · '+e.metric.name+' '+e.metric.value}</summary>
-        {e.event?.type==='result'&&<pre>{JSON.stringify(e.event.run,null,2)}</pre>}
-        <pre>{e.source}{'\n'}{e.output||e.message}</pre>
-        {e.action!=='cell'&&<button onClick={()=>{if(confirm('Replace main.py with this snapshot?'))restore(e.source)}}>Restore draft</button>}
-      </details>)}
-    </details>}
+    <Experiments entries={entries} save={record} restore={restore} busy={busy}/>
   </section>
 }

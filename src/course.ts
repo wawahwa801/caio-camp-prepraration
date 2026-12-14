@@ -2,14 +2,27 @@ import type {Day} from './contracts'
 import {pytorch} from './curriculum/torch'
 import {tabular} from './curriculum/tabular'
 
-export const lessons = [...pytorch,...tabular]
+import {scheduled} from './curriculum/scheduled'
+import {practice} from './curriculum/practice'
+import {plans} from './curriculum/plans'
+import {expand} from './curriculum/exercise'
+
+export const lessons = [...pytorch,...tabular,...scheduled.map(expand),...practice.map(expand)]
+  .sort((a,b)=>a.problem.id.localeCompare(b.problem.id))
+export const phases:Record<string,string>={
+  D01:'Foundation repair', D07:'Independent work', D12:'Extended practice',
+  D19:'Competition practice', D26:'Rehearsal'
+}
+export const mockDays = new Set(['D12','D13','D19','D23','D26'])
+export const isPractice=(id:string)=>id.includes('.P')
+export const studyIntro=(day:string)=>plans[day]?.intro
 const slugs = ['foundations','build','experiment','validate','extend']
 function day(id:string,title:string,passRule:string,resources:string[],entries:typeof lessons):Day {
   return {id,title,passRule,resources,minutes:270,blocks:entries.map(({title,problem},i)=>({
     title,slug:slugs[i],problems:[problem.id]
   }))}
 }
-export const days = [
+const firstRelease = [
   day('D05','PyTorch fundamentals','Rebuild the loop unaided. Train, validate and save a model in a standalone notebook.',
     ['R7','R8','R14','R24'],pytorch),
   day('D06','Tabular ML','Reproduce a leakage-free comparison on identical folds and export every prediction in order.',
@@ -34,3 +47,15 @@ export const schedule:Record<string,[number,string][]> = {
     [45,'Check the split design'],[30,'Features and class errors'],
     [30,'Tune and export'],[30,'Log results and rebuild weak steps']]
 }
+
+export const days:Day[] = [...firstRelease,...Object.entries(plans).map(([id,plan])=>{
+  const {title,passRule,resources}=plan
+  schedule[id]=plan.schedule
+  objectives[id]=passRule
+  const minutes=plan.schedule.reduce((sum,[n])=>sum+n,0)
+  const blocks=lessons.filter(l=>l.problem.id.startsWith(id+'.')).map(({title,problem},i)=>({
+    title,problems:[problem.id],
+    slug:problem.id==='D03.1'?'kernels':isPractice(problem.id)?'practice':slugs[i]??'synthesis'
+  }))
+  return {id,title,passRule,resources,minutes,blocks}
+})].sort((a,b)=>a.id.localeCompare(b.id))

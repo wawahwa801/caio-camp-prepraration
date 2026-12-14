@@ -46,14 +46,23 @@ def fashion(root, mode):
         def raw_folder(self):
             return str(root)
 
+    verify_fashion(root)
+    pool = TrainingOnly(str(root), train=True, transform=ToTensor(), download=False)
+    return torch.utils.data.Subset(pool, range(2000)) if mode == 'quick' else pool
+
+
+def verify_fashion(root):
     for name, digest in [
         ('train-images-idx3-ubyte', 'c59f468a2f672dc815687fe0f83887768d799fd8a3f3276145d20f83aa44d888'),
         ('train-labels-idx1-ubyte', 'bad3541b69d912435c50bb6ba87bec294ff4f6a2e1246121d8633921760443d9'),
     ]:
-        if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+        if checksum(root / name) != digest:
             raise OSError('FashionMNIST checksum failed. Run preparation again.')
-    pool = TrainingOnly(str(root), train=True, transform=ToTensor(), download=False)
-    return torch.utils.data.Subset(pool, range(2000)) if mode == 'quick' else pool
+
+
+def checksum(path):
+    with path.open('rb') as file:
+        return hashlib.file_digest(file, 'sha256').hexdigest()
 
 
 def check(project, g, ids):
@@ -94,3 +103,64 @@ def check(project, g, ids):
         assert out.shape == (4, 3 if project == 'D05.2' else 10), f'Unexpected shape {out.shape}'
         assert torch.isfinite(out).all(), 'Non-finite scores'
     return f'Finite logits {tuple(out.shape)}'
+
+
+def prepare(task):
+    """Rebuild the curriculum's deterministic offline inputs for this project."""
+    day = task[:3]
+    if day == 'D06':
+        return table()
+    train, test = [], []
+    if day == 'D12':
+        header = ['ID', 'age', 'sector']
+        for i in range(200):
+            age = 20 + i % 41
+            row = [str(i), age, '' if i % 11 == 0 else str(i % 3)]
+            if i < 160:
+                train.append(row + [int((age > 40) != (i % 7 == 0))])
+            else:
+                test.append(row)
+    elif task == 'D18.3':
+        header = ['ID', 'text', 'suffix']
+        words = 'today here again nearby now often later soon sometimes yesterday'.split()
+        for i, word in enumerate(words):
+            for topic in ['orbit', 'recipe', 'stadium', 'violin']:
+                rows = train if i < 8 else test
+                rows.append([topic[0] + str(i), f'{topic} {word}', word, topic])
+    elif day == 'D19':
+        header = ['ID', 'text', 'template']
+        words = 'rain cloud piano drum train bus plum pear'.split()
+        templates = ['think about {}', 'the {} is here', 'notice this {}', 'tell me about {}',
+                     'remember that {}', 'look at the {}', 'another {} today', 'a story about {}']
+        for i, template in enumerate(templates):
+            for j, word in enumerate(words):
+                row = [f'm{i*8+j}', template.format(word), i]
+                if i < 6:
+                    train.append(row + [['weather', 'music', 'transport', 'fruit'][j//2]])
+                else:
+                    test.append(row)
+    elif day == 'D23':
+        header = ['ID', 'site', 'temperature', 'load']
+        for i in range(300):
+            row = [str(i), i % 10, 7*i % 31, i*i % 17]
+            if i % 10 < 8:
+                train.append(row + [int(sum(row[2:]) > 26)])
+            else:
+                test.append(row)
+    else:
+        return []
+
+    def write(name, columns, rows):
+        with open(name, 'w', newline='') as f:
+            writer = csv.writer(f)
+            writer.writerow(columns)
+            writer.writerows(rows)
+
+    write('train.csv', header + ['target'], train)
+    if day == 'D18':
+        write('validation.csv', header + ['target'], test)
+        return []
+    write('test.csv', header, test)
+    ids = [row[0] for row in test]
+    write('sample_submission.csv', ['ID', 'target'], [(key, train[0][-1]) for key in ids])
+    return ids

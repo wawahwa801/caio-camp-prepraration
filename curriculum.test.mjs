@@ -1,39 +1,123 @@
+import {readFileSync} from 'node:fs'
+const labs=JSON.parse(readFileSync('src/labs.json'))
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {build} from 'vite'
 
 const {output}=await build({logLevel:'silent',build:{ssr:'src/course.ts',write:false}})
-const {days,lessons,readings,objectives,schedule}=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
-const ids=lessons.map(l=>l.problem.id)
-assert.deepEqual(ids,['D05','D06'].flatMap(day=>[1,2,3,4,5].map(i=>day+'.'+i)))
-assert.equal(new Set(lessons.map(l=>l.problem.solutionId)).size,10)
-assert.equal(new Set(lessons.map(l=>l.problem.prompt)).size,10)
-for (const day of days) {
+const {days,lessons,readings,objectives,schedule,phases,mockDays,isPractice}=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
+// Original labels and time allocations, in exact numeric ID order within each day.
+const source=[
+  'P25 C30 E35',
+  'P25 C30 E35',
+  'P25 C30 E35',
+  'P25 C30 E35',
+  'P35 P50 C75 C60 E50',
+  'P35 P55 C80 C55 E45',
+  'P25 C30 E35',
+  'P25 C30 E35',
+  'P25 C30 E35',
+  'P25 C30 E35',
+  'P25 C35 E30',
+  'P40 P55 C65 C65 E45',
+  'P45 P55 C60 C60 E50',
+  'P40 P45 C65 C65 E55',
+  'P35 P40 C75 C65 E55',
+  'P35 P45 C85 C50 E55',
+  'P40 P45 C85 C50 E50',
+  'P35 P40 C80 C65 E50',
+  'P35 P60 C90 C65 E50',
+  'P40 P45 C65 C60 E60',
+  'P40 P45 C65 C65 E55',
+  'P40 P45 C70 C65 E50',
+  'P35 P55 C75 C70 E35',
+  'P35 P40 C65 C70 E60',
+  'P35 P45 C60 E60–130',
+  'P50 P50 C55 C55 C50 E40',
+  'P25 P25 C35 E20–65',
+]
+assert.equal(days.length,27)
+assert.deepEqual(Object.keys(phases),['D01','D07','D12','D19','D26'])
+assert.deepEqual([...mockDays],['D12','D13','D19','D23','D26'])
+assert.equal(lessons.length,150)
+assert.equal(lessons.filter(l=>isPractice(l.problem.id)).length,34)
+for(const extract of [l=>l.problem.id,l=>l.problem.solutionId,l=>l.problem.prompt,l=>l.solution])
+  assert.equal(new Set(lessons.map(extract)).size,150)
+assert.deepEqual(Object.keys(readings),Array.from({length:24},(_,i)=>'R'+(i+1)))
+assert.deepEqual(new Set(days.flatMap(d=>d.resources)),new Set(Object.keys(readings)))
+const starters={}
+for (const [i,day] of days.entries()) {
+  assert.equal(day.id,'D'+String(i+1).padStart(2,'0'))
   const entries=lessons.filter(l=>l.problem.id.startsWith(day.id+'.'))
   assert.deepEqual(day.blocks.flatMap(b=>b.problems),entries.map(l=>l.problem.id))
-  assert.equal(entries.reduce((sum,l)=>sum+l.problem.minutes,0),270)
-  assert.equal(day.minutes,270)
-  assert.ok(objectives[day.id])
+  assert.ok(day.blocks.every(b=>b.slug && b.title && b.problems.length===1))
+  const tasks=entries.map(l=>l.problem).filter(p=>!isPractice(p.id))
+  const labels=source[i].split(' ')
+  assert.deepEqual(tasks.map(p=>p.id),labels.map((_,j)=>day.id+'.'+(j+1)))
+  assert.deepEqual(tasks.map(p=>p.sourceLabel[0]+p.minutes),labels.map(x=>x.split('–')[0]))
+  assert.ok(day.minutes===([19,26].includes(i+1)?300:i===26?150:i<4||(i>=6&&i<11)?90:270),day.id)
+  assert.equal(labels.reduce((sum,s)=>sum+Number(s.slice(1).split('–').at(-1)),0),day.minutes,day.id)
   assert.equal(schedule[day.id].reduce((sum,[minutes])=>sum+minutes,0),day.minutes)
-  assert.ok(day.passRule && !day.originalDate)
+  assert.ok(objectives[day.id] && day.passRule && !day.originalDate)
   for(const ref of day.resources) assert.equal(new URL(readings[ref][1]).protocol,'https:')
-  for(const [i,l] of entries.entries()) {
+  if(mockDays.has(day.id)) assert.equal(tasks.length,entries.length)
+  for(const l of entries) {
     const p=l.problem
-    assert.ok(day.resources.includes(l.reading))
+    assert.ok(day.resources.includes(l.reading),p.id+' '+l.reading)
     for(const field of ['objective','refresher','explanation','example','solution','mistake','exit'])
       assert.ok(l[field].trim(),p.id+' '+field)
-    assert.equal(p.sourceLabel,['Priority','Priority','Core','Core','Extension'][i])
-    assert.equal(p.priority,i===4?'Enrichment':p.sourceLabel)
+    assert.equal(p.priority,p.sourceLabel==='Extension'?'Enrichment':p.sourceLabel)
+    if(isPractice(p.id)) assert.equal(p.priority,'Enrichment')
+    assert.equal(p.solutionId,p.id+'.v1')
+    assert.equal(p.hints.length,2)
     assert.equal(new Set(p.hints).size,2)
     assert.ok(p.hints.every(h=>h.trim()) && Object.keys(p.answerSchema).length)
     assert.equal(new Set(p.rubric.map(r=>r.id)).size,4)
     assert.ok(p.rubric.every(r=>r.max===2 && r.criterion.trim()))
     if (p.type==='code') {
-      assert.equal(p.projectId,p.id)
+      assert.equal(p.projectId,labs[p.id].group??p.id)
       assert.equal(p.answerSchema.source,'python')
-      execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:l.starter})
+      assert.ok(l.starter)
+      starters[p.id]=l.starter
     }
   }
 }
-assert.match(lessons[0].solution,new RegExp('\\b'+(20*16+16+16*3+3)+'\\b'))
-console.log('10 lessons, paired keys, day budgets and Python starter syntax passed')
+assert.deepEqual(Object.keys(starters).sort(),Object.keys(labs).sort())
+execFileSync('python3',['-c','import ast,json,sys\nfor name,code in json.load(sys.stdin).items(): ast.parse(code, filename=name)'],{input:JSON.stringify(starters)})
+assert.doesNotMatch(JSON.stringify({lessons,days,schedule,readings}),/docs\.google\.com|\/Users\/|@gmail\.com|December \d|January [1-3]\b/i)
+console.log(days.length+' days, 116 matched IDs, 34 additions, 24 resources and '+Object.keys(starters).length+' Python starters passed')
+
+// Independently reconstruct numerical checkpoints. Open-ended work is assessed by method.
+const key=id=>lessons.find(l=>l.problem.id===id).solution.replaceAll(' ','')
+function includes(id,...terms){
+  for(const term of terms) assert.ok(key(id).includes(String(term)),id+' missing '+term)
+}
+const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0)
+const gram=[[1,0],[0,1],[1,1]]
+includes('D03.1',JSON.stringify(gram.map(x=>gram.map(y=>(1+dot(x,y))**2))))
+includes('D04.1',(.3*.8*.7/(.3*.8*.7+.7*.1*.2)).toFixed(4))
+includes('D05.1',(20+1)*16+17*3)
+includes('D08.2','max(4,2)=4')
+includes('D09.1',(70/170).toFixed(4).slice(1))
+includes('D10.1',(2*3-1)*3*2)
+includes('D13.3','SSE=4')
+includes('D14.2',.25*1+.75*3)
+includes('D15.2',2+.25*(-1+.9*6-2),2+.25*(-1-2))
+includes('D15.3',(((.9-.04)*.9-.04)*.9-.04).toFixed(4).slice(1))
+includes('D16.2',JSON.stringify([1,2].map(x=>[4*x,-8*x])).replaceAll('-','−'))
+includes('D17.1',16*(25*3+1))
+includes('D17.3',16*10+32*(16*9+1)+10*(32*49+1))
+const a=1/(1+Math.exp(-1/Math.sqrt(2)))
+includes('D18.2',(2*a).toFixed(3),(4*(1-a)).toFixed(3))
+includes('D20.1',Math.sqrt(Math.log(4000)/1000).toFixed(4).slice(1))
+includes('D20.P1',Math.ceil(Math.log(10000)/.005))
+const rainy=(.6*.2*.3+.4*.8*.6)*.8
+includes('D21.3',((.6*.2*.7+.4*.8*.4)*.2+rainy).toFixed(4).slice(1))
+const grid=key('D22.4').match(/rows(\d{4}),(\d{4}),(\d{4}),(\d{4})/).slice(1)
+assert.equal(grid[0],'1234')
+assert.equal(grid[1][0]+grid[2][1],'34')
+for(const row of [...grid,...grid.map((_,i)=>grid.map(r=>r[i]).join(''))]) assert.equal([...row].sort().join(''),'1234')
+includes('D24.2',...[[1,2],[0,1],[2,1]].map(x=>'('+[[1,1],[2,1],[0,1]].map(y=>dot(x,y)).join(',')+')'))
+includes('D26.2',(.02*.95**2+.98*.1**2).toFixed(5).slice(1))
+for(const n of [100,1000]) includes('D26.4',Math.sqrt(Math.log(800)/(2*n)).toFixed(5).slice(1))
+console.log('Numerical reference checkpoints passed')

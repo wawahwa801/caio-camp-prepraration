@@ -5,8 +5,23 @@
   "scripts": {
     "build": "tsc && vite build --base=./",
     "start": "node server.mjs",
-    "test": "npm run build && node test.mjs"
+    "test": "npm run build && node curriculum.test.mjs && node backups.test.mjs && node recovery.test.mjs && node test.mjs && node integration.test.mjs"
   },
-  "dependencies": {"react":"19.2.3","react-dom":"19.2.3"},
-  "devDependencies": {"@types/react":"19","@types/react-dom":"19","typescript":"5.9.3","vite":"6","playwright-core":"1.51.1"}
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "playwright-core": "1.51.1",
+    "typescript": "5.9.3",
+    "vite": "6"
+  },
+  "overrides": {
+    "parse5": "7.3.0"
+  }
 }

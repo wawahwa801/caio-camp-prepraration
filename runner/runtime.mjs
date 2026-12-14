@@ -1,10 +1,11 @@
 import {spawn,execFileSync} from 'node:child_process'
-import {mkdirSync,realpathSync} from 'node:fs'
+import {mkdirSync,realpathSync,readFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
+const labs=JSON.parse(readFileSync(join(root,'src/labs.json')))
 export const home=join(homedir(),'Library/Application Support/CAIO')
 function launch(project,base,mode){
   const dir=join(base,'projects',project,mode)
@@ -14,7 +15,7 @@ function launch(project,base,mode){
   const python=join(envDir,'bin/python')
   const prefix=execFileSync(python,['-I','-c','import sys; print(sys.base_prefix)'],{encoding:'utf8'}).trim()
   const data=join(home,'fashion-v1')
-  const readable=[envDir,prefix,realpathSync(python),join(root,'runner'),data,
+  const readable=[envDir,prefix,realpathSync(python),join(root,'runner'),join(root,'requirements.txt'),data,
     "/Library/Fonts","/opt/homebrew/Cellar",
     '/opt/homebrew/opt','/private/etc/localtime','/dev/null','/dev/urandom','/dev/random']
   const profile=`(version 1)
@@ -37,9 +38,9 @@ export function runtime(base=home){
     worker=undefined
     pending?.({status:'runner-error',message})
   }
-  function start(project,mode){
-    const child=launch(project,base,mode)
-    worker={child,project,mode}
+  function start(project,mode,simulation){
+    const child=launch(project,simulation?join(base,'simulation'):base,mode)
+    worker={child,project,mode,simulation}
     let buffer='',errors=''
     function fail(message){
       if(worker?.child===child) stop(message)
@@ -61,15 +62,26 @@ export function runtime(base=home){
     })
   }
   async function run(request){
-    const {project,mode,action,source}=request
+    const {project,mode,action,source,files={},notebook=false}=request
     if(action==='stop'){stop();return {status:'ok'}}
     if(pending) throw Error('Another run is active.')
-    if(!/^D0(5\.[2345]|6\.[234])$/.test(project)||typeof project!=='string'||
-       !['quick','full','fallback'].includes(mode)||!['run','cell','test'].includes(action)||
+    if(typeof project!=='string'||!Object.hasOwn(labs,project)||
+       !['quick','full','fallback'].includes(mode)||!['run','cell','test','export','inspect','score'].includes(action)||
+       (action==='score'&&!['D12','D19','D23'].includes(labs[project].group))||
+       !files||typeof files!=='object'||Array.isArray(files)||typeof notebook!=='boolean'||
+       Object.keys(files).length>12||new Set(Object.keys(files).map(k=>k.toLowerCase())).size!==Object.keys(files).length||
+       Object.entries(files).some(([name,text])=>!/^[A-Za-z][A-Za-z0-9_]{0,47}\.py$/.test(name)||
+         /^(main|run|caio_project|caio_data)\.py$/i.test(name)||typeof text!=='string')||
+       Object.values(files).reduce((n,v)=>n+v.length,0)>100000||
        typeof source!=='string'||source.length>100000) throw Error('Invalid run request')
-    if(action!=='cell'||worker?.project!==project||worker.mode!==mode){
+    const group=labs[project].group??project
+    const modules=JSON.stringify(files)
+    const simulation=request.simulation===true
+    const changed=worker?.simulation!==simulation||worker.project!==group||worker.mode!==mode||worker.modules!==modules
+    if(action==='run'||action==='test'||changed){
       stop()
-      start(project,mode)
+      start(group,mode,simulation)
+      worker.modules=modules
     }
     return new Promise(resolve=>{
       const timer=setTimeout(()=>stop('Time limit reached. Retry with less work.'),mode==='full'?900000:180000)
@@ -78,7 +90,7 @@ export function runtime(base=home){
         pending=undefined
         resolve(result)
       }
-      worker.child.stdin.write(JSON.stringify({action,source,mode})+'\n')
+      worker.child.stdin.write(JSON.stringify({project,action,source,mode,files,notebook})+'\n')
     })
   }
   return {run,stop}

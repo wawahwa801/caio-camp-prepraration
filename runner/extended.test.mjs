@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {build} from 'vite'
+import {runtime} from './runtime.mjs'
+
+const {output}=await build({logLevel:'silent',build:{ssr:'src/course.ts',write:false}})
+const {lessons}=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
+const labs=lessons.filter(l=>l.starter&&!/^D0[56]/.test(l.problem.id))
+const dir=mkdtempSync('/private/tmp/caio-extended-')
+const {run,stop}=runtime(dir)
+const cnn=`
+model = nn.Sequential(nn.Conv2d(1,16,3,padding=1),nn.ReLU(),nn.MaxPool2d(2),
+    nn.Conv2d(16,32,3,padding=1),nn.ReLU(),nn.MaxPool2d(2),nn.Flatten(),nn.Linear(32*7*7,10))
+model.eval()
+torch.save(model.state_dict(), 'model.pt')
+`
+// Small check fixtures exercise the interface. They do not assess the method rubric.
+const fixtures={
+  'D03.3':`for c,gamma in grid:
+    m = make_pipeline(StandardScaler(), SVC(C=c,gamma=gamma)).fit(train,yt)
+    scores[c,gamma] = m.score(valid,yv)`,
+  'D11.2':`model = torch.nn.Linear(10,2)
+opt = torch.optim.SGD(model.parameters(),lr=.1)
+for epoch in range(3):
+    opt.zero_grad()
+    torch.nn.functional.cross_entropy(model(X_train),y_train).backward()
+    opt.step()
+    accuracies.append((model(X_valid).argmax(1)==y_valid).float().mean().item())`,
+  'D12.1':'baseline_pred = [y_train.mode().iloc[0]]*len(y_valid)',
+  'D12.2':`from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+pipeline = make_pipeline(ColumnTransformer([("cat",OneHotEncoder(handle_unknown="ignore"),["sector"])],
+    remainder="passthrough"),LogisticRegression()).fit(X_train,y_train)`,
+  'D12.3':'comparison = {k:[(.6,.7),(.5,.6)] for k in ["lr","rf","hgb"]}',
+  'D12.4':'experiments = [("threshold",.7,1,.7),("weights",.8,2,.9)]',
+  'D12.5':'sample.to_csv("submission.csv",index=False)',
+  'D14.3':`from sklearn.cluster import KMeans, DBSCAN
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler
+Z=StandardScaler().fit_transform(X)
+clusters={name:model.fit_predict(Z) for name,model in dict(kmeans=KMeans(2),gmm=GaussianMixture(2),dbscan=DBSCAN()).items()}`,
+  'D15.3':'values={(r,c):[0,1,.86,.734,.6206][4-r-c] for r in range(3) for c in range(3)}',
+  'D15.4':'path=[start,(0,1),(0,2),(1,2),goal]\nreturns=[.88]*episodes',
+  'D16.3':'W1,b1,W2,b2=np.ones((2,8)),np.zeros(8),np.ones((8,3)),np.zeros(3)\nlosses=[1,.2]',
+  'D16.4':'gradients={k:(.25,.250001) for k in ("W1[0,0]","W2[0,1]","b1[0]")}',
+  'D16.5':'curves={k:([1,.5],[1,.6]) for k in widths}',
+  'D17.3':cnn,
+  'D17.4':'ablation=dict(baseline=.7,augmented=.8)',
+  'D17.5':cnn,
+  'D18.3':`from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+predictions = {name:make_pipeline(TfidfVectorizer(ngram_range=(1,2),min_df=2), clf)
+    .fit(X_train,y_train).predict(X_valid) for name,clf in dict(logistic=LogisticRegression(),nb=MultinomialNB()).items()}`,
+  'D18.4':`allowed=torch.ones(5,5,dtype=torch.bool).tril()
+weights=((X@X.transpose(1,2))/8**.5).masked_fill(~allowed,-torch.inf).softmax(-1)
+output=weights@X`,
+  'D19.1':'baseline_pred = [y_train.iloc[0]]*len(y_valid)',
+  'D19.2':`from sklearn.metrics import confusion_matrix
+valid_pred = list(y_valid)
+confusion=confusion_matrix(y_valid,valid_pred)`,
+  'D19.3':`import joblib
+from sklearn.dummy import DummyClassifier
+scores=[.2,.3]
+joblib.dump(DummyClassifier().fit(X_train,y_train),'model.joblib')`,
+  'D19.4':`stressed=list(X_valid)
+stressed[0]=''
+stress_pred=list(y_valid)
+sample.to_csv("submission.csv",index=False)`,
+  'D20.3':'scores={c:(.95,.7) for c in strengths}',
+  'D21.4':'posterior = enumerated = 28/47',
+  'D22.3':'searches={s:[(58,900),(58,70),(60,61)] for s in seeds}',
+  'D22.4':'solution=[[int(c) for c in row] for row in ["1234","3142","2413","4321"]]\ncalls=(11,14)',
+  'D23.2':'sample.to_csv("submission.csv", index=False)',
+  'D23.3':'experiments=[("features",.7,.1,1),("regularization",.8,.12,2)]',
+  'D23.4':`from sklearn.metrics import confusion_matrix
+worst_ids=list(valid.ID[:5])
+valid_pred=list(y_valid)
+confusion=confusion_matrix(y_valid,valid_pred)`,
+  'D24.4':`q_proj,k_proj,v_proj=[nn.Linear(8,8) for _ in range(3)]
+weights=((q_proj(X)@k_proj(X).transpose(1,2))/8**.5).masked_fill(
+    torch.ones(6,6,dtype=torch.bool).triu(1),-torch.inf).softmax(-1)
+output=weights@v_proj(X)
+output.square().sum().backward()`,
+  'D25.3':'checks={"coverage":True}'
+}
+const send=(project,source,action='test')=>run({project,source,mode:'quick',action})
+try {
+  assert.equal(labs.length,31)
+  assert.deepEqual(Object.keys(fixtures).sort(),labs.map(l=>l.problem.id).sort())
+  await assert.rejects(send('D03.1',''),/Invalid/)
+  await send('D16.3','value=3','cell')
+  assert.equal((await send('D16.4','print(value)','cell')).output,'3\n')
+  let failed=0
+  for(const {problem:{id,projectId}} of labs){
+    const starter=labs.filter(l=>l.problem.projectId===projectId).map(l=>l.starter).join('\n# %%\n')
+    const result=await send(id,starter+'\n'+fixtures[id])
+    if(result.status!=='ok'){
+      console.error(id,result.output,result.message)
+      failed++
+      continue
+    }
+    console.log(id,result.check)
+    if(id==='D03.3') assert.equal(result.grid.flat().length,9)
+    if(id==='D16.4'){
+      const invalid=await send(id,fixtures[id].replace('.250001','1'))
+      assert.match(invalid.output,/W1\[0,0\] discrepancy .* tolerance/)
+    }
+    if(['D12.5','D19.4','D23.2'].includes(id)){
+      assert.equal(result.holdout,undefined)
+      const final=await send(id,result.csv,'score')
+      assert.ok(final.holdout>0&&final.holdout<1,JSON.stringify(final))
+      const [header,...rows]=result.csv.trim().split('\n')
+      const broken=await send(id,[header,...rows.reverse()].join('\n'),'score')
+      assert.equal(broken.status,'failed')
+      assert.match(broken.output,/reordered IDs/)
+    }
+  }
+  assert.equal(failed,0)
+} finally {
+  stop()
+  rmSync(dir,{recursive:true,force:true})
+}

@@ -1,0 +1,20 @@
+.runner .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.runner .tools button{padding:6px 10px;overflow-wrap:anywhere}
+.runner .files{border-bottom:1px solid #444751;padding-bottom:10px}
+.runner .files button{font:13px ui-monospace,monospace;background:transparent;border-color:transparent}
+.runner .files button:hover{background:#292a32}
+.runner .files button[aria-pressed=true]{border-color:#80424a;background:#381f26;color:#ffabb0}
+.runner .cell{margin-bottom:20px}
+.runner .cell textarea{min-height:135px;tab-size:4}
+.runner .cell label{margin-right:auto;font:13px ui-monospace,monospace}
+.runner button:disabled{opacity:.45;cursor:default}
+.runner .cell-output{border-left:2px solid #686d84;padding-left:12px;margin-top:10px;overflow-wrap:anywhere}
+.runner .cell-output pre{margin:4px 0}
+.runner input{display:block;background:#101114;color:white;padding:8px;border:1px solid #444751;border-radius:6px;width:100%}
+.runner table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:13px}
+.runner th,.runner td{text-align:left;padding:8px;overflow-wrap:anywhere;border-bottom:1px solid #38393f}
+.runner .changed{background:#38232b;color:#ffc4c6}
+.runner summary,.runner code{overflow-wrap:anywhere}
+.runner .controls label,.runner select{max-width:100%}
+.runner details p{font-size:14px;margin:12px 0}
+.runner .setup{border-left:2px solid #686d84;padding-left:12px;line-height:1.9;overflow-wrap:anywhere}

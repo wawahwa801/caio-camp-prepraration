@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import {mkdtemp,realpath,writeFile,rm,readdir} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {backups} from './backups.mjs'
+import {importProfile} from './private-import.mjs'
+
+const base=await realpath(await mkdtemp(join(tmpdir(),'caio-storage-')))
+try {
+  const run=backups(base)
+  const fixture={questions:['D01.1 [Core] Example','line A','line B'],solutions:['D01.1 [Core] Example key'],
+    notes:['Example'],errors:[],study:[]}
+  await assert.rejects(importProfile(base,{...fixture,solutions:[]}))
+  assert.equal((await importProfile(base,fixture)).added,2)
+  assert.equal((await importProfile(base,fixture)).added,0)
+  const first=await run({action:'current'})
+  assert.equal(first.records['v1/private/D01.1'],'line A\nline B')
+  const records={...first.records,'v1/private/Notes':'edited',
+    'v1/D03.P1/Notes':'practice','v1/D13/official':'practice result',
+    'v1/D12/Editor':'# draft','v1/D12/Runs':'[]',
+    'v1/D12/Project':JSON.stringify({files:{'x.py':'x=1'},mode:'quick',notebook:true}),
+    'v1/mock/D26':JSON.stringify({version:1,day:'D26',deadline:100,answers:{'D26.1':'sample'}})}
+  for(const key of ['v1/D12/Project','v1/mock/D26']){
+    await assert.rejects(run({action:'save',expected:first.revision,records:{[key]:'{}'}}))
+  }
+  const second=await run({action:'save',expected:first.revision,records})
+  assert.equal((await run({action:'current',ancestor:first.revision})).descendant,true)
+  assert.deepEqual((await importProfile(base,fixture)).conflicts,['Notes'])
+  assert.equal((await run({action:'current'})).records['v1/private/Notes'],'edited')
+  await assert.rejects(run({action:'save',expected:first.revision,records}))
+  await assert.rejects(run({action:'save',expected:second.revision,records:{'v1/D05.1/Assessment':'{}'}}))
+  const folder=join(base,'backups')
+  assert.equal((await readdir(folder)).filter(f=>f.endsWith('.blob')).length,new Set([...Object.values(first.records),...Object.values(records)]).size)
+  await writeFile(join(folder,'interrupted.tmp'),'partial')
+  await writeFile(join(folder,second.revision),'damaged')
+  const fallback=await run({action:'current',ancestor:second.revision})
+  assert.equal(fallback.descendant,false)
+  assert.equal(fallback.damaged,1)
+  assert.equal(fallback.revision,first.revision)
+  assert.deepEqual(fallback.records,first.records)
+  await writeFile(join(folder,first.revision),'damaged')
+  await assert.rejects(run({action:'current'}))
+  console.log('Private import, stale writes, schema, deduplication and recovery passed')
+} finally {await rm(base,{recursive:true,force:true})}
+
+const rotation=await realpath(await mkdtemp(join(tmpdir(),'caio-rotate-')))
+try {
+  const run=backups(rotation)
+  const dir=join(rotation,'backups')
+  const records={'v1/private/Notes':'shared','v1/settings/backupMiB':'32'}
+  await assert.rejects(run({action:'save',expected:'',records:{...records,'v1/settings/backupMiB':'1'}}))
+  await assert.rejects(run({action:'save',expected:'',records:{'v1/notebook/x':'{}'}}))
+  const revisions=[]
+  for(let i=0;i<5;i++){
+    const result=await run({action:'save',expected:revisions.at(-1)??'',records:{...records,'v1/D05.1/Notes':'page '+i}})
+    revisions.push(result.revision)
+  }
+  const {rotate}=await import('./retention.mjs')
+  const {readFile}=await import('node:fs/promises')
+  const options={folder:dir,filename:/^\d{12}-[a-f0-9]{64}\.json$/,revision:revisions.at(-1),budget:1,
+    metadata:async name=>JSON.parse(await readFile(join(dir,name),'utf8')),
+    read:revision=>run({action:'read',revision})}
+  await writeFile(join(dir,'unrelated.txt'),'leave this file alone')
+  await rotate(options)
+  const head=await run({action:'current'})
+  assert.equal(head.budget,32*1024*1024)
+  assert.deepEqual(head.history,revisions.slice(2).reverse())
+  for(const revision of head.history){
+    assert.equal((await run({action:'read',revision})).records['v1/private/Notes'],'shared')
+  }
+  assert.equal((await readdir(dir)).filter(name=>name.endsWith('.blob')).length,5)
+  assert.equal(await readFile(join(dir,'unrelated.txt'),'utf8'),'leave this file alone')
+  const next=await run({action:'save',expected:head.revision,records})
+  await writeFile(join(dir,revisions[2]),'damaged')
+  const before=await readdir(dir)
+  await assert.rejects(rotate({...options,revision:next.revision}))
+  assert.deepEqual(await readdir(dir),before)
+  console.log('Retention protects recent snapshots, shared records and damaged history')
+} finally {await rm(rotation,{recursive:true,force:true})}

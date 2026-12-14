@@ -37,21 +37,49 @@ export const store:ProgressStore = {
   }
 }
 
-// Read only Stream 4 entries. Drafts and potentially large run histories stay separate.
-export async function studyRecords(){
+export type Records=Record<string,string>
+export interface Snapshot {revision:string;date:string;records:Records}
+export interface LocalCopy {records:Records;base?:Snapshot;rollback?:Records}
+
+// Checkpoint metadata and the imported records commit in the same transaction.
+async function transaction(update?:(copy:LocalCopy)=>LocalCopy){
   const db=await database
-  return new Promise<Map<string,string>>((resolve,reject)=>{
-    const records=new Map<string,string>()
-    const tx=db.transaction('records')
-    const cursor=tx.objectStore('records').openCursor(IDBKeyRange.bound('v1/study/','v1/study0',false,true))
+  return new Promise<LocalCopy>((resolve,reject)=>{
+    const tx=db.transaction('records',update?'readwrite':'readonly')
+    const table=tx.objectStore('records')
+    const copy:LocalCopy={records:{}}
+    const cursor=table.openCursor()
+    let result=copy
+    tx.onabort=()=>reject(tx.error??Error('Browser changed'))
+    tx.oncomplete=()=>resolve(result)
     cursor.onsuccess=()=>{
       const row=cursor.result
       if(row){
-        records.set(String(row.key),row.value)
+        if(row.key==='@checkpoint') copy.base=row.value
+        else if(row.key==='@rollback') copy.rollback=row.value
+        else if(String(row.key).startsWith('v1/')) copy.records[String(row.key)]=row.value
         row.continue()
+      } else if(update){
+        try {
+          result=update(copy)
+          for(const key of Object.keys(copy.records)) if(!(key in result.records)) table.delete(key)
+          for(const [key,value] of Object.entries(result.records)){
+            if(copy.records[key]!==value) table.put(value,key)
+          }
+          if(result.base) table.put(result.base,'@checkpoint')
+          if(result.rollback!==copy.rollback&&result.rollback) table.put(result.rollback,'@rollback')
+        } catch {tx.abort()}
       }
     }
-    tx.oncomplete=()=>resolve(records)
-    tx.onabort=()=>reject(tx.error)
+  })
+}
+export function localCopy(){return transaction()}
+export function same(a:Records,b:Records){
+  return Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k])
+}
+export function checkpoint(before:LocalCopy,base:Snapshot,records:Records,rollback=false){
+  return transaction(current=>{
+    if(!same(before.records,current.records)||current.base?.revision!==before.base?.revision) throw Error()
+    return {records,base,rollback:rollback?current.records:current.rollback}
   })
 }

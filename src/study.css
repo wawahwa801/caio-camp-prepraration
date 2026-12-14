@@ -7,3 +7,24 @@ mark{background:#64442b;color:#ffdfac;border-radius:3px}
 .entry input:not([type=checkbox]),.entry select{display:block;background:#101114;color:white;border:1px solid #40414b;border-radius:6px;padding:8px;font:inherit;margin-top:6px}
 .entry input:not([type=checkbox]){width:100%}
 .queue button{width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:12px}
+.backup,.notebook{margin:26px 0;overflow-wrap:anywhere}
+.backup button,.notebook input{margin:10px 0}
+.backup [aria-pressed=true]{border-color:#ff878c}
+.backup blockquote,.notebook blockquote{max-height:18rem;overflow:auto}
+.notebook input{width:100%;background:#101114;color:white;padding:10px;border:1px solid #40414b;border-radius:8px}
+.clip select{min-width:0;max-width:100%;background:#101114;color:white;padding:8px;border:1px solid #40414b;border-radius:8px}
+.notebook fieldset{border:0;padding:0;margin:0;min-width:0}
+.note-heading,.note-fields{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.note-heading h3{margin:0}
+.note-fields label{flex:2 1 180px}
+.note-fields label+label{flex:1 1 120px}
+.notebook input[type=search]{flex:1;min-width:160px}
+.notebook .attach{position:relative;border-radius:8px;background:#202126;border:1px solid #38393f;padding:9px 14px;overflow:hidden}
+.notebook .attach:focus-within{outline:2px solid #ff878c}
+.notebook input[type=file]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.note-preview{border-left:3px solid #ff878c;background:#101114;padding:12px 18px;overflow:auto}
+.note-preview img{max-width:100%;max-height:32rem}
+.note-preview a{display:inline;padding:0;text-decoration:underline}
+.note-preview pre,.note-preview math{overflow:auto;max-width:100%}
+.note-preview p{font-size:16px;margin:10px 0;white-space:normal}
+.notebook .result[aria-current=true]{background:#303137}

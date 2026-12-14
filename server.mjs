@@ -1,17 +1,35 @@
 import {randomUUID} from 'node:crypto'
-import {runtime} from './runner/runtime.mjs'
+import {backups} from './backups.mjs'
+import {runtime,home} from './runner/runtime.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 
-export const origin='http://127.0.0.1:4173'
+const port=Number(process.env.CAIO_TEST_PORT??4173)
+if(!Number.isInteger(port)||port<1||port>65535) throw Error('Invalid port')
+export const origin='http://127.0.0.1:'+port
 export function serve(base){
   const token=randomUUID()
   const kernel=runtime(base)
+  const backup=backups(base??home)
   return createServer(async (req,res)=>{
     const {host,origin:from}=req.headers
     if(host!==new URL(origin).host || (from && from!==origin)){
       return res.writeHead(403).end()
+    }
+    if(req.url==='/api/backup' && req.method==='POST'){
+      if(from!==origin||req.headers['x-caio-token']!==token) return res.writeHead(403).end()
+      res.setHeader('Content-Type','application/json')
+      res.setHeader('Cache-Control','no-store')
+      let body=''
+      req.setEncoding('utf8')
+      for await(const chunk of req){
+        body+=chunk
+        if(body.length>32000000) return res.writeHead(413).end()
+      }
+      try {res.end(JSON.stringify(await backup(JSON.parse(body))))}
+      catch {res.writeHead(409).end('{}')}
+      return
     }
     if(req.url==='/api/python' && req.method==='POST'){
       if(from!==origin||req.headers['x-caio-token']!==token) return res.writeHead(403).end()
@@ -46,7 +64,7 @@ export function serve(base){
         'Cache-Control':'no-store'
       }).end(data)
     } catch {res.writeHead(404).end()}
-  }).on('close',()=>kernel.stop()).listen(4173,'127.0.0.1')
+  }).on('close',()=>kernel.stop()).listen(port,'127.0.0.1')
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   serve().once('listening',()=>console.log(origin))

@@ -2,15 +2,18 @@ import base64
 import contextlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import sys
 import traceback
 
 sys.path.insert(0, str(Path(__file__).parent))
-from labs import check, fashion, table
+from labs import check, fashion, prepare
+from extended import check_task, submission, score
+from project import CELL, archive, atomic_write, inspect_setup, resume_checkpoint, save_checkpoint, sync_files
 
-project, data = sys.argv[1:]
+group, data = sys.argv[1:]
 root = Path.cwd()
 channel = os.fdopen(3, 'w')
 sys.path.append(str(root))
@@ -22,49 +25,102 @@ class Console(io.StringIO):
         return len(value)
 
 
+def capture_plot(output, budget):
+    if 'matplotlib.pyplot' not in sys.modules:
+        return 0
+    import matplotlib.pyplot as plt
+    if not plt.get_fignums():
+        return 0
+    image = io.BytesIO()
+    plt.savefig(image, format='png', dpi=90)
+    plt.close('all')
+    if image.tell() > budget:
+        output['output'] += '\nFigure exceeds the preview limit.'
+        return 0
+    output['plot'] = base64.b64encode(image.getvalue()).decode()
+    return image.tell()
+
+
+def evaluate(request, scope, result, output):
+    project = request["project"]
+    def report(name, value, baseline, *, direction='max', seed=42, split=None, **parameters):
+        if not all(map(math.isfinite, (value, baseline))) or direction not in ('min', 'max'):
+            raise ValueError('Use finite metrics and direction min or max')
+        if not isinstance(seed, int) or (split is not None and not isinstance(split, str)):
+            raise ValueError('Use an integer seed and a text split')
+        if not all(isinstance(v, str) or (type(v) in (int, float) and math.isfinite(v))
+                   for v in parameters.values()):
+            raise ValueError('Use strings or finite numbers for parameters')
+        result.update(metric=dict(name=str(name), value=float(value), baseline=float(baseline),
+                                  direction=direction), parameters=parameters, seed=seed, split=split)
+
+    scope.update(report=report, fashion_pool=lambda: fashion(Path(data), request['mode']),
+                 save_checkpoint=save_checkpoint, resume_checkpoint=resume_checkpoint)
+    checkpoint = Path('model.pt')
+    csv_path = Path('submission.csv')
+    previous_csv = csv_path.stat().st_mtime_ns if ids and csv_path.is_file() else None
+    before = checkpoint.stat().st_mtime_ns if checkpoint.exists() else None
+    if not request['notebook']:
+        exec(compile(request['source'], 'main.py', 'exec'), scope)
+    else:
+        cells = request['source'].split(CELL)
+        if len(cells) > 64:
+            raise ValueError('A notebook supports up to 64 cells')
+        result['cells'] = []
+        budget = 450000
+        for i, code in enumerate(cells):
+            start = output.tell()
+            try:
+                exec(compile(code, f'<cell {i + 1}>', 'exec'), scope)
+            finally:
+                cell = dict(output=output.getvalue()[start:])
+                result['cells'].append(cell)
+                budget -= capture_plot(cell, budget)
+
+    if request['action'] == 'test':
+        if project in ('D05.3', 'D17.3'):
+            assert checkpoint.exists() and checkpoint.stat().st_mtime_ns != before, 'Save a fresh model.pt'
+        if project == 'D06.4':
+            assert Path('submission.csv').is_file(), 'Write submission.csv'
+        if project.startswith(('D05','D06')):
+            result['check'] = check(project, scope, ids)
+        else:
+            result['check'] = check_task(project, scope, result)
+        if ids and project != 'D06.4' and (project in ('D12.5','D23.2') or Path('submission.csv').exists()):
+            assert Path('submission.csv').is_file(), 'Write submission.csv'
+            submitted = submission(project, Path('submission.csv').read_text(), ids)
+            result['check'] += f' · {len(submitted)} ordered predictions verified'
+    if ids and csv_path.is_file() and csv_path.stat().st_mtime_ns != previous_csv:
+        if csv_path.stat().st_size > 32000:
+            raise ValueError('Submission exceeds the 32 KB practice limit')
+        result['csv'] = csv_path.read_text()
+
+
 def execute(request, scope):
+    global ids
+    project = request["project"]
     os.chdir(root)
     output = Console()
     result = {'status': 'ok'}
     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
         try:
-            if project.startswith('D06'):
-                ids = table()
-            else:
-                ids = []
+            if request['action'] == 'inspect':
+                return dict(status='ok', setup=inspect_setup(Path(data)))
+            if request['action'] == 'export':
+                return dict(status='ok', archive=base64.b64encode(archive(project, request)).decode())
+            if ids is None:
+                sync_files(request['files'])
+                ids = prepare(project)
+            if request['action'] == 'score':
+                predictions = submission(project, request['source'], ids)
+                return dict(status='ok', holdout=score(project, predictions, ids))
             if request['action'] != 'cell':
-                Path('main.py').write_text(request['source'])
-                if project == 'D06.4':
+                atomic_write('main.py', request['source'].encode())
+                if ids:
                     Path('submission.csv').unlink(missing_ok=True)
-            def report(name, value, baseline, **parameters):
-                import math
-                if not all(map(math.isfinite, (value, baseline))):
-                    raise ValueError('Metrics must be finite')
-                if not all(isinstance(v, (str, int, float)) for v in parameters.values()):
-                    raise ValueError('Use strings or numbers for parameters')
-                result['metric'] = dict(name=str(name), value=float(value), baseline=float(baseline), direction='max')
-                result['parameters'] = parameters
-            scope['report'] = report
-            scope['fashion_pool'] = lambda: fashion(Path(data), request['mode'])
-            checkpoint = Path('model.pt')
-            before = checkpoint.stat().st_mtime_ns if checkpoint.exists() else None
-            exec(compile(request['source'], 'main.py', 'exec'), scope)
-            if request['action'] == 'test':
-                if project == 'D05.3':
-                    assert checkpoint.exists() and checkpoint.stat().st_mtime_ns != before, 'Save a fresh model.pt'
-                if project == 'D06.4':
-                    assert Path('submission.csv').is_file(), 'Write submission.csv'
-                result['check'] = check(project, scope, ids)
-            if project == 'D06.4' and Path('submission.csv').is_file():
-                result['csv'] = Path('submission.csv').read_bytes()[:32000].decode()
-            if 'matplotlib.pyplot' in sys.modules:
-                import matplotlib.pyplot as plt
-                if plt.get_fignums():
-                    image = io.BytesIO()
-                    plt.savefig(image, format='png', dpi=90)
-                    plt.close('all')
-                    if image.tell() < 500000:
-                        result['plot'] = base64.b64encode(image.getvalue()).decode()
+            evaluate(request, scope, result, output)
+            if not request['notebook']:
+                capture_plot(result, 500000)
         except (ImportError, OSError, MemoryError) as exc:
             result.update(status='runner-error', message=str(exc))
         except Exception:
@@ -74,6 +130,7 @@ def execute(request, scope):
     return result
 
 
+ids = None
 scope = {'__name__': '__main__', '__file__': str(root / 'main.py')}
 for line in sys.stdin:
     print(json.dumps(execute(json.loads(line), scope)), file=channel, flush=True)
