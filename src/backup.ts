@@ -55,15 +55,16 @@ export async function sync(starting=false){
 }
 
 let status={message:'Checking folder…',date:''}
-let busy=false
+let pending=Promise.resolve()
 export async function startBackup(){
   try {status=await sync(true)}
-  catch {status={message:'Folder unavailable',date:''}}
+  catch {status={message:'Folder unavailable',date:(await localCopy()).base?.date??''}}
   return status
 }
 export const initialStatus=()=>status
-export async function runExclusive<T>(fn:()=>Promise<T>){
-  if(busy) throw Error('Backup busy')
-  busy=true
-  try{return await fn()}finally{busy=false}
+// An urgent save can arrive during a previous checkpoint or while opening a preview.
+export function runExclusive<T>(fn:()=>Promise<T>){
+  const result=pending.then(fn)
+  pending=result.then(()=>{},()=>{})
+  return result
 }

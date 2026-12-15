@@ -81,7 +81,7 @@ export function Experiments({entries,save,restore,busy}:{
           <pre>{JSON.stringify(e.event.run,null,2)}</pre>
         </>}
         <pre>{e.snippet??e.source}{'\n'}{e.output||e.message}</pre>
-        {e.holdout!==undefined&&<b>Synthetic holdout macro F1 · {e.holdout.toFixed(4)}</b>}
+        {e.holdout!==undefined&&<b>{e.dataset==='UCI Adult v1'?'UCI Adult':'Synthetic'} holdout macro F1 · {e.holdout.toFixed(4)}</b>}
         {e.csv&&<a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(e.csv)}>Download saved CSV</a>}
         {e.plot&&<img alt="Saved figure" src={'data:image/png;base64,'+e.plot}/>}
         {(e.action!=='cell'||e.project)&&<button disabled={busy} onClick={()=>restore(e)}>Restore draft</button>}

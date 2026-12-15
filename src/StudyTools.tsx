@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import type {Problem} from './contracts'
-import {deadline,gradedEntry,marksLost,variant,type Entry,type Highlight,type Review} from './study'
+import {correctRetry,intervals,retryDays,deadline,gradedEntry,marksLost,variant,type Entry,type Highlight,type Review} from './study'
 import './study.css'
 
 type Save=(entry:Entry)=>void
@@ -83,7 +83,9 @@ export function Quotes({quotes,save,back}:{quotes:Highlight[],save:Save,back:()=
       requestAnimationFrame(()=>{
         const target=Array.from(document.querySelectorAll<HTMLElement>('mark')).find(m=>m.dataset.ids?.split(' ').includes(q.id))
         if(!target){window.alert('The source changed. The original quote is still in Notes.');return}
-        target.closest('details')?.setAttribute('open','')
+        for(let parent=target.parentElement;parent;parent=parent.parentElement){
+          if(parent instanceof HTMLDetailsElement) parent.open=true
+        }
         target.scrollIntoView({block:'center'})
         target.tabIndex=-1
         target.focus({preventScroll:true})
@@ -92,61 +94,95 @@ export function Quotes({quotes,save,back}:{quotes:Highlight[],save:Save,back:()=
   </section>)}</>
 }
 
-export function ReviewPanel({problem,title,response,fix,entries,save}:{
-  problem:Problem,title:string,response:Record<string,string>,fix:string,entries:Review[],save:Save
+export function ReviewPanel({problem,title,response,fix,entries,save,days,setDays,usedHelp,hasDraft}:{
+  problem:Problem,title:string,response:Record<string,string>,fix:string,entries:Review[],save:Save,days:number,setDays:(n:number)=>void;usedHelp:boolean;hasDraft:boolean
 }){
   const [credit,setCredit]=useState<Record<string,number>>({})
-  const [assisted,assist]=useState(false)
+  const [assisted,assist]=useState(usedHelp)
+  const [submitted,submit]=useState(false)
+  const next=entries.reduce((n,e)=>n+e.checks.length,0)
   const max=problem.rubric.reduce((total,r)=>total+r.max,0)
   const ordered=entries.slice().sort((a,b)=>b.attempt.submittedAt.localeCompare(a.attempt.submittedAt))
   const active=ordered.find(e=>e.checks.length&&!e.checks.at(-1)?.grade)
-  if(active) return <RecordView entry={active} save={save}/>
+  function suggestion(e:Review){
+    if(problem.id==='D03.2') return {
+      cause:'I treated a raw score as confidence.',fix:'Check whether the classifier was calibrated before interpreting probabilities.'
+    }
+    const missed=problem.rubric.find(r=>(e.grade.credit[r.id]??0)<r.max)
+    const cause=problem.type==='code'?'I missed an input or output check.':
+      problem.type==='calculation'?'I lost track of a sign, unit or denominator.':'I skipped an assumption or justification.'
+    return {cause,fix:missed?.criterion??problem.rubric[0].criterion}
+  }
+  if(active) return <RecordView next={next} entry={active} save={save} suggestion={suggestion(active)}/>
   return <>
-    <details className="entry"><summary>Record a self-assessment</summary>
+    <div className="controls">
+      <button onClick={()=>{
+        const id=crypto.randomUUID()
+        const attempt={id,problemId:problem.id,response,assisted:usedHelp,submittedAt:new Date().toISOString()}
+        const grade={attemptId:id,rubricVersion:1,max:0,credit:{}}
+        save({...gradedEntry(problem,attempt,grade,title,fix,days),ungraded:true,due:deadline(days)})
+      }}>Log an ungraded mistake</button>
+      <label>Default retry interval <select value={days} onChange={ev=>setDays(retryDays(ev.target.value))}>
+        {intervals.map(n=><option key={n} value={n}>{n} {n===1?'day':'days'}</option>)}
+      </select></label>
+    </div>
+    <section className="entry">
+      <button disabled={!hasDraft||submitted} onClick={()=>submit(true)}>Record a self-assessment</button>
+      {!submitted&&<p>{hasDraft?'Submit the current draft for rubric scoring.':'Write a response or edit the code before scoring your work.'}</p>}
+      {submitted&&<>
       {problem.rubric.map(r=><label key={r.id}>{r.criterion}
         <select value={credit[r.id]??0} onChange={e=>setCredit({...credit,[r.id]:Number(e.target.value)})}>
           {Array.from({length:r.max+1},(_,i)=><option key={i} value={i}>{i} / {r.max}</option>)}
         </select></label>)}
-      <label><input type="checkbox" checked={assisted} onChange={e=>assist(e.target.checked)}/> Used help</label>
+      <label><input type="checkbox" disabled={usedHelp} checked={assisted} onChange={e=>assist(e.target.checked)}/> Used help</label>
       <button onClick={()=>{
         const id=crypto.randomUUID()
         const attempt={id,problemId:problem.id,response,assisted,submittedAt:new Date().toISOString()}
         const grade={attemptId:id,rubricVersion:1,max,credit:Object.fromEntries(problem.rubric.map(r=>[r.id,credit[r.id]??0]))}
-        save({...gradedEntry(problem,attempt,grade,title,fix),selfAssessed:true})
+        save({...gradedEntry(problem,attempt,grade,title,fix,days),selfAssessed:true})
         setCredit({})
-        assist(false)
+        assist(usedHelp)
+        submit(false)
       }}>Save assessment</button>
-    </details>
-    {ordered.map(entry=><RecordView key={entry.id} entry={entry} save={save}/>)}
+      </>}
+    </section>
+    {ordered.map(entry=><RecordView next={next} key={entry.id} entry={entry} save={save} suggestion={suggestion(entry)}/>)}
   </>
 }
 
-function RecordView({entry:e,save}:{entry:Review,save:Save}){
+function RecordView({entry:e,save,suggestion,next}:{next:number;entry:Review,save:Save,suggestion:{cause:string;fix:string}}){
   const lost=marksLost(e.grade)
   const last=e.checks.at(-1)
   const pending=last&&!last.grade
   const update=(changes:Partial<Review>)=>save({...e,...changes})
-  return <section className="entry">
-    <h3>{e.selfAssessed?'Self-assessed':'Graded'} · {e.grade.max-lost}/{e.grade.max} · {e.attempt.assisted?'Assisted':'Unaided'}</h3>
+  return <section id={'review-'+e.id} tabIndex={-1} className="entry">
+    <h3>{e.ungraded?'Ungraded mistake':<>{e.selfAssessed?'Self-assessed':'Graded'} · {e.grade.max-lost}/{e.grade.max} · {e.attempt.assisted?'Assisted':'Unaided'} · {lost} marks lost</>}</h3>
     {pending?<form onSubmit={event=>{
       event.preventDefault()
       if(!last.draft.trim()) return
-      const correct=Number(last.draft)===last.answer
+      const correct=correctRetry(last.draft,last.answer)
       const grade={attemptId:e.id+'-'+e.checks.length,rubricVersion:1,max:1,credit:{answer:Number(correct)}}
       update({checks:[...e.checks.slice(0,-1),{...last,grade,submittedAt:new Date().toISOString()}],
         due:correct?'':deadline(e.days)})
     }}>
-      <label>{last.prompt}<input type="number" required value={last.draft} onChange={event=>
+      <label>{last.prompt}<input type="number" step="any" required value={last.draft} onChange={event=>
         update({checks:[...e.checks.slice(0,-1),{...last,draft:event.target.value}]})}/></label>
+      {!Number.isInteger(last.answer)&&<small>Enter a decimal within 0.0001.</small>}
       <button>Check retry</button>
     </form>:<>
       {last?.grade&&<p>{marksLost(last.grade)?'Try again':'Correct'} · Answer {last.answer}</p>}
       <details><summary>Original submission · {new Date(e.attempt.submittedAt).toLocaleString()}</summary>
-        <p>{e.prompt}</p>
+        <p>{e.prompt}</p><small>{e.source} · {e.attempt.id}</small>
         {Object.entries(e.attempt.response).map(([key,value])=><blockquote key={key}>{key} — {value}</blockquote>)}
+        {!e.ungraded&&e.rubric&&<>
+          <h4>Rubric v{e.grade.rubricVersion}</h4>
+          <ul>{e.rubric.map(c=><li key={c.id}>{c.criterion} · {e.grade.credit[c.id]??0} / {c.max}</li>)}</ul>
+        </>}
         {e.checks.map((c,i)=><p key={i}>{c.prompt} You entered {c.draft}. Answer {c.answer}.</p>)}
       </details>
-      {lost>0&&<>
+      {(lost>0||e.ungraded)&&<>
+        <label>What led to this mistake?<input value={e.explanation??''} onChange={ev=>update({explanation:ev.target.value})}/></label>
+        <button onClick={()=>update({cause:e.cause||suggestion.cause,fix:e.fix||suggestion.fix})}>Suggest cause and fix for empty fields</button>
         <label>Cause<input placeholder="What went wrong?" value={e.cause} onChange={ev=>update({cause:ev.target.value})}/></label>
         <label>Skill<input value={e.skill} onChange={ev=>update({skill:ev.target.value})}/></label>
         <label>One-line fix<input value={e.fix} onChange={ev=>update({fix:ev.target.value})}/></label>
@@ -154,13 +190,9 @@ function RecordView({entry:e,save}:{entry:Review,save:Save}){
           <select value={e.days} onChange={ev=>{
             const days=Number(ev.target.value)
             update({days,due:deadline(days)})
-          }}>{[1,3,7,14].map(n=><option key={n} value={n}>In {n} {n===1?'day':'days'}</option>)}</select>
+          }}>{intervals.map(n=><option key={n} value={n}>In {n} {n===1?'day':'days'}</option>)}</select>
         </label>}
-        {/^(D05|D06)\./.test(e.problemId)?<button onClick={()=>update({checks:[...e.checks,variant(e.problemId,e.checks.length)]})}>Start skill retry</button>:
-          e.due&&<>
-            <p>Redo the missed step without notes and record your correction above.</p>
-            <button disabled={!e.fix.trim()} onClick={()=>update({due:''})}>Mark correction reviewed</button>
-          </>}
+        <button onClick={()=>update({checks:[...e.checks,variant(e.problemId,next)]})}>Start skill retry</button>
       </>}
     </>}
   </section>

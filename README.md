@@ -6,15 +6,19 @@ The timeline covers five phases. Expand **Extra practice** for optional problems
 
 On macOS install Node.js with npm and Google Chrome. Double-click **Start CAIO.command** in Finder. First launch needs internet for npm packages. Keep the terminal open and press Ctrl+C there to stop. Subsequent launches rebuild from local files. For a manual start run `npm ci`, `npm run build`, then `npm start` and visit http://127.0.0.1:4173/. Keep the same Chrome profile and origin.
 
-The preview starts on D05. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, an unfinished problem stays open. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
+The preview starts on D05. **Home** shows the resume link, checkpoint, due corrections and all five rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, an unfinished problem stays open. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
+
+Every lesson includes an editable reference in **Notes**. Use **Drawing pad** and **Attach drawing** to save handwritten work as an image in that note. **Preview** displays saved images and mathematics. D06.1 saves the reordered workflow alongside the written explanation. In **Review**, log a mistake, set a retry interval and check a new example. **Error history** links back to the original attempt after a retry passes. For private import, manual JSON restore and rollback, see [storage and recovery](STORAGE.md).
+
+See [integration audit and verification results](RELEASE-CHECKS.md) for remaining limitations.
 
 ## Calendar and simulations
 
 Use **Choose day** to set a private start date, jump to today or open any day. Enter official session minutes within the selected day’s budget. The catch-up preview keeps the oldest unfinished required day together and defers enrichment first. Skipping a date never removes a problem. D25 groups outstanding corrections by skill and ranks the top three by marks lost.
 
-Start a simulation explicitly. The deadline survives restarts. The same Chrome profile allows one active tab. Close it before reopening elsewhere. Use the same profile throughout. The app is for individual study and does not enforce exam rules across devices or browser profiles.
+Start a simulation explicitly. The deadline survives restarts. The Python server also limits running jobs to the remaining time if the browser closes. The same Chrome profile allows one active tab. Close it before reopening elsewhere. Use the same profile throughout. The app is for individual study and does not enforce exam rules across devices or browser profiles.
 
-D12, D19 and D23 have a separate Python workspace under the local simulation directory. Choose the current assessment task in the shared project selector. Use Run all or Test. Holdout scoring is available in ordinary practice. D13 uses the local scientific set, with official paper results recorded separately. D26 is the theory rehearsal. Each day allows one timed submission per profile. After submission or expiry, expand the reference for each question and record all criterion marks. Missed marks link to Review. Later edits to marks preserve the submitted work.
+D12, D19 and D23 have a separate Python workspace under the local simulation directory. Choose the current assessment task in the shared project selector. Use Run all or Test. In timed mode, write submission.csv before time runs out. After submission or expiry, **Score frozen submission** evaluates the most recent successful run with a saved CSV in its original dataset mode. If the CSV fails validation, the submission stays frozen. The holdout result and the rubric marks are independent. D13 uses the local scientific set, with official paper results recorded separately. D26 is the theory rehearsal. Each day allows one timed submission per profile. After submission or expiry, expand the reference for each question and record all criterion marks. Missed marks link to Review. Later edits to marks preserve the submitted work.
 
 ## Local Python labs
 
@@ -28,6 +32,10 @@ python3.14 -m venv .venv
 
 The last step downloads about 26.5 MB of [FashionMNIST](https://github.com/zalandoresearch/fashion-mnist) training data. It verifies the gzip checksums before expanding 47.1 MB locally. The loader verifies SHA-256 again at use. Official test labels stay out of the project. Quick mode uses the first 2,000 images, Full uses all 60,000, and Fallback uses 1,000 synthetic stripe images without a download. Compare scores only within a mode. D06 uses 240 generated mixed-type training rows and 40 unlabeled prediction rows with missing values and an unseen category. This seeded practice dataset works offline.
 
+Under **Offline lab setup**, use **Check local files** to see package versions, free space and verified caches. Prepare the current or next day while online. Only D05, D12 and D17 offer dataset downloads, each with confirmation. D05 and D17 share the same files. To prepare D12 Full from the terminal, run `.venv/bin/python -I runner/prepare_adult.py`. You can also pass the downloaded adult.zip as its argument. Preparation verifies the archive SHA-256 and stores the converted files in `~/Library/Application Support/CAIO/adult-v1`. The ZIP is about 620 KB and the installed files use about 5.34 MB.
+
+D12 Full uses Becker and Kohavi’s [Adult dataset](https://archive.ics.uci.edu/dataset/2/adult) (1996, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The conversion keeps the original split, adds zero-based row IDs per split, normalizes column names, renames workclass to sector, represents missing values as blanks and encodes income above $50K as 1. The editor receives the features and development targets. The local scorer verifies and reads held-out labels separately. The repository and project ZIP omit the data. An exported Full project needs the same cache.
+
 Open a coding exercise and choose **Editor**. Under **Local setup**, choose **Check setup** to check installed versions, free space, FashionMNIST checksums and recoverable epochs for this problem and mode. This check needs the virtual environment. No Python runs just from opening a draft.
 
 Only execute trusted personal code. The local server requires the matching origin and session token. Python requires the macOS sandbox and has write access to its project. There is no unsandboxed fallback. Each job defaults to CPU with two threads and serial joblib. Time limits are three minutes for quick and fallback, fifteen for full.
@@ -40,13 +48,14 @@ D12, D15, D16, D17, D19 and D23 each have a shared project. Open **Notebook** to
 
 | Offline practical | Development and evaluation |
 | --- | --- |
-| D12 synthetic income | 160 development rows, 40 held out. The starter reserves 32 development rows for validation. |
+| D12 Full · Adult | 32,561 development rows including 6,513 for validation. Predict 16,281 test rows. Exclude ID and fit preprocessing on training rows only. |
+| D12 Quick · synthetic income | 160 development rows, 40 held out. The starter reserves 32 development rows for validation. |
 | D17 CNN | Same FashionMNIST training cache and split recipe as D05.3. Synthetic stripes remain available. |
 | D18.3 synthetic text | 32 training and 8 validation messages grouped by suffix. Use only text as the model input. |
 | D19 synthetic text mock | 48 development messages, 16 held out by template. Classes are weather, music, transport and fruit. |
 | D23 synthetic sensors | 240 development rows from sites 0–7 and 60 held-out rows from sites 8–9. |
 
-D12, D19 and D23 use the synthetic practice alternatives. Work from train.csv. Keep test.csv for final prediction and follow sample_submission.csv for exact ID order. Use Run all or Test to write submission.csv. Test checks the header, row coverage, ordering and label set. After choosing the final model, **Score final submission** computes macro F1 on the saved CSV after confirmation. The synthetic score stays with that run, separate from validation metrics and rubric marks. This is local honor-system scoring. The synthetic formulas are known and scoring can be repeated. Do not use these results as real-world benchmarks.
+Use D12 Quick, D19 and D23 for generated practice data. Select Full in the D12 editor for Adult. Work from train.csv. Keep test.csv for final prediction and follow sample_submission.csv for exact ID order. Use Run all or Test to write submission.csv. Test checks the header, row coverage, ordering and label set. After choosing the final model, **Score final submission** computes macro F1 on the saved CSV after confirmation. The score stays with that run, separate from validation metrics and rubric marks. This is local honor-system scoring. The synthetic formulas are known and scoring can be repeated. Do not use these results as real-world benchmarks.
 
 ### Scripts, notebooks and files
 
@@ -71,6 +80,12 @@ for epoch in range(state["epoch"] + 1, 4):
 
 The first call returns epoch zero if no checkpoint exists. The helper verifies SHA-256, falls back to the previous complete generation if the latest file is damaged, and restores model, optimizer and CPU PyTorch random state. Use matching code and data. For custom state, pass tensor or primitive keyword values to save_checkpoint and read them from `state["extra"]`. Keep the validation-selected model.pt separate. Arbitrary user scripts do not resume automatically.
 
+## Optional local feedback
+
+With the optional model `qwen2.5-coder:1.5b` already installed, run `OLLAMA_NO_CLOUD=1 ollama serve` on the Mac if Ollama is stopped. In Learn, submit a practice attempt and open **Optional local feedback**. Choose the reasoning or the code. The app sends a short task and rubric plus up to 2,200 characters of that submitted field to the [Ollama generation API](https://docs.ollama.com/api/generate) on 127.0.0.1 only. It never downloads a model. The 2,048-token context, 192-token reply cap and immediate unload limit memory use. Feedback requires normal macOS memory pressure and an idle runner. It is unavailable during timed work.
+
+Suggestions can be wrong. The app does not save the reply or change marks. Receiving feedback flags later attempts on the question as assisted. Self-assessment and code checks work without Ollama.
+
 ## Integration handoff
 
 Run `npm test` with port 4173 free, Chrome installed and Python 3 available for starter syntax checks. It type-checks, builds, then uses an isolated Chrome profile and blocks external page requests across a browser and server restart. Tested with Node 18.20.8 and npm 10.8.2. Finder launch still needs a manual Mac check.
@@ -93,8 +108,21 @@ node runner/projects.test.mjs
 node runner/extended.test.mjs
 node runner/test.mjs
 FULL=1 node runner/test.mjs
+node runner/adult.test.mjs
+node runner/responsiveness.test.mjs
+npm run test:reviewer
+node runner/reviewer.live.mjs
 ```
 
 Expect 150 lesson routes and a Chrome restart pass including saved output when CAIO_LABS is set. The runner checks denied backup reads, shared cell state, plots, stop, restart and seven coding tasks using temporary projects. Expected negative cases include the deliberately broken eight-class head and reversed submission. A valid submission has 40 ordered rows. On the tested Mac the quick and full third-epoch validation accuracies were 0.760 and 0.863. D06 mean macro F1 was 0.357 for majority and 0.869 for logistic regression. Treat these as reference results, not thresholds.
 
 The extra browser test requires the build from npm test and a free port 4173. It checks the notebook after an offline browser and server restart, experiment comparisons, project restoration, ZIP download and assessment snapshots. The project test checks filename validation, helper refresh, ZIP contents, interrupted Adam training and recovery after damaging a checkpoint. Tests use temporary projects. The extended suite exercises all 31 additional validators with small fixtures, verifies holdout scoring and rejects reversed submissions. It checks the runner interface, leaving full model quality and method assessment to the course rubric.
+
+
+### Stream 3 acceptance on the target Mac
+
+Use a fresh virtual environment and both verified caches. Run the commands above one at a time. The Adult check expects 16,281 predictions, majority macro F1 of 0.433034, denied access to the label file and rejection of reversed rows. The browser checks cover setup, optional feedback with a simulated reply and assisted status. The integration test checks scoring after a timed submission. The reviewer unit test checks limits and refusal conditions without a model. Run the optional live check separately with Ollama ready. It uses a synthetic answer and reports either a reply length or a memory guard skip.
+
+On an Apple M1 with 8 GiB and Python 3.14.3, D05.3 Quick used CPU, two threads, batch size 64 and zero data loader workers. During training, headless Chrome accepted edits in at most 19 ms per character, scrolled 300 pixels, saved the exact draft across reload and acknowledged Stop in 96 ms. Memory pressure stayed at level 2. System-wide swap was 11,226 MiB before training, 11,328 MiB during training and 11,384 MiB after Stop. These readings include other processes.
+
+In a separate check after the lab suite, pressure was still at level 2 with 11,482 MiB of system-wide swap. The reviewer skipped generation before contacting Ollama. The simulated response and guard checks passed. Live generation and its peak memory use remain unmeasured.

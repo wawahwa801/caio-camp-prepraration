@@ -85,6 +85,25 @@ try {
   await click('Submit attempt')
   await page.getByText('Submitted response').click()
   assert.match(await page.locator('.assessment pre').textContent(),/# File helper.py\nvalue = 21/)
+  await page.getByText('Offline lab setup',{exact:true}).click()
+  await click('Check local files')
+  await page.getByText('Checked locally',{exact:true}).waitFor()
+  await page.getByText('Optional local feedback',{exact:true}).click()
+  // Simulate a reviewer without requiring an installed model or network.
+  const feedbackRoute=async route=>{
+    const body=route.request().postDataJSON()
+    if(body.action!=='review') return route.fallback()
+    assert.match(body.work,/# File helper.py/)
+    assert.deepEqual(Object.keys(body).sort(),['action','rubric','task','work'])
+    await route.fulfill({json:{status:'ok',feedback:'Check the output shape.'}})
+  }
+  await page.route('**/api/python',feedbackRoute)
+  await click('Review code locally')
+  await page.getByText('Check the output shape.').waitFor()
+  for(const field of await page.locator('.assessment select').all()) assert.equal(await field.inputValue(),'')
+  await click('Submit attempt')
+  await page.locator('.assessment p').filter({hasText:/^Submitted .* · Assisted$/}).waitFor()
+  await page.unroute('**/api/python',feedbackRoute)
   async function editor(day,slug,task){
     await page.goto(origin+'/#/day/'+day+'/'+slug+'/'+task)
     await page.locator('article b').getByText(task,{exact:true}).waitFor()
@@ -134,6 +153,9 @@ try {
   await page.getByText(/40 ordered predictions verified/).waitFor()
   assert.equal(await page.getByText(/Synthetic holdout macro F1/).count(),0)
   page.once('dialog',d=>d.accept())
+  // A saved export must keep its split even if the next run will use Adult.
+  await page.getByLabel('Income data').selectOption('full')
+  await page.locator('.setup').filter({hasText:'32,561 development / 16,281 sealed'}).waitFor()
   await click('Score final submission')
   await page.locator('.runner > b').filter({hasText:'Synthetic holdout macro F1'}).waitFor({timeout:45000})
   await saved()

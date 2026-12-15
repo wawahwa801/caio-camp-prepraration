@@ -1,12 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import type {Problem} from './contracts'
-import {Runner,stopRun} from './Runner'
+import {Runner,stopRun,request} from './Runner'
 import {labs} from './labs'
-import {divider,submittedSource} from './Experiments'
+import {divider,submittedSource,type Entry} from './Experiments'
 
 export type SimulationRecord={
   version:1; day:string; deadline:number; finishedAt?:number; answers:Record<string,string>
-  source?:string; workspace?:string; runs?:string; credit?:Record<string,Record<string,number>>
+  source?:string; workspace?:string; runs?:string; holdout?:number; credit?:Record<string,Record<string,number>>
 }
 type Question=Problem&{title:string;lesson:{solution:string;mistake:string;starter?:string}}
 export function Simulation({initial,questions,save,exit,grade}:{
@@ -16,6 +16,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
   const [record,setRecord]=useState(initial)
   const [now,setNow]=useState(Date.now())
   const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
   const labsHere=questions.filter(q=>labs[q.id])
   const [task,choose]=useState(labsHere[0]?.id)
   const current=useRef(record)
@@ -48,8 +49,26 @@ export function Simulation({initial,questions,save,exit,grade}:{
   const seconds=Math.max(0,Math.ceil((record.deadline-now)/1000))
   const remaining=[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
   const snapshot=submittedSource(source,record.workspace)
+  // Use the last successful export frozen with the mock, even after a later failed run.
+  const runs:Entry[]=finished&&record.runs?JSON.parse(record.runs):[]
+  const submission=runs.find(e=>e.csv&&e.status==='ok'&&labsHere.some(q=>q.id===e.task))
+  async function scoreSubmission(){
+    if(!submission||!record.finishedAt||busy||record.holdout!==undefined) return
+    setBusy(true)
+    try {
+      const result=await request({action:'score',project:submission.task,
+        mode:submission.project?.mode??'quick',source:submission.csv})
+      if(result.holdout===undefined){
+        setError(result.message??result.output??'Unable to score the frozen CSV.')
+      }else {
+        setError('')
+        commit({holdout:result.holdout})
+      }
+    }finally{setBusy(false)}
+  }
   const max=questions.flatMap(q=>q.rubric).reduce((n,r)=>n+r.max,0)
   const scored=Object.values(record.credit??{}).flatMap(c=>Object.values(c)).reduce((n,x)=>n+x,0)
+  const completed=questions.filter(q=>q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)).length
   return <main className="mock-session">
     <h1>{record.day} · {labsHere.length?'Practical':'Theory'} simulation</h1>
     {!finished?<><p role="status">Time remaining: {remaining}</p>
@@ -62,14 +81,22 @@ export function Simulation({initial,questions,save,exit,grade}:{
         <label>Shared simulation project <select value={task} disabled={busy} onChange={e=>choose(e.target.value)}>
           {labsHere.map(q=><option key={q.id} value={q.id}>{q.id} · {q.title}</option>)}
         </select></label>
-        <Runner key={task} simulation id={task} source={source} edit={source=>edit({source})}
+        <Runner key={task} deadline={record.deadline} id={task} source={source} edit={source=>edit({source})}
           workspace={record.workspace} update={workspace=>edit({workspace})}
           history={record.runs} save={runs=>edit({runs})} busy={busy} setBusy={setBusy}/>
       </section>}
       <button onClick={()=>{if(confirm('Submit this simulation, including any unfinished answers?')) finish()}}>Submit simulation</button>
     </>:<>
       <p>Simulation submitted. Your answers are frozen. Score each criterion to send missed marks to Review.</p>
-      <h2>Marks recorded · {scored} / {max}</h2>
+      <h2>{completed===questions.length?`Self-assessed total · ${scored} / ${max}`:`Self-assessment · ${completed} of ${questions.length} questions scored`}</h2>
+      {labsHere.length>0&&<section>
+        {submission?<><p>Last saved submission · {submission.dataset} · {submission.task}</p>
+          <a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(submission.csv!)}>Download frozen CSV</a>
+          {record.holdout===undefined?<button disabled={busy} onClick={scoreSubmission}>Score frozen submission</button>:
+            <p>Final holdout macro F1 · {record.holdout.toFixed(4)} · Separate from rubric marks</p>}
+          {error&&<pre>{error}</pre>}
+        </>:<p>No successful CSV export was saved. Score the method using the rubric.</p>}
+      </section>}
       {labsHere.length>0&&<details><summary>Submitted project</summary><pre>{snapshot}</pre></details>}
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p>{q.prompt}</p>
         <h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
@@ -84,7 +111,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
           </select></label>)}
         </details>
       </section>)}
-      <button onClick={exit}>Return to lessons</button>
+      <button disabled={busy} onClick={exit}>Return to lessons</button>
     </>}
   </main>
 }

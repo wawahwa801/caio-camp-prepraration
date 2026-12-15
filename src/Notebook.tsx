@@ -1,3 +1,4 @@
+import {Drawing} from './Drawing'
 import {lazy,Suspense,useRef,useState} from 'react'
 import type {Highlight} from './study'
 import {pages,linked,titleOf,imageRecord,download,formulas,type Topic,type Page} from './notebookData'
@@ -90,6 +91,7 @@ export function Notebook({id,items,values,quotes,edit,open}:{
         </label>
         <button onClick={()=>download([note],quotes,values)}>Export note</button>
       </div>
+      <Drawing key={note.key} attach={attach}/>
     </fieldset>
     {error&&<p role="alert">{error}</p>}
     {preview&&<Suspense fallback="Opening preview…"><Preview text={note.text} values={values}/></Suspense>}

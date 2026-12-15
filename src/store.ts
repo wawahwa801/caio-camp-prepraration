@@ -79,7 +79,11 @@ export function same(a:Records,b:Records){
 }
 export function checkpoint(before:LocalCopy,base:Snapshot,records:Records,rollback=false){
   return transaction(current=>{
-    if(!same(before.records,current.records)||current.base?.revision!==before.base?.revision) throw Error()
+    if(current.base?.revision!==before.base?.revision) throw Error()
+    // Uploads acknowledge exactly the snapshot the server saved. Edits made
+    // during that request remain dirty against the new base for the next save.
+    if(!rollback&&same(before.records,records)) return {...current,base}
+    if(!same(before.records,current.records)) throw Error()
     return {records,base,rollback:rollback?current.records:current.rollback}
   })
 }

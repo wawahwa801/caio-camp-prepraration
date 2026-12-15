@@ -2,7 +2,7 @@
 
 The 27 days span five phases. There are 116 scheduled question and solution pairs, 31 original supplements and three attributed adaptations. Extra practice IDs use the day prefix and a P suffix. Retries, readings and alternative routes contribute zero to the total.
 
-All scheduled objectives are timeline priorities. The additional exercises are enrichment. The [official CAIO preparation page](https://iaiocanada.com/prepare/) describes the selection format. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five currently run in untimed study mode.
+All scheduled objectives are timeline priorities. The additional exercises are enrichment. The [official CAIO preparation page](https://iaiocanada.com/prepare/) describes the selection format. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five support untimed study and timed simulation.
 
 ## Day coverage
 
@@ -60,6 +60,6 @@ D08.P1–P3 adapt exercises 1–3 of Eljakim Schrijvers, [IAIO Training, January
 ## Integration and checks
 
 - Run `npm test` for type checking, production build, content checks, numerical checkpoints and offline Chrome tests. Run `node curriculum.test.mjs` for content checks alone. The tests compare original labels and budgets by ID, check distinct prompts and keys, parse every starter and exercise all 150 routes. Numerical tests cover selected key results. Proofs and open-ended rubrics need human judgment.
-- All 38 coding exercises use the local runner. See the [setup and verification guide](README.md) and [expected outputs](src/labs.json). D12, D15, D16, D17, D19 and D23 each share a notebook, files and experiment history across coding questions. Written answers and assessment snapshots are keyed by question. D12, D19 and D23 include synthetic holdout scoring.
-- The official D13 record uses `v1/D13/official`. Include it in storage migrations. D05–06 retain their skill retries. Other days use manual corrections. Timed simulation responses are stored separately under `v1/mock/{day}`. See the setup guide for the five timed days.
+- All 38 coding exercises use the local runner. See the [setup and verification guide](README.md) and [expected outputs](src/labs.json). D12, D15, D16, D17, D19 and D23 each share a notebook, files and experiment history across coding questions. Written answers and assessment snapshots are keyed by question. D12, D19 and D23 include synthetic holdout scoring. D12 Full also supports the original UCI Adult split. Timed projects allow scoring after submission or expiry.
+- The official D13 record uses `v1/D13/official`. Include it in storage migrations. Every exercise has a checked retry for one component skill. Full proofs and programs still use the original rubrics. Timed simulation responses are stored separately under `v1/mock/{day}`. See the setup guide for the five timed days.
 - Keep the private study profile and imported attempts outside Git.

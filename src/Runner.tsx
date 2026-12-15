@@ -3,8 +3,8 @@ import {useMemo,useRef,useState} from 'react'
 import {divider,Experiments,fresh,snapshot,type Entry,type Project,type Result} from './Experiments'
 import './runner.css'
 
-type Setup={packages:Record<string,string>;free:number;fashion:string;epochs:number[]}
-async function request(body:object):Promise<Result & {archive?:string;setup?:Setup}>{
+export type Setup={packages:Record<string,string>;free:number;adult:string;fashion:string;epochs:number[]}
+export async function request(body:object):Promise<Result & {feedback?:string;archive?:string;setup?:Setup}>{
   try {
     const {token}=await (await fetch('/api/session')).json()
     const response=await fetch('/api/python',{method:'POST',headers:{
@@ -26,10 +26,11 @@ function ValidationGrid({grid}:{grid:number[][]}){
   </table>
 }
 export const stopRun=()=>request({action:"stop"})
-export function Runner({simulation=false,id,source,history,save,edit,workspace,update,busy,setBusy}:{
-  simulation?:boolean;id:string;source:string;history?:string;workspace?:string;busy:boolean
+export function Runner({deadline,id,source,history,save,edit,workspace,update,busy,setBusy}:{
+  deadline?:number;id:string;source:string;history?:string;workspace?:string;busy:boolean
   save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
+  const simulation=deadline!==undefined
   const [file,select]=useState('main.py')
   const [setup,setSetup]=useState<Setup>()
   const [notice,setNotice]=useState('')
@@ -38,18 +39,20 @@ export function Runner({simulation=false,id,source,history,save,edit,workspace,u
   const {files,mode,notebook}=project
   const lab=labs[id]
   const fashion=lab.dataset==='FashionMNIST'
+  const income=projectFor(id)==='D12'
+  const adult=income&&mode==='full'
   const practical=['D12','D19','D23'].includes(projectFor(id))
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
   const cells=source.split(divider)
   const dataset=fashion?(mode==='fallback'?'Synthetic stripes v1':'FashionMNIST v1 '+mode)
-    :lab.dataset
-  const split=lab.split
+    :adult?'UCI Adult v1':lab.dataset
+  const split=adult?'32,561 development / 16,281 sealed':lab.split
   async function finalScore(entry:Entry){
-    if(!entry.csv||!confirm('Score this saved CSV on the sealed synthetic split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
+    if(!entry.csv||!confirm('Score this saved CSV on the saved run’s sealed split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
     setBusy(true)
     try {
-      const result=await request({project:id,action:'score',mode,source:entry.csv,files})
+      const result=await request({project:id,action:'score',mode:entry.project?.mode??'quick',source:entry.csv,files})
       if(result.holdout===undefined){
         setNotice(result.message??result.output?.trim().split('\n').at(-1)??'Submission could not be scored.')
         return
@@ -111,7 +114,7 @@ export function Runner({simulation=false,id,source,history,save,edit,workspace,u
     if(action!=='export') setSetup(undefined)
     if(running) record([draft,...entries])
     try {
-      const result=await request({simulation,project:id,action,mode,source:code,files,notebook:notebook&&action!=='cell'})
+      const result=await request({simulation,deadline,project:id,action,mode,source:code,files,notebook:notebook&&action!=='cell'})
       if(action==='inspect'){
         setSetup(result.setup)
         if(!result.setup) setNotice(result.message??'Could not check local setup.')
@@ -177,6 +180,7 @@ export function Runner({simulation=false,id,source,history,save,edit,workspace,u
       <div><b>{lab.group?lab.group+' shared project':id}</b> · {dataset} · {split}</div>
       {lab.group&&<div>Edits and runs are shared across this day’s coding tasks. Test checks {id}.</div>}
       {practical&&<div>Use train.csv for development. Write submission.csv in sample_submission.csv order for test.csv. Final scoring is separate.</div>}
+      {adult&&<div>UCI Adult · Predict income above $50K. Use target 1 for positive, maximize macro F1 and keep ID out of features. The original workclass column is named sector. <a href="https://doi.org/10.24432/C5XW20" target="_blank" rel="noreferrer">Becker and Kohavi · CC BY 4.0 ↗</a></div>}
       <div>{lab.check}</div>
     </div>
     <div className="tools files">
@@ -193,6 +197,10 @@ export function Runner({simulation=false,id,source,history,save,edit,workspace,u
       {file!=='main.py'&&<div className="tools">Import this module in main.py. <button onClick={removeFile}>Remove file</button></div>}
     </>}
     <div className="controls">
+      {income&&<select aria-label="Income data" disabled={busy} value={mode} onChange={e=>change({mode:e.target.value})}>
+        <option value="quick">Quick · synthetic fallback</option>
+        <option value="full">Full · UCI Adult</option>
+      </select>}
       {fashion&&<select aria-label="Training data" disabled={busy} value={mode} onChange={e=>change({mode:e.target.value})}>
         <option value="quick">Quick · 2,000 images</option>
         <option value="full">Full · 60,000 images</option>
@@ -214,6 +222,7 @@ export function Runner({simulation=false,id,source,history,save,edit,workspace,u
       {setup&&<div className="setup">
         <div>{(setup.free/2**30).toFixed(1)} GiB free</div>
         <div>FashionMNIST · {setup.fashion}</div>
+        {income&&<div>UCI Adult · {setup.adult}</div>}
         <div>Synthetic images and mixed rows are generated locally.</div>
         <div>{id} · {mode} · {setup.epochs.length?'Verified epochs '+setup.epochs.join(', '):'No verified training checkpoint'}</div>
         <div>{Object.entries(setup.packages).map(([k,v])=>k+' '+v).join(' · ')}</div>
@@ -239,7 +248,7 @@ export function Runner({simulation=false,id,source,history,save,edit,workspace,u
       {latest.csv&&<a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(latest.csv)}>Download submission.csv</a>}
       {!simulation&&practical&&latest.csv&&latest.status==='ok'&&(latest.holdout===undefined?
         <button onClick={()=>finalScore(latest)}>Score final submission</button>:
-        <b>Synthetic holdout macro F1 · {latest.holdout.toFixed(4)}</b>)}
+        <b>{latest.dataset==='UCI Adult v1'?'UCI Adult':'Synthetic'} holdout macro F1 · {latest.holdout.toFixed(4)}</b>)}
     </>}
     <Experiments entries={entries} save={record} restore={restore} busy={busy}/>
   </section>

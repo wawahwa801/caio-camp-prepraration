@@ -91,8 +91,8 @@ def evaluate(request, scope, result, output):
             submitted = submission(project, Path('submission.csv').read_text(), ids)
             result['check'] += f' · {len(submitted)} ordered predictions verified'
     if ids and csv_path.is_file() and csv_path.stat().st_mtime_ns != previous_csv:
-        if csv_path.stat().st_size > 32000:
-            raise ValueError('Submission exceeds the 32 KB practice limit')
+        if csv_path.stat().st_size > (256000 if group == 'D12' and request['mode'] == 'full' else 32000):
+            raise ValueError('Submission exceeds the size limit for this dataset')
         result['csv'] = csv_path.read_text()
 
 
@@ -110,9 +110,11 @@ def execute(request, scope):
                 return dict(status='ok', archive=base64.b64encode(archive(project, request)).decode())
             if ids is None:
                 sync_files(request['files'])
-                ids = prepare(project)
+                ids = prepare(project, request['mode'], Path(data).parent)
             if request['action'] == 'score':
                 predictions = submission(project, request['source'], ids)
+                if group == 'D12' and request['mode'] == 'full':
+                    return dict(status='ok', adult_predictions=''.join(predictions))
                 return dict(status='ok', holdout=score(project, predictions, ids))
             if request['action'] != 'cell':
                 atomic_write('main.py', request['source'].encode())

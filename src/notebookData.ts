@@ -1,3 +1,4 @@
+import {references} from './reviewSkills'
 import type {Highlight} from './study'
 
 export type Topic={id:string;title:string;url:string}
@@ -16,7 +17,7 @@ export function pages(items:Topic[],values:Map<string,string>){
   for(const topic of items){
     const key='v1/notebook/lesson-'+topic.id.replace('.','-')
     const meta=load(key,{folder:topic.id.split('.')[0],title:topic.title,text:''})
-    notes.push({...meta,key,topic,text:values.get('v1/'+topic.id+'/Notes')??''})
+    notes.push({...meta,key,topic,text:values.get('v1/'+topic.id+'/Notes')??formulas[topic.id]??''})
   }
   for(const [key,text] of values){
     if(key.startsWith('v1/private/')){
@@ -64,6 +65,7 @@ export function download(notes:Note[],quotes:Highlight[],values:Map<string,strin
 }
 
 export const formulas:Record<string,string>={
+  ...references,
   'D05.1':String.raw`Affine layer with bias: $P=(d_{in}+1)d_{out}$.`,
   'D05.2':String.raw`Gradient descent: $w_{t+1}=w_t-\eta\nabla L(w_t)$.`,
   'D05.3':String.raw`Accuracy: $\frac{1}{N}\sum_i \mathbf{1}[\hat y_i=y_i]$.`,

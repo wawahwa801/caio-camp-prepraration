@@ -105,7 +105,7 @@ def resume_checkpoint(model, optimizer):
 
 
 def inspect_setup(data):
-    from labs import verify_fashion
+    from labs import verify_fashion, adult_inputs
     packages = {'Python': sys.version.split()[0]}
     for name in ('numpy', 'pandas', 'scikit-learn', 'matplotlib', 'torch', 'torchvision'):
         try:
@@ -123,7 +123,12 @@ def inspect_setup(data):
         epochs = [r['epoch'] for r in checkpoints() if verified(r) is not None]
     except (OSError, ValueError, KeyError, TypeError):
         epochs = []
-    return dict(packages=packages, free=shutil.disk_usage('.').free, fashion=fashion, epochs=epochs)
+    try:
+        adult_inputs(data.parent)
+        adult = 'Verified for Full'
+    except OSError:
+        adult = 'Unavailable. Run runner/prepare_adult.py or select Quick.'
+    return dict(adult=adult, packages=packages, free=shutil.disk_usage('.').free, fashion=fashion, epochs=epochs)
 
 
 def archive(project, request):
@@ -141,7 +146,7 @@ def report(name, value, baseline, **params):
 def fashion_pool():
     return fashion(Path.home() / "Library/Application Support/CAIO/fashion-v1", "{mode}")
 '''
-    setup += f'prepare("{project}")\n'
+    setup += f'prepare("{project}", "{mode}", Path.home() / "Library/Application Support/CAIO")\n'
     files['run.py'] = setup + 'exec(compile(Path("main.py").read_text(), "main.py", "exec"))\n'
     files['notebook.ipynb'] = json.dumps(dict(nbformat=4, nbformat_minor=4, metadata={}, cells=[
         dict(cell_type='code', source=cell, outputs=[], execution_count=None, metadata={})
@@ -149,6 +154,7 @@ def fashion_pool():
     ]))
     files['README.txt'] = (f'{project} / {mode} / Python 3.14.3\n'
         'Install requirements.txt and run python run.py or open notebook.ipynb.\n'
+        'Adult full uses the CAIO adult-v1 inputs (UCI, Becker and Kohavi, doi:10.24432/C5XW20).\n'
         'FashionMNIST quick and full use the local CAIO training cache.\n'
         'Checkpoints, personal history and run outputs stay outside this archive.\n')
     buffer = io.BytesIO()

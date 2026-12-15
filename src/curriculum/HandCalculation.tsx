@@ -44,6 +44,7 @@ export function CalculationCheck({id,answer}:{id:string,answer:string}){
   const symmetry=[[1,3],[2,6],[5,7]].every(([a,b])=>equal(values[a],values[b]))
   return <details><summary>Check submitted numbers</summary>
     {id==='D03.1'&&<p>Symmetry · {symmetry?'Correct':'Review mirrored cells'}</p>}
+    {id==='D03.2'&&<p>A decision score is a signed margin, not a probability. Check the sign against the class convention.</p>}
     <ul>{form.labels.map((label,i)=><li key={label}>{label} · {equal(values[i],form.expected[i])?'Correct':'Review'}</li>)}</ul>
   </details>
 }

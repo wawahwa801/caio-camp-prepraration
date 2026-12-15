@@ -30,7 +30,7 @@ const starters:Record<string,string>={
     df['sector'] = df.sector.astype('str').astype(object)
 from sklearn.model_selection import train_test_split
 X_train, X_valid, y_train, y_valid = train_test_split(
-    dev[["age", "sector"]].astype({"sector": "object"}), dev.target,
+    dev.drop(columns=["ID","target"]), dev.target,
     test_size=.2, stratify=dev.target, random_state=42)
 `,
   'D19.1':frame+`# Split by template. Only text is a model input.

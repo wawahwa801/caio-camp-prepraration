@@ -7,42 +7,53 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
   const [view,show]=useState<Comparison>()
   const [preview,choose]=useState<Records>()
   const [error,warn]=useState('')
+  const [source,setSource]=useState('')
+  const [selected,setSelected]=useState('')
   const [reading,setReading]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
     let timer=0,dirty=false,generation=0
+    const failed=new Set<string>()
     async function flush(){
-      if(dialog.current?.open||!dirty) return
+      if(dialog.current?.open||!dirty||failed.size) return
       const version=generation
       try {
         const next=await runExclusive(()=>sync())
         if(version!==generation) return
         dirty=false
         report(next)
-      } catch {report(old=>({...old,message:'Folder unavailable · retrying'}))}
+      } catch {if(version===generation) report(old=>({...old,message:'Folder unavailable · retrying'}))}
     }
-    function schedule(){
+    function schedule(urgent=false){
       dirty=true
       generation++
       report(old=>({...old,message:'Pending changes'}))
       clearTimeout(timer)
-      timer=window.setTimeout(flush,1200)
+      timer=window.setTimeout(flush,urgent?50:1200)
     }
     const unsubscribe=store.subscribe(event=>{
-      if(event.type==='pending'){
+      if(event.type==='failed') failed.add(event.key)
+      if(event.type==='saved') failed.delete(event.key)
+      if(failed.size){
+        generation++
+        report(old=>({...old,message:'Browser save failed'}))
+      } else if(event.type==='pending'){
         generation++
         report(old=>({...old,message:'Pending changes'}))
-      } else if(event.type==='saved') schedule()
-      else report(old=>({...old,message:'Browser save failed'}))
+      } else if(event.type==='saved') schedule(event.key.endsWith('/Assessment')||event.key.endsWith('/Runs')||
+        event.key.startsWith('v1/study/')||event.key.startsWith('v1/mock/'))
     })
     schedule()
     const interval=window.setInterval(flush,15000)
+    const closed=()=>schedule()
     const popup=dialog.current
-    popup?.addEventListener('close',schedule)
-    return ()=>{unsubscribe();clearInterval(interval);clearTimeout(timer);popup?.removeEventListener('close',schedule)}
+    popup?.addEventListener('close',closed)
+    return ()=>{unsubscribe();clearInterval(interval);clearTimeout(timer);popup?.removeEventListener('close',closed)}
   },[])
   async function open(){
     dialog.current?.showModal()
+    setSelected('')
+    setSource('')
     warn('')
     show(undefined)
     choose(undefined)
@@ -52,12 +63,29 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
       choose(state.merged)
     } catch {warn('Cannot verify the folder. Browser saves continue. Check access and retry.')}
   }
+  async function loadFile(file:File){
+    if(!view) return
+    setReading(true)
+    setSelected('')
+    setSource('')
+    warn('')
+    try {
+      if(file.size>32000000) throw Error()
+      const data=JSON.parse(await file.text())
+      const verified=await request({action:'verify',file:data})
+      setSelected('file')
+      setSource(data.schema===1?'Legacy copy · schema checked, no original checksum':'Private file · checksum verified')
+      choose({...view.merged,...verified.records})
+    } catch {warn('Cannot verify this file. Nothing was restored.')}
+    finally {setReading(false)}
+  }
   async function restore(){
     if(!view||!preview) return
     try {
+      setReading(true)
       await runExclusive(()=>commit(view,preview,true))
       location.reload()
-    } catch {warn('Restore stopped. Check folder access and refresh the preview before retrying.')}
+    } catch {setReading(false);warn('Restore stopped. Check folder access and refresh the preview before retrying.')}
   }
   const differences=view&&preview?Object.keys(preview).filter(k=>preview[k]!==view.local.records[k]):[]
   if(hidden) return null
@@ -68,11 +96,13 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
     <button onClick={open}>Backups and restore</button>
     <dialog ref={dialog} aria-label="Local backups">
       <div className="controls"><button onClick={()=>dialog.current?.close()}>Close</button>
-        <button onClick={open}>Refresh preview</button>
+        <button disabled={reading} onClick={open}>Refresh preview</button>
         <button onClick={async()=>{
           try {
             const {records}=await localCopy()
-            const url=URL.createObjectURL(new Blob([JSON.stringify({schema:1,records})],{type:'application/json'}))
+            const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(records)))
+            const sha256=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+            const url=URL.createObjectURL(new Blob([JSON.stringify({schema:2,records,sha256})],{type:'application/json'}))
             const link=document.createElement('a')
             link.href=url
             link.download='caio-private.json'
@@ -99,18 +129,27 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
         {view.remote.bytes>view.remote.budget&&<p role="alert">Over budget. Protected copies or damaged history can prevent cleanup.</p>}
         {view.remote.damaged>0&&<p role="alert">Skipped {view.remote.damaged} damaged revisions.</p>}
         <div className="controls">
-          <select disabled={reading} aria-label="Backup revision" defaultValue="" onChange={async event=>{
+          <label>Preview private JSON<input type="file" disabled={reading} accept=".json" onChange={event=>{
+            const file=event.target.files?.[0]
+            event.target.value=''
+            if(file) void loadFile(file)
+          }}/></label>
+          {source&&<p>{source}</p>}
+          <select disabled={reading} aria-label="Backup revision" value={selected} onChange={async event=>{
             const revision=event.target.value
+            setSelected(revision)
+            setSource('')
             warn('')
             if(!revision) return choose(view.merged)
-            if(revision==='undo') return choose({...view.local.records,...view.local.rollback})
+            if(revision==='undo') return choose({...view.merged,...view.local.rollback})
             setReading(true)
             try {
               const older=await request({action:'read',revision})
-              choose({...view.local.records,...older.records})
+              choose({...view.merged,...older.records})
             } catch {warn('This copy failed verification. Choose another revision.')}
             finally {setReading(false)}
           }}>
+            {source&&<option value="file" disabled>Previewing private file</option>}
             <option value="">Merge latest changes</option>
             {view.local.rollback&&<option value="undo">Before last restore</option>}
             {view.remote.history.map((rev,i)=><option key={rev} value={rev}>Revision {Number(rev.slice(0,12))}{!i?' (latest verified)':''}</option>)}

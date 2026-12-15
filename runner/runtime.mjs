@@ -1,4 +1,7 @@
-import {spawn,execFileSync} from 'node:child_process'
+import {promisify} from 'node:util'
+import {review} from './reviewer.mjs'
+import {createHash} from 'node:crypto'
+import {spawn,execFile,execFileSync} from 'node:child_process'
 import {mkdirSync,realpathSync,readFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {join,resolve} from 'node:path'
@@ -18,6 +21,7 @@ function launch(project,base,mode){
   const readable=[envDir,prefix,realpathSync(python),join(root,'runner'),join(root,'requirements.txt'),data,
     "/Library/Fonts","/opt/homebrew/Cellar",
     '/opt/homebrew/opt','/private/etc/localtime','/dev/null','/dev/urandom','/dev/random']
+  if(project==='D12') readable.push(join(home,'adult-v1','inputs'))
   const profile=`(version 1)
     (deny default) (import "system.sb")
     (allow sysctl-read file-read-metadata)
@@ -31,16 +35,32 @@ function launch(project,base,mode){
   })
 }
 
+// The kernel can read feature files but never the UCI evaluation labels.
+function adultScore(predictions){
+  const labels=readFileSync(join(home,'adult-v1','labels.bin'))
+  if(createHash('sha256').update(labels).digest('hex')!=='2e8b88c5934ae982a28c75d85bad395e5e81c160d780aa0c22f8a94df23ff07a')
+    throw Error('Adult labels failed verification')
+  if(typeof predictions!=='string'||predictions.length!==labels.length||/[^01]/.test(predictions))
+    throw Error('Invalid Adult predictions')
+  let tp=0,tn=0
+  for(let i=0;i<labels.length;i++){
+    if(labels[i]===predictions.charCodeAt(i)) labels[i]===49?tp++:tn++
+  }
+  const errors=labels.length-tp-tn
+  return tp/(2*tp+errors)+tn/(2*tn+errors)
+}
+
 export function runtime(base=home){
-  let worker, pending
+  let worker, pending, auxiliaryBusy=false
   function stop(message='Kernel stopped'){
     worker?.child.kill('SIGKILL')
     worker=undefined
     pending?.({status:'runner-error',message})
   }
-  function start(project,mode,simulation){
-    const child=launch(project,simulation?join(base,'simulation'):base,mode)
-    worker={child,project,mode,simulation}
+  function start(project,mode,simulation,scoring){
+    const folder=scoring?join(base,'scoring'):simulation?join(base,'simulation'):base
+    const child=launch(project,folder,mode)
+    worker={child,project,mode,simulation,scoring}
     let buffer='',errors=''
     function fail(message){
       if(worker?.child===child) stop(message)
@@ -64,7 +84,21 @@ export function runtime(base=home){
   async function run(request){
     const {project,mode,action,source,files={},notebook=false}=request
     if(action==='stop'){stop();return {status:'ok'}}
-    if(pending) throw Error('Another run is active.')
+    if(pending||auxiliaryBusy) throw Error('Another run is active.')
+    if(action==='review'||action==='setup'){
+      if(request.simulation) throw Error('Unavailable during simulation.')
+      auxiliaryBusy=true
+      try {
+        if(action==='review') return {status:'ok',feedback:await review(request)}
+        const day=request.day
+        if(typeof day!=='string'||!/^(inspect|D(0[1-9]|1[0-9]|2[0-7]))$/.test(day)) throw Error('Invalid setup day')
+        const {stdout}=await promisify(execFile)(join(root,'.venv/bin/python'),
+          ['-IB',join(root,'runner/setup.py'),day],{cwd:root,timeout:210000})
+        return {status:'ok',setup:JSON.parse(stdout.trim().split('\n').at(-1))}
+      } finally {auxiliaryBusy=false}
+    }
+    if(request.simulation&&action==='score') throw Error('Scoring is unavailable during a simulation.')
+    const adult=typeof project==='string'&&project.startsWith('D12.')&&mode==='full'
     if(typeof project!=='string'||!Object.hasOwn(labs,project)||
        !['quick','full','fallback'].includes(mode)||!['run','cell','test','export','inspect','score'].includes(action)||
        (action==='score'&&!['D12','D19','D23'].includes(labs[project].group))||
@@ -73,24 +107,32 @@ export function runtime(base=home){
        Object.entries(files).some(([name,text])=>!/^[A-Za-z][A-Za-z0-9_]{0,47}\.py$/.test(name)||
          /^(main|run|caio_project|caio_data)\.py$/i.test(name)||typeof text!=='string')||
        Object.values(files).reduce((n,v)=>n+v.length,0)>100000||
-       typeof source!=='string'||source.length>100000) throw Error('Invalid run request')
+       typeof source!=='string'||source.length>(adult&&action==='score'?256000:100000)) throw Error('Invalid run request')
     const group=labs[project].group??project
     const modules=JSON.stringify(files)
     const simulation=request.simulation===true
-    const changed=worker?.simulation!==simulation||worker.project!==group||worker.mode!==mode||worker.modules!==modules
+    // The browser may be asleep or closed when a practical expires.
+    const remaining=simulation?request.deadline-Date.now():Infinity
+    if(simulation&&(!Number.isSafeInteger(request.deadline)||remaining<=0)) throw Error('Invalid or expired deadline.')
+    const scoring=action==='score'
+    const changed=worker?.scoring!==scoring||worker.simulation!==simulation||worker.project!==group||worker.mode!==mode||worker.modules!==modules
     if(action==='run'||action==='test'||changed){
       stop()
-      start(group,mode,simulation)
+      start(group,mode,simulation,scoring)
       worker.modules=modules
     }
     return new Promise(resolve=>{
-      const timer=setTimeout(()=>stop('Time limit reached. Retry with less work.'),mode==='full'?900000:180000)
+      const timer=setTimeout(()=>stop('Time limit reached. Retry with less work.'),Math.min(remaining,mode==='full'?900000:180000))
       pending=result=>{
         clearTimeout(timer)
         pending=undefined
+        if(adult&&action==='score'&&result.status==='ok'){
+          try {result={status:'ok',holdout:adultScore(result.adult_predictions)}}
+          catch {result={status:'runner-error',message:'Verify the Adult cache and submission, then retry.'}}
+        }
         resolve(result)
       }
-      worker.child.stdin.write(JSON.stringify({project,action,source,mode,files,notebook})+'\n')
+      worker.child.stdin.write(JSON.stringify({project,action,source,mode,files:scoring?{}:files,notebook})+'\n')
     })
   }
   return {run,stop}

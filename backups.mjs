@@ -8,8 +8,15 @@ const hash=/^[a-f0-9]{64}$/
 const filename=/^\d{12}-[a-f0-9]{64}\.json$/
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
 function check(condition){if(!condition) throw Error('Invalid backup')}
+const text=x=>typeof x==='string'
+const optionalText=x=>x===undefined||text(x)
+const validGrade=g=>isObject(g?.credit)&&Number.isFinite(g.max)&&g.max>=0&&
+  Object.values(g.credit).every(n=>Number.isFinite(n)&&n>=0)&&
+  Object.values(g.credit).reduce((sum,n)=>sum+n,0)<=g.max
+const validMetric=m=>text(m?.name)&&Number.isFinite(m.value)&&Number.isFinite(m.baseline)&&['min','max'].includes(m.direction)
 function validate(key,value){
   check(typeof value==='string')
+  if(key==='v1/settings/retryDays') return check(/^(1|2|3|5|7|14|21|30)$/.test(value))
   if(key==='v1/settings/start') return check(value===''||(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))))
   if(/^v1\/session\/D\d{2}$/.test(key)) return check(Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=300)
   if(key===budgetKey) return check(validBudget(value))
@@ -24,17 +31,28 @@ function validate(key,value){
   if(/^v1\/private\/(Notes|Errors|Study|D\d{2}\.\d+)$/.test(key)) return
   if(/^v1\/study\/D\d{2}\.P?\d+\/[\w-]+$/.test(key)){
     const e=JSON.parse(value)
-    check('v1/study/'+e.problemId+'/'+e.id===key)
-    if(e.kind==='quote') return check(typeof e.quote==='string'&&e.quote.length&&typeof e.block==='string')
-    return check(e.kind==='review'&&isObject(e.grade?.credit)&&isObject(e.attempt?.response)&&
-      typeof e.attempt.submittedAt==='string'&&Array.isArray(e.checks)&&typeof e.due==='string')
+    check(text(e.id)&&text(e.problemId)&&text(e.source)&&'v1/study/'+e.problemId+'/'+e.id===key)
+    if(e.kind==='quote') return check(optionalText(e.heading)&&typeof e.quote==='string'&&e.quote.length&&typeof e.block==='string'&&
+      Number.isInteger(e.start)&&e.start>=0&&e.end===e.start+e.quote.length&&
+      [e.before,e.after,e.annotation].every(x=>typeof x==='string'))
+    return check(e.kind==='review'&&validGrade(e.grade)&&isObject(e.attempt?.response)&&
+      (e.rubric===undefined||(Array.isArray(e.rubric)&&e.rubric.every(c=>text(c?.id)&&text(c.criterion)&&Number.isInteger(c.max)&&c.max>0)))&&
+      e.attempt.id===e.id&&e.grade.attemptId===e.id&&e.attempt.problemId===e.problemId&&
+      typeof e.attempt.assisted==='boolean'&&optionalText(e.explanation)&&
+      (e.ungraded===undefined||typeof e.ungraded==='boolean')&&
+      Object.values(e.attempt.response).every(x=>typeof x==='string')&&
+      [e.prompt,e.skill,e.fix,e.cause,e.due,e.attempt.submittedAt].every(x=>typeof x==='string')&&
+      Number.isInteger(e.days)&&e.days>0&&Array.isArray(e.checks)&&e.checks.every(c=>
+        typeof c.prompt==='string'&&typeof c.draft==='string'&&Number.isFinite(c.answer)&&
+        (!c.grade||validGrade(c.grade))))
   }
   if(key==='v1/D13/official') return
   if(/^v1\/mock\/D(12|13|19|23|26)$/.test(key)){
     const mock=JSON.parse(value)
+    if(mock.holdout!==undefined) check(Number.isFinite(mock.holdout)&&mock.holdout>=0&&mock.holdout<=1&&Number.isFinite(mock.finishedAt))
     if(mock.workspace!==undefined) validate('v1/'+mock.day+'/Project',mock.workspace)
     if(mock.runs!==undefined) validate('v1/'+mock.day+'/Runs',mock.runs)
-    if(mock.credit!==undefined) check(isObject(mock.credit)&&Object.values(mock.credit).every(m=>isObject(m)&&Object.values(m).every(Number.isFinite)))
+    if(mock.credit!==undefined) check(isObject(mock.credit)&&Object.values(mock.credit).every(m=>isObject(m)&&Object.values(m).every(n=>Number.isInteger(n)&&n>=0&&n<=2)))
     return check((mock.source===undefined||typeof mock.source==='string')&&mock.version===1&&'v1/mock/'+mock.day===key&&Number.isFinite(mock.deadline)&&
       (mock.finishedAt===undefined||Number.isFinite(mock.finishedAt))&&isObject(mock.answers)&&
       Object.entries(mock.answers).every(([id,text])=>/^D\d{2}\.\d+$/.test(id)&&id.startsWith(mock.day+'.')&&typeof text==='string'))
@@ -48,11 +66,27 @@ function validate(key,value){
   }
   if(key.endsWith('/Assessment')){
     const a=JSON.parse(value)
-    check(Array.isArray(a.attempts)&&a.attempts.every(x=>isObject(x.credit)))
+    check(Number.isInteger(a.hints)&&Array.isArray(a.attempts)&&a.attempts.every(x=>
+      text(x.answer)&&text(x.code)&&text(x.at)&&optionalText(x.id)&&isObject(x.credit)&&Object.values(x.credit).every(Number.isFinite)))
   }
   if(key.endsWith('/Runs')){
     const runs=JSON.parse(value)
-    check(Array.isArray(runs)&&runs.every(x=>typeof x.source==='string'))
+    check(Array.isArray(runs))
+    for(const run of runs){
+      check(text(run.source)&&[run.output,run.message,run.snippet,run.status,run.observation,
+        run.task,run.action,run.dataset,run.csv,run.plot].every(optionalText))
+      if(run.holdout!==undefined) check(Number.isFinite(run.holdout))
+      if(run.metric) check(validMetric(run.metric))
+      if(run.project) validate(key.replace(/Runs$/,'Project'),JSON.stringify(run.project))
+      if(run.cells) check(Array.isArray(run.cells)&&run.cells.every(c=>isObject(c)&&optionalText(c.output)&&optionalText(c.plot)))
+      if(run.grid) check(Array.isArray(run.grid)&&run.grid.every(row=>Array.isArray(row)&&row.every(Number.isFinite)))
+      if(run.event?.type==='result'){
+        const result=run.event.run
+        check(text(result?.codeVersion)&&validMetric(result.metric)&&optionalText(result.split)&&
+          Number.isFinite(result.seed)&&isObject(result.parameters)&&
+          Object.values(result.parameters).every(v=>text(v)||Number.isFinite(v)))
+      }
+    }
   }
 }
 
@@ -170,6 +204,13 @@ export function backups(base){
           head.bytes=(await usage(folder,filename)).bytes
           head.budget=budgetBytes(head.records)
           return head
+        }
+        case 'verify':{
+          const {schema,records,sha256}=command.file
+          check(isObject(records)&&Object.keys(records).length>0)
+          check(schema===1&&sha256===undefined || schema===2&&sha256===digest(JSON.stringify(records)))
+          for(const [key,value] of Object.entries(records)) validate(key,value)
+          return {records}
         }
         case 'read':return read(command.revision)
         case 'save':return save(command.expected,command.records)

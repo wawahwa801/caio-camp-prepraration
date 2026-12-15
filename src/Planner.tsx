@@ -69,13 +69,19 @@ export function Planner({blocks,current,done,values,edit,open}:{
 }
 
 export function Priorities({queue}:{queue:Review[]}){
-  const totals=new Map<string,number>()
+  const totals=new Map<string,{skill:string;lost:number;count:number}>()
   for(const e of queue){
-    const skill=e.skill.trim()||e.problemId
-    totals.set(skill,(totals.get(skill)??0)+marksLost(e.grade))
+    const skill=e.skill.trim().replace(/\s+/g,' ')||e.problemId
+    const key=skill.toLowerCase()
+    const group=totals.get(key)??{skill,lost:0,count:0}
+    group.lost+=marksLost(e.grade)
+    group.count++
+    totals.set(key,group)
   }
-  const ranked=[...totals].sort((a,b)=>b[1]-a[1]).slice(0,3)
+  const ranked=[...totals.values()].sort((a,b)=>b.lost-a.lost||b.count-a.count).slice(0,3)
   return <section><h3>Top skills to retest</h3>
-    {ranked.length?<ol>{ranked.map(([skill,n])=><li key={skill}>{skill} · {n} marks lost</li>)}</ol>:<p>No unresolved marks logged.</p>}
+    {ranked.length?<ol>{ranked.map(({skill,lost,count})=><li key={skill}>
+      {skill} · {lost?lost+' marks lost':'ungraded'} · {count} {count===1?'entry':'entries'}
+    </li>)}</ol>:<p>No unresolved mistakes logged.</p>}
   </section>
 }

@@ -1,3 +1,4 @@
+import {retrySkill} from './reviewSkills'
 import type {Attempt,Grade,Problem} from './contracts'
 
 export interface Highlight {
@@ -29,7 +30,10 @@ export interface Review {
   prompt:string
   attempt:Attempt
   grade:Grade
+  rubric?:Problem['rubric']
   selfAssessed:boolean
+  ungraded?:boolean
+  explanation?:string
   cause:string
   skill:string
   fix:string
@@ -42,6 +46,7 @@ export const studyKey=(entry:Entry)=>'v1/study/'+entry.problemId+'/'+entry.id
 
 // Each retry checks one component skill, never the entire original practical.
 export function variant(id:string,index:number):Check {
+  if(!Number.isSafeInteger(index)||index<0) throw Error('Invalid retry index')
   const n=index+4
   let prompt:string, answer:number
   switch(id){
@@ -85,7 +90,7 @@ export function variant(id:string,index:number):Check {
       prompt='Of '+(10*n)+' training rows, 5 lack feature A, 4 lack B and 2 lack both. No other values are missing. How many complete cases remain?'
       answer=10*n-7
       break
-    default: throw Error('No checked retry for '+id)
+    default: return retrySkill(id,n)
   }
   return {prompt,answer,draft:''}
 }
@@ -100,9 +105,20 @@ export function deadline(days:number){
 }
 
 // Stream 5 can persist this single snapshot with store.write(studyKey(entry), JSON.stringify(entry)).
-export function gradedEntry(problem:Problem,attempt:Attempt,grade:Grade,skill:string,fix:string):Review {
+export function gradedEntry(problem:Problem,attempt:Attempt,grade:Grade,skill:string,fix:string,days=1):Review {
   if(attempt.problemId!==problem.id || grade.attemptId!==attempt.id) throw Error('Mismatched attempt')
   return {kind:'review',id:attempt.id,problemId:problem.id,source:problem.solutionId,
-    prompt:problem.prompt,attempt,grade,selfAssessed:false,skill,fix,cause:'',checks:[],days:1,
-    due:marksLost(grade)>0?deadline(1):''}
+    prompt:problem.prompt,rubric:problem.rubric,attempt,grade,selfAssessed:false,skill,fix,cause:'',checks:[],days,
+    due:marksLost(grade)>0?deadline(days):''}
+}
+
+export function correctRetry(draft:string,answer:number){
+  if(!draft.trim()||!Number.isFinite(Number(draft))) return false
+  return Number.isInteger(answer)?Number(draft)===answer:Math.abs(Number(draft)-answer)<=0.0001
+}
+
+export const intervals=[1,2,3,5,7,14,21,30]
+export function retryDays(raw?:string){
+  const days=Number(raw)
+  return intervals.includes(days)?days:1
 }

@@ -105,11 +105,36 @@ def check(project, g, ids):
     return f'Finite logits {tuple(out.shape)}'
 
 
-def prepare(task):
+def adult_inputs(root):
+    inputs = root / 'adult-v1' / 'inputs'
+    for file, digest in [
+        ('train.csv', 'ce78df0831399fe304c975a0bdbd5ecd6b58b8d28bb3d2112cb2ace13d0d5d88'),
+        ('test.csv', 'b7866bd2463611177073a3e47a15d8bc58e89aafcd1e2458b1dcfa371ac853f7')
+    ]:
+        if checksum(inputs / file) != digest:
+            raise OSError('Adult checksum failed. Repeat preparation or select Quick.')
+    return inputs
+
+
+def prepare(task, mode='quick', cache=None):
     """Rebuild the curriculum's deterministic offline inputs for this project."""
     day = task[:3]
     if day == 'D06':
         return table()
+    if day == 'D12' and mode == 'full':
+        import shutil
+        try:
+            inputs = adult_inputs(cache)
+        except FileNotFoundError as error:
+            raise OSError('Run runner/prepare_adult.py online or select Quick.') from error
+        for name in ('train.csv', 'test.csv'):
+            shutil.copyfile(inputs / name, name)
+        ids = list(map(str, range(16281)))
+        with open('sample_submission.csv', 'w', newline='') as f:
+            writer = csv.writer(f)
+            writer.writerow(['ID', 'target'])
+            writer.writerows((key, 0) for key in ids)
+        return ids
     train, test = [], []
     if day == 'D12':
         header = ['ID', 'age', 'sector']
