@@ -42,7 +42,7 @@ The study plan and problem estimates describe the same minutes. Defer Extension 
 
 Every lesson includes a refresher, explanation, worked example, attempt, two hints, solution, common mistake, exit question and optional reading. Four criteria give up to eight points. Award two for complete evidence, one for partial evidence and zero for missing or incorrect work. Accept equivalent correct methods. Use the reasoning criteria even when arithmetic or execution fails. For experiments, judge controls, measurements and interpretation against the reference method. There is no fixed winning score.
 
-D03.1 checks matrix entries and symmetry separately. D03.2 checks the weight and score fields. D04.1 checks joint masses and posterior. Decimal and fractional entries use absolute tolerance 0.0001. These diagnostics appear after submission. The learner assigns rubric credit and keeps the submitted snapshot.
+64 exercises include numeric checkpoints. D03.1 checks matrix entries and symmetry separately. D03.2 checks the weight and score fields. D04.1 checks joint masses and posterior. Decimal and fractional entries use absolute tolerance 0.0001. These diagnostics appear after submission. The learner assigns rubric credit and keeps the submitted snapshot.
 
 ## Further practice
 

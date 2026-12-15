@@ -47,17 +47,18 @@ function validate(key,value){
         (!c.grade||validGrade(c.grade))))
   }
   if(key==='v1/D13/official') return
-  if(/^v1\/mock\/D(12|13|19|23|26)$/.test(key)){
+  if(/^v1\/mock\/D(12|13|19|23|26)(\/\d+)?$/.test(key)){
     const mock=JSON.parse(value)
     if(mock.holdout!==undefined) check(Number.isFinite(mock.holdout)&&mock.holdout>=0&&mock.holdout<=1&&Number.isFinite(mock.finishedAt))
     if(mock.workspace!==undefined) validate('v1/'+mock.day+'/Project',mock.workspace)
     if(mock.runs!==undefined) validate('v1/'+mock.day+'/Runs',mock.runs)
+    if(mock.confirmed!==undefined) check(isObject(mock.confirmed)&&Object.values(mock.confirmed).every(x=>typeof x==='boolean'))
     if(mock.credit!==undefined) check(isObject(mock.credit)&&Object.values(mock.credit).every(m=>isObject(m)&&Object.values(m).every(n=>Number.isInteger(n)&&n>=0&&n<=2)))
-    return check((mock.source===undefined||typeof mock.source==='string')&&mock.version===1&&'v1/mock/'+mock.day===key&&Number.isFinite(mock.deadline)&&
+    return check((mock.source===undefined||typeof mock.source==='string')&&mock.version===1&&('v1/mock/'+mock.day===key||(Number.isFinite(mock.finishedAt)&&'v1/mock/'+mock.day+'/'+mock.deadline===key))&&Number.isFinite(mock.deadline)&&
       (mock.finishedAt===undefined||Number.isFinite(mock.finishedAt))&&isObject(mock.answers)&&
       Object.entries(mock.answers).every(([id,text])=>/^D\d{2}\.\d+$/.test(id)&&id.startsWith(mock.day+'.')&&typeof text==='string'))
   }
-  check(/^v1\/D\d{2}\.P?\d+\/(Learn|Review|Notes|Assessment)$/.test(key)||
+  check(/^v1\/D\d{2}\.P?\d+\/(Learn|Review|Notes|Scratch|Assessment)$/.test(key)||
     /^v1\/D\d{2}(?:\.P?\d+)?\/(Editor|Runs|Project)$/.test(key))
   if(key.endsWith('/Project')){
     const project=JSON.parse(value)
@@ -67,7 +68,7 @@ function validate(key,value){
   if(key.endsWith('/Assessment')){
     const a=JSON.parse(value)
     check(Number.isInteger(a.hints)&&Array.isArray(a.attempts)&&a.attempts.every(x=>
-      text(x.answer)&&text(x.code)&&text(x.at)&&optionalText(x.id)&&isObject(x.credit)&&Object.values(x.credit).every(Number.isFinite)))
+      optionalText(x.working)&&optionalText(x.check)&&text(x.answer)&&text(x.code)&&text(x.at)&&optionalText(x.id)&&isObject(x.credit)&&Object.values(x.credit).every(Number.isFinite)))
   }
   if(key.endsWith('/Runs')){
     const runs=JSON.parse(value)

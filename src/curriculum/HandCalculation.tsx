@@ -10,7 +10,7 @@ function parse(id:string,answer:string){
   })
   const prefix=schema.last+'\n'
   const tail=lines.slice(fields.length).join('\n')
-  if(answer&&!tail.startsWith(prefix)) return
+  if(answer&&!tail.startsWith(prefix)) return {...schema,fields:schema.labels.map(()=>''),reason:answer}
   return {...schema,fields,reason:tail.slice(prefix.length)}
 }
 
@@ -19,7 +19,7 @@ export function HandCalculation({id,answer,edit}:{id:string,answer:string,edit:(
   if(!form) return <label>Your answer<textarea value={answer} onChange={e=>edit(e.target.value)}/></label>
   const {fields,reason,labels,last}=form
   function update(values:string[],text:string){
-    edit(values.every(x=>!x)&&!text?'':labels.map((name,i)=>name+' = '+values[i]).join('\n')+'\n'+last+'\n'+text)
+    edit(values.every(x=>!x)?text:labels.map((name,i)=>name+' = '+values[i]).join('\n')+'\n'+last+'\n'+text)
   }
   return <>
     <p className="credit">Use fractions or decimals. Absolute tolerance 0.0001. Score the explanation separately.</p>
@@ -42,7 +42,10 @@ export function CalculationCheck({id,answer}:{id:string,answer:string}){
   const values=form.fields.map(number)
   const equal=(x:number,y:number)=>Math.abs(x-y)<=.0001
   const symmetry=[[1,3],[2,6],[5,7]].every(([a,b])=>equal(values[a],values[b]))
-  return <details><summary>Check submitted numbers</summary>
+  const correct=values.filter((value,i)=>equal(value,form.expected[i])).length
+  return <details><summary>Check submitted numbers</summary><p>Automatic check · {correct} of {values.length} correct</p>
+    <p>Blank or invalid entries need review. Use the rubric for reasoning.</p>
+
     {id==='D03.1'&&<p>Symmetry · {symmetry?'Correct':'Review mirrored cells'}</p>}
     {id==='D03.2'&&<p>A decision score is a signed margin, not a probability. Check the sign against the class convention.</p>}
     <ul>{form.labels.map((label,i)=><li key={label}>{label} · {equal(values[i],form.expected[i])?'Correct':'Review'}</li>)}</ul>

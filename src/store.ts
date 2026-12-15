@@ -87,3 +87,20 @@ export function checkpoint(before:LocalCopy,base:Snapshot,records:Records,rollba
     return {records,base,rollback:rollback?current.records:current.rollback}
   })
 }
+
+// Never replace a finished attempt unless its archive commits in the same write.
+export async function startRetake(key:string,previous:string,next:string){
+  const archive=key+'/'+JSON.parse(previous).deadline
+  emit({type:'pending',key})
+  try{
+    await transaction(copy=>{
+      if(copy.records[key]!==previous||archive in copy.records) throw Error('Attempt changed')
+      return {...copy,records:{...copy.records,[archive]:previous,[key]:next}}
+    })
+    emit({type:'saved',key})
+    return archive
+  }catch(error){
+    emit({type:'failed',key,message:String(error)})
+    throw error
+  }
+}

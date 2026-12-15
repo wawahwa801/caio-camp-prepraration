@@ -6,7 +6,7 @@ import {divider,submittedSource,type Entry} from './Experiments'
 
 export type SimulationRecord={
   version:1; day:string; deadline:number; finishedAt?:number; answers:Record<string,string>
-  source?:string; workspace?:string; runs?:string; holdout?:number; credit?:Record<string,Record<string,number>>
+  confirmed?:Record<string,boolean>; source?:string; workspace?:string; runs?:string; holdout?:number; credit?:Record<string,Record<string,number>>
 }
 type Question=Problem&{title:string;lesson:{solution:string;mistake:string;starter?:string}}
 export function Simulation({initial,questions,save,exit,grade}:{
@@ -68,7 +68,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
   }
   const max=questions.flatMap(q=>q.rubric).reduce((n,r)=>n+r.max,0)
   const scored=Object.values(record.credit??{}).flatMap(c=>Object.values(c)).reduce((n,x)=>n+x,0)
-  const completed=questions.filter(q=>q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)).length
+  const completed=questions.filter(q=>(!record.confirmed||record.confirmed[q.id])&&q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)).length
   return <main className="mock-session">
     <h1>{record.day} · {labsHere.length?'Practical':'Theory'} simulation</h1>
     {!finished?<><p role="status">Time remaining: {remaining}</p>
@@ -103,12 +103,18 @@ export function Simulation({initial,questions,save,exit,grade}:{
         <details><summary>Reference and marking criteria</summary><p>{q.lesson.solution}</p><p>Common mistake: {q.lesson.mistake}</p>
           {q.rubric.map(c=><label key={c.id}>{c.criterion} <select value={record.credit?.[q.id]?.[c.id]??''} onChange={e=>{
             const marks={...record.credit?.[q.id],[c.id]:Number(e.target.value)}
-            const next=commit({credit:{...record.credit,[q.id]:marks}})
-            if(q.rubric.every(r=>r.id in marks)) grade(q.id,next,snapshot)
+            const confirmed=record.confirmed??Object.fromEntries(questions.map(x=>[x.id,x.rubric.every(r=>record.credit?.[x.id]?.[r.id]!==undefined)]))
+            commit({credit:{...record.credit,[q.id]:marks},confirmed:{...confirmed,[q.id]:false}})
+
           }}>
             <option value="" disabled>Choose marks</option>
             {Array.from({length:c.max+1},(_,i)=><option key={i} value={i}>{i} / {c.max}</option>)}
           </select></label>)}
+          <button disabled={!q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)}
+            onClick={()=>grade(q.id,commit({confirmed:{...record.confirmed,[q.id]:true}}),snapshot)}>
+            {q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)?'Confirm done':'Send to error log'}
+          </button>
+          {record.confirmed?.[q.id]&&<p role="status">Assessment confirmed</p>}
         </details>
       </section>)}
       <button disabled={busy} onClick={exit}>Return to lessons</button>

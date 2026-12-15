@@ -32,12 +32,13 @@ try {
     assert.equal(await page.locator('nav,.assessment,.backup').count(),0)
     let running
     if(day==='D12'&&process.env.CAIO_LABS){
-      const marker=dir+'/'+day+'/simulation/projects/D12/quick/started'
+      const started=page.waitForRequest(r=>r.url().endsWith('/api/python')&&r.postDataJSON().action==='run')
+      const marker=async()=>dir+'/'+day+'/simulation/'+(await started).postDataJSON().deadline+'/projects/D12/quick/started'
       running=page.waitForResponse(r=>r.url().endsWith('/api/python')&&r.request().postDataJSON().action==='run',{timeout:90000})
       await mock.getByLabel('main.py',{exact:true}).fill('print(42)\nimport time\nopen("started","w").close()\ntime.sleep(90)')
       await mock.getByRole('button',{name:'Run all',exact:true}).click()
-      for(let i=0;i<600&&!existsSync(marker);i++) await delay(100)
-      assert.ok(existsSync(marker),'Practical did not start')
+      for(let i=0;i<600&&!existsSync(await marker());i++) await delay(100)
+      assert.ok(existsSync(await marker()),'Practical did not start')
     }
     await page.clock.fastForward(301*60*1000)
     await mock.getByText('Simulation submitted.',{exact:false}).waitFor()

@@ -58,7 +58,7 @@ export function runtime(base=home){
     pending?.({status:'runner-error',message})
   }
   function start(project,mode,simulation,scoring){
-    const folder=scoring?join(base,'scoring'):simulation?join(base,'simulation'):base
+    const folder=scoring?join(base,'scoring'):simulation?join(base,'simulation',String(simulation)):base
     const child=launch(project,folder,mode)
     worker={child,project,mode,simulation,scoring}
     let buffer='',errors=''
@@ -110,10 +110,10 @@ export function runtime(base=home){
        typeof source!=='string'||source.length>(adult&&action==='score'?256000:100000)) throw Error('Invalid run request')
     const group=labs[project].group??project
     const modules=JSON.stringify(files)
-    const simulation=request.simulation===true
+    const simulation=request.simulation===true?request.deadline:false
     // The browser may be asleep or closed when a practical expires.
     const remaining=simulation?request.deadline-Date.now():Infinity
-    if(simulation&&(!Number.isSafeInteger(request.deadline)||remaining<=0)) throw Error('Invalid or expired deadline.')
+    if(request.simulation&&(!Number.isSafeInteger(request.deadline)||remaining<=0)) throw Error('Invalid or expired deadline.')
     const scoring=action==='score'
     const changed=worker?.scoring!==scoring||worker.simulation!==simulation||worker.project!==group||worker.mode!==mode||worker.modules!==modules
     if(action==='run'||action==='test'||changed){

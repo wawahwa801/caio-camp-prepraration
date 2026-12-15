@@ -2,7 +2,7 @@
 
 In Learn, select part of the refresher, explanation, example or question and choose **Add to notes**. Open Notes to annotate the quote or jump back. The lesson is the default heading. If the text moves, the app tries the surrounding context and then a unique exact match. An unmatched quote remains in Notes.
 
-In **Review**, choose **Record a self-assessment** after drafting a response. Score each criterion and record any help you used. Saving captures the response, editor text and rubric credit together. A completed assessment with missing marks creates a linked error. Use **Log an ungraded mistake** to record a problem without assigning marks. Add an explanation, edit the skill and use **Suggest cause and fix for empty fields** to get a starting point.
+Submit your draft in **Learn**. In **Solution**, compare the frozen response, code and attached working against the reference. Saving a draft score has no effect on the error log. Confirm full marks or explicitly send the attempt to the error log. In **Review**, use **Log an ungraded mistake** to record a problem without assigning marks. Add an explanation, edit the skill and use **Suggest cause and fix for empty fields** to get a starting point.
 
 **Pending retries** lists unresolved entries across the course. Choose a default interval in Review and adjust an individual due date on its entry. Each of the 150 exercises has a numerical check of a component skill. Previous work stays hidden in the retry form until submission. Integer answers must match exactly. Decimal answers allow an absolute error of 0.0001. A miss schedules another check and a pass clears that reminder. **Error history** keeps both pending and passed entries. D25 groups pending entries by skill and ranks the top three by recoverable marks, breaking ties by frequency.
 
@@ -49,3 +49,8 @@ Run `node private-import.mjs /absolute/path/to/private-file.json` to apply the i
 ## Verification
 
 Run `npm test`, or `CAIO_LABS=1 npm test` with the local Python environment prepared. Tests use disposable profiles and synthetic records. They cover duplicate imports, conflicting edits, interrupted and corrupt copies, stale writes, fresh-browser recovery, rollback, annotation reattachment, assessments, checked retries, space budgets, shared attachments, offline previews and notebook exports. The Stream 4 suite also checks 1,500 generated variants, daily answer examples, edits during an upload, a simulated quota failure, legacy JSON, checksum rejection and D25 ranking.
+
+
+## Attempt history
+
+The current simulation uses `v1/mock/{day}`. On a retake the app moves the last submission to `v1/mock/{day}/{deadline}` and creates the next attempt in one IndexedDB transaction. Each timed Python workspace is isolated by deadline. Restoring a browser backup restores saved source and scores. Copy any binary model artifacts separately. Scratchpad text is stored per problem under `v1/{id}/Scratch`. Attached images use the same content hashes as notebook images.

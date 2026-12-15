@@ -121,3 +121,22 @@ includes('D24.2',...[[1,2],[0,1],[2,1]].map(x=>'('+[[1,1],[2,1],[0,1]].map(y=>do
 includes('D26.2',(.02*.95**2+.98*.1**2).toFixed(5).slice(1))
 for(const n of [100,1000]) includes('D26.4',Math.sqrt(Math.log(800)/(2*n)).toFixed(5).slice(1))
 console.log('Numerical reference checkpoints passed')
+
+const curriculumModule=async name=>{
+  const {output}=await build({logLevel:'silent',build:{ssr:'src/curriculum/'+name+'.ts',write:false}})
+  return import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
+}
+const {foundations}=await curriculumModule('foundations')
+const {schemas}=await curriculumModule('calculations')
+assert.equal(lessons.length,150)
+assert.deepEqual(Object.keys(foundations),days.map(day=>day.id))
+assert.equal(Object.keys(schemas).length,64)
+for(const [id,schema] of Object.entries(schemas)){
+  assert.equal(lessons.find(l=>l.problem.id===id)?.problem.type,'calculation',id)
+  assert.equal(new Set(schema.labels).size,schema.expected.length)
+  assert.ok(schema.expected.every(Number.isFinite))
+}
+assert.deepEqual(schemas['D05.1'].expected,[32,16,32,3,21*16+17*3])
+assert.equal(schemas['D17.1'].expected[1],16*(25*3+1))
+assert.equal(schemas['D09.1'].expected.at(-1),140/170)
+console.log('27 offline chapters and 64 calculation schemas passed')

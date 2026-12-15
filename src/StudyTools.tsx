@@ -94,12 +94,9 @@ export function Quotes({quotes,save,back}:{quotes:Highlight[],save:Save,back:()=
   </section>)}</>
 }
 
-export function ReviewPanel({problem,title,response,fix,entries,save,days,setDays,usedHelp,hasDraft}:{
-  problem:Problem,title:string,response:Record<string,string>,fix:string,entries:Review[],save:Save,days:number,setDays:(n:number)=>void;usedHelp:boolean;hasDraft:boolean
+export function ReviewPanel({openSolution,problem,title,response,fix,entries,save,days,setDays,usedHelp,hasDraft}:{
+  openSolution:()=>void;problem:Problem,title:string,response:Record<string,string>,fix:string,entries:Review[],save:Save,days:number,setDays:(n:number)=>void;usedHelp:boolean;hasDraft:boolean
 }){
-  const [credit,setCredit]=useState<Record<string,number>>({})
-  const [assisted,assist]=useState(usedHelp)
-  const [submitted,submit]=useState(false)
   const next=entries.reduce((n,e)=>n+e.checks.length,0)
   const max=problem.rubric.reduce((total,r)=>total+r.max,0)
   const ordered=entries.slice().sort((a,b)=>b.attempt.submittedAt.localeCompare(a.attempt.submittedAt))
@@ -127,24 +124,8 @@ export function ReviewPanel({problem,title,response,fix,entries,save,days,setDay
       </select></label>
     </div>
     <section className="entry">
-      <button disabled={!hasDraft||submitted} onClick={()=>submit(true)}>Record a self-assessment</button>
-      {!submitted&&<p>{hasDraft?'Submit the current draft for rubric scoring.':'Write a response or edit the code before scoring your work.'}</p>}
-      {submitted&&<>
-      {problem.rubric.map(r=><label key={r.id}>{r.criterion}
-        <select value={credit[r.id]??0} onChange={e=>setCredit({...credit,[r.id]:Number(e.target.value)})}>
-          {Array.from({length:r.max+1},(_,i)=><option key={i} value={i}>{i} / {r.max}</option>)}
-        </select></label>)}
-      <label><input type="checkbox" disabled={usedHelp} checked={assisted} onChange={e=>assist(e.target.checked)}/> Used help</label>
-      <button onClick={()=>{
-        const id=crypto.randomUUID()
-        const attempt={id,problemId:problem.id,response,assisted,submittedAt:new Date().toISOString()}
-        const grade={attemptId:id,rubricVersion:1,max,credit:Object.fromEntries(problem.rubric.map(r=>[r.id,credit[r.id]??0]))}
-        save({...gradedEntry(problem,attempt,grade,title,fix,days),selfAssessed:true})
-        setCredit({})
-        assist(usedHelp)
-        submit(false)
-      }}>Save assessment</button>
-      </>}
+      <button disabled={!hasDraft} onClick={openSolution}>Record a self-assessment</button>
+      <p>Submit in Learn and confirm your marks in Solution.</p>
     </section>
     {ordered.map(entry=><RecordView next={next} key={entry.id} entry={entry} save={save} suggestion={suggestion(entry)}/>)}
   </>

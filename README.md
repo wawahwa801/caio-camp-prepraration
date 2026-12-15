@@ -12,13 +12,22 @@ Every lesson includes an editable reference in **Notes**. Use **Drawing pad** an
 
 See [integration audit and verification results](RELEASE-CHECKS.md) for remaining limitations.
 
+## Study and final review
+
+The course stays at 150 questions until expansion is explicitly approved. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** to jump between sections.
+
+1. In **Learn**, enter your reasoning. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
+2. For a Python question, use **Test** in **Editor**. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.
+3. Choose **Submit attempt**. On 64 exercises, **Check submitted numbers** compares individual values, including fractions and intermediate steps. D06.1 checks the reordered workflow. You can request local feedback separately. None of these actions changes the error log or completes a question.
+4. Open **Solution** to compare the submitted work and reference. Ending the attempt early reveals the answer and flags future work on that question as assisted. Score each criterion from 0 to 2. Choose **Confirm done** for full credit or **Send to error log** for missed marks. Edits remain provisional until confirmed again. A completed assisted attempt remains distinct from independent mastery.
+
 ## Calendar and simulations
 
 Use **Choose day** to set a private start date, jump to today or open any day. Enter official session minutes within the selected day’s budget. The catch-up preview keeps the oldest unfinished required day together and defers enrichment first. Skipping a date never removes a problem. D25 groups outstanding corrections by skill and ranks the top three by marks lost.
 
 Start a simulation explicitly. The deadline survives restarts. The Python server also limits running jobs to the remaining time if the browser closes. The same Chrome profile allows one active tab. Close it before reopening elsewhere. Use the same profile throughout. The app is for individual study and does not enforce exam rules across devices or browser profiles.
 
-D12, D19 and D23 have a separate Python workspace under the local simulation directory. Choose the current assessment task in the shared project selector. Use Run all or Test. In timed mode, write submission.csv before time runs out. After submission or expiry, **Score frozen submission** evaluates the most recent successful run with a saved CSV in its original dataset mode. If the CSV fails validation, the submission stays frozen. The holdout result and the rubric marks are independent. D13 uses the local scientific set, with official paper results recorded separately. D26 is the theory rehearsal. Each day allows one timed submission per profile. After submission or expiry, expand the reference for each question and record all criterion marks. Missed marks link to Review. Later edits to marks preserve the submitted work.
+D12, D19 and D23 have a separate Python workspace under the local simulation directory. Choose the current assessment task in the shared project selector. Use Run all or Test. In timed mode, write submission.csv before time runs out. After submission or expiry, **Score frozen submission** evaluates the most recent successful run with a saved CSV in its original dataset mode. If the CSV fails validation, the submission stays frozen. The holdout result and the rubric marks are independent. D13 uses the local scientific set, with official paper results recorded separately. D26 is the theory rehearsal. Choose **Retake simulation** for another timed attempt on the same questions. Each retake gets blank answers, a new deadline and a separate Python workspace. **Compare attempts** lists saved submissions, confirmed totals and any recorded F1 scores. There is no attempt cap. Local storage and backup size limits still apply. After submission or expiry, expand the reference for each question and record all criterion marks. Confirm each decision to send missed marks to Review or record full credit. Later edits to marks preserve the submitted work.
 
 ## Local Python labs
 
