@@ -16,7 +16,9 @@ See [integration audit and verification results](RELEASE-CHECKS.md) for remainin
 
 The course stays at 150 questions until expansion is explicitly approved. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** to jump between sections.
 
-**Learn** opens one continuous lesson for the day. Work down the page or jump to a problem by ID. **Study** opens its full explanation. **Notes** brings together notes from every day.
+**Learn** opens one continuous lesson for the day. Work down the page or jump to a problem by ID. **Study** opens its full explanation. Use **Next section** at the bottom to advance within the day. **Next day** appears after the last section. Open **Notes** in the header to search across days by concept, heading, quote or note text.
+
+Python files, notebook cells, scratch code and examples highlight syntax locally. A red underline marks a possible syntax error while you type. Run the code to check for runtime errors.
 
 1. Write directly under a problem or fill in its calculation fields. Choose **Review draft** to activate that problem for submission. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
 2. For a Python question, choose **Open Python workspace** under the prompt. Edit and **Test** the code there, then explain your result below it. One workspace is active at a time so exercises that share a project use the same files. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.

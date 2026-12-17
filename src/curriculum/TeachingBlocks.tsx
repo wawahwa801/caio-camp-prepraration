@@ -1,3 +1,4 @@
+import {PythonEditor} from '../PythonEditor'
 import {useState,type ReactNode} from 'react'
 import {LessonText} from '../LessonText'
 import {request,stopRun} from '../Runner'
@@ -8,7 +9,7 @@ export function Figure({caption,children}:{caption:string;children:ReactNode}){
 }
 
 export function Equation({tex}:{tex:string}){
-  return <div className="chapter-equation" tabIndex={0}><LessonText text={'$'+tex+'$'}/></div>
+  return <div className="chapter-equation"><LessonText text={'$'+tex+'$'}/></div>
 }
 
 export function Matrix({values}:{values:number[][]}){
@@ -99,7 +100,7 @@ export function CodeBlock({anchor,code,controls}:{anchor:string;code:string;cont
   return <details className="chapter-demo"><summary>Python demonstration</summary>
     <p>Ungraded. Each run starts a fresh Python process. This scratch code lasts until reload. Your graded files stay separate.</p>
     <label>{predict}<input placeholder="Your prediction" value={state.prediction} onChange={e=>update({prediction:e.target.value})}/></label>
-    <textarea aria-label="Example Python" rows={10} spellCheck={false} disabled={state.running} value={state.source}
+    <PythonEditor aria-label="Example Python" rows={10} spellCheck={false} disabled={state.running} value={state.source}
       onChange={e=>update({source:e.target.value,result:undefined})}/>
     <div className="controls">
       <button disabled={busy||!state.source.trim()} onClick={run}>Run example</button>

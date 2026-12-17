@@ -1,3 +1,4 @@
+import {PythonEditor} from './PythonEditor'
 import {ChapterOutline, TeachingStep, chapterFor, reveal} from './curriculum/Chapter'
 import {LessonText} from './LessonText'
 import {checkpointSkills,readingAt,rehearsal,resourceGuide,markingGuide} from './curriculum/preparation'
@@ -443,6 +444,8 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     ?<TeachingStep key={node.section.anchor} section={node.section} after={closedDay||day.id==='D11'} controls={controls}/>
     :otherStep(node.step)
   const position=steps.indexOf(item)
+  const nextStep=steps[position+1]
+  const nextNode=flow[activeIndex+1]
   const notes=tab==='Notes'
   const readingLesson=!notes&&!retrying
   const jump=useRef<'step'|'work'|null>(null)
@@ -532,6 +535,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         window.scrollTo(0,0)
         if(anchor&&route===url) requestAnimationFrame(()=>reveal(anchor))
       }}/>
+      <div className="tabs" role="group" aria-label="Study views">
+        <button aria-pressed={!notes} onClick={()=>select('Learn')}>Learn</button>
+        <button aria-pressed={notes} onClick={()=>select('Notes')}>Notes</button>
+      </div>
       <small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
     <div className={'layout'+(collapsed?' folded':'')+(tools&&readingLesson?' tools':'')} style={{'--tool-width':width+'%'} as React.CSSProperties}>
       <nav aria-label="Timeline">
@@ -547,10 +554,6 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         </section>)}
       </nav>
       <main>
-        <div className="tabs" aria-label="Study views">
-          <button aria-pressed={!notes} onClick={()=>select('Learn')}>Learn</button>
-          <button aria-pressed={notes} onClick={()=>select('Notes')}>Notes</button>
-        </div>
         {notes?<h1>Notes from all days</h1>:<>
         <h3>{day.id}　/　{day.title}　·　{day.id==='D25'?'120–270':day.id==='D27'?'90–150':day.minutes} min</h3>
         <h1>{day.title}</h1>
@@ -656,7 +659,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             busy={runnerBusy} setBusy={setRunnerBusy} workspace={workspace} update={v=>edit(key(projectId,'Project'),v)}
             history={values.get(key(projectId,'Runs'))} save={v=>edit(key(projectId,'Runs'),v)}
             edit={v=>editor({type:'edit',file:'main.py',projectId,source:v})}/>:tab==='Editor'&&
-              <label>main.py<textarea className="code" spellCheck={false} value={source}
+              <label>main.py<PythonEditor className="code" spellCheck={false} value={source}
                 onChange={e=>edit(key(projectId,'Editor'),e.target.value)}/></label>}
           </div>
           {lesson.starter&&<h3>Explain your result</h3>}
@@ -670,7 +673,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           <button className="inline-action" aria-expanded={tab==='Review'} onClick={()=>select(tab==='Review'?'Learn':'Review')}>Review</button>
           </>}
           {tab==='Notes'&&<Quotes quotes={quotes} save={record} back={()=>select('Learn')}/>}
-          {tab==='Notes'&&<Notebook key={id} id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
+          {tab==='Notes'&&<Notebook id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
             if(url!==location.hash) history.pushState({notes:true},'',url)
             navigate(url)
             select('Notes')
@@ -692,7 +695,12 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
               window.scrollTo(0,lessonScroll.current)
             })
           }}>Back to lesson</button>:null}
-          {!notes&&nextDay&&<a className="next" href={nextDay.url}>Next day · {nextDay.day.title} →</a>}</footer>
+          {!notes&&nextStep?<a className="next" href={nextStep.url} onClick={event=>{
+            if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return
+            if(nextNode.kind==='concept'&&!closedDay&&day.id!=='D11') searchAnchor.current=nextNode.section.anchor
+            else jump.current='step'
+          }}>Next section · {nextStep.id} · {nextNode.kind==='concept'?nextNode.section.title:nextStep.title} →</a>
+          :!notes&&nextDay&&<a className="next" href={nextDay.url}>Next day · {nextDay.day.title} →</a>}</footer>
       </main>
       <aside>
         {tools&&readingLesson&&<Scratch key={id} id={id} values={values} edit={edit}/>}
@@ -706,7 +714,6 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
               block?.scrollIntoView({block:'center'})
             })
           }}>{['Prerequisites','Method','Explanation','Example','Question'][i]}</button>)}
-          <button onClick={()=>select('Notes')}>Open lesson notes</button>
           <h3>Today's problems</h3>
           {steps.map(x=><button key={x.id} disabled={runnerBusy} onClick={()=>{
             if(id===x.id){

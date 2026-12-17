@@ -1,8 +1,15 @@
+import inventory from './curriculum/inventory.json'
 import {Drawing} from './Drawing'
 import {lazy,Suspense,useRef,useState} from 'react'
 import type {Highlight} from './study'
 import {pages,linked,titleOf,imageRecord,download,formulas,type Topic,type Page} from './notebookData'
 
+const concepts=new Map<string,string>()
+for(const chapter of Object.values(inventory)){
+  for(const block of chapter.blocks){
+    for(const problem of block.problems) concepts.set(problem,block.title)
+  }
+}
 const Preview=lazy(()=>import('./NotePreview'))
 
 export function Notebook({id,items,values,quotes,edit,open}:{
@@ -26,7 +33,7 @@ export function Notebook({id,items,values,quotes,edit,open}:{
   const formula=note.topic&&formulas[note.topic.id]
   const results=notes.filter(n=>{
     if(folder&&folder!==n.folder) return false
-    const content=[titleOf(n),n.folder,n.text,...linked(n,quotes).map(q=>q.quote+' '+q.annotation)]
+    const content=[titleOf(n),n.topic&&concepts.get(n.topic.id),n.folder,n.text,...linked(n,quotes).map(q=>q.quote+' '+q.annotation)]
     return content.join(' ').toLowerCase().includes(term.trim().toLowerCase())
   })
   function update(changes:Partial<Page>){
@@ -61,7 +68,7 @@ export function Notebook({id,items,values,quotes,edit,open}:{
   return <section className="notebook">
     <div className="note-directory">
     <div className="controls">
-      <input type="search" aria-label="Search notebook" placeholder="Search headings, quotes and responses" value={term} onChange={e=>search(e.target.value)}/>
+      <input type="search" aria-label="Search notebook" placeholder="Search concepts, notes and quotes" value={term} onChange={e=>search(e.target.value)}/>
       <select aria-label="Filter folders" value={folder} onChange={e=>filter(e.target.value)}>
         <option value="">All folders</option>
         {folders.map(f=><option key={f}>{f}</option>)}
@@ -73,10 +80,10 @@ export function Notebook({id,items,values,quotes,edit,open}:{
       <button disabled={loading} onClick={()=>focus(n.key)}>Edit entry</button>
     </details>:<button key={n.key} disabled={loading} className="result" aria-current={n.key===note.key?'true':undefined}
       onClick={()=>{
-        focus(n.key)
+        focus(n.topic?'':n.key)
         if(n.topic&&n.topic.id!==id) open(n.topic.url)
       }}>
-      {titleOf(n)}<small>{n.folder} · {linked(n,quotes).length} highlights</small>
+      {titleOf(n)}<small>{n.folder} · {n.topic&&concepts.get(n.topic.id)+' · '}{linked(n,quotes).length} highlights</small>
     </button>)}
     </div>
     <div className="note-heading">

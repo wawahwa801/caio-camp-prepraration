@@ -1,0 +1,22 @@
+.python-editor,.python-surface{display:block;position:relative;min-width:0}
+.python-editor{margin:10px 0}
+.python-surface{background:#101114;border-radius:8px;color-scheme:dark}
+.python-editor .python-surface textarea,.python-mirror{
+  display:block;margin:0;padding:14px;border:1px solid transparent;border-radius:8px;
+  font:15px/1.6 Menlo,Consolas,monospace;font-variant-ligatures:none;letter-spacing:normal;
+  white-space:pre;overflow:auto;overflow-wrap:normal;tab-size:4;text-align:left
+}
+.python-editor .python-surface textarea{
+  position:relative;background:transparent;border-color:#40414b;color:transparent;caret-color:white
+}
+.python-surface textarea::selection{background:#3776ba70;color:transparent}
+.python-mirror{position:absolute;inset:0;pointer-events:none;color:#dae0eb;scrollbar-color:transparent transparent}
+.python-mirror .tok-keyword{color:#d6a4ff}
+.python-mirror .tok-string,.python-mirror .tok-string2{color:#ffbc93}
+.python-mirror .tok-number,.python-mirror .tok-bool{color:#b5cea8}
+.python-mirror .tok-comment{color:#8cbd83}
+.python-mirror .tok-variableName,.python-mirror .tok-propertyName{color:#9cdcfe}
+.python-mirror .tok-definition,.python-mirror .tok-typeName{color:#ffe49c}
+.python-mirror .syntax-error{text-decoration:underline wavy #ff646b 1.5px;text-underline-offset:3px}
+.python-warning{display:block;margin-top:8px;color:#ff999e;font:13px/1.6 system-ui}
+@media(forced-colors:active){.python-mirror{display:none}.python-editor .python-surface textarea{color:CanvasText}}

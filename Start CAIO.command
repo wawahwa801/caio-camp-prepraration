@@ -2,7 +2,11 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-[[ -d node_modules ]] || npm ci
+if ! node -e 'for (const [name,entry] of Object.entries(require("./package-lock.json").packages)) {
+  if (name && !entry.optional && require("./"+name+"/package.json").version !== entry.version) process.exit(1)
+}' 2>/dev/null; then
+  npm ci --prefer-offline
+fi
 npm run build
 node server.mjs &
 pid=$!

@@ -167,3 +167,14 @@ article [data-block=prompt]{background:#271e25;border-color:#ff9095;color:#fff;f
 .teaching-figure input[type=range]{display:block;width:100%;min-width:0;margin:.75rem 0}
 .chapter .lesson-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
 .chapter-demo input{background:#101114;color:white;font:inherit;border:1px solid #647084;border-radius:.5rem;padding:.65rem}
+
+header .tabs{margin:0}
+footer{flex-wrap:wrap}
+footer .next{max-width:100%;overflow-wrap:anywhere}
+/* Prevent fractional MathML heights from producing native scrollbar buttons. */
+.lesson-math,.chapter .lesson-math,.note-preview .katex,.chapter-equation{
+  overflow-y:hidden;overflow-x:auto;scrollbar-width:none;color-scheme:dark
+}
+.note-preview .katex{display:inline-block;vertical-align:middle;max-width:100%}
+.note-preview .katex math{overflow:visible}
+.lesson-math::-webkit-scrollbar,.note-preview .katex::-webkit-scrollbar,.chapter-equation::-webkit-scrollbar{display:none}

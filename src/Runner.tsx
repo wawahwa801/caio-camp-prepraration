@@ -1,3 +1,4 @@
+import {PythonEditor} from './PythonEditor'
 import {datasetFor} from './access'
 import {labs,projectFor} from './labs'
 import {useMemo,useRef,useState} from 'react'
@@ -166,7 +167,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
           if(!code||confirm('Remove this cell?')) edit(cells.filter((_,j)=>j!==i).join(divider))
         }}>Remove</button>
       </div>
-      <textarea className="code" id={'cell-'+i} spellCheck={false} value={code}
+      <PythonEditor className="code" id={'cell-'+i} spellCheck={false} value={code}
         onChange={e=>edit(cells.map((s,j)=>i===j?e.target.value:s).join(divider))}/>
       {result&&<div className="cell-output">Saved output
         {result.output&&<pre>{result.output}</pre>}
@@ -192,7 +193,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
     {notebook?<>{cells.map(renderCell)}
       <button disabled={cells.length>=64} onClick={()=>edit(source+divider)}>+ Cell</button>
     </>:<>
-      <textarea className="code" ref={editor} aria-label={file} spellCheck={false} value={file==='main.py'?source:files[file]}
+      <PythonEditor className="code" ref={editor} aria-label={file} spellCheck={false} value={file==='main.py'?source:files[file]}
         onChange={e=>file==='main.py'?edit(e.target.value):change({files:{...files,[file]:e.target.value}})}/>
       {file!=='main.py'&&<div className="tools">Import this module in main.py. <button onClick={removeFile}>Remove file</button></div>}
     </>}
