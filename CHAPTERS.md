@@ -8,6 +8,14 @@ The source is [inventory.json](src/curriculum/inventory.json). Run `node chapter
 
 **Pass evidence**　A baseline mathematical diagnostic and five highest-impact weak areas. Pass criterion: you know exactly what stopped you on each attempted question.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 56 | D01-1 |
+| 57 | D01-1 |
+| 58 | D01-2 |
+| 59 | D01-2 |
+| 60 | D01-1, D01-2 |
+
 ### D01-1 · Read a multipart paper
 
 Practice sequence D01.1, D01.2 · Introductory · Requires Basic algebra
@@ -32,6 +40,8 @@ Practice sequence D01.3 · Introductory · Requires Reading a table
 
 **Reasoning**　A practical submission has to run again and produce one prediction per requested ID. Keep raw inputs separate from notebooks, mock attempts and exported submissions. Give each attempt its own folder with seed, metric and run order. Create separate theory, practical notebook, mock and submission folders. In the error log record source, part, time spent, marks, cause, repair and retest date. In the experiment log pair each hypothesis with a seed, split, metric and result.
 
+An audit needs a proposed cause and a check that could disprove it. If a validation score changes from .68 to .82 after changing both the split and the model, the gain has no identifiable cause. Keep the original split and rerun only the new model. File the question, attempt and blocker together. In a separate run log record the code version, data version, seed, split, metric and output path so you can recover the experiment without relying on memory.
+
 **Example**　Expected IDs [7,9] and output [9,7] pass a length check but fail order. Knowing the contract and sorting incorrectly is execution error. Assuming order never matters is a conceptual gap.
 
 **Outcome and check**　Spend 20 minutes recording cause, lost marks and a changed-input retest for each miss. Use the last 10 to set up folders and rank five weaknesses by recoverable marks.
@@ -49,6 +59,13 @@ Practice sequence D01.3 · Introductory · Requires Reading a table
 ## D02 · Timeline 63–66
 
 **Pass evidence**　Derive the gradient without peeking and independently check it numerically.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 63 | D02-1, D02-2 |
+| 64 | D02-1, D02-2 |
+| 65 | D02-1, D02-2 |
+| 66 | D02-1, D02-2 |
 
 ### D02-1 · Follow a residual
 
@@ -75,6 +92,8 @@ Practice sequence D02.3, D02.P1, D02.P2 · Intermediate · Requires Residual gra
 
 **Reasoning**　Full descent averages all rows. SGD samples a row or batch, gaining cheaper noisy updates. A convex graph lies below each chord, so a lower point would imply immediate downhill movement from any proposed local minimum. Multiple valleys break that guarantee. L2 adds 2λw to the slope. L1 adds λ sign(w) away from zero and permits any slope in [−λ,λ] at zero, allowing exact zeros. At rate .25 on the bowl below, starting at 1 gives 1.5 then 1.75. Each step halves the distance to 2. At rate .001 the first move is only .002, so even a safe step can waste the budget.
 
+For $f(w)=(w-3)^2$, adding $2w^2$ gives derivative $6w-6$, so the L2 optimum is $w=1$. Adding $2|w|$ instead gives slopes $2(w-3)+2$ for positive $w$ and $2(w-3)-2$ for negative $w$. The optimum is $2$. If the data term were $(w-.5)^2$, the slopes at zero would straddle zero and L1 would set the weight exactly to zero. This kink explains sparsity. Squaring or averaging convex residual losses preserves convexity. A neural network with weights multiplied across layers can have negative curvature in some joint parameter directions even if each layer is affine in its own weights.
+
 **Example**　For L=(w−2)² at w=1 the centered slope is (0.81−1.21)/0.2=−2. Step size .5 lands at 2. Size 1.5 overshoots to 4 and raises loss.
 
 **Outcome and check**　Sketch the second coordinate by adding b². Draw level sets and verify one slope without notes.
@@ -95,6 +114,13 @@ Practice sequence D02.3, D02.P1, D02.P2 · Intermediate · Requires Residual gra
 ## D03 · Timeline 69–72
 
 **Pass evidence**　Complete four kernel/SVM calculations accurately.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 69 | D03-1, D03-2, D03-3 |
+| 70 | D03-1, D03-2, D03-3 |
+| 71 | D03-1, D03-2, D03-3 |
+| 72 | D03-1, D03-2, D03-3 |
 
 ### D03-1 · Separate two classes
 
@@ -144,6 +170,8 @@ Practice sequence D03.3, D03.P1, D03.P2 · Intermediate · Requires Squared dist
 
 **Reasoning**　The RBF kernel exp(−γ‖x−z‖²) decays to 1/e at distance 1/√γ. A large scale feature can dominate distance, so estimate scaling on training rows. Hold the split fixed to isolate C and γ.
 
+RBF similarity is $K(x,z)=\exp(-\gamma\|x-z\|^2)$. A kernel score adds weighted similarities to support vectors and an offset. A positive support vector contributes positively and a negative support vector subtracts influence nearby. Thus a local island of positives can be surrounded by negatives without a straight boundary. At distance 2, changing $\gamma$ from .25 to 1 lowers similarity from about .368 to .018. Compare gamma values with the same scaling and folds so the effect is separable from the effect of changing $C$.
+
 **Example**　At distance 2, γ=.25 gives .368 while γ=1 gives .018. A model with near-perfect training and weak validation may be fitting isolated points.
 
 **Outcome and check**　Use D03.3 to cross three C values with three gamma values. Record both scores per cell, justify one validation choice and repeat four hand calculations unaided.
@@ -160,11 +188,19 @@ Practice sequence D03.3, D03.P1, D03.P2 · Intermediate · Requires Squared dist
 
 **Pass evidence**　Calculate a posterior and explain precisely why P(A|B,C) need not equal P(A|B).
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 75 | D04-1, D04-2 |
+| 76 | D04-1, D04-2 |
+| 77 | D04-1, D04-2 |
+
 ### D04-1 · Restrict a joint table
 
 Practice sequence D04.1 · Introductory · Requires Fractions
 
 **Reasoning**　Joint cells count intersections. Sum a row to remove the column variable. Conditioning restricts the denominator to the observed event. Thus P(A given S)=P(S given A)P(A)/P(S). For a binary indicator its mean is p and variance E[X²]−p²=p(1−p).
+
+Expectation weights a value by its probability. If a count $X$ equals 0 or 2 with probabilities .75 and .25, $E[X]=.5$ and $E[X^2]=1$. The variance is $E[X^2]-E[X]^2=.75$. Conditioning changes the weights. If evidence changes the probability of 2 to .5, the conditional expectation becomes 1. In a network, marginalization likewise sums over the hidden cases with their probabilities before conditioning on the observed evidence.
 
 **Example**　Among 40 cases A has 6 signals and 4 quiet, B has 9 signals and 21 quiet. P(A)=.25 but P(A given signal)=6/15=.4.
 
@@ -204,6 +240,18 @@ Practice sequence D04.2, D04.3, D04.P1, D04.P2 · Intermediate · Requires Joint
 ## D05 · Timeline 80–88
 
 **Pass evidence**　Run a standalone notebook and rebuild the training loop unaided in a fresh copy. Train, evaluate and save a model.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 80 | D05-1 |
+| 81 | D05-2 |
+| 82 | D05-3 |
+| 83 | D05-3 |
+| 84 | D05-3 |
+| 85 | D05-1, D05-2, D05-3 |
+| 86 | D05-3 |
+| 87 | D05-3 |
+| 88 | D05-3 |
 
 ### D05-1 · Trace a batch
 
@@ -252,6 +300,8 @@ Practice sequence D05.3, D05.4, D05.5 · Intermediate · Requires Loss and gradi
 
 **Reasoning**　In train mode clear gradients, compute mean loss, backpropagate and step. SGD subtracts learning rate times gradient. Adam rescales with running first and second moments. Compare rates before adding weight decay to discourage large weights. Use eval for dropout and batch statistics, no_grad for validation memory. Weight batch means by row count.
 
+After one batch, verify that the parameter changed and that the labels are integer class indices. After an evaluation pass, verify that the parameter stayed fixed. Dropout stops randomly zeroing activations in evaluation mode, while disabling gradient recording saves autograd memory. Neither operation performs the other. Save the best validation weights at the time they win, then reload them into the same architecture. If validation losses go .52, .44, .48, restore epoch 2 even though epoch 3 finished last. Adjust weight decay or learning rate in separate runs.
+
 **Example**　Validation losses .62,.49,.54 select epoch two. Save state_dict immediately when loss improves. Reload into the same architecture before the one final test. A live reference to the training model keeps changing. The demo uses an in-memory file to avoid changing your project. On seeded random images expect finite loss and a 2×10 output, with no useful accuracy guarantee. In the FashionMNIST project save the best state to model.pt and load it with weights_only=True.
 
 **Outcome and check**　Rebuild the loop in a blank notebook, leaving the shared project intact. Train, reload and compare predictions in eval mode. Record a shape failure and its repair.
@@ -274,6 +324,18 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D05-3`.
 ## D06 · Timeline 91–99
 
 **Pass evidence**　Valid full-length output, no target leakage, reproducible CV estimates and documented comparisons.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 91 | D06-1 |
+| 92 | D06-1 |
+| 93 | D06-2 |
+| 94 | D06-1 |
+| 95 | D06-2 |
+| 96 | D06-2 |
+| 97 | D06-2 |
+| 98 | D06-1, D06-2 |
+| 99 | D06-1, D06-2 |
 
 ### D06-1 · Split before fitting
 
@@ -301,6 +363,8 @@ Practice sequence D06.3, D06.4, D06.5 · Intermediate · Requires Fold predictio
 
 **Reasoning**　Regularized linear models shrink coefficients. Forests average randomized trees to reduce variance. Boosting adds trees that correct current errors. Freeze folds and metric. Tune within training data and reserve an untouched estimate to limit selection optimism. For an additional comparison, k-nearest neighbors votes among the closest training points. An SVM separates classes by margin. Scale numeric columns inside each fold for either distance-sensitive method. Compare both against the same linear reference.
 
+A regularized linear model adds feature effects, so two features must be explicitly crossed to represent their interaction. A tree can split on one feature only within a branch defined by another. A forest averages many decorrelated trees. Boosting fits successive models to improve the current predictions. Scaled k-nearest neighbors predicts from nearby training rows, while a kernel SVM compares weighted similarities to support vectors. Keep fold indices fixed, fit every transformation inside each fold and justify added cost with both mean and fold-by-fold scores.
+
 **Example**　F1 pairs (.7,.8) and (.8,.76) give changes +.10 and −.04. The mean gain .03 hides a regression. Inspect per-class misses and subgroup denominators.
 
 **Outcome and check**　Add a missingness indicator alone. Log hypothesis, seed, runtime, folds and outcome. Refit and compare exported IDs with the template in order, including duplicates.
@@ -323,6 +387,13 @@ Practice sequence D06.3, D06.4, D06.5 · Intermediate · Requires Fold predictio
 ## D07 · Timeline 105–108
 
 **Pass evidence**　Three complete resolution proofs, including one by contradiction. Explain how to negate a query when showing KB entails Q: add ¬Q to KB and derive contradiction.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 105 | D07-1, D07-2 |
+| 106 | D07-2 |
+| 107 | D07-1, D07-2 |
+| 108 | D07-1, D07-2 |
 
 ### D07-1 · Prove entailment
 
@@ -351,6 +422,8 @@ Practice sequence D07.3, D07.P1 · Intermediate · Requires Resolution
 
 **Reasoning**　A substitution replaces a variable consistently. Unification seeks substitutions making two terms identical. P(x,x) cannot match P(a,b) for distinct constants. Rename variables in different rules apart.
 
+Take $\neg P(x)\lor Q(x)$ and $P(a)$. The substitution $x\mapsto a$ makes the complementary literals match and leaves $Q(a)$. Apply the substitution to the entire clause, including the surviving literal. Standardize variables apart when two clauses use the same spelling for unrelated variables. To prove entailment by contradiction, add $\neg Q(a)$, resolve it with the result and reach the empty clause. An assignment satisfying the original facts does not itself prove the entailment.
+
 **Example**　From ¬Bird(x)∨Animal(x) and Bird(t), substitute x=t and resolve to Animal(t). Add ¬Animal(t) to derive the empty clause, impossible under any assignment.
 
 **Outcome and check**　Write three proofs with parent clauses and substitutions. Use a direct inference, a two-rule chain and a refutation by negating the query.
@@ -367,6 +440,13 @@ Practice sequence D07.3, D07.P1 · Intermediate · Requires Resolution
 ## D08 · Timeline 111–114
 
 **Pass evidence**　Manually trace A* and g/f values. work one alpha-beta pruning tree. prune CSP domains using arc consistency.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 111 | D08-1, D08-2 |
+| 112 | D08-1, D08-2 |
+| 113 | D08-1, D08-2 |
+| 114 | D08-1, D08-2 |
 
 ### D08-1 · Order a frontier
 
@@ -394,6 +474,8 @@ Practice sequence D08.2, D08.3, D08.P1, D08.P2, D08.P3, D08.P4 · Intermediate �
 
 **Reasoning**　At MAX retain a lower bound α, at MIN an upper bound β. Stop a branch once β≤α. In a constraint graph MRV picks the smallest remaining domain. Forward checking removes incompatible neighbor values after assignment. Arc consistency tests support even before committing. AC-3 stores directed arcs in a queue. If revising Y against Z shrinks Y, requeue X against Y because X may have lost its last supporting value. An empty domain ends the branch. Otherwise backtrack by restoring the domain changes when a guess fails.
 
+Suppose $A\ne B$, $B\ne C$, and the domains are $A=\{1,2\}$, $B=\{1,2\}$, $C=\{2\}$. Revising $B$ against $C$ removes 2. Revising $A$ against the updated $B$ then removes 1. Forward checking after assigning $C=2$ would prune its immediate neighbors. AC-3 revisits arcs after a domain shrinks, which propagates the second removal. MRV chooses the next variable by remaining domain size. A wiped-out domain forces backtracking.
+
 **Example**　MAX over MIN(6,8) and MIN(4,?) can ignore ? because 4≤6. For X<Y<Z with domains {1,2,3}, Y<Z removes Y=3, forcing X=1 and eventually Y=2,Z=3.
 
 **Outcome and check**　Reverse the tree order and recount leaves. Draw both constraint edges and justify each deletion.
@@ -413,11 +495,20 @@ Practice sequence D08.2, D08.3, D08.P1, D08.P2, D08.P3, D08.P4 · Intermediate �
 
 **Pass evidence**　Diagnose three deliberately flawed experiment designs. For every flaw state (i) what leaks or shifts, (ii) why a score would be biased, and (iii) an appropriate corrected split and fitting process.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 117 | D09-1, D09-2 |
+| 118 | D09-2 |
+| 119 | D09-2 |
+| 120 | D09-1, D09-2 |
+
 ### D09-1 · Sweep the threshold
 
 Practice sequence D09.1 · Intermediate · Requires Counts and fractions
 
 **Reasoning**　Divide true positives by predicted positives for precision and by actual positives for recall. F1=2TP/(2TP+FP+FN). Average class F1 equally for macro or by true class frequency for weighted. Accuracy counts all correct rows.
+
+Thresholding the same score at several levels traces a curve. ROC uses false positives divided by actual negatives horizontally and recall vertically. Precision–recall uses recall horizontally and precision vertically. With ten positives and 990 negatives, ten true positives and ten false positives give recall 1 and false-positive rate about .01, yet precision is only .5. AUC summarizes ranking. Calibration instead asks whether cases assigned .7 occur about 70 percent of the time. A monotone rescaling may preserve the ranking while changing calibration.
 
 **Example**　Descending scores .9+, .8−, .7+, .1− give ROC points (0,0),(0,.5),(.5,.5),(.5,1),(1,1). Trapezoids give .75. Precision at the two recall increases is 1 and 2/3, so stepwise PR area is 5/6. Calibration asks whether about 80% of .8 forecasts occur.
 
@@ -458,6 +549,13 @@ Practice sequence D09.2, D09.3, D09.P1, D09.P2 · Intermediate · Requires Fold-
 
 **Pass evidence**　Compute a tiny MLP's activations, logits and loss. then derive derivatives of every parameter by hand. Check matrix dimensions and sign.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 123 | D10-1, D10-2 |
+| 124 | D10-1, D10-2 |
+| 125 | D10-2 |
+| 126 | D10-1, D10-2 |
+
 ### D10-1 · Compute two layers
 
 Practice sequence D10.1 · Intermediate · Requires Matrix multiplication
@@ -483,6 +581,8 @@ Practice sequence D10.2, D10.3, D10.P1 · Intermediate · Requires Chain rule
 
 **Reasoning**　Write loss as log Σexp(z) minus the correct logit. Differentiation gives G=(P−Y)/B for batch mean. Then dW₂=HᵀG, D=(GW₂ᵀ) masked by positive hidden inputs, dW₁=XᵀD. Sum G and D over rows for bias gradients. A sigmoid derivative is p(1−p), at most .25 and only .0099 at p=.99. Four such layers with unit weights transmit at most 1/256 of a scalar upstream gradient. Saturated units shrink it further.
 
+For logits $z$, the per-example loss is $-\sum_k y_k z_k+\log\sum_k e^{z_k}$ when the target row sums to one. Differentiating gives $p_k-y_k$. For $Z=XW+b$ with $n$ rows, the mean-loss weight derivative is $X^\top(P-Y)/n$. The bias derivative sums those rows and divides by $n$. For a hidden layer multiply by the next weight transpose and apply the activation derivative elementwise. The sigmoid derivative $s(1-s)$ is at most .25 and becomes small near 0 and 1, so repeatedly multiplying these factors can suppress an early gradient.
+
 **Example**　For the preceding example G=[.25,−.25], D=−.25 ln 3 and dW₁=−.5 ln 3. With widths d,h,k the gradients are h×k and d×h, biases k and h.
 
 **Outcome and check**　Check one weight by perturbing the loss both ways. Compare with autograd and explain the sign.
@@ -502,6 +602,13 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D10-2`.
 ## D11 · Timeline 129–132
 
 **Pass evidence**　One clean working notebook and your own explanation of the loop.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 129 | D11-1, D11-2 |
+| 130 | D11-1, D11-2 |
+| 131 | D11-1 |
+| 132 | D11-1, D11-2 |
 
 ### D11-1 · Rebuild from invariants
 
@@ -527,6 +634,8 @@ Practice sequence D11.3, D11.P1 · Intermediate · Requires Controlled experimen
 
 **Reasoning**　Freeze initialization, data order, split and budget. Run a baseline and change only learning rate. Compare optimizers and dropout in separate pairs so an effect has one candidate cause.
 
+On one frozen validation split, compare the original optimizer against a second optimizer while holding model initialization, preprocessing and data order fixed. Repeat with another seed before attributing a small gap to the optimizer. If the gains are .04 and −.02, report both plus their .01 average. Compare the saved best checkpoints. Separately diagnose a stale gradient by testing that the next backward pass starts with cleared gradients.
+
 **Example**　If validation loss rises from .4 to .7 while training loss falls, investigate overfitting. If both explode immediately, try a smaller step first.
 
 **Outcome and check**　Without notes trace search, Gram PSD, Bayes, gradients and a short proof. Rebuild a pipeline, detect leakage and train a model. Route coding and validation gaps to D12 review and written gaps to D13 review outside the clocks.
@@ -544,11 +653,25 @@ Practice sequence D11.3, D11.P1 · Intermediate · Requires Controlled experimen
 
 **Pass evidence**　A correct, reproducible pipeline and a final output that can actually be graded.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 141 | D12-1 |
+| 142 | D12-1 |
+| 143 | D12-1 |
+| 144 | D12-2 |
+| 145 | D12-2 |
+| 146 | D12-2 |
+| 147 | D12-2 |
+| 148 | D12-2 |
+| 149 | D12-1, D12-2 |
+
 ### D12-1 · Define success first
 
 Practice sequence D12.1, D12.2 · Intermediate · Requires D06 pipelines
 
 **Reasoning**　Inspect schema, missing fractions, timestamps, target frequencies and prediction-time availability. Freeze split unit and metric direction. RMSE penalizes large errors and is minimized. Macro F1 gives rare classes equal weight and is maximized.
+
+Macro F1 weights class-level F1 equally. Accuracy counts all correct rows equally. RMSE takes the square root of mean squared residuals and gives large regression misses extra weight. On residuals 1 and 3, RMSE is $\sqrt{5}$. AUC examines ranking over thresholds. State whether higher or lower is better, how a constant baseline performs and why the chosen split represents future cases. Keep the sealed split closed until the final pipeline is chosen.
 
 **Example**　For targets 1,3,5 the training mean 3 predicts a held-out 7 with absolute error 4. A post-outcome column giving zero error violates the prediction contract.
 
@@ -588,6 +711,14 @@ Practice sequence D12.3, D12.4, D12.5 · Intermediate · Requires Validation fol
 
 **Pass evidence**　A self-contained written solution or meaningful partial derivation for every attempted question.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 152 | D13-2 |
+| 153 | D13-1 |
+| 154 | D13-2 |
+| 155 | D13-1, D13-2 |
+| 156 | D13-1, D13-2 |
+
 ### D13-1 · Build a partial proof
 
 Practice sequence D13.1, D13.2, D13.3, D13.4 · Intermediate · Requires Implication
@@ -612,6 +743,8 @@ Practice sequence D13.5 · Intermediate · Requires Proof structure
 
 **Reasoning**　Choose the official R12 paper or the local set. Keep records distinct. Reserve 210 minutes for attempts and 60 for analysis. Timebox hard parts so later independent claims get an attempt. Replace familiar material with an unseen guide or CS188 exam problem if available. Record the replacement separately. A memorized solution cannot measure independent reasoning.
 
+For a claim about a minimum, separate the lower bound from the witness attaining it. If you prove every value is at least 5 but cannot construct equality, keep that proof and say what remains. Conversely, an example of 5 only establishes an upper bound on the minimum. Allocate early time to independent parts and revisit dependent ones after recording their missing lemma. In review label each lost mark by first cause and rewrite the first unsupported step.
+
 **Example**　Claiming the best value from one candidate earns different feedback from proving a bound but missing equality. The first lacks justification, the second is incomplete.
 
 **Outcome and check**　After submission classify lost marks as concept, incomplete derivation, arithmetic or sign, or justification. Rewrite two weak arguments from assumptions to conclusion.
@@ -628,6 +761,18 @@ Practice sequence D13.5 · Intermediate · Requires Proof structure
 ## D14 · Timeline 159–167
 
 **Pass evidence**　Two manual update iterations, a working clustering comparison, and a coherent derivation of one update.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 159 | D14-1 |
+| 160 | D14-2 |
+| 161 | D14-3 |
+| 162 | D14-4 |
+| 163 | D14-1, D14-2, D14-3, D14-4 |
+| 164 | D14-1, D14-2, D14-3, D14-4 |
+| 165 | D14-2 |
+| 166 | D14-2 |
+| 167 | D14-1, D14-2, D14-3, D14-4 |
 
 ### D14-1 · Move the boundary
 
@@ -654,6 +799,8 @@ Practice sequence D14.1 · Intermediate · Requires Squared distance
 Practice sequence D14.2 · Advanced · Requires Bayes and weighted sums
 
 **Reasoning**　A hidden label chooses component k with probability πₖ. Its density measures probability per unit distance. Bayes divides each prior times density by their sum. Weighted densities .12 and .08 give .60 for the first component. For point x and densities f, $r_k=\frac{\pi_k f_k(x)}{\sum_j\pi_j f_j(x)}$. In the E-step compute these responsibilities. In the M-step minimize weighted squared distance, giving μ=Σrx/Σr. Keep equal priors and variance 4 fixed here.
+
+Given current parameters, responsibilities are the conditional probabilities of the latent components. For each observation normalize $\pi_k N(x_i\mid\mu_k,\Sigma_k)$ across components. Averaging the complete-data log likelihood under those weights gives the optimization target for the M-step. Jensen’s inequality yields a lower bound on observed log likelihood that touches it at the old parameters. Raising this bound during an exact M-step cannot reduce observed likelihood. This argument compares successive steps only. Different starts can reach different stationary points, and a Gaussian covariance collapsing on one observation can cause degeneracy. Use a variance floor and compare fits.
 
 **Example**　Use observations 0, 1, 4 and 5. Start the means a and b at 0 and 4. For each x use r=1/(1+exp(((x−a)²−(x−b)²)/8)). First weights sum to 1.77848 and weighted values sum to 1.4450 approximately. Use 1−r for the other center. Exact EM tightens a lower bound at the current posterior then maximizes that bound. Likelihood cannot decrease, but the bound touches locally and different starts may lead to different peaks.
 
@@ -715,6 +862,17 @@ Practice sequence D14.4, D14.5, D14.P1, D14.P2 · Intermediate · Requires Matri
 
 **Pass evidence**　Compute a small MDP manually and reproduce it in Python.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 170 | D15-1 |
+| 171 | D15-1 |
+| 172 | D15-2 |
+| 173 | D15-2 |
+| 174 | D15-2 |
+| 175 | D15-1, D15-2 |
+| 176 | D15-1, D15-2 |
+| 177 | D15-1, D15-2 |
+
 ### D15-1 · Back up a return
 
 Practice sequence D15.1 · Intermediate · Requires Weighted averages
@@ -745,6 +903,8 @@ Practice sequence D15.2, D15.3, D15.4, D15.5, D15.P1, D15.P2, D15.P3 · Intermed
 
 **Reasoning**　Policy iteration evaluates a fixed policy then improves it greedily using a model. Q-learning samples transitions instead. Move Q toward r+γ max Q(next), using only r at termination. Epsilon-greedy acts randomly with probability ε to discover alternatives. Average returns over adjacent groups of episodes. For [0,4,4,4], pairs give 2 and 4. This increase can result from finding the goal once more often. Repeat with new seeds before calling the policy stable.
 
+For a fixed policy, sum the one-step reward plus discounted successor value over transitions and the action probabilities of that policy. If action a always yields 2 and ends, its value is 2. If b yields 1 and returns to the same state, always choosing b gives $V=1+\gamma V$. At $\gamma=.75$ that is 4, and at .25 it is $4/3$. Policy improvement compares the actions using the evaluated continuation. Value iteration folds evaluation and maximization into repeated backups. Q-learning instead uses sampled transitions, with no continuation term on a terminal step.
+
 **Example**　With old Q=2, target 4 and learning rate .25 the update gives 2.5. A rising mean episode return can hide occasional exploratory losses.
 
 **Outcome and check**　Compare the learned greedy action with the grid calculation. Plot rolling returns across seeds and evaluate separately with exploration off.
@@ -763,6 +923,19 @@ Practice sequence D15.2, D15.3, D15.4, D15.5, D15.P1, D15.P2, D15.P3 · Intermed
 ## D16 · Timeline 180–189
 
 **Pass evidence**　Numerical gradients agree closely away from nondifferentiable points and loss falls on an easy dataset.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 180 | D16-1, D16-2 |
+| 181 | D16-1, D16-2 |
+| 182 | D16-1 |
+| 183 | D16-1 |
+| 184 | D16-1 |
+| 185 | D16-2 |
+| 186 | D16-2 |
+| 187 | D16-2 |
+| 188 | D16-2 |
+| 189 | D16-1, D16-2 |
 
 ### D16-1 · Implement the graph
 
@@ -788,6 +961,8 @@ Practice sequence D16.3, D16.4, D16.5, D16.P1, D16.P2 · Advanced · Requires Ce
 
 **Reasoning**　Perturb one scalar by ±ε with every other parameter fixed. Compare the loss difference divided by 2ε with the analytic gradient before updating. Track absolute error near zero and relative error elsewhere. Shuffle training indices once per epoch. For each batch use its own row count in the mean gradient and update all parameters together. Accumulate loss times batch size and divide by the total row count. Plot this value by epoch beside loss on a fixed held-out set, using argmax predictions for accuracy. A widening gap suggests overfitting.
 
+For one parameter, save its exact value, evaluate your mean loss at offsets $+\epsilon$ and $-\epsilon$ on the same fixed batch, restore the parameter, then divide the loss difference by $2\epsilon$. Compare against the corresponding analytic derivative and inspect both absolute and relative error. With loss $w^2$ at 2, offsets ±.01 give a difference of .08 and derivative 4. If the perturbation crosses a ReLU kink, run a second check away from zero.
+
 **Example**　At zero ReLU has centered slope .5 while a backward convention may give 0. Very small ε can round both losses to the same float. Try float64 and several steps away from kinks.
 
 **Outcome and check**　Train on three separated clouds. Verify falling loss, inspect class predictions and record the worst coordinate and step size.
@@ -807,6 +982,19 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D16-2`.
 ## D17 · Timeline 192–201
 
 **Pass evidence**　Explain CNN shape/parameter math and generate reliable image predictions.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 192 | D17-1 |
+| 193 | D17-2 |
+| 194 | D17-2 |
+| 195 | D17-2 |
+| 196 | D17-2 |
+| 197 | D17-2 |
+| 198 | D17-1 |
+| 199 | D17-1, D17-2 |
+| 200 | D17-2 |
+| 201 | D17-1, D17-2 |
 
 ### D17-1 · Slide a shared filter
 
@@ -835,6 +1023,8 @@ Practice sequence D17.3, D17.4, D17.5, D17.P1, D17.P2 · Intermediate · Require
 
 **Reasoning**　Estimate normalization on training images. Randomize only label-preserving training transforms. Use deterministic validation on disjoint subjects. Compare an MLP and a CNN on identical indices. Shared local features can reduce parameter count. Try pretrained features only if allowed and feasible.
 
+Use deterministic normalization on validation and test data. In training, rotate or crop only when labels still mean the same thing. A vertical flip could change the meaning of a digit or orientation label. Fit normalization statistics on training data. For a pretrained backbone, match its expected normalization, replace the head for the new classes, train the head first and unfreeze only if validation supports it. Preserve a baseline checkpoint and inspect per-class confusions before changing augmentation.
+
 **Example**　Training accuracy .99 with validation .72 suggests overfitting. A confusion row [8,2] for class zero means recall .8. Check whether a flip changes the class itself.
 
 **Outcome and check**　Reload the best checkpoint, verify the class map and compare confusion rows before and after one augmentation.
@@ -855,11 +1045,25 @@ Practice sequence D17.3, D17.4, D17.5, D17.P1, D17.P2 · Intermediate · Require
 
 **Pass evidence**　A text classifier and correctly computed small TF-IDF, cosine similarity and attention examples.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 204 | D18-1 |
+| 205 | D18-2 |
+| 206 | D18-2 |
+| 207 | D18-2 |
+| 208 | D18-2 |
+| 209 | D18-1, D18-2 |
+| 210 | D18-1, D18-2 |
+| 211 | D18-1, D18-2 |
+| 212 | D18-1, D18-2 |
+
 ### D18-1 · Use the 90-minute core
 
 Practice sequence D18.1 · Intermediate · Requires Counts and logarithms
 
 **Reasoning**　Spend 60 minutes on tokenization and weighting. Split text into tokens, count occurrences and retain adjacent pairs as bigrams to distinguish word order. Use raw count times ln(N/df) to downweight ubiquitous terms. A language model predicts the next token from context. On the compact 75-minute route use 35 minutes here and 40 on D18.2.
+
+A bigram model estimates the next token from the preceding token by counting successors. If red occurs after very three times and blue once, their unsmoothed probabilities are .75 and .25. With a vocabulary of red, blue and green, add-one smoothing gives counts 4, 2, 1 over total 7, allowing a previously unseen successor. Estimate counts and vocabulary from training text only. TF-IDF instead describes a document with sparse weighted counts. Explain why its unigram vector loses order while a bigram feature can retain a local phrase.
 
 **Example**　In three documents a token appearing twice in one document only scores 2 ln 3. After a prefix seen twice, add-one smoothing across four possible successors gives an unseen successor 1/6.
 
@@ -901,6 +1105,17 @@ Practice sequence D18.2, D18.3, D18.4, D18.5, D18.P1, D18.P2 · Intermediate · 
 
 **Pass evidence**　Working final solution, reproducibility, and no leakage. Treat five hours as a hard stop.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 221 | D19-1 |
+| 222 | D19-1 |
+| 223 | D19-1 |
+| 224 | D19-2 |
+| 225 | D19-2 |
+| 226 | D19-2 |
+| 227 | D19-1, D19-2 |
+| 228 | D19-1, D19-2 |
+
 ### D19-1 · Choose a valid split
 
 Practice sequence D19.1, D19.2 · Intermediate · Requires D17 and D18
@@ -925,6 +1140,8 @@ Practice sequence D19.3, D19.4, D19.5 · Intermediate · Requires Held-out evalu
 
 **Reasoning**　Use 65 minutes for controlled experiments and 50 to finalize. Select checkpoints on validation only. Keep preprocessing, class ordering, seed and model together. Stop at five hours. Summarize the split unit, class counts, baseline, one isolated change, selected validation score, resource cost and remaining failure. Check a short text containing only unseen terms. With a frozen vocabulary its zero vector leaves a linear classifier reliant on its intercept.
 
+Compare the previous and new classifier on the same held-out IDs and record the difference in predictions. A gain for a frequent class can hide a failure on a rare class. Inspect examples newly wrong and newly correct and test one suspected cause, such as document length or image contrast. Keep raw examples in the local analysis. Report aggregate failure counts and save a model plus preprocessing configuration and label map so that the submission can be rebuilt.
+
 **Example**　If image labels [cat,dog] reload alphabetically after training with [dog,cat], both columns reverse. Good validation scores cannot repair this export.
 
 **Outcome and check**　After submission reload and reproduce sample predictions. Inspect errors by class and compare one controlled change on identical examples.
@@ -942,6 +1159,18 @@ Practice sequence D19.3, D19.4, D19.5 · Intermediate · Requires Held-out evalu
 ## D20 · Timeline 231–239
 
 **Pass evidence**　Derive a simple learning bound, detect an invalid validation procedure and explain capacity versus performance.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 231 | D20-1 |
+| 232 | D20-1 |
+| 233 | D20-2 |
+| 234 | D20-2 |
+| 235 | D20-2 |
+| 236 | D20-1, D20-2 |
+| 237 | D20-1 |
+| 238 | D20-1, D20-2 |
+| 239 | D20-1, D20-2 |
 
 ### D20-1 · Bound the gap
 
@@ -969,6 +1198,8 @@ Practice sequence D20.2, D20.3, D20.4, D20.5, D20.P1, D20.P2 · Intermediate · 
 
 **Reasoning**　Shattering requires realizing every binary labeling of one set. VC dimension is the largest size that can be shattered. More capacity can reduce approximation bias while increasing sample sensitivity. For outcomes [1,1,0,0] the scores [.9,.9,.2,.2] and [.6,.6,.4,.4] both classify perfectly at .5 and rank every positive first. The second set is farther from each observed group frequency. A uniform bound can be loose because it pays for every candidate even when their failures coincide.
 
+To show thresholds on a line shatter one point, place the threshold on either side to obtain both labels. To show they cannot shatter two ordered points, require positive on the left and negative on the right for rules that label everything above the threshold positive. This labeling is impossible, so the VC dimension is one. Counting parameters alone does not prove shattering. In a finite class, Hoeffding controls each fixed hypothesis and a union bound adds their failure probabilities. A confidence guarantee is over repeated training samples under the sampling assumptions.
+
 **Example**　Right-facing thresholds shatter one point by moving past it. Two ordered points cannot realize positive then negative, so VC dimension is one.
 
 **Outcome and check**　Revisit D19. Check observed frequencies within confidence bins. Explain why repeated subjects or a changed population can make those frequencies misleading.
@@ -988,11 +1219,25 @@ Practice sequence D20.2, D20.3, D20.4, D20.5, D20.P1, D20.P2 · Intermediate · 
 
 **Pass evidence**　A clear factorization, a correct conditional probability, and an HMM forward calculation.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 242 | D21-1 |
+| 243 | D21-1 |
+| 244 | D21-1 |
+| 245 | D21-2 |
+| 246 | D21-1, D21-2 |
+| 247 | D21-1, D21-2 |
+| 248 | D21-1, D21-2 |
+| 249 | D21-1 |
+| 250 | D21-1, D21-2 |
+
 ### D21-1 · Eliminate a hidden variable
 
 Practice sequence D21.1, D21.2 · Advanced · Requires D04 conditional probability
 
 **Reasoning**　In A→B, A→C, B→D←C the joint is P(A)P(B given A)P(C given A)P(D given B,C). A node’s blanket contains parents, children and their other parents. Conditioning blocks a chain or fork at its middle. A collider opens when it or a descendant is observed. Eliminating a binary node with three binary neighbors can form a table with 16 entries before summation. A leaf needs only four. Sum out leaves early when this avoids joining independent branches. The final marginal is unchanged.
+
+The Markov blanket of a node consists of its parents, its children and the other parents of its children. Conditioning on it shields that node from the rest of the network. In $A\to C\leftarrow B$, an unobserved collider blocks the path from A to B. Observing C or a descendant can open it. For elimination, multiply every factor containing the hidden variable, sum its values and retain the resulting factor. Check a tiny result by summing the full joint over all hidden assignments.
 
 **Example**　Take fair A, independent B,C given A with success rates .8 each when A=1 and .2 otherwise. D is their OR. Sum out B,C via the complement. P(D given A)=.96 or .36. Hence P(A=1 given D=1)=.96/1.32=8/11.
 
@@ -1037,6 +1282,17 @@ Practice sequence D21.3, D21.4, D21.5, D21.P1, D21.P2 · Intermediate · Require
 
 **Pass evidence**　Explain optimality assumptions and why different heuristics change behavior.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 253 | D22-1, D22-2 |
+| 254 | D22-1, D22-2 |
+| 255 | D22-2 |
+| 256 | D22-1 |
+| 257 | D22-2 |
+| 258 | D22-1, D22-2 |
+| 259 | D22-1 |
+| 260 | D22-1, D22-2 |
+
 ### D22-1 · Compare search budgets
 
 Practice sequence D22.1 · Intermediate · Requires D08 frontier
@@ -1065,6 +1321,8 @@ Practice sequence D22.2, D22.3, D22.4, D22.5, D22.P1, D22.P2 · Advanced · Requ
 
 **Reasoning**　Alpha-beta prunes bounded adversarial choices. Expectimax weights chance outcomes by probability. Monte Carlo tree search selects a promising branch, expands, simulates and backs up returns. Hill climbing improves a local objective but can stall. Random restarts explore other basins. A STRIPS action has required facts, additions and deletions. Ignoring deletions keeps more facts available. For positive preconditions and goals and nonnegative costs every original plan still works, so the cheapest relaxed plan is a lower bound.
 
+In Monte Carlo tree search, select a path by trading average reward against uncertainty, expand a new child, simulate a continuation and back up its reward and visit count. If an action had two rollouts averaging .5, a third reward of 1 changes its mean to $2/3$. Compare this sample-based estimate with expectimax using known chance probabilities. For classical planning, an action is legal only when its preconditions hold. Apply its add and delete effects to obtain the successor state. Ignoring delete effects gives a relaxed planning problem that can suggest a heuristic.
+
 **Example**　A fair chance between 0 and 10 has value 5 versus worst case 0. A sure 4 wins only under the pessimistic comparison. In planning, pickup requires being at the key and adds holding. Unlock requires holding and being at the door and deletes locked.
 
 **Outcome and check**　Trace pickup, move and unlock. In a CSP use AC-3 to requeue incoming arcs when a domain shrinks. Explain why nonempty domains alone cannot prove feasibility.
@@ -1084,6 +1342,18 @@ Practice sequence D22.2, D22.3, D22.4, D22.5, D22.P1, D22.P2 · Advanced · Requ
 ## D23 · Timeline 263–271
 
 **Pass evidence**　Valid complete output, credible measurement of improvements and fewer repeated errors than previous mock.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 263 | D23-1 |
+| 264 | D23-1 |
+| 265 | D23-2 |
+| 266 | D23-2 |
+| 267 | D23-2 |
+| 268 | D23-2 |
+| 269 | D23-2 |
+| 270 | D23-1, D23-2 |
+| 271 | D23-1, D23-2 |
 
 ### D23-1 · Choose the weakest domain
 
@@ -1110,6 +1380,8 @@ Practice sequence D23.2, D23.3, D23.4, D23.5 · Intermediate · Requires Paired 
 
 **Reasoning**　Use 75 minutes for two changes against the same baseline, 70 for errors and 35 for the final artifact. Signed residuals expose systematic direction. Confusion rows reveal class-specific misses. Trace a failing row from raw features to output. Distinguish a code bug, incorrect formula, invalid experiment, compute limit and poor time allocation. Each calls for a different fix. Retest the earliest failure before changing model complexity.
 
+Record the baseline seed, split, metric, model and output before each isolated change. In regression, examine signed residuals by group. A near-zero average can hide equal positive and negative errors. In classification use per-class recall and a confusion matrix. Keep a simple valid fallback. If a slower model improves one fold but fails memory limits or produces a malformed export, submit the reproducible valid artifact and include the tradeoff in the postmortem.
+
 **Example**　Residuals +3,+3,−3,−3 average zero but two sites with opposite errors each have absolute mean bias 3. Check counts before attributing a pattern to the model.
 
 **Outcome and check**　Reload the chosen model, reproduce the file and explain each changed score. Compare recurring errors with D12 and D19.
@@ -1130,11 +1402,28 @@ Practice sequence D23.2, D23.3, D23.4, D23.5 · Intermediate · Requires Paired 
 
 **Pass evidence**　Compute attention manually, work a latent-factor prediction, compare fairness criteria and state limitations.
 
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 274 | D24-1, D24-2 |
+| 275 | D24-1, D24-2 |
+| 276 | D24-1 |
+| 277 | D24-2 |
+| 278 | D24-2 |
+| 279 | D24-1 |
+| 280 | D24-2 |
+| 281 | D24-1, D24-2 |
+| 282 | D24-2 |
+| 283 | D24-1, D24-2 |
+| 284 | D24-1, D24-2 |
+| 285 | D24-1, D24-2 |
+
 ### D24-1 · Scale attention
 
 Practice sequence D24.1 · Advanced · Requires D18 dot products
 
 **Reasoning**　Independent unit-variance, zero-mean coordinate products have variance one. Summing d gives variance d, so divide by √d to stabilize softmax. Each of n queries compares with n keys. Scores need n² entries and dot products cost order n²d. With queries Q, keys K and values V the output is $\mathrm{softmax}(QK^\top/\sqrt{d})V$, normalizing across each row.
+
+Self-supervision creates targets from inputs, for example hiding a word and scoring its reconstruction. Transfer learning reuses the resulting representation for a different target. A small classifier can freeze the encoder and train a new prediction head. Fine-tuning changes some encoder weights as well and costs more compute. Compare a frozen encoder, fine-tuning and a local simple baseline on the same split because pretraining may miss the target domain.
 
 **Example**　At d=4 raw scores [0,2 ln 3] become [0,ln 3]. Values [1,5] yield 4. Doubling sequence length quadruples dense scores.
 
@@ -1157,6 +1446,8 @@ Practice sequence D24.2, D24.3, D24.4, D24.5, D24.P1, D24.P2 · Intermediate · 
 
 **Reasoning**　An autoencoder compresses inputs then reconstructs them. A recommender predicts ratings by user-item dot products. New users lack learned factors, so use metadata or a fallback. Bagging averages diverse resampled fits to reduce variance. Boosting sequentially corrects errors. A feature can appear unimportant when a correlated substitute remains. Measure the validation change after permuting a feature, then permute both substitutes together. Neither result proves causation. For a user without history a popularity fallback can overrepresent an already dominant group.
 
+An autoencoder learns latent features by reconstructing the input through a bottleneck. Low reconstruction error alone says little about downstream accuracy. For privacy, remove identifiers and consider combinations of attributes that might still identify someone. A table containing one member in a rare group exposes an individual outcome even if names were removed. Aggregate or suppress small groups and explain uncertainties. Fairness statistics describe group behavior under a chosen denominator. Equal selection rates can coexist with different true-positive rates. Neither feature attribution nor parity establishes a causal explanation.
+
 **Example**　Factors (2,1) and (1,3) predict 5. Two groups each select 4 of 10 and have four actual positives. If true positives are 4 and 1, selection parity holds while equal opportunity fails with recalls 1 and .25.
 
 **Outcome and check**　Compare both rates. Explain why feature importance does not establish cause. Report aggregate limitations and avoid exposing private examples or tiny identifiable groups.
@@ -1178,6 +1469,18 @@ Practice sequence D24.2, D24.3, D24.4, D24.5, D24.P1, D24.P2 · Intermediate · 
 ## D25 · Timeline 288–296
 
 **Pass evidence**　Three previously persistent errors demonstrably corrected.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 288 | D25-1 |
+| 289 | D25-2 |
+| 290 | D25-2 |
+| 291 | D25-2 |
+| 292 | D25-2 |
+| 293 | D25-1 |
+| 294 | D25-2 |
+| 295 | D25-2 |
+| 296 | D25-1, D25-2 |
 
 ### D25-1 · Rank repair opportunities
 
@@ -1202,6 +1505,8 @@ Practice sequence D25.2, D25.3, D25.4 · Intermediate · Requires Ranked mistake
 
 **Reasoning**　Use the selected study plan. With two hours, triage for 20 minutes and spend 35, 35 and 30 on the three skills. Include a changed-input retest and one-line postmortem in each. Defer longer rebuilds, formula review and note cleanup. With 270 minutes, allow 60–75 per skill and consolidate the retests in the remaining time.
 
+If repeated mistakes arise from summing probabilities instead of conditioning, reconstruct the denominator using a count table with new values. Explain why those counts cover all cases consistent with the evidence. Solve a variant with notes closed and compare the reasoning as well as the number. Record the specific rule that prevents recurrence. When time is short, do this for the highest-loss skills first and move formula recall to the remaining block.
+
 **Example**　If the original error was averaging batch means equally, reteach by counting rows. Means 2 and 6 with sizes 3 and 1 give (6+6)/4=3.
 
 **Outcome and check**　Hide the example and change sizes to 2 and 4. Retest all three skills on unfamiliar values and require unaided evidence for each correction.
@@ -1217,6 +1522,17 @@ Practice sequence D25.2, D25.3, D25.4 · Intermediate · Requires Ranked mistake
 ## D26 · Timeline 300–307
 
 **Pass evidence**　Sustained concentration, clear multi-part proofs and no preventable format issues.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 300 | D26-1 |
+| 301 | D26-1 |
+| 302 | D26-1 |
+| 303 | D26-1 |
+| 304 | D26-1 |
+| 305 | D26-1 |
+| 306 | D26-2 |
+| 307 | D26-1, D26-2 |
 
 ### D26-1 · Plan five hours
 
@@ -1243,6 +1559,8 @@ Practice sequence D26.6 · Intermediate · Requires Submitted argument
 
 **Reasoning**　Compare each implication with its assumptions. Separate missing proof from arithmetic, reversed inequalities and ambiguous notation. Record a chapter and a changed-input retest per error.
 
+On the final read, annotate each claim with a cited assumption or prior result. Distinguish equality from a bound and check whether the direction flips when multiplying by a negative number. In a multi-part problem, circle every requested subpart, then match each to a line of the submission. After the timer, classify missed credit by missing premise, invalid step, arithmetic, notation or timing and rehearse the weak step on fresh values.
+
 **Example**　Dividing −2x≤−6 without reversing gives x≤3. Substituting 4 into the original exposes the mistake. Revisit logarithm inequalities in D20.
 
 **Outcome and check**　Route gradient signs to D02, proof gaps to D13 and probability notation to D04. Rewrite the first broken line and verify the repair.
@@ -1260,6 +1578,13 @@ Practice sequence D26.6 · Intermediate · Requires Submitted argument
 ## D27 · Timeline 310–313
 
 **Pass evidence**　You can explain your planned contest workflow and execute the fundamental checks from memory.
+
+| Timeline paragraph | Where to verify instruction or practice |
+|---|---|
+| 310 | D27-1, D27-2 |
+| 311 | D27-1, D27-2 |
+| 312 | D27-2 |
+| 313 | D27-1, D27-2 |
 
 ### D27-1 · Recall from first principles
 
@@ -1283,6 +1608,8 @@ Practice sequence D27.1 · Intermediate · Requires Review history
 Practice sequence D27.2, D27.3, D27.4 · Introductory · Requires Saved artifacts
 
 **Reasoning**　Use 25 minutes to rehearse split → train → validate → reload → export from memory. Reserve the final 5–65 minutes for light review and camp logistics. Keep the full session within 90–150 minutes. Leave major new topics for later. Personal targets include four of five unseen medium proofs, three valid practical artifacts, an unaided training loop and two final mocks without leakage or format mistakes. Track partial, correct and retested work separately. Confirm permitted libraries, hardware, AI assistance, internet and reference sheets directly with the organizers. Pack official materials, check travel and meeting arrangements, and plan normal sleep. Prioritize open fundamentals and independent loops over new specialist topics.
+
+Open a fresh copy of a previously completed project, run its preprocessing and prediction path on a small sample, and validate the output schema, ID order, label map and saved artifact. Separately explain a reference formula by naming each variable and testing it on small inputs. Keep the most persistent unresolved mistakes beside the checklist. Use current organizer instructions for permitted tools and logistics, and finish with enough time to rest.
 
 **Example**　A model may reload successfully while reversed class columns invalidate predictions. Check one known row and the full template order before calling the workflow ready.
 

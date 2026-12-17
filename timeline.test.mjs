@@ -7,35 +7,7 @@ import './chapters.mjs'
 
 const read=name=>JSON.parse(readFileSync('src/curriculum/'+name+'.json','utf8'))
 const inventory=read('inventory')
-const expected=[
-  [56,'1122*','assumption|experiment log'],
-  [63,'****','partial derivative|halves the distance'],
-  [69,'****','margin|stationarity|distance'],
-  [75,'***','denominator|hidden class'],
-  [80,'12333*333','broadcast|same device|validation'],
-  [91,'1121222**','ColumnTransformer|boosting'],
-  [105,'*2**','Satisfiable|substitution'],
-  [111,'****','consistency|AC-3'],
-  [117,'*22*','precision|forward chaining'],
-  [123,'**2*','ReLU|Saturated'],
-  [129,'**1*','gradients|initialization'],
-  [141,'11122222*','metric|standard deviation'],
-  [152,'212**','invariant|unseen'],
-  [159,'1234**22*','squared|responsibilities|DBSCAN|eigenbasis'],
-  [170,'11222***','discounted|Q-learning'],
-  [180,'**1112222*','row maximum|Shuffle'],
-  [192,'1222221*2*','stride|normalization'],
-  [204,'12222****','bigrams|negative infinity'],
-  [221,'111222**','template|intercept'],
-  [231,'11222*1**','Population risk|shatter'],
-  [242,'1112***1*','eliminating|log likelihood'],
-  [253,'**212*1*','weight 1.5|preconditions'],
-  [263,'1122222**','metric direction|failure'],
-  [274,'**12212*2***','variance|Autoencoder'],
-  [288,'12222122*','recoverable|postmortem'],
-  [300,'1111112*','unseen|assumptions'],
-  [310,'**2*','derive|organizers']
-]
+import {timelinePlacements as expected} from './timeline-placements.mjs'
 const reviewed=JSON.parse(readFileSync('timeline-evidence.json','utf8'))
 const digest=block=>createHash('sha256').update(JSON.stringify(block)).digest('hex')
 const lessonOnly=(b,term)=>{
@@ -122,3 +94,17 @@ close(dot([2,6],[3,1])/4,3)
 assert.equal(20+160+90+30,300)
 close(4+.5*(2-4),3)
 console.log('Numerical and diagram checkpoints passed')
+
+// Extra examples used in the expanded teaching paragraphs.
+close((6*1-6),0)
+close((2*(2-3)+2),0)
+close(Math.exp(-4),.0183,.0001)
+const mean=2*.25
+close(4*.25-mean**2,.75)
+close(Math.sqrt((1+9)/2),Math.sqrt(5))
+close(1/(1-.75),4)
+close(1/(1-.25),4/3)
+close(((2+.01)**2-(2-.01)**2)/.02,4)
+close((2*.5+1)/3,2/3)
+close((3+1)/(3+1+3),4/7)
+console.log('Expanded chapter example checkpoints passed')

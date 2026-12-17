@@ -51,6 +51,28 @@ The initial comparison found gaps in two-step descent, nonlinear separation, dev
 
 - `CAIO_TEST_PORT=46270 CAIO_LABS=1 npm test` passed. It walks every chapter with outbound requests blocked, rejects model-review requests, runs all eight demonstrations and checks chapter layout at 200% CSS zoom. The full suite also visits every bank route and verifies saved drafts, optional budgets, timed isolation, retakes and recovery.
 - `node runner/test.mjs`, `node runner/projects.test.mjs`, `node runner/extended.test.mjs` and `node runner/examples.test.mjs` passed with the local Python sandbox. Tests use small fixtures including a prepared FashionMNIST subset. The suite uses accelerated deadlines.
-- Coverage is based on the document and a separate code and content pass in this session. The browser walkthrough checks availability, order, worked outputs and selected calculations. It does not measure how well a learner can solve every task unaided. Some combined inventory rows and bibliography entries still need the finer A1 and A2 audit.
+- Coverage is based on the document and a separate code and content pass in this session. The browser walkthrough checks availability, order, worked outputs and selected calculations. It does not measure how well a learner can solve every task unaided. See the expanded concept and depth audit below for the paragraph cross-reference and follow-up teaching.
 - Demo edits last until reload. Running a demo restarts the shared Python worker in an example directory. Graded files and saved work stay intact. The demo controls are outside the timed interfaces.
 - The publication decision and the 150-question cap follow the Website checklist.
+
+## Expanded concept and depth audit
+
+[The chapter inventory](CHAPTERS.md) records 190 individual Timeline paragraph placements and 415 concept, practice and pass-condition rows. Read each row with its anchored explanation, prerequisite, example, practice, and day pass rule. A blank exercise field points to instruction and practice inside the chapter. It does not indicate a missing bank entry. [Exercise coverage](COVERAGE.md) carries the exact priority, difficulty, time, objective and expected work for each of the 150 exercises.
+
+The supplementary teaching paragraphs address one or more previously compressed steps on every day. They include a worked L1 kink in D02, the probability interpretation needed for D04, first-order substitution in D07, ROC versus calibration in D09, the batch loss derivative in D10, EM's local guarantee in D14, fixed-policy evaluation in D15 and a shattering argument in D20. D22 traces a rollout and separates it from expectimax. D24 includes separate explanations of transfer, privacy and fairness. The general writing, debugging and submission chapters use short decision examples in place of further bank questions.
+
+| Reference formula | Where to derive, apply and check it |
+| --- | --- |
+| Gradient descent | D02-2, including learning-rate behavior and finite differences |
+| Linear MSE gradient | D02-1, from the scalar residual to the matrix formula |
+| Linear softmax cross-entropy gradient | D10-2 and D16-1, including averaging and dimensions |
+| RBF kernel | D03-3, comparing the same distance at two gamma values |
+| Bayesian-network factorization | D21-1, with enumeration and the elimination check |
+| Bellman optimality | D15-1 and D15-2, contrasting fixed and greedy policies |
+| Q-learning | D15-2, including a terminal transition |
+| Gaussian mixture responsibilities | D14-2, carrying the weighted contributions through two steps |
+| Scaled dot-product attention | D18-2 and D24-1, including masking and shape checks |
+| Multiclass cross-entropy | D10-2 and D16-1, using log-sum-exp and the target row |
+| Additional metrics and kernels | D09-1 for precision, recall and F1, D14-4 for explained variance and D03-2 for the polynomial kernel |
+
+The audit used the stated math, ML and programming prerequisites and checked source locators against the relevant public sections. Optional resources with access limits and their offline substitutes are listed in [Curriculum coverage](CURRICULUM.md#reading-access-and-offline-alternatives). Automated checks show the material and examples are reachable and reproducible. Independent learner performance and how much optional depth a particular learner needs are outside that evidence.

@@ -79,7 +79,7 @@ try{
       await link.press('Enter')
       assert.equal(await section.evaluate(el=>el.open&&el.contains(document.activeElement)),true,b.anchor)
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
-      assert.equal(paragraphs.length,3,b.anchor)
+      assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
       assert.ok(paragraphs.every(p=>p.trim().length>25),b.anchor)
       assert.equal(await section.locator('.katex-error').count(),0)
       assert.ok(await section.evaluate(node=>node.scrollWidth<=node.clientWidth+1),b.anchor)

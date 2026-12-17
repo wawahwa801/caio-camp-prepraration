@@ -1,3 +1,4 @@
+import {timelinePlacements} from './timeline-placements.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
@@ -46,6 +47,13 @@ for(const [day,{lines,blocks,pass}] of Object.entries(inventory)){
   assert.ok(pass && lines[1]>=lines[0])
   report.push('## '+day+' · Timeline '+lines.join('–'),'','**Pass evidence**　'+pass,'')
 
+  const [first,placements]=timelinePlacements[Number(day.slice(1))-1]
+  report.push('| Timeline paragraph | Where to verify instruction or practice |','|---|---|')
+  for(const [offset,placement] of [...placements].entries()){
+    const sections=placement==='*'?blocks:[blocks[Number(placement)-1]]
+    report.push('| '+(first+offset)+' | '+sections.map(block=>block.anchor).join(', ')+' |')
+  }
+  report.push('')
   for(const [i,b] of blocks.entries()){
     const {anchor,problems,title,topics,requires,lesson,example,practice}=b
     assert.equal(anchor,day+'-'+(i+1))

@@ -59,7 +59,7 @@ export function TeachingStep({section,after,controls}:{section:Section;after:boo
   return <details key={anchor} id={anchor} className="chapter foundation" open={!after}>
     <summary>{title}{after?' · open after your attempt':''}</summary>
     <small>Builds on {requires}</small>
-    <p><LessonText text={lesson}/></p>
+    {lesson.split('\n\n').map((paragraph,index)=><p key={index}><LessonText text={paragraph}/></p>)}
     <p><b>Chapter example</b>　<LessonText text={example}/></p>
     <Illustration anchor={anchor}/>
     {anchor==='D14-3'&&<ClusterPlots/>}
