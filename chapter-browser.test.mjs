@@ -55,7 +55,7 @@ try{
   await page.keyboard.press('Control+k')
   await page.getByLabel('Search problems').fill('Separate two classes')
   await page.locator('.result').filter({hasText:'Separate two classes'}).click()
-  await page.waitForFunction(()=>document.activeElement.parentElement.id==='D03-1')
+  await page.locator('#D03-1 > :focus').waitFor()
   const dayLink=id=>page.locator('nav .day').filter({hasText:id})
   const visit=async day=>{
     await dayLink(day).press('Enter')
@@ -126,7 +126,15 @@ try{
     await page.getByRole('button',{name:'Notes',exact:true}).evaluate(el=>el.click())
     await page.locator('.notebook').waitFor()
     await click('Back to lesson')
-    await page.waitForFunction(y=>Math.abs(window.scrollY-y)<5,y)
+    // Poll from Node. Playwright's waitForFunction can require eval under Chrome CSP.
+    const until=Date.now()+10000
+    let restored
+    do {
+      restored=await page.evaluate(()=>window.scrollY)
+      if(Math.abs(restored-y)<5) break
+      await new Promise(resolve=>setTimeout(resolve,50))
+    } while(Date.now()<until)
+    assert.ok(Math.abs(restored-y)<5, 'Expected scroll '+y+', got '+restored)
     assert.equal(await demo.getByPlaceholder('Your prediction').inputValue(),'Compare against the hand calculation')
     const form=page.locator('article .math-fields input')
     for(const [i,value] of ['3','10','8'].entries())await form.nth(i).fill(value)
