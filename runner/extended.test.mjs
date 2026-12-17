@@ -85,6 +85,37 @@ output=weights@v_proj(X)
 output.square().sum().backward()`,
   'D25.3':'checks={"coverage":True}'
 }
+// Change one output after a valid run to exercise the actual validator.
+const corrupt={
+  'D03.3':'scores[.1,"scale"]=-1',
+  'D11.2':'accuracies.pop()',
+  'D12.1':'baseline_pred.pop()',
+  'D12.2':'pipeline=None',
+  'D12.3':'comparison.clear()',
+  'D12.4':'experiments.pop()',
+  'D14.3':'clusters["gmm"]=[]',
+  'D15.3':'values[0,0]=0',
+  'D15.4':'path=[start,goal]',
+  'D16.3':'losses=[1,2]',
+  'D16.5':'curves[16]=([1,2],[1])',
+  'D17.3':'model[0].padding=(0,0)',
+  'D17.4':'ablation["baseline"]=2',
+  'D17.5':'model.train()',
+  'D18.3':'predictions["nb"]=[]',
+  'D18.4':'weights.fill_(.2)',
+  'D19.1':'baseline_pred=[]',
+  'D19.2':'confusion[0,0]+=1',
+  'D19.3':'scores.pop()',
+  'D19.4':'stressed=list(X_valid)',
+  'D20.3':'scores[1]=(-1,0)',
+  'D21.4':'posterior=.5',
+  'D22.3':'searches[0]=[(58,900),(59,70),(60,61)]',
+  'D22.4':'solution[0][0]=2',
+  'D23.3':'experiments.pop()',
+  'D23.4':'worst_ids=[worst_ids[0]]*5',
+  'D24.4':'q_proj.weight.grad=None',
+  'D25.3':'checks["coverage"]=False'
+}
 const send=(project,source,action='test')=>run({project,source,mode:'quick',action})
 try {
   assert.equal(labs.length,31)
@@ -102,6 +133,11 @@ try {
       continue
     }
     console.log(id,result.check)
+    if(corrupt[id]){
+      const wrong=await send(id,starter+'\n'+fixtures[id]+'\n'+corrupt[id])
+      assert.equal(wrong.status,'failed',id+' should reject '+corrupt[id])
+      assert.match(wrong.output,/AssertionError/,id+' failed before the validator')
+    } else assert.ok(['D12.5','D16.4','D23.2'].includes(id),id)
     if(id==='D03.3') assert.equal(result.grid.flat().length,9)
     if(id==='D16.4'){
       const invalid=await send(id,fixtures[id].replace('.250001','1'))
@@ -112,9 +148,18 @@ try {
       const final=await send(id,result.csv,'score')
       assert.ok(final.holdout>0&&final.holdout<1,JSON.stringify(final))
       const [header,...rows]=result.csv.trim().split('\n')
-      const broken=await send(id,[header,...rows.reverse()].join('\n'),'score')
-      assert.equal(broken.status,'failed')
-      assert.match(broken.output,/reordered IDs/)
+      for(const [invalid,reason] of [
+        [[...rows].reverse(),/reordered IDs/],
+        [rows.slice(1),/missing/],
+        [[rows[1],...rows.slice(1)],/repeated/],
+        [[rows[0].split(',')[0]+',illegal',...rows.slice(1)],/Expected labels/]
+      ]){
+        const broken=await send(id,[header,...invalid].join('\n'),'score')
+        assert.equal(broken.status,'failed')
+        assert.match(broken.output,reason)
+      }
+      const alternate=await send(id,result.csv.replace(/\r?\n/g,'\r\n'),'score')
+      assert.equal(alternate.holdout,final.holdout)
     }
   }
   assert.equal(failed,0)

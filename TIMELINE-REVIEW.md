@@ -1,0 +1,56 @@
+# Timeline chapter review
+
+Reviewed local revision `a8752cd`. The 27 chapters contain 58 teaching sections, 415 inventory rows and eight local Python examples. The bank has 150 distinct IDs. The curriculum comparison uses the Timeline paragraphs and shared checklists as its reference. The section fingerprints are a regression check for changes to the reviewed material.
+
+The initial comparison found gaps in two-step descent, nonlinear separation, device placement, AC-3, saturation, fold dispersion, minibatch SGD, causal masking, HMM scaling, weighted A* and delete relaxation. The chapter text now addresses those topics. The EM example now states all four observations before asking for a prediction. The browser review also caught and verified fixes for next-section navigation after confirmation and layout overflow in the convolution illustration.
+
+## Daily evidence
+
+| Day | Teaching sections | Evidence for the next step |
+| --- | --- | --- |
+| D01 | D01-1–2 | A conditional partial proof and a separate diagnostic and experiment log. |
+| D02 | D02-1–2 | Chain-rule gradients, finite difference and two manual descent steps. |
+| D03 | D03-1–3 | Standalone margin geometry, a 3×3 Gram matrix, a PSD counterexample and a nine-setting grid. |
+| D04 | D04-1–2 | Joint table and hidden-class marginalization give the same posterior as an odds update. |
+| D05 | D05-1–3 | Batch shape, autograd, device placement and a local save/reload with a 2×10 output. |
+| D06 | D06-1–2 | Fold-local median, paired F1 differences and the ordered prediction contract. |
+| D07 | D07-1–2 | Clause elimination, substitution and soundness before the proof exercises. |
+| D08 | D08-1–2 | A* expansion table, alpha-beta bound and AC-3 queue updates. |
+| D09 | D09-1–2 | ROC and precision–recall sweep, calibration and three corrected split designs. |
+| D10 | D10-1–2 | Shared hidden node, softmax loss and a numerical gradient around −0.5493. |
+| D11 | D11-1–2 | Accumulated gradients, dropout and evaluation mode before a blind rebuild. |
+| D12 | D12-1–2 | Mean baseline, fold dispersion and a valid fallback for the tabular rehearsal. |
+| D13 | D13-1–2 | A worked invariant, independent paper routes and post-submission proof review. |
+| D14 | D14-1–4 | Two EM updates, three fits on the same 161 points and a rank-one PCA reconstruction. |
+| D15 | D15-1–2 | Bellman sweeps give [0, 5] then [4, 5]. The browser follows the separate exercise through confirmation. |
+| D16 | D16-1–2 | Stable forward pass, minibatch procedure, passing finite differences and falling fixture loss. |
+| D17 | D17-1–2 | Keyboard-operated filter yields 3, −2 and 5. The drawing and formula agree on weight sharing. |
+| D18 | D18-1–2 | TF-IDF, smoothed counts, cosine and causal masking. The 90-minute choice survives reload. |
+| D19 | D19-1–2 | Class imbalance, group isolation, vocabulary policy and a reloadable class-map contract. |
+| D20 | D20-1–2 | Hoeffding and the union bound give 300 samples in the example. Threshold shattering is shown separately. |
+| D21 | D21-1–2 | Enumeration gives 8/11. The second HMM step has mass .59. |
+| D22 | D22-1–2 | Five seeded mazes agree on path costs. The weighted counterexample and relaxed plan explain their bounds. |
+| D23 | D23-1–2 | Matched baseline, isolated changes and subgroup bias that cancels in the aggregate. |
+| D24 | D24-1–2 | Attention weights yield 4 and 3. Factor multiplication and the fairness comparison use explicit denominators. |
+| D25 | D25-1–2 | Ranked retests, a changed batch-size calculation and the 120–270 minute plan. |
+| D26 | D26-1–2 | The four stages sum to five hours. Submission freezes the work before review. |
+| D27 | D27-1–2 | Formula recall, terminal update, output order and the 90–150 minute readiness plan. |
+
+## Shared checklist
+
+| Timeline lines | Teaching sections and practice |
+| --- | --- |
+| 316–319 | Linear algebra and projections in D02, D03 and D14. Calculus and optimization in D02, D05 and D16. Conditioning and marginalization in D04 and D21. |
+| 320–324 | Kernels in D03. Metrics and evaluation in D06 and D09. Uniform bounds in D20. Search and constraints in D08 and D22. |
+| 325–329 | Sequential decisions in D15. Clustering in D14. Neural networks in D05, D10, D16 and D17. Text and attention in D18 and D24. Interpretation and privacy in D24. |
+| 332–343 | The reference formulas are introduced at D02, D03, D09, D10, D14, D15, D21 and D24 and recalled in D27. |
+| 346–348 | Tabular workflow in D06 and D12. Image workflow in D05, D17 and D19. Text workflow in D18 and D19. |
+| 350–358 | Metric and baseline in D12 and D23. Splitting in D06 and D09. Reproducibility and controlled changes in D11, D19 and D23. Submission and fallback in D12, D23 and D27. |
+
+## Verification and limits
+
+- `CAIO_TEST_PORT=46270 CAIO_LABS=1 npm test` passed. It walks every chapter with outbound requests blocked, rejects model-review requests, runs all eight demonstrations and checks chapter layout at 200% CSS zoom. The full suite also visits every bank route and verifies saved drafts, optional budgets, timed isolation, retakes and recovery.
+- `node runner/test.mjs`, `node runner/projects.test.mjs`, `node runner/extended.test.mjs` and `node runner/examples.test.mjs` passed with the local Python sandbox. Tests use small fixtures including a prepared FashionMNIST subset. The suite uses accelerated deadlines.
+- Coverage is based on the document and a separate code and content pass in this session. The browser walkthrough checks availability, order, worked outputs and selected calculations. It does not measure how well a learner can solve every task unaided. Some combined inventory rows and bibliography entries still need the finer A1 and A2 audit.
+- Demo edits last until reload. Running a demo restarts the shared Python worker in an example directory. Graded files and saved work stay intact. The demo controls are outside the timed interfaces.
+- The publication decision and the 150-question cap follow the Website checklist.

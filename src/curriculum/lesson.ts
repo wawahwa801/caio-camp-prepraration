@@ -102,7 +102,10 @@ export const readings = {
 
 interface Content {
   type?: Problem["type"]
+  prerequisites:string
   objective:string
+  step:string
+  walkthrough:string
   refresher:string
   explanation:string
   example:string

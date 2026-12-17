@@ -4,13 +4,13 @@ import json
 from pathlib import Path
 import runpy
 import sys
+import shutil
 
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root))
 from project import inspect_setup
 
 cache = Path.home() / 'Library/Application Support/CAIO'
-day = sys.argv.pop()
 data = cache / 'fashion-v1'
 
 
@@ -25,11 +25,29 @@ def inspect():
     return setup
 
 
-setup = inspect()
-if day in ('D05', 'D17') and not setup['fashion'].startswith('Verified'):
-    runpy.run_path(str(root / 'prepare.py'), run_name='__main__')
-elif day == 'D12' and not setup['adult'].startswith('Verified'):
-    runpy.run_path(str(root / 'prepare_adult.py'), run_name='__main__')
-if day != 'inspect':
+def prepare(target):
     setup = inspect()
-print(json.dumps(setup))
+    if target in ('D05', 'D17') and not setup['fashion'].startswith('Verified'):
+        script, minimum = 'prepare.py', 48
+    elif target == 'D12' and not setup['adult'].startswith('Verified'):
+        script, minimum = 'prepare_adult.py', 6
+    else:
+        return setup
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        if shutil.disk_usage(cache).free < minimum * 2**20:
+            setup['warning'] = f'Free at least {minimum} MiB on the data drive before preparing this dataset.'
+            return setup
+        runpy.run_path(str(root / script), run_name='__main__')
+        return inspect()
+    except PermissionError:
+        warning = 'Check write access to the CAIO data folder and retry.'
+    except (OSError, ValueError, EOFError):
+        warning = 'Preparation failed. Check the connection, file integrity and free space, then retry.'
+    setup = inspect()
+    setup['warning'] = warning
+    return setup
+
+
+if __name__ == '__main__':
+    print(json.dumps(prepare(sys.argv.pop())))

@@ -14,6 +14,29 @@ async function load(name){
   return import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
 }
 const {lessons}=await load('course')
+const {delaysFor,unlockedAt,datasetFor,matchesTest}=await load('access')
+for(const [difficulty,expected] of Object.entries({
+  Introductory:[1,3,5],Intermediate:[2,5,10],Advanced:[3,8,15],Olympiad:[5,12,25]
+})){
+  const delays=delaysFor({id:'sample',difficulty})
+  assert.deepEqual(delays,expected)
+  expected.forEach((minute,index)=>{
+    assert.equal(unlockedAt(delays,minute*60000-1),index)
+    assert.equal(unlockedAt(delays,minute*60000),index+1)
+    assert.equal(unlockedAt(delays,minute*60000+1),index+1)
+  })
+}
+assert.deepEqual(delaysFor({id:'D05.3',difficulty:'Advanced'}),[5,12,25])
+assert.deepEqual(delaysFor({id:'D27.4',difficulty:'Intermediate'}),[1,3,5])
+const project={files:{'helper.py':'x=1'},mode:'quick',notebook:false}
+const testRun={task:'D05.3',action:'test',source:'pass',project,dataset:datasetFor('D05.3','quick')}
+const matches=changes=>matchesTest({...testRun,...changes},'D05.3','pass',project)
+assert.ok(matches({}))
+for(const change of [{task:'D05.4'},{source:'pass '},{dataset:'old version'},{action:'run'},
+  ...[{mode:'full'},{notebook:true},{files:{}},{files:{'helper.py':'x=2'}}].map(fields=>({project:{...project,...fields}}))]){
+  assert.ok(!matches(change))
+}
+console.log('All twelve delay boundaries, two overrides and project identity checks passed')
 const {variant,correctRetry}=await load('study')
 const {pages,formulas}=await load('notebookData')
 const topics=lessons.map(l=>({...l.problem,title:l.title}))
@@ -54,7 +77,7 @@ try {
   assert.equal((await backup({action:'current'})).revision,'')
   await importProfile(base,fixture)
   for(const records of [{'v1/D04.1/Runs':'[{"source":"","holdout":{}}]'},
-    {'v1/study/D04.1/test':'{"kind":"review"}'},{'v1/settings/retryDays':'0'}]){
+    {'v1/study/D04.1/test':'{"kind":"review"}'},{'v1/settings/retryDays':'0'},{'v1/budget/D18':'76'},{'v1/budget/D25':'90'},{'v1/budget/D27':'155'}]){
     await assert.rejects(backup({action:'verify',file:{schema:1,records}}))
   }
   browser=await chromium.launch({channel:'chrome',headless:true})

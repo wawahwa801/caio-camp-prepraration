@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {once} from 'node:events'
+import {mkdtemp,rm} from 'node:fs/promises'
+import {origin,serve} from './server.mjs'
+import './chapters.mjs'
+import {readFileSync} from 'node:fs'
+const chapters=JSON.parse(readFileSync('src/curriculum/inventory.json'))
+
+const dir=await mkdtemp('/private/tmp/caio-chapters-')
+const server=serve(dir)
+let browser
+try{
+  await once(server,'listening')
+  browser=await chromium.launch({channel:'chrome',headless:true})
+  const page=await browser.newPage({viewport:{width:640,height:740}})
+  page.setDefaultTimeout(10000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',route=>{
+    const req=route.request()
+    if(!req.url().startsWith(origin+'/')) return route.abort()
+    if(req.url().endsWith('/api/python')&&req.postDataJSON().action==='review'){
+      errors.push('Unexpected model request')
+      return route.abort()
+    }
+    return route.continue()
+  })
+  await page.goto(origin)
+  await page.getByRole('button',{name:'Choose day'}).click()
+  await page.getByLabel('Study day').selectOption('D18')
+  await page.getByLabel('Study budget').selectOption('90')
+  await page.locator('.planner').getByText('90 of 90',{exact:false}).waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByText('Saved locally',{exact:true}).waitFor()
+  await page.reload()
+  await page.getByRole('button',{name:'Choose day'}).click()
+  await page.getByLabel('Study day').selectOption('D18')
+  assert.equal(await page.getByLabel('Study budget').inputValue(),'90')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Control+k')
+  await page.getByLabel('Search problems').fill('Soften the assignment')
+  await page.locator('.result').filter({hasText:'D14.2'}).click()
+  await page.locator('[id="D14-2"] math').first().waitFor()
+  await page.locator('[aria-controls="D14-3"]').click()
+  assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'D14-3')
+  assert.equal(await page.locator('.chapter svg').count(),3)
+  assert.equal(await page.locator('.chapter .katex-error').count(),0)
+  assert.equal(await page.locator('.chapter').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true)
+  await page.locator('nav .day').filter({hasText:'D05'}).click()
+  await page.locator('[aria-controls="D05-3"]').click()
+  await page.locator('[id="D05-3"]').getByText('Python demonstration').click()
+  assert.match(await page.locator('[id="D05-3"] textarea').inputValue(),/torch.load/)
+  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  await page.keyboard.press('Control+k')
+  await page.getByLabel('Search problems').fill('Separate two classes')
+  await page.locator('.result').filter({hasText:'Separate two classes'}).click()
+  await page.waitForFunction(()=>document.activeElement.parentElement.id==='D03-1')
+  const dayLink=id=>page.locator('nav .day').filter({hasText:id})
+  const visit=async day=>{
+    await dayLink(day).press('Enter')
+    await page.locator('#'+day+'-1').waitFor()
+  }
+  await page.setViewportSize({width:1280,height:900})
+  await page.evaluate(()=>document.documentElement.style.zoom='2')
+  const outputs={
+    'D05-3':/torch.Size.*2, 10/,'D10-2':/-0.5493/,'D14-3':/DBSCAN.*80.*80/,
+    'D15-1':/4.0, 5/,'D16-2':/0.01418/,'D21-1':/0.72727/,
+    'D22-1':/None/,'D24-1':/4\.\][\s\S]*3\./
+  }
+  for(const [day,{blocks}] of Object.entries(chapters)){
+    await visit(day)
+    const rendered=await page.locator('details.chapter,[data-step]').evaluateAll(nodes=>nodes.map(el=>el.dataset.step||el.id))
+    assert.deepEqual(rendered,blocks.flatMap(b=>[b.anchor,...b.problems]),day)
+    for(const b of blocks){
+      const section=page.locator('#'+b.anchor)
+      const link=page.locator('[aria-controls="'+b.anchor+'"]')
+      await link.focus()
+      await link.press('Enter')
+      assert.equal(await section.evaluate(el=>el.open&&el.contains(document.activeElement)),true,b.anchor)
+      const paragraphs=await section.locator(':scope > p').allInnerTexts()
+      assert.equal(paragraphs.length,3,b.anchor)
+      assert.ok(paragraphs.every(p=>p.trim().length>25),b.anchor)
+      assert.equal(await section.locator('.katex-error').count(),0)
+      assert.ok(await section.evaluate(node=>node.scrollWidth<=node.clientWidth+1),b.anchor)
+      if(b.anchor==='D03-2'){
+        assert.equal(await section.locator('figure math mtd').count(),9)
+        assert.equal(await section.locator('figure math mtd').nth(4).textContent(),'1')
+      }
+      if(b.anchor==='D08-1')assert.equal(await section.locator('tbody tr').count(),3)
+      if(b.anchor==='D10-1')assert.match(await section.locator('figcaption').innerText(),/shared/)
+      if(b.anchor==='D17-1'){
+        await section.locator('input[type=range]').press('ArrowRight')
+        assert.match(await section.locator('output').innerText(),/-2/)
+      }
+      if(b.anchor==='D24-1')assert.deepEqual(await section.locator('td').allTextContents(),['0.25','0.75','0.5','0.5'])
+      if(outputs[b.anchor]&&process.env.CAIO_LABS){
+        await page.evaluate(()=>document.documentElement.style.zoom='1')
+        const demo=section.locator('.chapter-demo')
+        if(!await demo.evaluate(el=>el.open))await demo.locator('summary').first().click()
+        await demo.getByPlaceholder('Your prediction').fill('Compare against the hand calculation')
+        await demo.getByText('Run example',{exact:true}).click()
+        const out=demo.locator('[aria-live] pre')
+        await out.waitFor({timeout:180000})
+        assert.match(await out.innerText(),outputs[b.anchor],b.anchor+' '+await out.innerText())
+        if(day==='D14')await demo.locator('img').waitFor()
+        await demo.getByText('Interpret the output').click()
+        await demo.getByLabel('What changed, and why?').fill('I checked the output against the worked example.')
+        await page.evaluate(()=>document.documentElement.style.zoom='2')
+      }
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),day+' zoom overflow')
+    assert.equal(await page.locator('.assessment .reference').count(),0)
+    assert.equal(await page.locator('.chapter [data-question], .chapter .assessment').count(),0)
+    console.log(day,'offline',blocks.length,'sections')
+  }
+  await page.evaluate(()=>document.documentElement.style.zoom='1')
+  assert.deepEqual(errors,[])
+  if(process.env.CAIO_LABS){
+    await visit('D15')
+    const demo=page.locator('#D15-1 .chapter-demo')
+    await demo.locator('summary').first().click()
+    assert.match(await demo.locator('[aria-live] pre').innerText(),/4.0, 5/)
+    await demo.scrollIntoViewIfNeeded()
+    const y=await page.evaluate(()=>window.scrollY)
+    await page.getByRole('button',{name:'Notes',exact:true}).evaluate(el=>el.click())
+    await page.locator('.notebook').waitFor()
+    await click('Back to lesson')
+    await page.waitForFunction(y=>Math.abs(window.scrollY-y)<5,y)
+    assert.equal(await demo.getByPlaceholder('Your prediction').inputValue(),'Compare against the hand calculation')
+    const form=page.locator('article .math-fields input')
+    for(const [i,value] of ['3','10','8'].entries())await form.nth(i).fill(value)
+    await page.locator('[data-question] textarea').first().fill('Frozen values give B=10 and then A=max(3,8)=8. These are fixed because B terminates.')
+    await click('Submit attempt')
+    await click('Review in Solution')
+    await click('Compare solution')
+    assert.equal(await page.getByText('Confirmed done.',{exact:true}).count(),0)
+    for(const field of await page.locator('.assessment select').all())await field.selectOption('2')
+    await click('Confirm done')
+    await page.getByText('Confirmed done.',{exact:true}).waitFor()
+    await page.getByRole('button',{name:/^Next section/}).click()
+    assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'D15-2')
+  }
+  assert.deepEqual(errors,[])
+  console.log('Offline concept search, outline focus, matrix math, plots, checkpoint source and D18 budget reload passed')
+} finally {
+  await browser?.close()
+  server.close()
+  await rm(dir,{recursive:true,force:true})
+}

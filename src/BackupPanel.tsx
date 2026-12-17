@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {commit,compare,initialStatus,request,runExclusive,sync,type Comparison} from './backup'
+import {backupLimit,commit,compare,initialStatus,request,runExclusive,sync,type Comparison} from './backup'
 import {store,localCopy,type Records} from './store'
 
 export function BackupPanel({hidden=false}:{hidden?:boolean}){
@@ -70,7 +70,10 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
     setSource('')
     warn('')
     try {
-      if(file.size>32000000) throw Error()
+      if(file.size>backupLimit){
+        warn('File exceeds 32 million bytes. Choose a smaller verified copy. Nothing was restored.')
+        return
+      }
       const data=JSON.parse(await file.text())
       const verified=await request({action:'verify',file:data})
       setSelected('file')
@@ -88,10 +91,11 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
     } catch {setReading(false);warn('Restore stopped. Check folder access and refresh the preview before retrying.')}
   }
   const differences=view&&preview?Object.keys(preview).filter(k=>preview[k]!==view.local.records[k]):[]
-  if(hidden) return null
+  if(hidden) return <small className="mock-backup">Folder · {status.message}</small>
   return <section className="backup">
     <h3>Local backup</h3>
     <div>{status.message}</div>
+    {status.warning&&<p role="alert">{status.warning}</p>}
     {status.date&&<div>Last verified {new Date(status.date).toLocaleString()}</div>}
     <button onClick={open}>Backups and restore</button>
     <dialog ref={dialog} aria-label="Local backups">

@@ -1,3 +1,4 @@
+import {skillId} from './skills'
 import {retrySkill} from './reviewSkills'
 import type {Attempt,Grade,Problem} from './contracts'
 
@@ -35,6 +36,7 @@ export interface Review {
   ungraded?:boolean
   explanation?:string
   cause:string
+  skillId?:string
   skill:string
   fix:string
   checks:Check[]
@@ -108,7 +110,7 @@ export function deadline(days:number){
 export function gradedEntry(problem:Problem,attempt:Attempt,grade:Grade,skill:string,fix:string,days=1):Review {
   if(attempt.problemId!==problem.id || grade.attemptId!==attempt.id) throw Error('Mismatched attempt')
   return {kind:'review',id:attempt.id,problemId:problem.id,source:problem.solutionId,
-    prompt:problem.prompt,rubric:problem.rubric,attempt,grade,selfAssessed:false,skill,fix,cause:'',checks:[],days,
+    prompt:problem.prompt,rubric:problem.rubric,attempt,grade,selfAssessed:false,skillId:skillId(problem.id),skill,fix,cause:'',checks:[],days,
     due:marksLost(grade)>0?deadline(days):''}
 }
 

@@ -59,6 +59,26 @@ export function Notebook({id,items,values,quotes,edit,open}:{
     finally {wait(false)}
   }
   return <section className="notebook">
+    <div className="note-directory">
+    <div className="controls">
+      <input type="search" aria-label="Search notebook" placeholder="Search headings, quotes and responses" value={term} onChange={e=>search(e.target.value)}/>
+      <select aria-label="Filter folders" value={folder} onChange={e=>filter(e.target.value)}>
+        <option value="">All folders</option>
+        {folders.map(f=><option key={f}>{f}</option>)}
+      </select>
+    </div>
+    {!results.length&&<p>No matching notes.</p>}
+    {results.map(n=>n.privateKey?<details key={n.key}><summary>{n.title}</summary>
+      <blockquote>{n.text}</blockquote>
+      <button disabled={loading} onClick={()=>focus(n.key)}>Edit entry</button>
+    </details>:<button key={n.key} disabled={loading} className="result" aria-current={n.key===note.key?'true':undefined}
+      onClick={()=>{
+        focus(n.key)
+        if(n.topic&&n.topic.id!==id) open(n.topic.url)
+      }}>
+      {titleOf(n)}<small>{n.folder} · {linked(n,quotes).length} highlights</small>
+    </button>)}
+    </div>
     <div className="note-heading">
       <h3>{note.topic?.id??note.folder} · Notebook</h3>
       <div className="controls">
@@ -77,7 +97,7 @@ export function Notebook({id,items,values,quotes,edit,open}:{
         <datalist id="note-folders">{folders.map(f=><option key={f} value={f}/>)}</datalist>
       </div>}
       <label>{note.topic?'Lesson notes':'Note text'}
-        <textarea ref={editor} placeholder="Markdown and $LaTeX$" value={note.text} onChange={e=>update({text:e.target.value})}/>
+        <textarea aria-label={note.topic?'Lesson notes':'Note text'} ref={editor} placeholder="Markdown and $LaTeX$" value={note.text} onChange={e=>update({text:e.target.value})}/>
       </label>
       <div className="controls">
         <button aria-pressed={preview} onClick={()=>toggle(!preview)}>{preview?'Hide preview':'Preview'}</button>
@@ -101,23 +121,5 @@ export function Notebook({id,items,values,quotes,edit,open}:{
         {source&&<button onClick={()=>{focus('');open(source.url)}}>Source notes · {source.id}</button>}
       </div>
     })}
-    <div className="controls">
-      <input type="search" aria-label="Search notebook" placeholder="Search headings, quotes and responses" value={term} onChange={e=>search(e.target.value)}/>
-      <select aria-label="Filter folders" value={folder} onChange={e=>filter(e.target.value)}>
-        <option value="">All folders</option>
-        {folders.map(f=><option key={f}>{f}</option>)}
-      </select>
-    </div>
-    {!results.length&&<p>No matching notes.</p>}
-    {results.map(n=>n.privateKey?<details key={n.key}><summary>{n.title}</summary>
-      <blockquote>{n.text}</blockquote>
-      <button disabled={loading} onClick={()=>focus(n.key)}>Edit entry</button>
-    </details>:<button key={n.key} disabled={loading} className="result" aria-current={n.key===note.key?'true':undefined}
-      onClick={()=>{
-        focus(n.key)
-        if(n.topic&&n.topic.id!==id) open(n.topic.url)
-      }}>
-      {titleOf(n)}<small>{n.folder} · {linked(n,quotes).length} highlights</small>
-    </button>)}
   </section>
 }

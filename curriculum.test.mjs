@@ -1,4 +1,5 @@
-import {readFileSync} from 'node:fs'
+import {coverage} from './coverage.mjs'
+import {readFileSync,writeFileSync} from 'node:fs'
 const labs=JSON.parse(readFileSync('src/labs.json'))
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -64,8 +65,11 @@ for (const [i,day] of days.entries()) {
   for(const l of entries) {
     const p=l.problem
     assert.ok(day.resources.includes(l.reading),p.id+' '+l.reading)
-    for(const field of ['objective','refresher','explanation','example','solution','mistake','exit'])
+    for(const field of ['objective','refresher','explanation','step','walkthrough','example','solution','mistake','exit'])
       assert.ok(l[field].trim(),p.id+' '+field)
+    assert.ok(['Introductory','Intermediate','Advanced','Olympiad'].includes(p.difficulty),p.id)
+    assert.doesNotMatch(l.walkthrough,/https?:|\bsee (the )?solution\b/i,p.id)
+    assert.equal(new Set([l.explanation,l.walkthrough,l.example,p.prompt,l.solution]).size,5,p.id)
     assert.equal(p.priority,p.sourceLabel==='Extension'?'Enrichment':p.sourceLabel)
     if(isPractice(p.id)) assert.equal(p.priority,'Enrichment')
     assert.equal(p.solutionId,p.id+'.v1')
@@ -140,3 +144,60 @@ assert.deepEqual(schemas['D05.1'].expected,[32,16,32,3,21*16+17*3])
 assert.equal(schemas['D17.1'].expected[1],16*(25*3+1))
 assert.equal(schemas['D09.1'].expected.at(-1),140/170)
 console.log('27 offline chapters and 64 calculation schemas passed')
+
+const {checkpointSkills,readingAt,rehearsal,resourceGuide}=await curriculumModule('preparation')
+const table=coverage(lessons,readings,readingAt)
+assert.equal(new Set(lessons.map(l=>l.objective)).size,150)
+if(process.argv.includes('--write-coverage')) writeFileSync('COVERAGE.md',table)
+assert.ok(readFileSync('COVERAGE.md','utf8')===table,'Refresh COVERAGE.md with node curriculum.test.mjs --write-coverage')
+console.log('150 distinct objectives, prerequisite order and coverage table passed')
+
+// The first two practical days must provide inputs without shipping the submission.
+for(const [id,inputs] of Object.entries({
+  'D05.2':['TensorDataset','random_split','batches','validation'],
+  'D05.3':['fashion_pool()', 'random_split', 'validation','model.pt'],
+  'D05.4':['128, 8','safe_labels','labels = torch.tensor([0, 2, 8, 9])'],
+  'D05.5':['rates =','patience = 3','sweep = []','validation'],
+  'D06.2':['DummyClassifier','StratifiedKFold(5','splits','f1_macro','scores'],
+  'D06.3':['RandomForestClassifier','GradientBoostingClassifier','splits','result'],
+  'D06.4':['RandomForestClassifier','GradientBoostingClassifier','ids =','features =','test.csv']
+})){
+  for(const part of inputs) assert.ok(starters[id].includes(part),id+' needs '+part)
+  assert.doesNotMatch(starters[id],/\.backward\(|\.fit\(|\.to_csv\(|torch\.save\(|cross_validate\(/,id)
+}
+const lessonById=id=>lessons.find(l=>l.problem.id===id)
+const trace=(id,value)=>assert.ok(lessonById(id).walkthrough.includes(value),id+' trace needs '+value)
+trace('D05.1',String((4+1)*3+(3+1)*2))
+const grad=2*(.5-1)
+const m=.1*grad, v=.001*grad**2
+trace('D05.2','w≈'+(-.01*(m/.1)/(Math.sqrt(v/.001)+1e-8)).toFixed(2).slice(1))
+const f1=(tp,fp,fn)=>2*tp/(2*tp+fp+fn)
+trace('D06.2','='+((f1(2,1,0)+f1(0,0,1))/2).toFixed(1).slice(1)+' despite')
+trace('D06.3',(.8-.03/Math.sqrt(3)).toFixed(4).slice(1))
+trace('D20.1',Math.sqrt(Math.log(100)/400).toFixed(4).slice(1))
+trace('D26.4',Math.sqrt(Math.log(60)/100).toFixed(3).slice(1))
+console.log('Offline lesson structure, starter boundaries and worked numeric examples passed')
+
+import {verifyNumbers} from './key-evidence.mjs'
+const {output:hand}=await build({logLevel:'silent',ssr:{noExternal:true},build:{ssr:'src/curriculum/HandCalculation.tsx',write:false}})
+const {numbersVerified}=await import('data:text/javascript;base64,'+Buffer.from(hand[0].code).toString('base64'))
+verifyNumbers(schemas,numbersVerified)
+console.log('Prompt-based numeric keys, fractions, rounding and malformed entries passed')
+
+import {evidenceTable} from './key-evidence.mjs'
+const {skillId}=await curriculumModule('../skills')
+const {variant}=await curriculumModule('../study')
+assert.deepEqual(Object.keys(resourceGuide),Object.keys(readings))
+assert.deepEqual(Object.keys(rehearsal),[...mockDays])
+assert.equal(checkpointSkills.length,8)
+for(const [,prior,repair] of checkpointSkills){
+  assert.ok(lessonById(prior)&&lessonById(repair)&&prior<'D11'&&repair<'D12')
+}
+for(const {problem:{id},reading} of lessons){
+  const {section,access,offline}=readingAt(id,reading)
+  assert.ok(section&&access&&offline,id)
+}
+const evidence=evidenceTable(lessons,labs,schemas,skillId,variant)
+if(process.argv.includes('--write-coverage')) writeFileSync('KEYS.md',evidence)
+assert.ok(readFileSync('KEYS.md','utf8')===evidence,'Refresh KEYS.md with node curriculum.test.mjs --write-coverage')
+console.log('All key records, component retries, recovery links and reading locators passed')

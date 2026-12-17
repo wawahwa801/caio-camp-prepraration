@@ -1,4 +1,4 @@
-import {fashion} from './starters'
+import {imageData} from './starters'
 import {calculationSchema} from './calculations'
 import {lesson, type readings} from './lesson'
 import {plans} from './plans'
@@ -6,7 +6,12 @@ import type {Problem} from '../contracts'
 
 export interface Exercise {
   id:string
+  prerequisites:string
+  objective:string
   title:string
+  difficulty:Problem['difficulty']
+  step:string
+  walkthrough:string
   label:Problem['sourceLabel']
   time:string
   prompt:string
@@ -74,7 +79,7 @@ rng = np.random.default_rng(42)
 X_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=.2, stratify=y, random_state=42)`,
   'D16.4':'# Continue with the D16.3 loss function and parameters.\nepsilon = 1e-5',
   'D16.5':'# Continue with the D16.3 fit function.\nwidths = [4,16,64]',
-  'D17.3':fashion.replace('# TODO build the MLP, log each epoch, and save your checkpoint.', ''),
+  'D17.3':imageData,
   'D17.4':'# Keep a clean validation loader and reuse the D17.3 architecture.',
   'D17.5':'# Start from the D17.3 model. Introduce and catch each defect separately.',
   'D18.3':`import pandas as pd
@@ -97,12 +102,10 @@ strengths = [.01, .1, 1, 10, 100]`,
   'D25.3':'# Rebuild your chosen workflow from scratch.'
 }
 const calculations = new Set('01.1 02.1 02.2 03.1 03.2 04.1 04.2 04.3 08.1 08.2 09.1 10.1 10.2 13.1 13.2 13.3 14.1 14.2 14.4 15.1 15.2 16.1 16.2 17.1 17.2 18.1 18.2 20.1 20.5 21.1 21.3 22.1 22.2 24.1 24.2 24.3 26.1 26.2 26.3 26.4 26.5 02.P1 02.P2 03.P2 04.P1 04.P2 09.P1 09.P2 10.P1 11.P1 14.P2 15.P1 15.P2 15.P3 16.P2 17.P1 17.P2 18.P1 20.P1 20.P2 21.P1 21.P2 24.P2'.split(' '))
-const olympiad = new Set(['D14.5','D15.5','D24.P1','D25.4','D26.1','D26.4','D26.6'])
-const introductory = new Set(['D01.1','D02.1','D07.2','D09.1','D11.1','D17.2','D18.1','D27.2'])
 const reading:Record<string,keyof typeof readings>={
   'D01.1':'R4','D01.2':'R4','D01.3':'R12','D03.3':'R18','D09.2':'R17','D11.2':'R8','D12.2':'R17',
   'D12.3':'R16','D13.3':'R4','D13.4':'R13','D13.5':'R13','D18.3':'R9','D13.1':'R13','D13.2':'R4','D14.1':'R20','D14.3':'R20',
-  'D14.4':'R13','D16.4':'R24','D17.5':'R8','D18.4':'R15','D19.4':'R16',
+  'D14.P1':'R20','D14.4':'R13','D16.4':'R24','D17.5':'R8','D18.4':'R15','D19.4':'R16',
   'D19.2':'R9','D20.3':'R16','D20.4':'R16','D23.3':'R16','D24.5':'R9','D26.4':'R13'
 }
 
@@ -114,10 +117,9 @@ export function expand(row:Exercise) {
   const seed=starters[id]??(project?'# Continue the '+day+' project with the same split and evaluation metric.':undefined)
   const starter=seed && seed+'\n# TODO '+title+'\n'
   const numeric=calculations.has(id.slice(1))
-  const difficulty=olympiad.has(id)?'Olympiad':introductory.has(id)?'Introductory':
-    starter||day==='D26'||/^(D02.3|D04.3|D13.4|D20.2|D22.P2|D16.P1)$/.test(id)?'Advanced':'Intermediate'
-  return lesson(id,title,Number(time.split('–')[0]),label,difficulty,{
-    objective:title+'.',refresher:plan.refresher,explanation,example,hints,solution,mistake,exit,prompt,starter,
+  return lesson(id,title,Number(time.split('–')[0]),label,row.difficulty,{
+    step:row.step,walkthrough:row.walkthrough,
+    objective:row.objective,prerequisites:row.prerequisites,refresher:plan.refresher,explanation,example,hints,solution,mistake,exit,prompt,starter,
     reading:reading[id]??plan.resources[0] as keyof typeof readings,
     type:starter?'code':numeric?'calculation':'theory',
     fields:starter?{source:'python',report:'text'}:calculationSchema(id)??{reasoning:'text',answer:'text'},

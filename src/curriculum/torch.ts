@@ -3,6 +3,9 @@ import {tensors,fashion,debug,stopping} from './starters'
 
 export const pytorch = [
   lesson('D05.1','Tensor shapes',35,'Priority','Introductory',{
+    step: "Two-layer shape trace",
+    walkthrough: "Read (rows, columns) from left to right. A batch of five four-feature rows enters a 4 → 3 → 2 network. Multiplying (5,4) by (4,3) gives (5,3). Add the same three biases to every row. ReLU turns [2,−1,0] into [2,0,0]. The next product (5,3) × (3,2) gives (5,2), one pair of scores per example. Count 4×3+3=15 and 3×2+2=8, or 23 learned numbers. PyTorch stores Linear(4,3).weight as (3,4) and multiplies by its transpose. The five rows share all 23 parameters.",
+    prerequisites: "D02.1 matrix products",
     objective:'Trace a batch through two affine layers and count trainable scalars.',
     refresher:'In (m × k)(k × n), each row meets each column in a length-k dot product. The result has m rows and n columns.',
     explanation:'Each example occupies one row. An affine layer multiplies by a shared matrix and broadcasts the same bias vector across rows. ReLU replaces negative entries with zero without changing the dimensions. The final scores are logits. Cross-entropy computes log probabilities internally, so feed it raw scores.',
@@ -16,8 +19,11 @@ export const pytorch = [
     exit:'If the last batch has seven rows, which dimensions and parameter counts change?',reading:'R7'
   }),
   lesson('D05.2','Training loop',50,'Priority','Intermediate',{
+    step: "First backward pass and Adam state",
+    walkthrough: "Try one row x=2 with two logits [wx,0] at w=0 and class index 0. Softmax divides each exponential by their sum, giving [½,½]. Loss is −ln(½). Differentiating ln(exp(2w)+1)−2w gives 2(½−1)=−1. A larger w helps.\n\nWith zero initial state, Adam averages gradients and squared gradients separately. At decay rates .9 and .999 the new averages are −.1 and .001. Divide by 1−.9 and 1−.999 to correct the first step. Subtract rate × (−1)/(√1+10⁻⁸), so a rate of .01 gives w≈.01. Keep the optimizer between batches so its averages survive. Clear only the accumulated gradients with opt.zero_grad(), call loss.backward() to fill them and opt.step() to update. Compare a detached clone with the new weight.\n\nFor code, nn.Sequential chains layers and is itself an nn.Module. Pass model.parameters() to torch.optim.Adam and call nn.CrossEntropyLoss() on raw scores and torch.long indices. model.eval() switches dropout off, while torch.no_grad() stops recording derivatives. Either works independently. Compare scores.argmax(1) with the labels, then use .sum().item() to collect a Python count. Use both for validation and model.train() before the next update.",
+    prerequisites: "D05.1 logits and batch axes",
     objective:'Write one update from memory and verify it changes the network.',
-    refresher:'A Dataset yields one input and label. A DataLoader stacks them into batches. A module registers layers assigned in __init__ and calls forward when invoked.',
+    refresher:'A Dataset yields one input and label. A DataLoader stacks them into batches. A module registers layers assigned in __init__ and calls forward when invoked. In a Python loop, for x, y in batches: unpacks one pair at a time. Indent the loop body. For a separate four-feature task try net = nn.Sequential(nn.Linear(4, 2), nn.ReLU(), nn.Linear(2, 2)). With x shaped (5,4), net(x) gives five rows of two scores. Save net[0].weight.detach().clone() before an update to keep a separate copy without its computation graph.',
     explanation:'Autograd records operations from weights to loss. Backward accumulates derivatives into each parameter’s grad. Adam uses those gradients and running estimates of their scale to update weights. Clear gradients before the next independent step. train() and eval() control layers such as dropout. no_grad() separately disables graph recording. Keep inputs, integer labels and model on the same device.',
     example:'For loss (w − 4)² at w = 1 the derivative is −6. One plain gradient step of size 0.1 gives 1.6. Compare a cloned weight before and after a real step to test the same idea with Adam.',
     prompt:'Use the 200 random examples in Editor. Build a 20 → 16 → 3 nn.Module with ReLU. Train in mini-batches with Adam and CrossEntropyLoss. Show an update and report accuracy on the reserved examples with gradients off.',
@@ -53,7 +59,10 @@ print(hits / len(valid))`,
     criteria:{network:'Use registered layers with the specified widths and raw logits.',data:'Use disjoint batches with long class indices.',step:'Clear gradients, backpropagate and step Adam in training mode. Verify a change.',validation:'Use eval and no_grad and weight batches by size.'},
     exit:'What would accumulate if you removed zero_grad()?',reading:'R24'
   }),
-  lesson('D05.3','FashionMNIST',75,'Core','Intermediate',{
+  lesson('D05.3','FashionMNIST',75,'Core','Advanced',{
+    step: "Checkpoint selection and reloading",
+    walkthrough: "Trace six grayscale 4×4 images through nn.Flatten(). Shape (6,1,4,4) becomes (6,16). A Linear(16,3) head gives (6,3). ToTensor scales byte pixels by 255. An epoch is one pass through training. For validation, argmax(1) chooses a column per row. If four of five and zero of one are right, accuracy is 4/6. Averaging the two batch rates gives a misleading .4.\n\nSuppose correct counts progress 3, 5, 4 on the same six held-out images. Save the second epoch because it generalizes best on that split. Write torch.save(net.state_dict(), \"toy.pt\") immediately on improvement. A live reference can drift as training continues. Rebuild the same layers, call net.load_state_dict(torch.load(\"toy.pt\", weights_only=True)), then evaluate a fixed image again. For exact training continuation also save optimizer state, epoch and random generator states.",
+    prerequisites: "D05.2 training and validation",
     objective:'Train an image classifier and reload a validation-selected checkpoint.',
     refresher:'ToTensor converts each grayscale image to a channel-first float tensor. Flatten keeps the leading batch axis and joins the remaining dimensions.',
     explanation:'Reserve validation rows from the training pool before fitting. Shuffle training batches only. Multiply each mean batch loss by the number of rows before averaging across the epoch. Report validation performance on the same split after each epoch. A state_dict contains learned tensors. Recreate the architecture to load them.',
@@ -95,6 +104,9 @@ Use the same ToTensor transform on the official test split after all choices are
     exit:'Which rows influenced the checkpoint choice, and which remain unseen?',reading:'R8'
   }),
   lesson('D05.4','Debug the output layer',60,'Core','Intermediate',{
+    step: "Two independent head checks",
+    walkthrough: "In a four-class task try a three-column head with labels [0,1]. Both indices exist so the loss runs, yet the model cannot predict class 3. Swap in [0,3] and the last index is out of range. Replace the head with four outputs and recompute both batches. Test shape against (batch size, vocabulary size), then check that labels are a one-dimensional integer vector in range. A fifth output also violates the shape contract even if the loss runs.",
+    prerequisites: "D05.1 class axes, D05.2 loss inputs",
     objective:'Detect an invalid classifier even on a batch that runs successfully.',
     refresher:'Class indices start at zero. A score tensor with C columns can address indices 0 through C − 1.',
     explanation:'Check the label vocabulary against the task specification before computing loss. Then check batch size, dtype and range. A batch can omit a rare class. Passing a range check on that batch alone cannot certify the architecture.',
@@ -116,6 +128,9 @@ for y in (torch.tensor([0,1,2,3]), labels):
     exit:'Why can a head with eleven outputs also pass the loss call?',reading:'R7'
   }),
   lesson('D05.5','Early stopping',50,'Extension','Advanced',{
+    step: "Matched sweeps and stale epochs",
+    walkthrough: "Compare two rates from the same initial weights. Recreate Adam for each run because carrying its averages changes the next step. Reset the random seed before constructing each model, keep the split fixed and repeat the same shuffled order. With patience two and losses [.9,.7,.8,.6,.6,.65], consecutive misses are [0,0,1,0,1,2]. The tie counts as a miss. Stop at six and restore four with load_state_dict from a copy.deepcopy snapshot. Averaging batch losses without row weights could change the winning epoch. Set an epoch cap for runs that keep improving.",
+    prerequisites: "D05.3 validation checkpoints",
     objective:'Choose a learning rate and stopping epoch without using test labels.',
     refresher:'The learning rate scales each update. Large steps can overshoot. Small steps may need more epochs. Early stopping limits fitting once validation performance stalls.',
     explanation:'Use a fixed maximum epoch count and patience measured in consecutive non-improvements. Track validation loss because it responds to confidence even when accuracy stays flat. Save independent weights on improvement. Repeatedly consulting test results turns the test set into another tuning set.',

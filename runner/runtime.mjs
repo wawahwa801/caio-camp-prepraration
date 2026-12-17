@@ -8,6 +8,7 @@ import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
+const demos=JSON.parse(readFileSync(join(root,'src/curriculum/demos.json')))
 const labs=JSON.parse(readFileSync(join(root,'src/labs.json')))
 export const home=join(homedir(),'Library/Application Support/CAIO')
 function launch(project,base,mode){
@@ -99,7 +100,10 @@ export function runtime(base=home){
     }
     if(request.simulation&&action==='score') throw Error('Scoring is unavailable during a simulation.')
     const adult=typeof project==='string'&&project.startsWith('D12.')&&mode==='full'
-    if(typeof project!=='string'||!Object.hasOwn(labs,project)||
+    const demo=typeof project==='string'&&Object.hasOwn(demos,project)
+    if(demo&&(request.simulation||action!=='run'||mode!=='quick'||notebook||!files||Object.keys(files).length))
+      throw Error('Examples only support standalone quick runs.')
+    if(typeof project!=='string'||(!demo&&!Object.hasOwn(labs,project))||
        !['quick','full','fallback'].includes(mode)||!['run','cell','test','export','inspect','score'].includes(action)||
        (action==='score'&&!['D12','D19','D23'].includes(labs[project].group))||
        !files||typeof files!=='object'||Array.isArray(files)||typeof notebook!=='boolean'||
@@ -108,7 +112,7 @@ export function runtime(base=home){
          /^(main|run|caio_project|caio_data)\.py$/i.test(name)||typeof text!=='string')||
        Object.values(files).reduce((n,v)=>n+v.length,0)>100000||
        typeof source!=='string'||source.length>(adult&&action==='score'?256000:100000)) throw Error('Invalid run request')
-    const group=labs[project].group??project
+    const group=demo?'example-'+project:labs[project].group??project
     const modules=JSON.stringify(files)
     const simulation=request.simulation===true?request.deadline:false
     // The browser may be asleep or closed when a practical expires.

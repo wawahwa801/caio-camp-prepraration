@@ -1,3 +1,4 @@
+import {datasetFor} from './access'
 import {labs,projectFor} from './labs'
 import {useMemo,useRef,useState} from 'react'
 import {divider,Experiments,fresh,snapshot,type Entry,type Project,type Result} from './Experiments'
@@ -45,8 +46,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
   const cells=source.split(divider)
-  const dataset=fashion?(mode==='fallback'?'Synthetic stripes v1':'FashionMNIST v1 '+mode)
-    :adult?'UCI Adult v1':lab.dataset
+  const dataset=datasetFor(id,mode)
   const split=adult?'32,561 development / 16,281 sealed':lab.split
   async function finalScore(entry:Entry){
     if(!entry.csv||!confirm('Score this saved CSV on the saved run’s sealed split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
@@ -177,7 +177,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
 
   return <section className="runner">
     <div className="setup">
-      <div><b>{lab.group?lab.group+' shared project':id}</b> · {dataset} · {split}</div>
+      <div><b>{lab.group?lab.group+' shared project':id+' project'}</b> · {dataset} · {split}</div>
       {lab.group&&<div>Edits and runs are shared across this day’s coding tasks. Test checks {id}.</div>}
       {practical&&<div>Use train.csv for development. Write submission.csv in sample_submission.csv order for test.csv. Final scoring is separate.</div>}
       {adult&&<div>UCI Adult · Predict income above $50K. Use target 1 for positive, maximize macro F1 and keep ID out of features. The original workclass column is named sector. <a href="https://doi.org/10.24432/C5XW20" target="_blank" rel="noreferrer">Becker and Kohavi · CC BY 4.0 ↗</a></div>}

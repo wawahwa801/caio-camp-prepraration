@@ -1,3 +1,4 @@
+import {LessonText,sourceText} from './LessonText'
 import {useEffect,useState} from 'react'
 import type {Problem} from './contracts'
 import {correctRetry,intervals,retryDays,deadline,gradedEntry,marksLost,variant,type Entry,type Highlight,type Review} from './study'
@@ -20,7 +21,7 @@ export function Passage({block,text,quotes}:{block:string,text:string,quotes:Hig
   return <p data-block={block}>{cuts.slice(0,-1).map((a,i)=>{
     const value=text.slice(a,cuts[i+1])
     const active=ranges.filter(r=>r.start<=a&&a<r.end)
-    return active.length?<mark key={a} data-ids={active.map(r=>r.id).join(' ')}>{value}</mark>:value
+    return active.length?<mark key={a} data-ids={active.map(r=>r.id).join(' ')}>{value}</mark>:block==='formula'?value:<LessonText key={a} text={value}/>
   })}</p>
 }
 
@@ -40,11 +41,19 @@ export function Clip({problem,save,quotes,headings}:{problem:Problem,save:Save,q
         setClip(undefined)
         return
       }
-      const prefix=range.cloneRange()
+      // Treat a selected part of a rendered expression as one source expression.
+      const selected=range.cloneRange()
+      const formula=(n:Node)=>(n instanceof Element?n:n.parentElement)?.closest('.lesson-math')
+      const first=formula(range.startContainer),last=formula(range.endContainer)
+      if(first) selected.setStartBefore(first)
+      if(last) selected.setEndAfter(last)
+      const prefix=selected.cloneRange()
       prefix.selectNodeContents(p)
-      prefix.setEnd(range.startContainer,range.startOffset)
-      const start=prefix.toString().length
-      const quote=range.toString(),end=start+quote.length,text=p.textContent!
+      prefix.setEnd(selected.startContainer,selected.startOffset)
+      const start=sourceText(prefix).length
+      const full=document.createRange()
+      full.selectNodeContents(p)
+      const quote=sourceText(selected),end=start+quote.length,text=sourceText(full)
       setClip({kind:'quote',id:crypto.randomUUID(),problemId:problem.id,source:problem.solutionId,
         block:p.dataset.block!,start,end,quote,before:text.slice(Math.max(0,start-32),start),
         after:text.slice(end,end+32),annotation:''})
@@ -70,7 +79,7 @@ export function Clip({problem,save,quotes,headings}:{problem:Problem,save:Save,q
       <option value="">New highlight</option>
       {quotes.map(q=><option key={q.id} value={q.id}>Replace · {q.quote.slice(0,36)}</option>)}
     </select>}
-    <small>{message|| (clip?'“'+clip.quote.slice(0,48)+'”':'Select text in one lesson paragraph')}</small>
+    <small role="status">{message|| (clip?'“'+clip.quote.slice(0,48)+'”':'Select text in one lesson paragraph')}</small>
   </div>
 }
 
@@ -94,8 +103,8 @@ export function Quotes({quotes,save,back}:{quotes:Highlight[],save:Save,back:()=
   </section>)}</>
 }
 
-export function ReviewPanel({openSolution,problem,title,response,fix,entries,save,days,setDays,usedHelp,hasDraft}:{
-  openSolution:()=>void;problem:Problem,title:string,response:Record<string,string>,fix:string,entries:Review[],save:Save,days:number,setDays:(n:number)=>void;usedHelp:boolean;hasDraft:boolean
+export function ReviewPanel({openSolution,problem,title,response,misconception,fix,entries,save,days,setDays,usedHelp,hasDraft}:{
+  openSolution:()=>void;problem:Problem,title:string,response:Record<string,string>,misconception:string,fix:string,entries:Review[],save:Save,days:number,setDays:(n:number)=>void;usedHelp:boolean;hasDraft:boolean
 }){
   const next=entries.reduce((n,e)=>n+e.checks.length,0)
   const max=problem.rubric.reduce((total,r)=>total+r.max,0)
@@ -106,8 +115,7 @@ export function ReviewPanel({openSolution,problem,title,response,fix,entries,sav
       cause:'I treated a raw score as confidence.',fix:'Check whether the classifier was calibrated before interpreting probabilities.'
     }
     const missed=problem.rubric.find(r=>(e.grade.credit[r.id]??0)<r.max)
-    const cause=problem.type==='code'?'I missed an input or output check.':
-      problem.type==='calculation'?'I lost track of a sign, unit or denominator.':'I skipped an assumption or justification.'
+    const cause=misconception||'Check the first unsupported step.'
     return {cause,fix:missed?.criterion??problem.rubric[0].criterion}
   }
   if(active) return <RecordView next={next} entry={active} save={save} suggestion={suggestion(active)}/>
@@ -146,20 +154,21 @@ function RecordView({entry:e,save,suggestion,next}:{next:number;entry:Review,sav
       update({checks:[...e.checks.slice(0,-1),{...last,grade,submittedAt:new Date().toISOString()}],
         due:correct?'':deadline(e.days)})
     }}>
-      <label>{last.prompt}<input type="number" step="any" required value={last.draft} onChange={event=>
+      <p>Check one component skill. A pass clears this reminder. Full independent credit still requires the original task.</p>
+      <label><LessonText text={last.prompt}/><input type="number" step="any" required value={last.draft} onChange={event=>
         update({checks:[...e.checks.slice(0,-1),{...last,draft:event.target.value}]})}/></label>
       {!Number.isInteger(last.answer)&&<small>Enter a decimal within 0.0001.</small>}
       <button>Check retry</button>
     </form>:<>
       {last?.grade&&<p>{marksLost(last.grade)?'Try again':'Correct'} · Answer {last.answer}</p>}
       <details><summary>Original submission · {new Date(e.attempt.submittedAt).toLocaleString()}</summary>
-        <p>{e.prompt}</p><small>{e.source} · {e.attempt.id}</small>
+        <p><LessonText text={e.prompt}/></p><small>{e.source} · {e.attempt.id}</small>
         {Object.entries(e.attempt.response).map(([key,value])=><blockquote key={key}>{key} — {value}</blockquote>)}
         {!e.ungraded&&e.rubric&&<>
           <h4>Rubric v{e.grade.rubricVersion}</h4>
-          <ul>{e.rubric.map(c=><li key={c.id}>{c.criterion} · {e.grade.credit[c.id]??0} / {c.max}</li>)}</ul>
+          <ul>{e.rubric.map(c=><li key={c.id}><LessonText text={c.criterion}/> · {e.grade.credit[c.id]??0} / {c.max}</li>)}</ul>
         </>}
-        {e.checks.map((c,i)=><p key={i}>{c.prompt} You entered {c.draft}. Answer {c.answer}.</p>)}
+        {e.checks.map((c,i)=><p key={i}><LessonText text={c.prompt}/> You entered {c.draft}. Answer {c.answer}.</p>)}
       </details>
       {(lost>0||e.ungraded)&&<>
         <label>What led to this mistake?<input value={e.explanation??''} onChange={ev=>update({explanation:ev.target.value})}/></label>
@@ -174,6 +183,11 @@ function RecordView({entry:e,save,suggestion,next}:{next:number;entry:Review,sav
           }}>{intervals.map(n=><option key={n} value={n}>In {n} {n===1?'day':'days'}</option>)}</select>
         </label>}
         <button onClick={()=>update({checks:[...e.checks,variant(e.problemId,next)]})}>Start skill retry</button>
+        {e.problemId==='D03.2'&&<button onClick={()=>{
+          const score=(next+4)/10
+          const prompt='An uncalibrated SVM gives a decision score of '+score+'. Enter 1 if this alone establishes a probability of '+score+', 2 if it only indicates the positive side, or 3 if it indicates the negative side.'
+          update({checks:[...e.checks,{prompt,answer:2,draft:''}]})
+        }}>Retry score interpretation</button>}
       </>}
     </>}
   </section>

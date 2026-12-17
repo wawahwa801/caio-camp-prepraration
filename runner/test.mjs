@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs'
+import {setTimeout as delay} from 'node:timers/promises'
+import {existsSync,mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs'
 import {build} from 'vite'
 import {runtime} from './runtime.mjs'
 
@@ -32,10 +33,43 @@ try {
   await job
   await check('D05.2','assert "x" not in globals()','cell')
   await check('D05.2',lessons[1].starter+lessons[1].solution.slice(lessons[1].solution.indexOf('class Net')))
+  for(const [id,wrong] of Object.entries({
+    'D05.2':'import torch\nmodel=torch.nn.Linear(20,1)',
+    'D05.3':'import torch\nmodel=torch.nn.Sequential(torch.nn.Flatten(),torch.nn.Linear(784,8))\ntorch.save(model.state_dict(),"model.pt")',
+    'D05.5':'rates=[1e-4,1e-3,1e-2]\npatience=3\nsweep=[]',
+    'D06.2':'scores=[.8]*4',
+    'D06.3':'result=dict(train_score=[.9]*5,test_score=[.8]*5,fit_time=[-1]*5)'
+  })){
+    const rejected=await check(id,wrong,'test','failed')
+    assert.match(rejected.output,/AssertionError/)
+  }
   for(const mode of ['fallback',process.env.FULL?'full':'quick']){
     const result=await check('D05.3',lessons[2].starter+example(2),'test','ok',mode)
     console.log(result.output.slice(-200))
   }
+  // Stop a real FashionMNIST job at the first completed epoch.
+  const [init,loop]=example(2).split('for epoch in range(3):')
+  const prefix=lessons[2].starter+init
+  const jobSource=prefix+'for epoch in range(3):'+loop.split('\nmodel.load_state_dict')[0]+`
+    save_checkpoint(epoch+1, model, opt, accuracy=acc)
+    open("epoch-ready", "w").close()
+    import time
+    time.sleep(90)
+`
+  const training=check('D05.3',jobSource,'run','runner-error')
+  const ready=dir+'/projects/D05.3/quick/epoch-ready'
+  for(let n=0;n<600&&!existsSync(ready);n++) await delay(100)
+  stop()
+  await training
+  assert.ok(existsSync(ready),'First epoch checkpoint was not published')
+  await check('D05.3',prefix+`
+state=resume_checkpoint(model,opt)
+assert state['epoch']==1 and opt.state
+model.eval()
+with torch.no_grad():
+    hits=sum((model(x).argmax(1)==y).sum().item() for x,y in validation)
+assert hits/len(valid)==state['extra']['accuracy']
+`,'run')
   await check('D05.4',lessons[3].starter,'test','failed')
   await check('D05.4',lessons[3].starter.replace('128, 8','128, 10'))
   const stopping=example(4).split('\n').map(line=>'        '+line).join('\n')

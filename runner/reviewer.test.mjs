@@ -39,7 +39,18 @@ const timed={project:'D12.1',action:'run',mode:'quick',simulation:true,source:'i
 await assert.rejects(run({...timed,deadline:Date.now()-1}),/expired deadline/)
 if(process.env.CAIO_LABS){
   const temp=await mkdtemp('/private/tmp/caio-deadline-')
-  const result=await runtime(temp).run({...timed,deadline:Date.now()+400}).finally(()=>rm(temp,{recursive:true,force:true}))
-  assert.match(result.message,/Time limit/)
+  const lab=runtime(temp)
+  try {
+    const result=await lab.run({...timed,deadline:Date.now()+400})
+    assert.match(result.message,/Time limit/)
+    const deadline=Date.now()+60000
+    const first=await lab.run({...timed,deadline,source:'open("first.txt","w").close()'})
+    assert.equal(first.status,'ok')
+    const retake=await lab.run({...timed,deadline:deadline+1,source:'import os; assert not os.path.exists("first.txt")'})
+    assert.equal(retake.status,'ok')
+  } finally {
+    lab.stop()
+    await rm(temp,{recursive:true,force:true})
+  }
   console.log('Server deadline stops a practical without a browser')
 }

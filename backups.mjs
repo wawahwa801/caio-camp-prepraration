@@ -17,6 +17,11 @@ const validMetric=m=>text(m?.name)&&Number.isFinite(m.value)&&Number.isFinite(m.
 function validate(key,value){
   check(typeof value==='string')
   if(key==='v1/settings/retryDays') return check(/^(1|2|3|5|7|14|21|30)$/.test(value))
+  if(key==='v1/budget/D18') return check(value==='75'||value==='90'||value==='270')
+  if(key==='v1/budget/D25'||key==='v1/budget/D27'){
+    const n=Number(value)
+    return check(Number.isInteger(n)&&n%5===0&&(key.endsWith('D25')?n>=120&&n<=270:n>=90&&n<=150))
+  }
   if(key==='v1/settings/start') return check(value===''||(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))))
   if(/^v1\/session\/D\d{2}$/.test(key)) return check(Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=300)
   if(key===budgetKey) return check(validBudget(value))

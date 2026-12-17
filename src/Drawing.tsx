@@ -46,7 +46,7 @@ export function Drawing({attach}:{attach:(file:File)=>Promise<void>}){
   }
   return <details>
     <summary>Drawing pad</summary>
-    <p>Attach your working before leaving this note. Preview shows saved drawings.</p>
+    <p>Type your working in the text field above or draw here. Attach the drawing before leaving. Preview shows saved drawings.</p>
     <canvas ref={pad} width={1200} height={600} aria-label="Freehand working" onPointerDown={draw} onPointerMove={draw}
       style={{width:'100%',touchAction:'none',background:'#101114',cursor:'crosshair'}}/>
     <div className="controls">

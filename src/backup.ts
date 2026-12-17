@@ -1,6 +1,14 @@
 import {checkpoint,localCopy,same,type LocalCopy,type Records,type Snapshot} from './store'
 
 type Head=Snapshot&{bytes:number;budget:number;damaged:number;history:string[];descendant:boolean}
+export const backupLimit=32_000_000
+export function profileSize(records:Records,expected:string){
+  const json=JSON.stringify(records)
+  const bytes=new Blob([json]).size+JSON.stringify({schema:2,records:{},sha256:'0'.repeat(64)}).length-2
+  const units=json.length+JSON.stringify({action:'save',expected,records:{}}).length-2
+  return {bytes,units}
+}
+
 export async function request(body:object):Promise<Head>{
   const {token}=await (await fetch('/api/session',{signal:AbortSignal.timeout(4000)})).json()
   const response=await fetch('/api/backup',{method:'POST',headers:{
@@ -46,15 +54,20 @@ export async function sync(starting=false){
   const {local,remote,merged,conflicts}=state
   const changed=!same(merged,local.records)
   if(conflicts.length||(!starting&&changed)) return {message:'Review folder changes',date:remote.date}
+  const {bytes,units}=profileSize(merged,remote.revision)
+  const warning=bytes>backupLimit?'Private JSON exceeds the file limit. Keep a separate copy of the backup folder.':
+    Math.max(bytes,units)>=backupLimit*.875?'Near the backup limit. Export a private copy before adding more images or runs.':''
+  if(units>backupLimit) return {message:'Folder save too large',date:remote.date,
+    warning:'Browser edits remain local. Export a copy for safekeeping and shorten large drafts before retrying. Oversized files cannot be imported.'}
   if(!remote.revision&&!Object.keys(merged).length) return {message:'Waiting for first edit',date:''}
   if(local.base?.revision!==remote.revision||changed||!same(remote.records,merged)){
     const copy=await commit(state,merged,changed&&!!Object.keys(local.records).length)
-    return {message:remote.damaged?'Recovered earlier copy':'Verified',date:copy.base!.date}
+    return {warning,message:remote.damaged?'Recovered earlier copy':'Verified',date:copy.base!.date}
   }
-  return {message:remote.damaged?'Recovered earlier copy':'Verified',date:remote.date}
+  return {warning,message:remote.damaged?'Recovered earlier copy':'Verified',date:remote.date}
 }
 
-let status={message:'Checking folder…',date:''}
+let status:{message:string,date:string,warning?:string}={message:'Checking folder…',date:''}
 let pending=Promise.resolve()
 export async function startBackup(){
   try {status=await sync(true)}

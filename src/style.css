@@ -20,7 +20,7 @@ article p{font-size:18px;margin-bottom:26px}
 label,aside{font-size:14px;color:#bfc1cb}
 textarea{display:block;margin-top:10px;resize:vertical;min-height:180px;width:100%;padding:16px;color:white;background:#101114;border:1px solid #40414b;border-radius:8px;font:16px/1.6 system-ui}
 .code{font-family:monospace;min-height:300px}
-:focus-visible{outline:2px solid #ff878c}
+:focus-visible{outline:3px solid #88e6ff;outline-offset:3px}
 footer{margin-top:18px;justify-content:space-between}
 .next{margin-left:auto;background:#ff777c;color:#170e10;font-weight:600}
 summary{cursor:pointer;font-weight:600;color:white}
@@ -99,3 +99,71 @@ article .credit,.return{font-size:14px;color:#c1c3cc}
 .scratch{position:static}
 }
 @media(max-width:740px){.layout.tools{display:flex;flex-direction:column}.tools aside{order:-1}.tools aside>:not(.scratch){display:none}}
+input,select,textarea,button{max-width:100%}
+.assessment select,.planner select{max-width:100%;white-space:normal}
+@media(max-width:740px){
+  section,.result{max-width:100%;overflow-wrap:anywhere}
+  .layout.tools main,.layout.tools aside{width:100%}
+  .controls select{min-width:0}
+}
+
+/* Reading hierarchy for lessons, questions and reference answers. */
+article > section > h2{font-size:clamp(1.2rem,2vw,1.5rem);line-height:1.35;letter-spacing:-.02em;margin:0 0 1.25rem}
+article h3:not(:first-child),article .foundation h3,.mock-session h3{
+  font:650 1.05rem/1.4 system-ui,sans-serif;color:#a1e8d3;letter-spacing:0;text-transform:none;margin:1.65rem 0 .55rem
+}
+article p,.mock-session p{line-height:1.72;max-width:68ch;margin:.6rem 0 1.25rem}
+article [data-block=example],article [data-block=prompt]{
+  padding:1rem 1.2rem;border-left:3px solid #74dcbb;border-radius:0 10px 10px 0;background:#132424
+}
+article [data-block=prompt]{background:#271e25;border-color:#ff9095;color:#fff;font-weight:500}
+.lesson-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;padding:.12em .15em;color:#fff;line-height:1.3}
+.lesson-math math{font-size:1.12em}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 -2px #ff9095;font-weight:650}
+@media(max-width:740px){
+  article p{font-size:1.02rem}
+  article [data-block=example],article [data-block=prompt]{padding:.85rem}
+}
+
+/* A day's reading and practice share the same column. */
+.day-intro,.day-step,.step-heading,.inline-editor,.review-work,[data-question],.assessment{scroll-margin-top:1.5rem}
+.day-intro p,.day-step p{line-height:1.7;font-size:1.06rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.day-order,.step-actions,.inline-editor:not(.lab){display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.day-order{margin:1.6rem 0}
+.day-order button{font-size:.85rem;text-align:left}
+.day-order [aria-current]{background:#381f26;color:#ffb5b9;border-color:#cc656d}
+.day-step,.step-heading{border-top:1px solid #3c4048;padding-top:1.6rem;margin:2.5rem 0 1rem;display:block}
+.day-step h2,.step-heading h2{letter-spacing:-.025em;line-height:1.24;margin:.5rem 0;font-size:clamp(1.35rem,2.4vw,1.85rem)}
+.step-meta,.step-heading small{color:#a1e8d3;font-weight:600;font-size:.86rem}
+.step-question{background:#271e25;border-left:3px solid #ff9095;padding:1rem 1.2rem;border-radius:0 10px 10px 0}
+.step-actions{margin-top:.9rem}
+.step-actions button:first-child{color:#a1e8d3;border-color:#457767}
+.inline-editor{margin:1rem 0}
+.inline-editor small{margin:0;color:#c1c3cc}
+.inline-editor label{width:100%}
+.inline-editor.lab>h3{display:inline-block;margin:0}
+.inline-editor.lab>button{display:inline-block;margin-left:1rem}
+.inline-action{margin:.75rem 0}
+.inline-action[aria-expanded=true]{color:#a1e8d3;border-color:#457767}
+.note-directory{max-height:30vh;overflow:auto;margin:0 0 1.8rem;border-bottom:1px solid #40414b}
+.note-directory>.controls{position:sticky;top:0;background:#191a1f;padding:.35rem 0;margin:0;z-index:1}
+@media(max-width:740px){.day-order{flex-wrap:nowrap;overflow-x:auto}.day-order button{flex:none;max-width:85%}.day-step,.day-intro{width:100%}.step-actions small{margin-left:0}}
+.chapter details{margin-block:.8rem;padding-block:.4rem;border-top:1px solid #373942}.chapter pre{overflow:auto;max-width:100%;white-space:pre}.chapter summary{cursor:pointer;line-height:1.6}
+.chapter-outline button{margin:0 .45rem .5rem 0;text-align:left}.chapter{scroll-margin-top:2rem}.chapter>summary{font-size:1.15rem;font-weight:600;color:#a1e8d3}.chapter p{line-height:1.65}
+.chapter{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.chapter-demo textarea,.chapter-demo input{display:block;width:100%;margin:.6rem 0}
+.chapter-demo textarea{font: .95rem/1.5 ui-monospace,monospace;white-space:pre;overflow:auto}
+.chapter-demo img{max-width:100%}
+.teaching-figure{margin:1rem 0;padding:1rem;border:1px solid #454b5b;border-radius:10px;background:#191d26}
+.teaching-figure figcaption,.table-scroll caption{line-height:1.55;margin:.6rem 0;color:#d6dbe5}
+.chapter-equation,.table-scroll{overflow:auto;text-align:center;padding:.5rem}
+.chapter-equation math{font-size:1.25em}
+.table-scroll table{border-collapse:collapse;margin:auto;width:100%}
+.table-scroll th,.table-scroll td{border:1px solid #647084;padding:.6rem}
+.filter-strip{display:flex;gap:.8rem;font:1.25rem monospace}
+.filter-strip mark{background:#a1e8d3;color:#13141a;padding:.15rem}
+.filter-strip{flex-wrap:wrap}
+.teaching-figure{min-width:0;max-width:100%}
+.teaching-figure input[type=range]{display:block;width:100%;min-width:0;margin:.75rem 0}
+.chapter .lesson-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+.chapter-demo input{background:#101114;color:white;font:inherit;border:1px solid #647084;border-radius:.5rem;padding:.65rem}

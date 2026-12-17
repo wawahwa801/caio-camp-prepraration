@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
+import {chromium} from 'playwright-core'
+import {origin,serve} from './server.mjs'
+
+const dir=await mkdtemp('/private/tmp/caio-navigation-')
+const server=serve(dir)
+let browser
+try{
+  await once(server,'listening')
+  browser=await chromium.launch({channel:'chrome',headless:true})
+  const page=await browser.newPage()
+  page.setDefaultTimeout(10000)
+  const button=name=>page.getByRole('button',{name,exact:true})
+  const click=name=>button(name).click()
+  const score=page.getByLabel('Score',{exact:true})
+  const check=async()=>{
+    await page.waitForURL('**/D03.2')
+    assert.equal(await score.inputValue(),'6/5')
+  }
+  await page.goto(origin)
+  await page.locator('.day-order').waitFor()
+  assert.deepEqual(await page.locator('.tabs button').allTextContents(),['Learn','Notes'])
+  assert.deepEqual(await page.locator('[data-step]').evaluateAll(nodes=>nodes.map(n=>n.dataset.step)),
+    ['D05.1','D05.2','D05.3','D05.4','D05.5'])
+  await page.getByLabel('Your answer',{exact:true}).fill('My shape calculation')
+  await click('Open Python workspace · D05.2')
+  await page.waitForURL('**/D05.2')
+  await page.getByLabel('main.py',{exact:true}).fill('print(42)')
+  await page.getByLabel('Your answer',{exact:true}).fill('My report')
+  await click('Submit attempt')
+  await click('Review in Solution')
+  await page.getByText('My report',{exact:true}).first().waitFor()
+  assert.equal(await page.locator('.runner').count(),1)
+  assert.ok(await page.locator('.runner').evaluate(node=>
+    !!(document.querySelector('[data-block=prompt]').compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING)
+    &&!!(node.compareDocumentPosition(document.querySelector('.assessment'))&Node.DOCUMENT_POSITION_FOLLOWING)))
+  await click('Notes')
+  assert.equal(await page.locator('.runner,.day-step,.assessment').count(),0)
+  await page.getByLabel('Search notebook').fill('D27.1')
+  await page.locator('.notebook .result').filter({hasText:'D27.1'}).first().waitFor()
+  await click('Learn')
+  assert.equal(await page.getByLabel('main.py',{exact:true}).inputValue(),'print(42)')
+  assert.equal(await page.getByLabel('Response for D05.1').inputValue(),'My shape calculation')
+  await page.locator('nav a.day').filter({hasText:'D03'}).click()
+  await page.locator('nav a[href$="D03.2"]').click()
+  const expression=page.locator('[data-block=prompt] .lesson-math').filter({has:page.locator('math')}).first()
+  await expression.waitFor()
+  await expression.evaluate(node=>{
+    const range=document.createRange()
+    range.selectNode(node)
+    const selection=getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+  })
+  await click('Add to notes')
+  await page.locator('[data-block=prompt] mark').waitFor()
+  await score.fill('6/5')
+  await click('Review')
+  await click('Log an ungraded mistake')
+  await click('Home')
+  await page.getByRole('button',{name:/Resume D03.2/}).click()
+  await check()
+  await click('Notes')
+  await page.getByLabel('Search notebook').fill('D04.1')
+  await page.locator('.notebook .result').filter({hasText:'D04.1'}).first().click()
+  await page.waitForURL('**/D04.1')
+  await page.getByLabel('Search notebook').fill('D03.2')
+  await page.locator('.notebook .result').filter({hasText:'D03.2'}).first().click()
+  await page.waitForURL('**/D03.2')
+  await click('Back to lesson')
+  await check()
+  await page.locator('nav a.day').filter({hasText:'D04'}).click()
+  await page.locator('.queue button').filter({hasText:'D03.2'}).click()
+  await page.locator('.entry:focus').waitFor()
+  await click('Back to lesson')
+  await check()
+  await page.keyboard.press('Control+k')
+  await page.getByLabel('Search problems').fill('D03.2')
+  await page.keyboard.press('Enter')
+  await check()
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:850})
+    await click('Home')
+    assert.equal(await page.getByRole('dialog',{name:'Study overview'}).getByRole('progressbar',{name:/./}).count(),5)
+    await page.keyboard.press('Escape')
+    const outline=page.getByText('Lesson outline',{exact:true})
+    await outline.click()
+    await click('Question')
+    await outline.click()
+    await click('Math scratchpad')
+    const work=page.getByLabel('Working for D03.2')
+    await work.fill('Typed calculation')
+    if(width>1100){
+      const slider=page.getByRole('slider')
+      const initial=(await work.boundingBox()).width
+      await slider.press('End')
+      assert.ok((await work.boundingBox()).width>initial)
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    await click('Math scratchpad')
+  }
+  await page.getByText('Saved locally').waitFor()
+  await page.reload()
+  assert.equal(await page.locator('[data-block=prompt] mark').textContent(),'w=Σα_i y_i x_i')
+  await check()
+  await click('Math scratchpad')
+  assert.equal(await page.getByLabel('Working for D03.2').inputValue(),'Typed calculation')
+  const ratios=await page.evaluate(()=>{
+    const luminance=css=>{
+      const [r,g,b]=css.match(/\d+/g).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+      return .2126*r+.7152*g+.0722*b
+    }
+    return ['article','textarea','.tabs button[aria-pressed=true]','.controls button:first-of-type','.scratch'].map(selector=>{
+      const el=document.querySelector(selector)
+      let parent=el
+      while(getComputedStyle(parent).backgroundColor==='rgba(0, 0, 0, 0)') parent=parent.parentElement
+      const fg=luminance(getComputedStyle(el).color),bg=luminance(getComputedStyle(parent).backgroundColor)
+      return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)
+    })
+  })
+  console.log('Text contrast',ratios)
+  assert.ok(ratios.every(r=>r>=4.5))
+  await click('Math scratchpad')
+  await click('Notes')
+  await page.locator('.notebook input[type=file]').setInputFiles({name:'invalid.txt',mimeType:'text/plain',buffer:Buffer.from('x')})
+  await page.locator('.notebook').getByRole('alert').filter({hasText:'Choose a PNG'}).waitFor()
+  // Chromium stores zoom as an exponent of 1.2. Restrict preferences to this disposable profile.
+  const profile=dir+'/zoom'
+  const zoom=Math.log(2)/Math.log(1.2)
+  await mkdir(profile+'/Default',{recursive:true})
+  await writeFile(profile+'/Default/Preferences',JSON.stringify({partition:{
+    default_zoom_level:{x:zoom,0:zoom},per_host_zoom_levels:{x:{'127.0.0.1':zoom},0:{'127.0.0.1':zoom}}
+  }}))
+  const zoomed=await chromium.launchPersistentContext(profile,{channel:'chrome',viewport:null,
+    args:['--window-size=1280,900','--force-device-scale-factor=1']})
+  try{
+    const tab=zoomed.pages()[0]
+    await tab.goto(origin+'/#/day/03/build/D03.2')
+    await tab.locator('article').waitFor()
+    assert.ok(await tab.evaluate(()=>Math.abs(devicePixelRatio-2)<.01&&document.documentElement.scrollWidth<=innerWidth+1))
+  }finally{await zoomed.close()}
+  console.log('D03.2 routes, draft recovery, outline, phase names and responsive scratchpad passed')
+}finally{
+  await browser?.close()
+  await new Promise(resolve=>server.close(resolve))
+  await rm(dir,{recursive:true,force:true})
+}

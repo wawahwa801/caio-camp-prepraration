@@ -3,6 +3,9 @@ import {folds,comparison,submission} from './starters'
 
 export const tabular = [
   lesson('D06.1','Leakage audit',35,'Priority','Intermediate',{
+    step: "Refitting after a leaking split",
+    walkthrough: "Imputation fills a missing value. A one-hot encoder gives each known category its own indicator column. Suppose training has [2,4,missing] and validation has [100,missing]. Fitting on both sets yields median 4, so a validation value changes a training row. Fit on training alone to get 3. Transform training to [2,4,3] and validation to [100,3] without learning again. If 100 later moves into training, recompute the median for that fold. GridSearchCV compares candidate settings by repeating this process. Selecting settings on the final test rows would make their score optimistic.",
+    prerequisites: "D05.3 held-out evaluation",
     objective:'Decide which rows each operation is allowed to see.',
     refresher:'Fit learns a rule from data. Transform applies a frozen rule. In cross-validation (CV), each fold takes a turn as validation while the other folds train.',
     explanation:'A performance estimate should simulate what is known at prediction time. Even without labels, a median or category vocabulary can reveal information about unseen rows. A pipeline groups transformations with the predictor so CV can refit the whole sequence for each split.',
@@ -14,9 +17,12 @@ export const tabular = [
     criteria:{impute:'Identify which held-out values affect fill statistics.',encode:'Explain how global category discovery leaks information.',order:'Reserve holdout first and refit the full pipeline within CV.',selection:'Select by CV and use the holdout only once.'},
     exit:'If the imputer never saw a label, how could it still leak?',reading:'R17'
   }),
-  lesson('D06.2','Preprocessing',55,'Priority','Intermediate',{
+  lesson('D06.2','Preprocessing',55,'Priority','Advanced',{
+    step: "Baseline and per-class counts",
+    walkthrough: "On training labels [A,A,A,B], a majority rule predicts A for every validation row. For validation [A,A,B], class A gets two true positives, one false positive and zero missed positives. Its F1 is 4/(4+1+0)=.8. For B there are no correct B predictions, no false alarms and one miss, so F1 is 0/(0+0+1)=0. Macro F1 is (.8+0)/2=.4 despite accuracy 2/3. Treat each class in turn as positive. This comparison assumes independent rows. Repeated patients need grouped folds.\n\nFor a numeric branch, make_pipeline(SimpleImputer(strategy=\"median\"), StandardScaler()) first fills values and then subtracts the training mean and divides by training standard deviation. ColumnTransformer takes triples such as (\"size\", branch, [\"height\"]). Stack branches beside each other, then chain that transformer and a classifier. Pass the whole pipeline to cross_validate with cv=splits and scoring=metric. The returned dictionary stores one array per metric. The test_score array contains held-out fold scores. Use mean() and std(ddof=1) for their average and sample spread. Fitting branches before splitting leaks information.",
+    prerequisites: "D06.1 split boundaries",
     objective:'Build a mixed-type pipeline and measure it against a simple baseline.',
-    refresher:'Stratification roughly preserves class proportions. Use grouped folds for repeated entities and forward splits for future prediction. Five stratified folds need enough independent examples of each class.',
+    refresher:'Stratification roughly preserves class proportions. Use grouped folds for repeated entities and forward splits for future prediction. Five stratified folds need enough independent examples of each class. X.select_dtypes(include="number").columns lists numeric columns. Check whether any represent category codes. DummyClassifier(strategy="most_frequent") learns the majority label. For a categorical branch, SimpleImputer(strategy="most_frequent") fills gaps using the training mode. OneHotEncoder(handle_unknown="ignore", sparse_output=False) gives dense indicator columns and zeros for an unseen category. Use dense output only for small vocabularies.',
     explanation:'Inspect types, missing counts, class balance and possible target proxies. Exclude identifiers. A ColumnTransformer routes columns to separate pipelines. Numeric medians resist outliers. Standardization centers each feature and scales by its training spread so units do not dominate regularization. Fill categories with the training mode and encode one binary column per known level. Macro F1 averages 2TP/(2TP + FP + FN) across classes, giving rare classes equal weight. Higher is better.',
     example:'If training colors are blue and red, red maps to [0,1]. With unknowns ignored, a new green maps to [0,0] for that feature. The other columns still carry information.',
     prompt:'Inspect the supplied independent mixed-type rows. Build median then StandardScaler and most-frequent then OneHotEncoder branches. Handle new categories. Use logistic regression and five shuffled stratified folds with seed 42. Record a majority baseline, fold macro F1 scores, mean and spread. Keep test sealed.',
@@ -43,6 +49,9 @@ Here test_score means the held-out fold. Use dense encoding only for small vocab
     exit:'What changes if each customer appears on three rows?',reading:'R16'
   }),
   lesson('D06.3','Model comparison',80,'Core','Advanced',{
+    step: "Deriving a paired selection threshold",
+    walkthrough: "For three matched folds a leader scores [.77,.80,.83]. Its mean is .80. Squared deviations sum to .0018. Divide by 3−1 and take the square root for sample spread .03. Independent averages would have variance divided by three, giving standard error .03/√3≈.0173. The cutoff is .7827. A cheaper model averaging .79 qualifies unless its class errors are unacceptable. Training folds overlap, so this is a practical tie rule. A model with training .99 and validation .60 may be memorizing. In cross_validate request return_train_score=True. Compare train_score, test_score and fit_time at matching positions, keeping the split list fixed.",
+    prerequisites: "D06.2 fold scoring",
     objective:'Make a defensible model choice from paired validation results.',
     refresher:'Regularized logistic regression learns linear score boundaries. A forest averages randomized trees. Gradient boosting adds trees sequentially to correct earlier errors.',
     explanation:'Reuse the exact row indices to make fold difficulty comparable. Training scores well above validation suggest overfitting. Inspect per-class errors to see who pays for the difference. A rough standard error is sample standard deviation divided by the square root of the fold count. Training folds overlap, so treat this as a selection heuristic.',
@@ -68,6 +77,9 @@ Subtract the leader’s standard error from its mean. Among candidates at or abo
     exit:'Why might the fastest qualifying model still be a poor choice?',reading:'R16'
   }),
   lesson('D06.4','Prediction export',55,'Core','Intermediate',{
+    step: "Round trip with unsorted IDs",
+    walkthrough: "Suppose the source order is [\"09\",\"02\",\"11\"] and predictions are [0,1,1]. Pair by position to get 09,0 then 02,1 then 11,1. Construct columns from arrays of equal length with pd.DataFrame. Use to_csv with index=False to avoid an extra column and read back with dtype={\"ID\": str} so 09 survives. Compare the entire ID list against the source. Reversing the records keeps the set but fails at position zero. Also test uniqueness, exact column names, row count and membership in the allowed labels. Refit the selected pipeline once on labeled rows before calling predict on aligned features.",
+    prerequisites: "D06.3 model selection",
     objective:'Produce a complete submission and catch row alignment errors.',
     refresher:'pandas aligns Series by index. A NumPy prediction array follows positional order. Keep an untouched copy of the source IDs.',
     explanation:'Freeze the selected model, refit preprocessing and classifier on all eligible labeled rows, and transform unseen rows in order. Align feature names to the training schema. Represent missing values in place and handle unknown levels with the fitted encoder. Validate the file after serialization because parsing can change identifiers.',
@@ -95,6 +107,9 @@ On a separate copy, reverse rows. The ordered comparison fails even though lengt
     exit:'Which check would catch an accidental CSV index column?',reading:'R9'
   }),
   lesson('D06.5','Missing data study',45,'Extension','Advanced',{
+    step: "Common denominator for missing rows",
+    walkthrough: "Suppose eight of ten validation rows are complete. A deletion model gets seven of eight right. A fallback learned from training gets one of the two missing rows right, so the deployed system scores 8/10, not 7/8. Score every alternative on the same ten rows and separately on those two. A median fill makes genuine median values and missing readings indistinguishable. A binary absence flag separates them, but a new collection process could erase that signal.",
+    prerequisites: "D06.2 imputation, D06.3 paired comparisons",
     objective:'Isolate the effect of missing-data handling without changing who gets scored.',
     refresher:'An ablation changes one design choice at a time. A missingness indicator is one when the original feature is absent and zero otherwise.',
     explanation:'The decision to measure a value can carry information. A missing field may also reflect a collection process that changes later. Compare both overall performance and performance on incomplete rows. Define a prediction rule for incomplete cases before seeing scores.',

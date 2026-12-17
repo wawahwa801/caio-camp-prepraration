@@ -13,11 +13,11 @@ train, valid = random_split(TensorDataset(X, y), [160, 40])
 batches = DataLoader(train, batch_size=32, shuffle=True)
 validation = DataLoader(valid, batch_size=32)
 print(X.shape, y.bincount())
-# TODO define Net, loss and optimizer. Train and check a weight update.
+# TODO define your network as model, loss and optimizer. Train and check a weight update.
 # TODO report validation accuracy across both batches.
 `
 
-export const fashion = torchSetup + `
+export const imageData = torchSetup + `
 # The runner loads verified FashionMNIST training images with ToTensor.
 pool = fashion_pool()
 n = len(pool) // 5
@@ -25,7 +25,9 @@ train, valid = random_split(pool, [len(pool) - n, n])
 batches = DataLoader(train, batch_size=64, shuffle=True)
 validation = DataLoader(valid, batch_size=64)
 print(train[0][0].shape, len(train), len(valid))
-# TODO build the MLP, log each epoch, and save your checkpoint.
+`
+export const fashion = imageData + `# TODO build the MLP, log each epoch, and save your checkpoint.
+# Test expects model and its best state_dict in model.pt.
 `
 
 export const debug = torchSetup + `
@@ -34,11 +36,13 @@ images = torch.rand(4, 1, 28, 28)
 labels = torch.tensor([0, 2, 8, 9])
 logits = model(images)
 print(logits.shape, labels.min(), labels.max())
+safe_labels = torch.tensor([0, 1, 2, 3])  # Compare this batch with labels.
 # TODO add assertions before loss, repair the head and retest.
 print(nn.CrossEntropyLoss()(logits, labels))
 `
 
-export const stopping = fashion + `
+export const stopping = imageData + `
+import copy
 rates = [1e-4, 1e-3, 1e-2]
 patience = 3
 sweep = []  # Append (rate, 42, best_epoch, best_loss, stop_epoch) using 1-based epochs.
@@ -48,6 +52,7 @@ sweep = []  # Append (rate, 42, best_epoch, best_loss, stop_epoch) using 1-based
 
 // Seeded mixed-type practice rows supplied by the runner.
 const table = `import pandas as pd
+from sklearn.dummy import DummyClassifier
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -66,17 +71,18 @@ cv = StratifiedKFold(5, shuffle=True, random_state=42)
 splits = list(cv.split(X, y))
 metric = "f1_macro"
 # TODO define numeric and categorical branches and a classifier pipeline.
-# TODO score a dummy baseline and your pipeline using splits.
+# TODO score a dummy baseline and your pipeline using splits. Keep the final fold scores in scores.
 `
 
-export const comparison = folds + `
-from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-# TODO reuse your preprocessing and log train, validation and fit time per fold.
+const trees = 'from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier\n'
+export const comparison = folds + trees + `
+# TODO reuse your preprocessing and log train, validation and fit time per fold. Keep the last cross_validate dictionary in result.
 `
 
-export const submission = table + `
+export const submission = table + trees + `
 test = pd.read_csv("test.csv", dtype={"ID": str})
 ids = test["ID"].copy()
 features = test.drop(columns=["ID"]).reindex(columns=X.columns)
+# Bring your preprocessing and model choice from the previous draft. This script starts fresh.
 # TODO refit the chosen pipeline, predict and validate before writing submission.csv.
 `

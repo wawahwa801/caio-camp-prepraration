@@ -110,7 +110,7 @@ def execute(request, scope):
                 return dict(status='ok', archive=base64.b64encode(archive(project, request)).decode())
             if ids is None:
                 sync_files(request['files'])
-                ids = prepare(project, request['mode'], Path(data).parent)
+                ids = [] if group.startswith('example-') else prepare(project, request['mode'], Path(data).parent)
             if request['action'] == 'score':
                 predictions = submission(project, request['source'], ids)
                 if group == 'D12' and request['mode'] == 'full':

@@ -283,7 +283,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Build a text classifier and compute TF-IDF, cosine similarity and masked attention correctly.",
     "refresher": "Cosine similarity divides a dot product by both vector lengths. It compares directions for nonzero vectors.",
-    "intro": "Tokenization fixes the units a model sees. Counts ignore most order while embeddings put related tokens near one another. Attention mixes information between positions. Without a positional signal, order is hard to distinguish. Short route of 75 minutes covers D18.1–2 only. Defer the lab and synthesis."
+    "intro": "Tokenization fixes the units a model sees. Counts ignore most order while embeddings put related tokens near one another. Attention mixes information between positions. Without a positional signal, order is hard to distinguish. The 90-minute core and compact 75-minute route cover D18.1–2 only. Defer the lab and synthesis."
   },
   "D19": {
     "title": "Vision or text mock",

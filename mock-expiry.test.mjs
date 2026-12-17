@@ -16,6 +16,10 @@ try {
     await once(server,'listening')
     const context=await browser.newContext()
     const page=await context.newPage()
+    page.on('pageerror',error=>console.error(day,error.message))
+    page.on('response',response=>{
+      if(response.status()>=400) console.error(day,response.status(),response.url())
+    })
     await page.clock.install()
     page.on('dialog',d=>d.accept())
     await page.goto(origin)
@@ -30,6 +34,16 @@ try {
     assert.equal(await mock.getByLabel('Answer for '+day+'.1').inputValue(),'Frozen answer')
     await page.evaluate(()=>{location.hash='#/day/05/foundations/D05.1'})
     assert.equal(await page.locator('nav,.assessment,.backup').count(),0)
+    await page.goBack()
+    await page.keyboard.press('Control+k')
+    assert.equal(await page.locator('dialog[open],nav,.assessment,.backup').count(),0)
+    await mock.getByRole('timer').waitFor()
+    if(day==='D13'){
+      const second=await context.newPage()
+      await second.goto(origin+'/#/day/03/build/D03.2')
+      await second.getByText('Study guide already open').waitFor()
+      await second.close()
+    }
     let running
     if(day==='D12'&&process.env.CAIO_LABS){
       const started=page.waitForRequest(r=>r.url().endsWith('/api/python')&&r.postDataJSON().action==='run')
@@ -40,7 +54,12 @@ try {
       for(let i=0;i<600&&!existsSync(await marker());i++) await delay(100)
       assert.ok(existsSync(await marker()),'Practical did not start')
     }
-    await page.clock.fastForward(301*60*1000)
+    if(day==='D13'){
+      // The app is unloaded for the whole interval. Reopening must freeze immediately.
+      await page.goto('about:blank')
+      await page.clock.fastForward(301*60*1000)
+      await page.goto(origin)
+    }else await page.clock.fastForward(301*60*1000)
     await mock.getByText('Simulation submitted.',{exact:false}).waitFor()
     if(running){
       assert.equal((await (await running).json()).message,'Kernel stopped')

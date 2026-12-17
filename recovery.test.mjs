@@ -17,6 +17,16 @@ try {
   const run=backups(base)
   await importProfile(base,{questions:['D01.1 [Core] Test','sample response'],solutions:['D01.1 [Core] Key'],
     notes:['Example note'],errors:[],study:[]})
+  const initial=await run({action:'current'})
+  const mock=deadline=>JSON.stringify({version:1,day:'D26',deadline,finishedAt:deadline,
+    answers:{'D26.1':'sample '+deadline}})
+  const review={kind:'review',id:'sample',problemId:'D05.2',source:'fixture',prompt:'Training steps',
+    attempt:{id:'sample',problemId:'D05.2',assisted:false,response:{answer:'3'},submittedAt:new Date(0).toISOString()},
+    grade:{attemptId:'sample',max:2,credit:{steps:1}},selfAssessed:true,skill:'Batch count',
+    fix:'Round up',cause:'Dropped last batch',checks:[{prompt:'33 rows in batches of 8',answer:5,draft:'4'}],
+    days:1,due:new Date(86400000).toISOString()}
+  await run({action:'save',expected:initial.revision,records:{...initial.records,
+    'v1/mock/D26/100':mock(100),'v1/mock/D26':mock(200),'v1/study/D05.2/sample':JSON.stringify(review)}})
   browser=await chromium.launch({channel:'chrome',headless:true})
   const errors=[]
   async function fresh(){
@@ -50,6 +60,18 @@ try {
   await writeFile(join(base,'backups',second.revision),'damaged')
   page=await fresh()
   assert.equal(await answer().inputValue(),'first')
+  const restored=await page.evaluate(keys=>new Promise((resolve,reject)=>{
+    const request=indexedDB.open('caio-preview')
+    request.onerror=()=>reject(request.error)
+    request.onsuccess=()=>{
+      const db=request.result
+      const tx=db.transaction('records')
+      const reads=keys.map(key=>tx.objectStore('records').get(key))
+      tx.oncomplete=()=>{db.close();resolve(reads.map(read=>read.result))}
+      tx.onabort=()=>reject(tx.error)
+    }
+  }),Object.keys(first.records))
+  assert.deepEqual(restored,Object.values(first.records))
   await page.route('**/api/backup',r=>r.abort())
   await answer().fill('browser version')
   await page.getByText(/Folder unavailable/).waitFor()
@@ -71,6 +93,7 @@ try {
   assert.deepEqual(errors,[])
   console.log('Private search, fresh browser recovery, folder failure, merge preview and rollback passed')
 } finally {
+  for(const context of browser?.contexts()??[]) await context.close()
   await browser?.close()
   await new Promise(resolve=>server.close(resolve))
   await rm(base,{recursive:true,force:true})

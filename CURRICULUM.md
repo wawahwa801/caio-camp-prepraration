@@ -2,7 +2,63 @@
 
 The 27 days span five phases. There are 116 scheduled question and solution pairs, 31 original supplements and three attributed adaptations. Extra practice IDs use the day prefix and a P suffix. Retries, readings and alternative routes contribute zero to the total.
 
-All scheduled objectives are timeline priorities. The additional exercises are enrichment. The [official CAIO preparation page](https://iaiocanada.com/prepare/) describes the selection format. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five support untimed study and timed simulation.
+All scheduled objectives are timeline priorities. The additional exercises are enrichment. The [official overview](https://iaiocanada.com/caio-2026-27/) and [preparation page](https://iaiocanada.com/prepare/) describe two selection days with five-hour rounds. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five support untimed study and timed simulation.
+
+## Integrated Timeline chapters
+
+Use the chapter outline in Learn to jump to a teaching section. The same section appears once in the daily sequence, immediately before its related work. Problem search includes the teaching titles and topics. The existing exercise headings, calculation fields, Python starters, submission records and retry IDs retain their roles. Chapter checks carry no marks. Each editable demonstration runs in its own local directory and starts a fresh process. Prediction, code and interpretation drafts remain in memory while navigating. Reload clears them. The graded project and global notebook use their existing persistent stores.
+
+[Chapter inventory](CHAPTERS.md) lists prerequisites, placement, reasoning, examples, checks, evidence and review status. Run `node chapters.mjs` to check placement and the generated report. The Timeline line ranges refer to the source version used for authoring. New edits to the source need a fresh comparison.
+
+| Earlier coverage | Addition in the lesson |
+| --- | --- |
+| D03 introduced dot products and valid kernels but assumed familiarity with the dual. | D03-1 and D03-2 connect margin geometry to the constraints, multipliers, score and a PSD counterexample before the matrix editor. R4 §4.6 begins on p. 90 and §4.6.4 on p. 92. The deeper kernel treatment includes §7.4 on p. 145 and §7.7 on p. 148. |
+| D05 split the graph, update and full project across different exercises. | D05-1 through D05-3 follow the batch into a validation checkpoint. The demonstration uses synthetic images with the same dimensions and random inputs. Its loss checks execution only. |
+| D14 described a weighted update. The density and singular-value checks depended on extra practice. | D14-2 carries a fixed-variance example through two E and M steps. D14-3 shows three fits on identical standardized points. D14-4 computes the principal direction and reconstruction without the optional bank items. |
+| D18 only offered 75 or 270 minutes. | The 90-minute option reserves 60 for sparse features and 30 for cosine and attention. |
+| D22 asked for a comparison of search methods. | D22-1 includes a seeded independent grid demonstration with the same ties and explicit unreachable cases. |
+
+The plots use the seed and transforms in the D14-3 demonstration. To refresh the offline data, store the standardized coordinates rounded to four places as rows and each estimator’s predicted labels by class name in `src/curriculum/partitions.json`. Compare cluster membership up to label permutation.
+
+## Exercise coverage
+
+The [150-row coverage table](COVERAGE.md) maps each Learn objective to prior skills, assessed work, an example and an exit check. Open Quick refresher in Learn for the prerequisite references. The 116 scheduled IDs match the question and solution inventories. The 34 additions retain their existing IDs. All 140 title-only objectives now describe observable outcomes. D05 and D06 retain their ten existing objectives.
+
+Run `node curriculum.test.mjs --write-coverage` after content edits and review the table diff. The normal test rejects stale rows, duplicate objectives and missing or forward prerequisite references. The teaching step column records the operation to check between the explanation and the example. The review assumes high-school contest math, basic gradients and variance, and USACO Silver programming. For each exercise, read the objective and explanation, follow the named step with different inputs, then attempt the prompt without readings or solution access. Keep uncertain prerequisites in Quick refresher.
+
+### First unsupported steps addressed
+
+| ID | What the learner needed before attempting the task |
+| --- | --- |
+| D01.2 | Break a frontier tie and replace an expensive goal path. |
+| D02.1 | Multiply rows by columns and transpose before forming a matrix gradient. |
+| D03.3 | Fit and score one scaled classifier before running the grid. |
+| D05.2 | Follow a scalar gradient into both Adam estimates and a weight update. |
+| D06.2 | Count both classes for a majority prediction and average their F1 scores. |
+| D13.2 | Give a terminal branch zero continuation value before D15. |
+| D20.1 | Invert a probability bound through the sign change and square root. |
+| D24.P1 | Apply a permutation to both axes and trace a separate distance-matrix proof. |
+
+### Difficulty review
+
+The review changed 32 ratings. The original priority and minute allocations remain unchanged. Source Extension still appears as Enrichment. Each lesson carries an explicit difficulty so a starter, timed day or priority label cannot determine it. Difficulty also affects default hint delays.
+
+| Level | Before | After | Reasoning expected |
+| --- | ---: | ---: | --- |
+| Introductory | 9 | 12 | Repeat a complete application, such as pooling or a forward pass. |
+| Intermediate | 91 | 96 | Connect several taught operations, such as a search trace and a consistency check. |
+| Advanced | 43 | 38 | Derive or defend the method, specify assumptions and diagnose a failure. |
+| Olympiad | 7 | 4 | Recognize a proof technique and transfer it from a different argument. |
+
+D05.3 and D06.2 require defending evaluation and fitting boundaries. D11.2 reuses an established training loop. D26.1, D26.4 and D26.6 apply earlier curvature, concentration and validation methods under time pressure. The four Olympiad tasks involve a tight lower bound, changing maximizers, permutation symmetry or constructing proofs and counterexamples.
+
+### Offline evidence
+
+The isolated Chrome course test blocks external requests. It checks all 150 routes for an explanation, teaching step, worked example and prompt in order. It also opens the ten D05–06 lessons and their editors. These checks establish availability and order. The content review is separate from user testing and independent key verification.
+
+With seed 42, `node runner/test.mjs` exercised the seven D05–06 code starters with reference completions. Quick FashionMNIST used 1,600 training and 400 validation images. Accuracy was 62.75%, 72.75% and 76% over three epochs. The synthetic fallback was checked separately. The runner reloaded the checkpoint, resumed an interrupted run, rejected label 8 with eight outputs, accepted the repaired ten-output model and checked the three learning-rate records.
+
+On the same five stratified folds of 240 development rows, majority and logistic regression averaged 0.3565 and 0.8688 macro F1. The comparison starter also ran forest and boosting fits. The export accepted all 40 predictions in order and rejected reversed rows. These measurements illustrate a local run and set no scoring threshold.
 
 ## Day coverage
 
@@ -36,13 +92,51 @@ All scheduled objectives are timeline priorities. The additional exercises are e
 | D26 | Theory mock | 300 | 6 | 0 | Attempt all six parts, justify each proof and check signs, dimensions and response format. |
 | D27 | Readiness review | 90–150 | 4 | 0 | Explain your workflow and execute the essential checks from memory. |
 
-The study plan and problem estimates describe the same minutes. Defer Extension work, displayed as Enrichment, first. D18 has a 75-minute alternative. D25 and D27 show their full budgets plus instructions for shorter sessions. D13 records official-paper marks separately in the browser. Choose a single route. The practice set remains available offline.
+The study plan and problem estimates describe the same minutes. Defer Extension work, displayed as Enrichment, first. D18 offers a 90-minute theory core and retains the 75-minute compact route. D25 and D27 show their full budgets plus instructions for shorter sessions. D13 records official-paper marks separately in the browser. Choose a single route. The practice set remains available offline.
 
 ## Grading and evidence
 
 Every lesson includes a refresher, explanation, worked example, attempt, two hints, solution, common mistake, exit question and optional reading. Four criteria give up to eight points. Award two for complete evidence, one for partial evidence and zero for missing or incorrect work. Accept equivalent correct methods. Use the reasoning criteria even when arithmetic or execution fails. For experiments, judge controls, measurements and interpretation against the reference method. There is no fixed winning score.
 
-64 exercises include numeric checkpoints. D03.1 checks matrix entries and symmetry separately. D03.2 checks the weight and score fields. D04.1 checks joint masses and posterior. Decimal and fractional entries use absolute tolerance 0.0001. These diagnostics appear after submission. The learner assigns rubric credit and keeps the submitted snapshot.
+64 exercises include numeric checkpoints. D03.1 checks matrix entries and symmetry separately. D03.2 checks the weight and score fields. D04.1 checks joint masses and posterior. Decimal and fractional entries use absolute tolerance 0.0001 except D18.2, where 0.0005 allows the requested three decimals. These diagnostics appear after submission. The learner assigns rubric credit and keeps the submitted snapshot.
+
+## Content review for sections 1.5–1.10
+
+Use [the coverage table](COVERAGE.md) to plan a lesson and [the instructor key report](KEYS.md) to audit an exercise. The latter contains answers. It is excluded from the learner interface. Run `node curriculum.test.mjs --write-coverage` to regenerate both reports, then `node curriculum.test.mjs` to check them. No IDs, original priorities, schedule totals or stored attempt fields changed.
+
+### Lesson and checkpoint handoff
+
+- D03.1–2 trace a Gram matrix, its quadratic form and four distinct classifier quantities. D08.1–2 trace the queue, a reopened state, a tie and a pruning bound. D11 uses the final 30 minutes in place of D11.3 for eight checks with prerequisite and recovery links. Review failed steps outside the D12 and D13 timers.
+- D12, D13, D19, D23 and D26 have separate pre-mock examples with different inputs. The simulation view omits these notes. Complete preparation within untimed practice. Do not add another worksheet to a timed session.
+- D14–18 include a full responsibility update, centered projection, synchronous and terminal backups, a restored finite difference, overlapping receptive fields, token counts and normalized attention. The D18 short route uses 35 minutes for D18.1 and 40 for D18.2. Save both calculations. Resume D18.3–5 later. A short session does not satisfy the full lab checkpoint.
+- D19–27 cover matched corruption, uniform bounds, sum versus max inference, uncertain planning, observed-only ratings loss and fairness denominators. For proofs, the D14.5 and D15.5 examples teach tight bounds and changing maximizers. D24.P1 uses a separate distance-matrix argument before the attention proof. D25.4 uses a telescoping argument and a counterexample.
+- The 27 schedules pass arithmetic checks. Completion still requires the stated artifacts and independent work. No calendar day or learner record was marked complete by this review.
+
+### Key verification and corrections
+
+| Scope | Evidence and limits |
+| --- | --- |
+| 64 calculations | [Prompt-based calculations](key-evidence.mjs) check every numeric field, including negative signs, fractions, finite decimals, rounding and malformed input. Written reasoning is assessed separately. |
+| 48 written responses | The instructor report supplies witnesses, bounds, or acceptance conditions. Accept algebraically equivalent answers, valid alternate proofs and countermodels meeting the same premises. A learner-selected paper, personal error history or free-form report has no single predetermined response. |
+| 38 labs | `node runner/test.mjs` and `node runner/extended.test.mjs` run positive cases and defective outputs. The latter includes deliberately small fixtures. A shape or range pass alone cannot verify training, data separation or a report. |
+| Independent lab baselines | `.venv/bin/python -B runner/reference_checks.py` uses temporary files and the prepared Quick image cache. It computes paired folds, 10,000 grid episodes, NumPy derivatives, CNN validation, text corruption, noisy-feature fits, elimination, search, Latin-square solutions and grouped sensor evaluation. The other starter runs cover D03.3, D05–06, D11.2, D14.3, D18.3–4 and D24.4. |
+| Remaining limits | The review covers Quick and specified fallback routes. It does not certify every optional dataset, a fresh full-size Adult or FashionMNIST run, external grading or learner-specific submissions. No unresolved fixed numeric key mismatch remained. |
+
+The D16.4 maximum absolute discrepancy was below 3×10⁻¹³ across W1[0,0], W2[0,1] and b1[0]. The D17 model contained 20,490 parameters. A one-epoch matched Quick run gave 56.25% baseline and 53.5% augmented validation accuracy. These are test observations, with no required model ranking. The D21.4 posterior matched enumeration at 28/47. The D22.4 solver counted 11 and 12 calls under the convention in the key.
+
+| IDs | Change |
+| --- | --- |
+| D08.3 | Separate the first simultaneous pruning pass from propagation to a fixed point. |
+| D14.5, D15.5, D24.P1 | Include two EM iterations in scoring, explain the boundary discount and give a two-token causal counterexample. |
+| D18.1, D18.2 | Round twice the unrounded IDF to 2.8109. Keep full precision through the weighted sum and accept three-place inputs. |
+| D19.5, D22.4 | Remove an unsupported run-count requirement and specify the recursion-count convention. |
+| D25.1, D26.4, D26.5, D27.1, D27.4 | Include short histories and both rankings, derive the probability bound, specify row orientation, annotate equation contracts and give an explicit review budget. |
+| D12.5, D19.4–5, D23.5, D24.5, D25.4, D26.3 | Align the report lengths, perturbation, proof, fallback and search deliverables with the prompt. |
+| D18.1, D25.2 | Retry the taught smoothing convention and the changed-prior fallback. |
+
+### Marking and retries
+
+The skill column in KEYS.md uses the same stable IDs as the planner. Each first retry shows the changed input and expected component answer. Later attempts vary the input by index. The editable cause suggestion uses the lesson misconception. A scalar retry can clear a reminder only. All 150 tasks need the full original rubric to establish independent work. Award method credit separately from arithmetic, output checks and model performance. A valid alternative earns the same marks.
 
 ## Further practice
 
@@ -56,6 +150,37 @@ Every lesson includes a refresher, explanation, worked example, attempt, two hin
 The [resource catalogue](src/curriculum/lesson.ts) contains R1–R24. R23 links to the publisher’s entry for Sutton and Barto, second edition. External papers, data and websites remain subject to their providers’ terms. No external dataset or paper is bundled here.
 
 D08.P1–P3 adapt exercises 1–3 of Eljakim Schrijvers, [IAIO Training, January 2026, §8.11, page 177](https://iaio-official.org/wp-content/uploads/2026/02/IAIO-Training-Eljakim-Schrijvers.pdf#page=177), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The adaptations change graphs, costs, traversal rules and payoffs, and add admissibility repair, a varying leaf and worked explanations. Keep this attribution and the noncommercial terms with the adaptations. The MIT license applies to the software. R4 §4.6.4 on page 92 is optional reading for the independent kernel lesson.
+
+### Reading access and offline alternatives
+
+All 24 destinations responded during review. R10 and R11 returned course titles with no readable lesson content. R13 restricts linked documents to Stanford accounts. R23 is a publisher listing. R22 redirects to the renamed course. These are access limits, and no online material is required to complete the local route. Section references for individual exercises are in COVERAGE.md.
+
+| Source | Locator | Access | Local alternative |
+| --- | --- | --- | --- |
+| [R1](https://iaiocanada.com/caio-2026-27/) | National Training Camp and team selection | Public overview | D27 readiness plan |
+| [R2](https://iaiocanada.com/prepare/) | National Training Camp preparation and round format | Public guidance | D25 repair plan |
+| [R3](https://iaiocanada.com/participate/) | Registration period and eligibility | Public overview | D01 diagnostic |
+| [R4](https://iaio-official.org/wp-content/uploads/2026/02/IAIO-Training-Eljakim-Schrijvers.pdf) | IAIO Training contents | Public PDF | D03 kernel example and D08 traces |
+| [R5](https://iaio-official.org/webinars/) | Webinar 7, AI Search | Public index, videos need network access | D08.1 frontier |
+| [R6](https://inst.eecs.berkeley.edu/~cs188/fa26/) | Lectures 2–7 on search and 13–18 on inference | Public schedule, some course tools may require enrollment | D08, D21 and D22 worked traces |
+| [R7](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) | Datasets and DataLoaders, Build Model, Optimization | Public tutorial | D05.1–3 |
+| [R8](https://docs.pytorch.org/tutorials/beginner/introyt/trainingyt.html) | Training loop and validation | Public tutorial | D05.2 and D11.2 |
+| [R9](https://scikit-learn.org/stable/user_guide.html) | Supervised learning and preprocessing | Public guide | D06.2 pipeline and D12 Quick |
+| [R10](https://www.kaggle.com/learn/intermediate-machine-learning) | Pipelines, Cross-Validation and Data Leakage | Interactive page, lesson access unverified | D06.1–3 |
+| [R11](https://www.kaggle.com/learn/feature-engineering) | Creating features and PCA | Interactive page, lesson access unverified | D06.5 indicator experiment |
+| [R12](https://iaio-official.org/wp-content/uploads/2025/11/IAIO2024_scientific_round_test.pdf) | Scientific round, Question 1 onward | Public PDF | D13 local practice set |
+| [R13](https://cs229.stanford.edu/) | Syllabus and course materials | Stanford login required for linked course documents | D13, D14.4 and D26.4 |
+| [R14](https://www.3blue1brown.com/topics/neural-networks) | Neural networks and backpropagation | Public video index | D10.1–3 |
+| [R15](https://d2l.ai/) | Attention scoring and masking, §10.2 | Public textbook | D18.2 and D24.1 |
+| [R16](https://scikit-learn.org/stable/modules/cross_validation.html) | Cross-validation iterators and multiple metrics | Public guide | D06.2–3 matched folds |
+| [R17](https://scikit-learn.org/stable/common_pitfalls.html) | Data leakage and pipelines | Public guide | D06.1 leakage audit |
+| [R18](https://scikit-learn.org/stable/modules/svm.html) | SVC and RBF kernel parameters | Public guide | D03.3 seeded moons |
+| [R19](https://scikit-learn.org/stable/modules/mixture.html) | Gaussian mixture estimation | Public guide | D14.2 responsibilities |
+| [R20](https://scikit-learn.org/stable/modules/clustering.html) | K-means, DBSCAN and silhouette analysis | Public guide | D14.1 and D14.3 |
+| [R21](https://docs.pytorch.org/vision/stable/index.html) | Datasets and transforms | Public documentation | D17 shape trace and local image fallback |
+| [R22](https://huggingface.co/learn/nlp-course/chapter1/1) | Course introduction and tokenizers | Public course, redirects to LLM course | D18.1 and D18.3 synthetic text |
+| [R23](https://mitpress.mit.edu/9780262039246/reinforcement-learning/) | Reinforcement Learning, second edition | Publisher listing, full text not verified here | D15 Bellman and grid exercises |
+| [R24](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html) | Computing gradients and disabling tracking | Public tutorial | D05.2 and D16.4 |
 
 ## Integration and checks
 

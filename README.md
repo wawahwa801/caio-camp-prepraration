@@ -16,14 +16,18 @@ See [integration audit and verification results](RELEASE-CHECKS.md) for remainin
 
 The course stays at 150 questions until expansion is explicitly approved. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** to jump between sections.
 
-1. In **Learn**, enter your reasoning. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
-2. For a Python question, use **Test** in **Editor**. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.
+**Learn** opens one continuous lesson for the day. Work down the page or jump to a problem by ID. **Study** opens its full explanation. **Notes** brings together notes from every day.
+
+1. Write directly under a problem or fill in its calculation fields. Choose **Review draft** to activate that problem for submission. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
+2. For a Python question, choose **Open Python workspace** under the prompt. Edit and **Test** the code there, then explain your result below it. One workspace is active at a time so exercises that share a project use the same files. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.
 3. Choose **Submit attempt**. On 64 exercises, **Check submitted numbers** compares individual values, including fractions and intermediate steps. D06.1 checks the reordered workflow. You can request local feedback separately. None of these actions changes the error log or completes a question.
-4. Open **Solution** to compare the submitted work and reference. Ending the attempt early reveals the answer and flags future work on that question as assisted. Score each criterion from 0 to 2. Choose **Confirm done** for full credit or **Send to error log** for missed marks. Edits remain provisional until confirmed again. A completed assisted attempt remains distinct from independent mastery.
+4. Open **Solution** to compare the submitted work and reference. Surrendering early marks the current submission and future work on that question as assisted. Confirm a partial score to schedule a retry. Score each criterion from 0 to 2. Choose **Confirm done** for full credit or **Send to error log** for missed marks. Edits remain provisional until confirmed again. A completed assisted attempt remains distinct from independent mastery.
 
 ## Calendar and simulations
 
-Use **Choose day** to set a private start date, jump to today or open any day. Enter official session minutes within the selected day’s budget. The catch-up preview keeps the oldest unfinished required day together and defers enrichment first. Skipping a date never removes a problem. D25 groups outstanding corrections by skill and ranks the top three by marks lost.
+Open **Chapter outline** to jump to a teaching section. Inside **Python demonstration**, predict the output, run the example, explain the result and change one value. Example edits last until reload. The graded editor keeps its own files. Running an example restarts the Python kernel, so rerun any previously loaded cells before continuing a project.
+
+Use **Choose day** to set a private start date, jump to today or open any day. D18 offers a 90-minute core and a compact 75-minute route covering D18.1 and D18.2. D25 supports 120–270 minutes and D27 supports 90–150 minutes in five-minute increments. Enter official session minutes within the selected day’s budget. The catch-up preview keeps the oldest unfinished required day together and defers enrichment first. Skipping a date never removes a problem. D25 groups outstanding corrections by skill and ranks the top three by marks lost.
 
 Start a simulation explicitly. The deadline survives restarts. The Python server also limits running jobs to the remaining time if the browser closes. The same Chrome profile allows one active tab. Close it before reopening elsewhere. Use the same profile throughout. The app is for individual study and does not enforce exam rules across devices or browser profiles.
 
@@ -36,16 +40,18 @@ Use the existing **Start CAIO.command** launcher after setup. For a fresh Apple 
 ```sh
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -I runner/prepare.py
+.venv/bin/python -m pip check
+.venv/bin/python -IB runner/setup.py D05
+.venv/bin/python -IB runner/setup.py inspect
 ```
 
-The last step downloads about 26.5 MB of [FashionMNIST](https://github.com/zalandoresearch/fashion-mnist) training data. It verifies the gzip checksums before expanding 47.1 MB locally. The loader verifies SHA-256 again at use. Official test labels stay out of the project. Quick mode uses the first 2,000 images, Full uses all 60,000, and Fallback uses 1,000 synthetic stripe images without a download. Compare scores only within a mode. D06 uses 240 generated mixed-type training rows and 40 unlabeled prediction rows with missing values and an unseen category. This seeded practice dataset works offline.
+The D05 step downloads missing or damaged training files. A fresh download uses about 26.5 MB of [FashionMNIST](https://github.com/zalandoresearch/fashion-mnist) training data. It verifies the gzip checksums before expanding 47.1 MB locally. The loader verifies SHA-256 again at use. Official test labels stay out of the project. Quick mode uses the first 2,000 images, Full uses all 60,000, and Fallback uses 1,000 synthetic stripe images without a download. Compare scores only within a mode. D06 uses 240 generated mixed-type training rows and 40 unlabeled prediction rows with missing values and an unseen category. This seeded practice dataset works offline.
 
-Under **Offline lab setup**, use **Check local files** to see package versions, free space and verified caches. Prepare the current or next day while online. Only D05, D12 and D17 offer dataset downloads, each with confirmation. D05 and D17 share the same files. To prepare D12 Full from the terminal, run `.venv/bin/python -I runner/prepare_adult.py`. You can also pass the downloaded adult.zip as its argument. Preparation verifies the archive SHA-256 and stores the converted files in `~/Library/Application Support/CAIO/adult-v1`. The ZIP is about 620 KB and the installed files use about 5.34 MB.
+In **Offline readiness**, compare the browser save status with the last verified folder copy. Open **Backups and restore** to inspect revisions. Under **Offline lab setup**, use **Check local files** to see package versions, free space and verified caches. Prepare the current or next day while online. Only D05, D12 and D17 offer dataset downloads, each with confirmation. D05 and D17 share the same files. To prepare D12 Full from the terminal, run `.venv/bin/python -I runner/prepare_adult.py`. You can also pass the downloaded adult.zip as its argument. Preparation verifies the archive SHA-256 and stores the converted files in `~/Library/Application Support/CAIO/adult-v1`. The ZIP is about 620 KB and the installed files use about 5.34 MB.
 
 D12 Full uses Becker and Kohavi’s [Adult dataset](https://archive.ics.uci.edu/dataset/2/adult) (1996, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The conversion keeps the original split, adds zero-based row IDs per split, normalizes column names, renames workclass to sector, represents missing values as blanks and encodes income above $50K as 1. The editor receives the features and development targets. The local scorer verifies and reads held-out labels separately. The repository and project ZIP omit the data. An exported Full project needs the same cache.
 
-Open a coding exercise and choose **Editor**. Under **Local setup**, choose **Check setup** to check installed versions, free space, FashionMNIST checksums and recoverable epochs for this problem and mode. This check needs the virtual environment. No Python runs just from opening a draft.
+Open the Python workspace under a coding exercise. Under **Local setup**, choose **Check setup** to check installed versions, free space, FashionMNIST checksums and recoverable epochs for this problem and mode. This check needs the virtual environment. No Python runs just from opening a draft.
 
 Only execute trusted personal code. The local server requires the matching origin and session token. Python requires the macOS sandbox and has write access to its project. There is no unsandboxed fallback. Each job defaults to CPU with two threads and serial joblib. Time limits are three minutes for quick and fallback, fifteen for full.
 
@@ -103,7 +109,7 @@ Run `npm test` with port 4173 free, Chrome installed and Python 3 available for 
 - Stream 2 supplies 150 lessons through src/course.ts. See [curriculum coverage and integration notes](CURRICULUM.md). Dates belong to private profiles. The first day, problem, attempt, grade, run and backup examples are typed fixtures. The backup checksum covers the UTF-8 bytes of `{}`.
 - Stream 3 keeps main.py in v1/{projectId}/Editor, modules and mode in v1/{projectId}/Project, and snapshots with editor events in v1/{projectId}/Runs. Shared projects use the day ID. Other projects use the problem ID. Earlier per-question drafts are assembled into cells without deleting the original keys. Assessment submissions include the module source. Check failures have status failed. Infrastructure failures and cancellation emit runner-error. Neither awards marks.
 - Stream 4 supplies the journal and ProgressStore. See [storage notes](STORAGE.md). Read returns undefined for absent keys. Write resolves on transaction completion and emits pending followed by saved or failed. Preserve v1/resume and v1/{problemId}/{Learn|Editor|Notes|Review} when migrating. Completed rubric scores and confirmed surrenders are keyed by attempt ID in Review. Revising a score updates that entry and its retry status.
-- Practice unlocks hints while the Learn question is visible in the active tab. Only unlocks persist. Submit to open the rubric. A full self-score, a confirmed surrender or a submitted response after the final delay unlocks the reference solution. Surrender creates a retry.
+- Practice unlocks hints while the Learn question is visible in the active tab. Only unlocks persist. Submit to open the rubric. Submission leaves both hint delays intact. Comparison opens after submission and the final delay, on an explicit surrender, or immediately when all structured numerical fields match or the submitted project passes its matching test. Reasoning still needs manual review. Provisional credit has no effect on access. Only the learner’s confirmed decision updates Review.
 
 ## Verification
 
@@ -111,7 +117,9 @@ After setup, disconnect from the network and run the following commands.
 
 ```sh
 node curriculum.test.mjs
+.venv/bin/python -IB runner/setup_test.py
 CAIO_LABS=1 npm test
+node backup-size.test.mjs
 node runner/browser.test.mjs
 node runner/projects.test.mjs
 node runner/extended.test.mjs
@@ -119,8 +127,7 @@ node runner/test.mjs
 FULL=1 node runner/test.mjs
 node runner/adult.test.mjs
 node runner/responsiveness.test.mjs
-npm run test:reviewer
-node runner/reviewer.live.mjs
+CAIO_LABS=1 node runner/reviewer.test.mjs
 ```
 
 Expect 150 lesson routes and a Chrome restart pass including saved output when CAIO_LABS is set. The runner checks denied backup reads, shared cell state, plots, stop, restart and seven coding tasks using temporary projects. Expected negative cases include the deliberately broken eight-class head and reversed submission. A valid submission has 40 ordered rows. On the tested Mac the quick and full third-epoch validation accuracies were 0.760 and 0.863. D06 mean macro F1 was 0.357 for majority and 0.869 for logistic regression. Treat these as reference results, not thresholds.
@@ -130,7 +137,7 @@ The extra browser test requires the build from npm test and a free port 4173. It
 
 ### Stream 3 acceptance on the target Mac
 
-Use a fresh virtual environment and both verified caches. Run the commands above one at a time. The Adult check expects 16,281 predictions, majority macro F1 of 0.433034, denied access to the label file and rejection of reversed rows. The browser checks cover setup, optional feedback with a simulated reply and assisted status. The integration test checks scoring after a timed submission. The reviewer unit test checks limits and refusal conditions without a model. Run the optional live check separately with Ollama ready. It uses a synthetic answer and reports either a reply length or a memory guard skip.
+Use a fresh virtual environment and both verified caches. Run the commands above one at a time. The Adult check expects 16,281 predictions, majority macro F1 of 0.433034, denied access to the label file and rejection of reversed rows. The browser checks cover setup, optional feedback with a simulated reply and assisted status. The integration test checks scoring after a timed submission. The reviewer unit test checks limits and refusal conditions without a model. Run `node runner/reviewer.live.mjs` separately only with normal memory pressure and the local model installed. It uses a synthetic answer and reports either a reply length or a memory guard skip.
 
 On an Apple M1 with 8 GiB and Python 3.14.3, D05.3 Quick used CPU, two threads, batch size 64 and zero data loader workers. During training, headless Chrome accepted edits in at most 19 ms per character, scrolled 300 pixels, saved the exact draft across reload and acknowledged Stop in 96 ms. Memory pressure stayed at level 2. System-wide swap was 11,226 MiB before training, 11,328 MiB during training and 11,384 MiB after Stop. These readings include other processes.
 

@@ -1,3 +1,5 @@
+import {LessonText} from './LessonText'
+import {markingGuide} from './curriculum/preparation'
 import {useEffect,useRef,useState} from 'react'
 import type {Problem} from './contracts'
 import {Runner,stopRun,request} from './Runner'
@@ -71,9 +73,9 @@ export function Simulation({initial,questions,save,exit,grade}:{
   const completed=questions.filter(q=>(!record.confirmed||record.confirmed[q.id])&&q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)).length
   return <main className="mock-session">
     <h1>{record.day} · {labsHere.length?'Practical':'Theory'} simulation</h1>
-    {!finished?<><p role="status">Time remaining: {remaining}</p>
+    {!finished?<><p role="timer" aria-live="off">Time remaining: {remaining}</p>
       <p>Only simulation drafts are available. Submit any unfinished work before leaving.</p>
-      {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p>{q.prompt}</p>
+      {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
         <label>Answer for {q.id}<textarea value={record.answers[q.id]??''}
           onChange={e=>edit({answers:{...current.current.answers,[q.id]:e.target.value}})}/></label>
       </section>)}
@@ -94,14 +96,14 @@ export function Simulation({initial,questions,save,exit,grade}:{
           <a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(submission.csv!)}>Download frozen CSV</a>
           {record.holdout===undefined?<button disabled={busy} onClick={scoreSubmission}>Score frozen submission</button>:
             <p>Final holdout macro F1 · {record.holdout.toFixed(4)} · Separate from rubric marks</p>}
-          {error&&<pre>{error}</pre>}
+          {error&&<pre role="alert">{error}</pre>}
         </>:<p>No successful CSV export was saved. Score the method using the rubric.</p>}
       </section>}
       {labsHere.length>0&&<details><summary>Submitted project</summary><pre>{snapshot}</pre></details>}
-      {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p>{q.prompt}</p>
+      {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
         <h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
-        <details><summary>Reference and marking criteria</summary><p>{q.lesson.solution}</p><p>Common mistake: {q.lesson.mistake}</p>
-          {q.rubric.map(c=><label key={c.id}>{c.criterion} <select value={record.credit?.[q.id]?.[c.id]??''} onChange={e=>{
+        <details><summary>Reference and marking criteria</summary><p>{markingGuide}</p><p><LessonText text={q.lesson.solution}/></p><p>Common mistake: <LessonText text={q.lesson.mistake}/></p>
+          {q.rubric.map(c=><label key={c.id}><LessonText text={c.criterion}/> <select value={record.credit?.[q.id]?.[c.id]??''} onChange={e=>{
             const marks={...record.credit?.[q.id],[c.id]:Number(e.target.value)}
             const confirmed=record.confirmed??Object.fromEntries(questions.map(x=>[x.id,x.rubric.every(r=>record.credit?.[x.id]?.[r.id]!==undefined)]))
             commit({credit:{...record.credit,[q.id]:marks},confirmed:{...confirmed,[q.id]:false}})

@@ -21,6 +21,7 @@ async function start(){
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort())
   await page.goto(origin)
+  await page.locator('article').waitFor({timeout:20000})
   return page
 }
 async function stop(){
@@ -43,7 +44,7 @@ try {
     await page.getByText('Worked example',{exact:true}).waitFor()
     await page.getByText('Exit check',{exact:true}).click()
     await page.getByRole('button',{name:'Editor',exact:true}).click()
-    const source=await page.locator('textarea').inputValue()
+    const source=await page.getByLabel('main.py',{exact:true}).inputValue()
     if(/D05\.[2345]|D06\.[234]/.test(route)) assert.match(source,/TODO/)
     else assert.equal(source,'')
     await page.getByRole('button',{name:'Learn',exact:true}).click()
@@ -51,23 +52,25 @@ try {
   await page.goto(routes[1])
   await page.locator('article').getByText('D05.2',{exact:true}).waitFor()
   await page.getByRole('button',{name:'Editor',exact:true}).click()
-  await page.locator('textarea').fill('')
+  await page.getByLabel('main.py',{exact:true}).fill('')
   await page.getByText('Saved locally').waitFor()
   await page.getByText('D06 Tabular ML').click()
   await page.locator('nav a[href$="D06.3"]').click()
-  const tabs=['Learn','Editor','Notes','Review']
+  const tabs=['Learn','Editor','Review','Notes']
+  const draft=tab=>page.getByLabel({Learn:'Your answer',Editor:'main.py',Notes:'Lesson notes',Review:'Error log'}[tab],{exact:true})
   for(const tab of tabs){
     await page.getByRole('button',{name:tab,exact:true}).click()
-    await page.locator('textarea').fill('demo '+tab)
+    await draft(tab).fill('demo '+tab)
     await page.getByText('Saved locally').waitFor()
   }
   assert.equal((await fetch(origin+'/api/python',{method:'POST',headers:{Origin:origin}})).status,403)
   if(process.env.CAIO_LABS){
+    await page.getByRole('button',{name:'Learn',exact:true}).click()
     await page.getByRole('button',{name:'Editor',exact:true}).click()
-    await page.locator('textarea').fill('print(6*7)\nreport("demo", 1, 0)')
+    await page.getByLabel('main.py',{exact:true}).fill('print(6*7)\nreport("demo", 1, 0)')
     await page.getByText('Run all',{exact:true}).click()
     await page.locator('.runner > pre').filter({hasText:'42'}).waitFor()
-    await page.locator('textarea').fill('demo Editor')
+    await page.getByLabel('main.py',{exact:true}).fill('demo Editor')
     await page.getByText('Saved locally').waitFor()
   }
   await stop()
@@ -75,7 +78,7 @@ try {
   await page.waitForURL('**/D06.3')
   for(const tab of tabs){
     await page.getByRole('button',{name:tab,exact:true}).click()
-    assert.equal(await page.locator('textarea').inputValue(),'demo '+tab)
+    assert.equal(await draft(tab).inputValue(),'demo '+tab)
     if(process.env.CAIO_LABS&&tab==='Editor'){
       assert.equal((await page.locator('.runner > pre').textContent()).trim(),'42')
       await page.getByText('Run history (1)').click()
@@ -84,26 +87,65 @@ try {
   }
   await page.goto(origin+'/#/day/05/foundations/D05.1')
   await page.getByRole('heading',{name:'Tensor shapes'}).waitFor()
-  assert.equal(await page.locator('textarea').inputValue(),'')
+  assert.equal(await page.getByLabel('Your answer',{exact:true}).inputValue(),'')
   await page.goto(routes[1])
   await page.locator('article').getByText('D05.2',{exact:true}).waitFor()
   await page.getByRole('button',{name:'Editor',exact:true}).click()
-  assert.equal(await page.locator('textarea').inputValue(),'')
+  assert.equal(await page.getByLabel('main.py',{exact:true}).inputValue(),'')
   await page.keyboard.press('Control+k')
   await page.getByLabel('Subject').selectOption({label:'Tabular ML'})
   await page.getByLabel('Search problems').fill('D06.3')
   await page.locator('.result').click()
   await page.waitForURL('**/D06.3')
   assert.equal(await page.getByLabel('Your answer').inputValue(),'demo Learn')
+  // Exercise the real observer and timer callback without simulating every animation frame.
+  await page.addInitScript(()=>{
+    const timers=new Map()
+    const interval=window.setInterval
+    const clear=window.clearInterval
+    let now=0
+    performance.now=()=>now
+    window.setInterval=(fn,ms,...args)=>{
+      const id=interval(fn,ms,...args)
+      if(ms===1000) timers.set(id,fn)
+      return id
+    }
+    window.clearInterval=id=>{timers.delete(id);clear(id)}
+    window.advanceStudy=(ticks,delta=1000)=>{
+      for(let i=0;i<ticks;i++){
+        now+=delta
+        for(const fn of timers.values()) fn()
+      }
+    }
+  })
+  await page.reload()
   await page.getByText('Submit attempt',{exact:true}).click()
   assert.equal(await page.getByText('Compare solution').count(),0)
-  assert.ok(await page.getByText('Show hint 1').isEnabled())
+  assert.ok(await page.getByText('Show hint 1').isDisabled())
   await page.getByRole('button',{name:'Solution',exact:true}).click()
   const criteria=page.locator('.assessment select')
   assert.ok(await criteria.count()>0)
   for(const criterion of await criteria.all()) await criterion.selectOption('1')
   assert.equal(await page.locator('.queue button').count(),0)
-  await page.getByText('Finish attempt and reveal reference').click()
+  for(const criterion of await criteria.all()) await criterion.selectOption('2')
+  assert.equal(await page.getByText('Compare solution').count(),0)
+  assert.ok(await page.getByText('Confirm done',{exact:true}).isDisabled())
+  page.once('dialog',d=>d.dismiss())
+  await page.getByText('Surrender and reveal reference').click()
+  assert.equal(await page.locator('.reference').count(),0)
+  await page.getByRole('button',{name:'Learn',exact:true}).click()
+  await page.locator('[data-question]').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(150)
+  await page.evaluate(()=>window.advanceStudy(1,3600000))
+  assert.ok(await page.getByText('Show hint 1').isDisabled())
+  await page.evaluate(()=>window.advanceStudy(179))
+  assert.ok(await page.getByText('Show hint 1').isDisabled())
+  await page.evaluate(()=>window.advanceStudy(1))
+  assert.ok(await page.getByText('Show hint 1').isEnabled())
+  await page.evaluate(()=>window.advanceStudy(720))
+  await page.getByRole('button',{name:'Solution',exact:true}).click()
+  await page.getByText('Compare solution').click()
+  for(const criterion of await criteria.all()) await criterion.selectOption('1')
   await page.getByText('Send to error log').click()
   await page.locator('.queue button').waitFor()
   await criteria.first().selectOption('2')

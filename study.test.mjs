@@ -6,8 +6,8 @@ export async function checkStudy(page,start,stop,routes){
   const retry=()=>page.getByRole('spinbutton')
   const go=async route=>{
     await page.goto(route)
-    await page.locator('article').getByText(route.split('/').pop(),{exact:true}).waitFor()
     await click('Learn')
+    await page.locator('article').getByText(route.split('/').pop(),{exact:true}).waitFor()
   }
   await go(routes[0])
   await page.locator('[data-block=explanation]').evaluate(p=>{
@@ -28,7 +28,11 @@ export async function checkStudy(page,start,stop,routes){
     await page.getByLabel('Your answer').fill('sample response')
     await click('Submit attempt')
     await click('Solution')
-    if(await page.getByText('Finish attempt and reveal reference').count()) await click('Finish attempt and reveal reference')
+    if(await page.getByText('Surrender and reveal reference').count()){
+      page.once('dialog',d=>d.accept())
+      await click('Surrender and reveal reference')
+      await page.getByText(/Submitted .*Assisted.*Gave up/).waitFor()
+    }
     for(const c of await page.locator('.assessment select').all()) await c.selectOption('1')
     await click('Send to error log')
     await click('Review')
@@ -80,5 +84,18 @@ export async function checkStudy(page,start,stop,routes){
   await page.getByText('Correct · Answer 50').waitFor()
   assert.equal(await page.getByText(/Retry due/).count(),0)
   await saved()
+  await click('Learn')
+  await page.getByText('Formula and notation',{exact:true}).click()
+  await page.getByText('Select formula source for Notes').click()
+  await page.locator('[data-block=formula]').evaluate(p=>{
+    const range=document.createRange()
+    range.selectNodeContents(p)
+    window.getSelection().removeAllRanges()
+    window.getSelection().addRange(range)
+  })
+  await click('Add to notes')
+  await saved()
+  await page.reload()
+  assert.match(await page.locator('[data-block=formula] mark').textContent(),/d_in|d_\{in\}/)
   console.log('Highlights, assessment snapshots, ten skill checks and interrupted retry passed')
 }

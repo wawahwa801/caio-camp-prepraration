@@ -1,6 +1,6 @@
 # Local notes and review
 
-In Learn, select part of the refresher, explanation, example or question and choose **Add to notes**. Open Notes to annotate the quote or jump back. The lesson is the default heading. If the text moves, the app tries the surrounding context and then a unique exact match. An unmatched quote remains in Notes.
+In Learn, select part of the refresher, explanation, example or question and choose **Add to notes**. For mathematics, open **Formula and notation** and **Select formula source for Notes**. Open Notes to annotate the quote or jump back. The lesson is the default heading. If the text moves, the app tries the surrounding context and then a unique exact match. An unmatched quote remains in Notes.
 
 Submit your draft in **Learn**. In **Solution**, compare the frozen response, code and attached working against the reference. Saving a draft score has no effect on the error log. Confirm full marks or explicitly send the attempt to the error log. In **Review**, use **Log an ungraded mistake** to record a problem without assigning marks. Add an explanation, edit the skill and use **Suggest cause and fix for empty fields** to get a starting point.
 
@@ -54,3 +54,27 @@ Run `npm test`, or `CAIO_LABS=1 npm test` with the local Python environment prep
 ## Attempt history
 
 The current simulation uses `v1/mock/{day}`. On a retake the app moves the last submission to `v1/mock/{day}/{deadline}` and creates the next attempt in one IndexedDB transaction. Each timed Python workspace is isolated by deadline. Restoring a browser backup restores saved source and scores. Copy any binary model artifacts separately. Scratchpad text is stored per problem under `v1/{id}/Scratch`. Attached images use the same content hashes as notebook images.
+
+### Profile size and recovery boundaries
+
+**Offline readiness** shows browser and folder status separately. At 28 million UTF-8 bytes for the private JSON or 28 million UTF-16 code units for a folder save, export a copy before adding large files. The picker accepts up to 32,000,000 bytes. The server accepts up to 32,000,000 UTF-16 code units in the whole request, including JSON framing. A character such as é uses two UTF-8 bytes and one UTF-16 unit. A folder save can therefore succeed even when the exported file is too large for the picker.
+
+If a save exceeds the limit, keep this browser profile open. Export the current work for safekeeping and preserve the last verified folder separately. Archive long drafts outside the app before shortening them. Wait for another verified save. An oversized export preserves the raw records but cannot be imported through the picker. Lowering the history budget only affects older folder revisions. It cannot shrink the current profile.
+
+The server deduplicates identical record values across revisions. A changed run history stores the whole history again, including repeated CSVs. The three protected copies can exceed the selected budget. Removing an image from a note leaves the stored attachment intact.
+
+Before moving machines, stop the server and privately copy the complete backups directory with its manifests and blobs. Keep imports, projects, simulation workspaces and any generated files you need separately. For checkpoint recovery keep checkpoints.json together with its checkpoint files and the matching code and data. Copy model.pt separately. The browser restore brings back saved editor source, modules, recorded results and drafts. It cannot recreate live Python variables. Copy or prepare fashion-v1 and adult-v1 again before working offline.
+
+
+## Study interface restore checks
+
+The database version stays at 1. No rewrite is required. Existing drafts, private imports, attempt IDs, due dates and mock archives retain their keys. The following fields are optional.
+
+| Record | Restore behavior |
+| --- | --- |
+| `v1/budget/D18`, `v1/budget/D25`, `v1/budget/D27` | Decimal strings for the selected minutes. Missing values use the original schedule. |
+| `v1/{id}/Assessment` | `outsideHelp` remembers the checkbox. Each new code attempt may contain `verifiedTest`. Older summaries alone cannot unlock comparison early. Only the highest unlocked stage persists across reloads. |
+| `v1/study/{id}/{attemptId}` | `skillId` groups related repairs. Custom skill names take precedence. The response may include the matching project check. |
+| `v1/study/{id}/{quoteId}` | A formula selection uses the existing highlight format with `block` set to `formula`. |
+
+For a synthetic restore, begin with `{"v1/session/D18":"15","v1/D18.1/Learn":"sample"}`. Select the short route and save. The restored records should include `{"v1/session/D18":"15","v1/D18.1/Learn":"sample","v1/budget/D18":"75"}`. Verify that 60 minutes remain for personal practice and the draft still reads “sample”. Regrading should change only the grade and reminder on the same journal entry while retaining explanations and retry history.
