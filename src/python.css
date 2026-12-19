@@ -20,3 +20,13 @@
 .python-mirror .syntax-error{text-decoration:underline wavy #ff646b 1.5px;text-underline-offset:3px}
 .python-warning{display:block;margin-top:8px;color:#ff999e;font:13px/1.6 system-ui}
 @media(forced-colors:active){.python-mirror{display:none}.python-editor .python-surface textarea{color:CanvasText}}
+.python-mirror .bracket-match{background:#305060;color:white;outline:1px solid #8ed2ec}
+
+.python-surface{padding-left:54px}
+.python-mirror{left:54px}
+.python-lines{
+  position:absolute;inset:1px auto 1px 1px;width:53px;overflow:hidden;white-space:pre;
+  font:15px/1.6 Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;
+  padding:14px 6px 36px 0;text-align:right;color:#98a5b7;background:#17191e;
+  border-radius:7px 0 0 7px;border-right:1px solid #333944;pointer-events:none;z-index:1
+}

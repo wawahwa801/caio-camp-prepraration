@@ -4,6 +4,10 @@ Reviewed local revision `a8752cd`. The 27 chapters contain 58 teaching sections,
 
 The initial comparison found gaps in two-step descent, nonlinear separation, device placement, AC-3, saturation, fold dispersion, minibatch SGD, causal masking, HMM scaling, weighted A* and delete relaxation. The chapter text now addresses those topics. The EM example now states all four observations before asking for a prediction. The browser review also caught and verified fixes for next-section navigation after confirmation and layout overflow in the convolution illustration.
 
+## Offline teaching review
+
+All 58 sections now include an extra explanation before the practice step. The review traced the first assumption that could prevent a learner from completing the exercise. Examples include deriving residual slopes from a small change on D02, tracing the first resolution proof on D07, normalizing fractional counts on D14 and checking how pooled recall hides uneven performance on D24. The new paragraphs are recorded under **Reasoning** in CHAPTERS.md. The numerical checks in timeline.test.mjs cover selected intermediate results. A learner may still find a step unclear, especially when a listed prerequisite is unfamiliar.
+
 ## Daily evidence
 
 | Day | Teaching sections | Evidence for the next step |

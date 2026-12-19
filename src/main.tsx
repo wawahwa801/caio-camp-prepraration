@@ -1,5 +1,5 @@
 import {PythonEditor} from './PythonEditor'
-import {ChapterOutline, TeachingStep, chapterFor, reveal} from './curriculum/Chapter'
+import {TeachingStep, chapterFor, reveal} from './curriculum/Chapter'
 import {LessonText} from './LessonText'
 import {checkpointSkills,readingAt,rehearsal,resourceGuide,markingGuide} from './curriculum/preparation'
 import {Scratch} from './Scratch'
@@ -13,11 +13,11 @@ import {divider,fresh,submittedSource} from './Experiments'
 import {HandCalculation,CalculationCheck,numbersVerified} from './curriculum/HandCalculation'
 import {Runner,request} from './Runner'
 import type {SimulationRecord} from './Simulation'
-import {lazy,Suspense,useMemo} from 'react'
+import {lazy,Suspense} from 'react'
 const LabSetup=lazy(()=>import('./LabSetup'))
 const Simulation=lazy(()=>import('./Simulation').then(m=>({default:m.Simulation})))
 import {createRoot} from 'react-dom/client'
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import {Clip,Passage,Quotes,ReviewPanel} from './StudyTools'
 import {Search} from './Search'
 import {retryDays,studyKey,gradedEntry,marksLost,type Review,type Entry} from './study'
@@ -266,16 +266,16 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     if(next==='Notes'&&tab!=='Notes'){
       lessonScroll.current=window.scrollY
       noteOrigin.current=location.hash
-      lessonDetails.current=Array.from(document.querySelectorAll('details.chapter,details.chapter details'))
+      lessonDetails.current=Array.from(document.querySelectorAll('.daily-lesson details'))
         .map((el,i)=>el.hasAttribute('open')?String(i):'').filter(Boolean)
     }
     if(next==='Learn'&&tab==='Notes'&&noteOrigin.current===location.hash) requestAnimationFrame(()=>{
-      document.querySelectorAll<HTMLDetailsElement>('details.chapter,details.chapter details')
+      document.querySelectorAll<HTMLDetailsElement>('.daily-lesson details')
         .forEach((el,i)=>el.open=lessonDetails.current.includes(String(i)))
       window.scrollTo(0,lessonScroll.current)
     })
     setTab(next)
-    const target={Editor:'.inline-editor',Solution:'.assessment',Review:'.review-work',Notes:'.notebook',Learn:''}[next]
+    const target={Editor:'#active-problem .inline-editor',Solution:'#active-problem .assessment',Review:'.review-work',Notes:'.notebook',Learn:''}[next]
     if(target) requestAnimationFrame(()=>{
       const section=document.querySelector<HTMLElement>(target)
       if(!section) return
@@ -296,17 +296,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const [archive,setArchive]=useState('')
   const [mockOpen,setMockOpen]=useState(!!initialMock&&!initialMock.finishedAt)
   const item=items.find(x=>x.url===route)??first
-  const {id,day,lesson}=item
-  const [reading,url]=readings[lesson.reading]
-  const guide=readingAt(id,lesson.reading)
+  const {id,day}=item
   const dayIndex=days.indexOf(day)
   const previousDay=items.find(x=>x.day===days[dayIndex-1])
   const nextDay=items.find(x=>x.day===days[dayIndex+1])
-  const projectId=projectFor(id)
-  const adapted=/^D08\.P[123]$/.test(id)
   const closedDay=mockDays.has(day.id)||['D01','D25','D27'].includes(day.id)
-  const closedBook=closedDay||id==='D11.2'
-  const extras=items.filter(x=>x.day===day&&isPractice(x.id))
+  const [revealedDay,revealDay]=useState('')
+  const hideTeaching=(closedDay||day.id==='D11')&&revealedDay!==day.id
   function save(k:string,value:string){
     store.write(k,value).catch(()=>setFailed(true))
   }
@@ -317,6 +313,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     function change(){
       const url=items.find(x=>x.url===location.hash)?.url??first.url
       if(location.hash!==url) history.replaceState(null,'',url)
+      inlineRoute.current=''
       window.scrollTo(0,0)
       lessonScroll.current=0
       navigate(url);setTab(history.state?.notes?'Notes':history.state?.review?'Review':'Learn')}
@@ -334,25 +331,23 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const all=Array.from(records.values())
   const entries=all.filter(e=>e.problemId===id)
   const defaultDays=retryDays(values.get('v1/settings/retryDays'))
-  const imported=values.get('v1/private/'+id)
   const mistakes=all.filter((e):e is Review=>e.kind==='review'&&(!!e.ungraded||marksLost(e.grade)>0))
   const queue=mistakes.filter(e=>e.due).sort((a,b)=>a.due.localeCompare(b.due))
   const checkpoint=queue.filter(e=>e.problemId.startsWith('D11.'))
   const quotes=entries.filter(e=>e.kind==='quote')
   const reviews=entries.filter(e=>e.kind==='review')
   const retrying=tab==='Review'&&reviews.some(e=>e.checks.length&&!e.checks.at(-1)?.grade)
+  const wasRetrying=useRef(retrying)
+  useLayoutEffect(()=>{
+    if(wasRetrying.current&&!retrying&&tab==='Review'){
+      document.querySelector<HTMLElement>('#active-problem .review-work')?.focus()
+    }
+    wasRetrying.current=retrying
+  },[retrying,tab])
   function record(entry:Entry){
     const k=studyKey(entry)
     setRecords(prev=>new Map(prev).set(k,entry))
     save(k,JSON.stringify(entry))
-  }
-  function grade(a:AssessmentRecord['attempts'][number]){
-    const attempt={id:a.id!,problemId:id,submittedAt:a.at,assisted:a.assisted,response:{answer:a.answer,source:a.code,...(a.check?{check:a.check}:{}),...(a.working?{working:a.working}:{})}}
-    const grade={attemptId:attempt.id,rubricVersion:1,credit:a.credit,max:item.rubric.reduce((n,c)=>n+c.max,0)}
-    const fresh=gradedEntry(item,attempt,grade,item.title,values.get(key(id,'Review'))??'',defaultDays)
-    const previous=reviews.find(e=>e.id===attempt.id)
-    const due=previous&&marksLost(previous.grade)>0&&marksLost(grade)>0?previous.due:fresh.due
-    record({...fresh,...previous,grade,due,selfAssessed:true})
   }
   function status(problemId:string){
     const results=all.filter((e):e is Review=>e.kind==='review'&&e.problemId===problemId)
@@ -379,19 +374,6 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       if(offset<0||offset+current.offsetHeight>rail.clientHeight) rail.scrollTop+=offset-rail.clientHeight/3
     }
   },[id])
-  const field=key(id,'Learn')
-  const source=values.get(key(projectId,'Editor'))??(projectId===id?lesson.starter??'':sharedSource(projectId))
-  const workspace=values.get(key(projectId,'Project'))
-  const responseCode=submittedSource(source,workspace)
-  const historyText=values.get(key(projectId,'Runs'))
-  const runs=useMemo<import('./Experiments').Entry[]>(()=>historyText?JSON.parse(historyText):[],[historyText])
-  const project=workspace?JSON.parse(workspace):fresh
-  const tested=runs.find(run=>matchesTest(run,id,source,project))
-  const check=tested&&(tested.status==='ok'||tested.status==='failed')?(tested.status==='ok'?'Passed':'Needs work')+' · '+(tested.check??tested.dataset):undefined
-  const hasDraft=!!(values.get('v1/'+id+'/Scratch')?.trim()||values.get(key(id,'Learn'))?.trim()||values.get(key(projectId,'Editor'))?.trim())
-  const assessment:AssessmentRecord|undefined=values.has(key(id,'Assessment'))?
-    JSON.parse(values.get(key(id,'Assessment'))!):undefined
-  const usedHelp=!!(assessment?.outsideHelp||assessment?.feedbackUsed||assessment?.hints||assessment?.solutionViewed||assessment?.attempts.some(a=>a.surrendered))
   function openReview(e:Review){
     const target=items.find(x=>x.id===e.problemId)
     if(!target) return
@@ -411,78 +393,170 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       <h3>What you need</h3>{passage('basics',basics)}
       <h3>How it works</h3>{passage('method',method)}
     </section>
-  const walkthrough=<>
-    <details><summary>Quick refresher</summary>
-      <p>Prerequisites — {lesson.prerequisites}</p>
-      {passage('refresher',lesson.refresher)}</details>
-    {passage('explanation',lesson.explanation)}
-    {formulas[id]&&<details><summary>Formula and notation</summary>
-      <Suspense fallback="Opening formula…"><MathPreview text={formulas[id]} values={values}/></Suspense>
-      <details><summary>Select formula source for Notes</summary>{passage('formula',formulas[id])}</details>
-    </details>}
-    <h3>{lesson.step}</h3>
-    {passage('walkthrough',lesson.walkthrough)}
-    <details><summary>Optional reading · {lesson.reading} · {guide.section}</summary>
-      <a href={url+guide.fragment} target="_blank" rel="noreferrer">{reading} ↗</a>
-      <p>{guide.access}. Offline alternative — {guide.offline}.</p>
-    </details>
-    <h3>Worked example</h3>
-    {passage('example',lesson.example)}
-    <h3>What to produce</h3>
-    <p>{item.type==='code'?'Submit the project and a short account of the result.':item.type==='calculation'?'Show your intermediate steps and justify the final result.':'State your assumptions and show how they lead to your conclusion.'}</p>
-  </>
   const blocks=chapterFor(day.id).blocks
   const flow=blocks.flatMap(section=>[
     {kind:'concept' as const,section},
     ...section.problems.map(problem=>({kind:'practice' as const,step:items.find(x=>x.id===problem)!}))
   ])
   const steps=flow.flatMap(node=>node.kind==='practice'?[node.step]:[])
-  const activeIndex=flow.findIndex(node=>node.kind==='practice'&&node.step===item)
-  const following=flow.slice(activeIndex+1).find(node=>node.kind==='concept')
   const controls={busy:runnerBusy,setBusy:setRunnerBusy,states:demoStates.current}
-  const renderNode=(node:typeof flow[number])=>node.kind==='concept'
-    ?<TeachingStep key={node.section.anchor} section={node.section} after={closedDay||day.id==='D11'} controls={controls}/>
-    :otherStep(node.step)
-  const position=steps.indexOf(item)
-  const nextStep=steps[position+1]
-  const nextNode=flow[activeIndex+1]
   const notes=tab==='Notes'
   const readingLesson=!notes&&!retrying
-  const jump=useRef<'step'|'work'|null>(null)
+  // Only explicit links move the viewport. Editing updates the resume target in place.
+  const focusQuestion=useRef(false)
+  const inlineRoute=useRef('')
+  const focusPosition=useRef<{node:HTMLElement;top:number}|null>(null)
+  useLayoutEffect(()=>{
+    const anchor=focusPosition.current
+    focusPosition.current=null
+    if(anchor?.node.isConnected){
+      // Closing the previous answer panel can move the new input before the click lands.
+      window.scrollBy(0,anchor.node.getBoundingClientRect().top-anchor.top)
+    }
+  },[route])
   useEffect(()=>{
+    if(inlineRoute.current===route){
+      inlineRoute.current=''
+      return
+    }
     if(searchAnchor.current){
       reveal(searchAnchor.current)
       searchAnchor.current=undefined
-      return
+    }else if((focusQuestion.current||steps[0]!==item)&&tab==='Learn'){
+      focusQuestion.current=false
+      const target=document.getElementById('active-problem')
+      target?.focus({preventScroll:true})
+      target?.scrollIntoView({block:'start'})
     }
-    if(!jump.current&&(position===0||tab!=='Learn')) return
-    const active=document.querySelector<HTMLElement>(jump.current==='work'?'[data-question]':'#active-problem')
-    jump.current=null
-    active?.focus({preventScroll:true})
-    active?.scrollIntoView({block:'start'})
-  },[id])
-  function otherStep(step:typeof item){
-    const draft=key(step.id,'Learn')
-    const written=!step.lesson.starter&&step.id!=='D06.1'
-    return <section key={step.id} className="day-step" data-step={step.id}>
-      <div className="step-meta">{step.id} · {step.priority} · {step.minutes} min</div>
-      <h2>{step.title}</h2>
-      {!closedDay&&step.id!=='D11.2'&&<>
-        <p><LessonText text={step.lesson.explanation}/></p>
-        <details><summary>{step.lesson.step}</summary>
-          <p><LessonText text={step.lesson.walkthrough}/></p>
-          <p data-block-preview="example"><LessonText text={step.lesson.example}/></p>
-        </details>
-      </>}
-      <p className="step-question"><LessonText text={step.prompt}/></p>
-      {written&&<HandCalculation embedded id={step.id} answer={values.get(draft)??''} edit={value=>edit(draft,value)}/>}
-      <div className="step-actions">
-        <button disabled={runnerBusy} onClick={()=>{jump.current='work';location.hash=step.url}}>
-          {step.lesson.starter?'Open Python workspace':written?'Review draft':'Open workspace'} · {step.id}</button>
-        <button disabled={runnerBusy} onClick={()=>{jump.current='step';location.hash=step.url}}>Study {step.id}</button>
-        <small>{status(step.id)}</small>
-      </div>
-    </section>
+  },[route])
+  const skipTools=<button className="skip-tools" onClick={()=>document.querySelector<HTMLElement>('aside')?.focus()}>Skip to study tools</button>
+  const histories=new Map<string,import('./Experiments').Entry[]>()
+  const headings=pages(items,values).filter(n=>!n.privateKey).map(n=>({key:n.key,title:titleOf(n),id:n.topic?.id}))
+  function practice(problem:typeof item){
+    const active=problem.url===route
+    const item=problem
+    const {id,lesson}=problem
+    const position=steps.indexOf(item)
+    function activate(event:React.SyntheticEvent<HTMLElement>){
+      if(active||!readingLesson)return
+      const node=event.currentTarget
+      focusPosition.current={node,top:node.getBoundingClientRect().top}
+      inlineRoute.current=item.url
+      history.replaceState(null,'',item.url)
+      navigate(item.url)
+      setTab('Learn')
+    }
+    const entries=all.filter(e=>e.problemId===id)
+    const quotes=entries.filter(e=>e.kind==='quote')
+    const reviews=entries.filter(e=>e.kind==='review')
+    const passage=(block:string,text:string)=><Passage block={block} text={text} quotes={quotes}/>
+    const [reading,url]=readings[lesson.reading]
+    const guide=readingAt(id,lesson.reading)
+    const projectId=projectFor(id)
+    const adapted=/^D08\.P[123]$/.test(id)
+    const closedBook=hideTeaching&&(closedDay||id==='D11.2')
+    const imported=values.get('v1/private/'+id)
+    function grade(a:AssessmentRecord['attempts'][number]){
+      const attempt={id:a.id!,problemId:id,submittedAt:a.at,assisted:a.assisted,response:{answer:a.answer,source:a.code,...(a.check?{check:a.check}:{}),...(a.working?{working:a.working}:{})}}
+      const grade={attemptId:attempt.id,rubricVersion:1,credit:a.credit,max:item.rubric.reduce((n,c)=>n+c.max,0)}
+      const fresh=gradedEntry(item,attempt,grade,item.title,values.get(key(id,'Review'))??'',defaultDays)
+      const previous=reviews.find(e=>e.id===attempt.id)
+      const due=previous&&marksLost(previous.grade)>0&&marksLost(grade)>0?previous.due:fresh.due
+      record({...fresh,...previous,grade,due,selfAssessed:true})
+    }
+    const field=key(id,'Learn')
+    const source=values.get(key(projectId,'Editor'))??(projectId===id?lesson.starter??'':sharedSource(projectId))
+    const workspace=values.get(key(projectId,'Project'))
+    const responseCode=submittedSource(source,workspace)
+    const historyText=values.get(key(projectId,'Runs'))
+    if(historyText&&!histories.has(projectId)) histories.set(projectId,JSON.parse(historyText))
+    const runs=histories.get(projectId)??[]
+    const project=workspace?JSON.parse(workspace):fresh
+    const tested=runs.find(run=>matchesTest(run,id,source,project))
+    const check=tested&&(tested.status==='ok'||tested.status==='failed')?(tested.status==='ok'?'Passed':'Needs work')+' · '+(tested.check??tested.dataset):undefined
+    const hasDraft=!!(values.get('v1/'+id+'/Scratch')?.trim()||values.get(key(id,'Learn'))?.trim()||values.get(key(projectId,'Editor'))?.trim())
+    const assessment:AssessmentRecord|undefined=values.has(key(id,'Assessment'))?
+      JSON.parse(values.get(key(id,'Assessment'))!):undefined
+    const usedHelp=!!(assessment?.outsideHelp||assessment?.feedbackUsed||assessment?.hints||assessment?.solutionViewed||assessment?.attempts.some(a=>a.surrendered))
+    const walkthrough=<>
+      <details><summary>Quick refresher</summary>
+        <p>Prerequisites — {lesson.prerequisites}</p>
+        {passage('refresher',lesson.refresher)}</details>
+      {passage('explanation',lesson.explanation)}
+      {formulas[id]&&<details><summary>Formula and notation</summary>
+        <Suspense fallback="Opening formula…"><MathPreview text={formulas[id]} values={values}/></Suspense>
+        <details><summary>Select formula source for Notes</summary>{passage('formula',formulas[id])}</details>
+      </details>}
+      <h3>{lesson.step}</h3>
+      {passage('walkthrough',lesson.walkthrough)}
+      <details><summary>Optional reading · {lesson.reading} · {guide.section}</summary>
+        <a href={url+guide.fragment} target="_blank" rel="noreferrer">{reading} ↗</a>
+        <p>{guide.access}. Offline alternative — {guide.offline}.</p>
+      </details>
+      <h3>Worked example</h3>
+      {passage('example',lesson.example)}
+      <h3>What to produce</h3>
+      <p>{item.type==='code'?'Submit the project and a short account of the result.':item.type==='calculation'?'Show your intermediate steps and justify the final result.':'State your assumptions and show how they lead to your conclusion.'}</p>
+    </>
+    return <div className="practice" key={id} id={active?'active-problem':undefined} tabIndex={-1}
+      data-step={id} onFocusCapture={activate} onClickCapture={activate}>
+        <div className="step-heading">
+          <small>{isPractice(id)?'Optional practice':'Problem '+(position+1)+' of '+steps.filter(x=>!isPractice(x.id)).length} · {status(id)}</small>
+          <h2>{item.title}</h2>
+        </div>
+        <div className="workspace-bar">
+          <button aria-expanded={active&&tools} onClick={()=>toggleTools(!active||!tools)}>Math scratchpad</button>
+          {active&&tools&&<label>Panel width <input type="range" min="22" max="46" value={width} onChange={e=>resize(Number(e.target.value))}/></label>}
+        </div>
+        <article aria-label={id+' · '+item.title}>
+          <h3><b>{id}</b>　{item.priority}　·　{id==='D25.4'?'60–130':id==='D27.4'?'20–65':item.minutes} min　·　{item.difficulty}</h3>
+          {readingLesson&&<section key={id}>
+            <h2>{lesson.objective}</h2>
+            <div hidden={closedBook}>{walkthrough}</div>
+            {adapted&&<p className="credit">Adapted from Eljakim Schrijvers, IAIO Training (January 2026), §8.11 p. 177, exercise {id.at(-1)}. Changed inputs, rules and analysis.
+              <a href={readings.R4[1]+'#page=177'} target="_blank" rel="noreferrer">Original ↗</a>
+              <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noreferrer">CC BY-NC 4.0 ↗</a></p>}
+            <Clip active={active} key={id} problem={item} quotes={quotes} save={record}
+              headings={headings.filter(n=>n.id!==id)}/>
+            <h3>Your turn</h3>
+          </section>}
+          {!retrying&&<>
+          <div data-question tabIndex={-1}>
+          {passage('prompt',item.prompt)}
+          {imported&&<details><summary>Imported response · ungraded</summary>
+            <blockquote>{imported}</blockquote><small>Saved privately with {id}. Your current draft stays separate.</small>
+          </details>}
+          {id==='D03.3'&&<a href={readings.R18[1]} target="_blank" rel="noreferrer">R18 · SVM guide ↗</a>}
+          {['D19.5','D23.5'].includes(id)&&<a href={items.find(x=>x.id===day.id+'.4')!.url}>
+            Return to {day.id}.4 to export or score your final submission
+          </a>}
+          {id==='D06.1'&&<LeakageOrder answer={values.get(field)??''} edit={v=>edit(field,v)}/>}
+          <div className={lesson.starter?"inline-editor lab":"inline-editor"}>
+            {lesson.starter?<h3>Python workspace</h3>:<small>Optional scratch code</small>}
+            <button onClick={()=>{select('Editor');requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('#active-problem .inline-editor textarea')?.focus())}}>Editor</button>
+            {lesson.starter?<Runner key={id} id={id} source={source}
+            busy={runnerBusy} setBusy={setRunnerBusy} workspace={workspace} update={v=>edit(key(projectId,'Project'),v)}
+            history={values.get(key(projectId,'Runs'))} save={v=>edit(key(projectId,'Runs'),v)}
+            edit={v=>editor({type:'edit',file:'main.py',projectId,source:v})}/>:active&&tab==='Editor'&&
+              <label>main.py<PythonEditor aria-label="main.py" className="code" spellCheck={false} value={source}
+                onChange={e=>edit(key(projectId,'Editor'),e.target.value)}/></label>}
+          </div>
+          {lesson.starter&&<h3>Explain your result</h3>}
+          <HandCalculation id={id} answer={values.get(field)??''} edit={v=>edit(field,v)}/>
+          <Assessment values={values} solution={active&&tab==='Solution'} openSolution={()=>select('Solution')} check={check} key={id} busy={runnerBusy} setBusy={setRunnerBusy} onGrade={grade} item={item} answer={values.get(key(id,'Learn'))??''} code={responseCode} saved={values.get(key(id,'Assessment'))} save={v=>edit(key(id,'Assessment'),v)}/>
+          </div>
+          <details key={'exit-'+id}><summary>Exit check</summary><p><LessonText text={lesson.exit}/></p></details>
+          <button className="inline-action" aria-expanded={active&&tab==='Review'} onClick={()=>select(active&&tab==='Review'?'Learn':'Review')}>Review</button>
+          </>}
+          {active&&tab==='Review'&&<section className="review-work" tabIndex={-1}>
+            {!retrying&&<label>Error log<textarea aria-label="Error log" placeholder="What went wrong? What will you check next time?"
+              value={values.get(key(id,'Review'))??''} onChange={e=>edit(key(id,'Review'),e.target.value)}/></label>}
+            <ReviewPanel openSolution={()=>select('Solution')} hasDraft={hasDraft} usedHelp={usedHelp} days={defaultDays} setDays={n=>edit('v1/settings/retryDays',String(n))} key={id} problem={item} title={item.title} entries={reviews}
+            response={{answer:values.get(key(id,'Learn'))??'',source:responseCode}}
+            misconception={lesson.mistake} fix={values.get(key(id,'Review'))??''} save={record}/></section>}
+        </article>
+        {skipTools}
+    </div>
   }
   if(mockOpen&&mock) return <><header><strong><b>✦</b> CAIO</strong><small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
     <BackupPanel hidden/><Suspense fallback={<p>Opening simulation…</p>}><Simulation initial={mock} questions={sequence.filter(x=>x.day.id===mock.day)}
@@ -527,13 +601,14 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       <Planner blocks={sequence} current={day.id} done={new Set(sequence.filter(x=>independent(x.id,all)).map(x=>x.id))}
         values={values} edit={edit} open={url=>{location.hash=url;select('Learn');window.scrollTo(0,0)}}/>
       <Search items={items.map(x=>({...x,status:status(x.id)}))} open={(url,anchor)=>{
+        if(anchor) revealDay(anchor.split('-')[0])
         if(location.hash!==url){
           searchAnchor.current=anchor
           location.hash=url
         }
         select('Learn')
         window.scrollTo(0,0)
-        if(anchor&&route===url) requestAnimationFrame(()=>reveal(anchor))
+        if(route===url) requestAnimationFrame(()=>anchor?reveal(anchor):document.getElementById('active-problem')?.scrollIntoView())
       }}/>
       <div className="tabs" role="group" aria-label="Study views">
         <button aria-pressed={!notes} onClick={()=>select('Learn')}>Learn</button>
@@ -541,16 +616,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       </div>
       <small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
     <div className={'layout'+(collapsed?' folded':'')+(tools&&readingLesson?' tools':'')} style={{'--tool-width':width+'%'} as React.CSSProperties}>
+      {skipTools}
       <nav aria-label="Timeline">
         {days.map(d=><section key={d.id}>
           {phases[d.id]&&<h3>{phases[d.id]}</h3>}
-          <a className="day" onClick={()=>select("Learn")} href={items.find(x=>x.day===d)!.url}><b>{d.id}</b> {d.title}</a>
-          {d===day&&items.filter(x=>x.day===d&&!isPractice(x.id)).map((x,i)=>
-            <a key={x.id} onClick={()=>select("Learn")} aria-current={x===item?'page':undefined} href={x.url}>0{i+1}　{x.title}</a>)}
-          {d===day&&extras.length>0&&<details key={d.id} open={isPractice(id)}>
-            <summary>Extra practice ({extras.length})</summary>
-            {extras.map(x=><a key={x.id} onClick={()=>select("Learn")} aria-current={x===item?'page':undefined} href={x.url}>{x.title}</a>)}
-          </details>}
+          <a className="day" aria-current={d===day?'page':undefined}
+            onClick={()=>{select('Learn');if(d===day)requestAnimationFrame(()=>window.scrollTo(0,0))}}
+            href={items.find(x=>x.day===d)!.url}><b>{d.id}</b> {d.title}</a>
         </section>)}
       </nav>
       <main>
@@ -559,11 +631,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         <h1>{day.title}</h1>
         {readingLesson&&<div className="day-intro">
           <p>{studyIntro(day.id)??objectives[day.id]}</p>
-          {closedDay||day.id==='D11'
-            ?<details><summary>Day concepts · open after your attempt</summary>{foundation}</details>:foundation}
-          <ChapterOutline day={day.id}/>
+          {(closedDay||day.id==='D11')&&<button className="day-explanations" aria-expanded={!hideTeaching}
+            onClick={()=>revealDay(hideTeaching?day.id:'')}>
+            {hideTeaching?'Show day explanations after your attempt':'Hide day explanations'}
+          </button>}
+          <div hidden={hideTeaching}>{foundation}</div>
         </div>}
-        {isPractice(id)&&<a className="return" href={items.find(x=>x.day===day)!.url}>← Scheduled work · Extra practice is outside the day budget</a>}
+
         {mockDays.has(day.id)&&<p>{day.minutes<300?'Shortened rehearsal':'Full rehearsal'} · {day.minutes} min planned · Untimed practice with study aids</p>}
         {!retrying&&tab==='Learn'&&rehearsal[day.id]&&<details key={day.id} className="foundation">
           <summary>Before the mock · offline worked example</summary>
@@ -612,81 +686,20 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           <p>Official results stay separate from local practice scores.</p>
         </details>}
         </>}
-        {readingLesson&&<div className="day-order" aria-label="Problems in this lesson">
-          {steps.map((step,i)=><button key={step.id} aria-current={step===item?'step':undefined}
-            disabled={runnerBusy} title={step.title} onClick={()=>{
-              if(step===item) document.getElementById('active-problem')?.scrollIntoView()
-              else{jump.current='step';location.hash=step.url}
-            }}>{i+1}　{step.title}</button>)}
-        </div>}
-        {readingLesson&&flow.slice(0,activeIndex).map(renderNode)}
-        {!notes&&<div id="active-problem" tabIndex={-1} className="step-heading" data-step={id}>
-          <small>Problem {position+1} of {steps.length}</small>
-          <h2>{item.title}</h2>
-        </div>}
-        {!notes&&
-        <div className="workspace-bar">
-          <button aria-expanded={tools} onClick={()=>toggleTools(!tools)}>Math scratchpad</button>
-          {tools&&<label>Panel width <input type="range" min="22" max="46" value={width} onChange={e=>resize(Number(e.target.value))}/></label>}
-        </div>}
-        <article>
-          {!notes&&<h3><b>{id}</b>　{item.priority}　·　{id==='D25.4'?'60–130':id==='D27.4'?'20–65':item.minutes} min　·　{item.difficulty}</h3>}
-          {readingLesson&&<section key={id}>
-            <h2>{lesson.objective}</h2>
-            {closedBook?<details><summary>Study notes and example · open after your attempt</summary>{walkthrough}</details>:walkthrough}
-            {adapted&&<p className="credit">Adapted from Eljakim Schrijvers, IAIO Training (January 2026), §8.11 p. 177, exercise {id.at(-1)}. Changed inputs, rules and analysis.
-              <a href={readings.R4[1]+'#page=177'} target="_blank" rel="noreferrer">Original ↗</a>
-              <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noreferrer">CC BY-NC 4.0 ↗</a></p>}
-            <Clip key={id} problem={item} quotes={quotes} save={record}
-              headings={pages(items,values).filter(n=>!n.privateKey&&n.topic?.id!==id).map(n=>({key:n.key,title:titleOf(n)}))}/>
-            <h3>Your turn</h3>
-          </section>}
-          {!retrying&&tab!=='Notes'&&<>
-          <div data-question tabIndex={-1}>
-          {passage('prompt',item.prompt)}
-          {imported&&<details><summary>Imported response · ungraded</summary>
-            <blockquote>{imported}</blockquote><small>Saved privately with {id}. Your current draft stays separate.</small>
-          </details>}
-          {id==='D03.3'&&<a href={readings.R18[1]} target="_blank" rel="noreferrer">R18 · SVM guide ↗</a>}
-          {['D19.5','D23.5'].includes(id)&&<a href={items.find(x=>x.id===day.id+'.4')!.url}>
-            Return to {day.id}.4 to export or score your final submission
-          </a>}
-          {id==='D06.1'&&<LeakageOrder answer={values.get(field)??''} edit={v=>edit(field,v)}/>}
-          <div className={lesson.starter?"inline-editor lab":"inline-editor"}>
-            {lesson.starter?<h3>Python workspace</h3>:<small>Optional scratch code</small>}
-            <button onClick={()=>{select('Editor');requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('.inline-editor textarea')?.focus())}}>Editor</button>
-            {lesson.starter?<Runner key={id} id={id} source={source}
-            busy={runnerBusy} setBusy={setRunnerBusy} workspace={workspace} update={v=>edit(key(projectId,'Project'),v)}
-            history={values.get(key(projectId,'Runs'))} save={v=>edit(key(projectId,'Runs'),v)}
-            edit={v=>editor({type:'edit',file:'main.py',projectId,source:v})}/>:tab==='Editor'&&
-              <label>main.py<PythonEditor className="code" spellCheck={false} value={source}
-                onChange={e=>edit(key(projectId,'Editor'),e.target.value)}/></label>}
-          </div>
-          {lesson.starter&&<h3>Explain your result</h3>}
-          <HandCalculation id={id} answer={values.get(field)??''} edit={v=>edit(field,v)}/>
-          <Assessment values={values} solution={tab==='Solution'} openSolution={()=>select('Solution')} check={check} key={id} busy={runnerBusy} setBusy={setRunnerBusy} onGrade={grade} item={item} answer={values.get(key(id,'Learn'))??''} code={responseCode} saved={values.get(key(id,'Assessment'))} save={v=>edit(key(id,'Assessment'),v)}/>
-          </div>
-          {following&&assessment?.attempts.at(-1)?.decision&&<button onClick={()=>reveal(following.section.anchor)}>
-            Next section · {following.section.title}
-          </button>}
-          <details key={'exit-'+id}><summary>Exit check</summary><p><LessonText text={lesson.exit}/></p></details>
-          <button className="inline-action" aria-expanded={tab==='Review'} onClick={()=>select(tab==='Review'?'Learn':'Review')}>Review</button>
-          </>}
-          {tab==='Notes'&&<Quotes quotes={quotes} save={record} back={()=>select('Learn')}/>}
+        {notes?<article>
+          {tab==='Notes'&&<Quotes quotes={quotes} save={record} back={()=>{revealDay(day.id);select('Learn')}}/>}
           {tab==='Notes'&&<Notebook id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
             if(url!==location.hash) history.pushState({notes:true},'',url)
             navigate(url)
             select('Notes')
             document.querySelector('main')?.scrollIntoView()
           }}/>}
-          {tab==='Review'&&<section className="review-work">
-            {!retrying&&<label>Error log<textarea aria-label="Error log" placeholder="What went wrong? What will you check next time?"
-              value={values.get(key(id,'Review'))??''} onChange={e=>edit(key(id,'Review'),e.target.value)}/></label>}
-            <ReviewPanel openSolution={()=>select('Solution')} hasDraft={hasDraft} usedHelp={usedHelp} days={defaultDays} setDays={n=>edit('v1/settings/retryDays',String(n))} key={id} problem={item} title={item.title} entries={reviews}
-            response={{answer:values.get(key(id,'Learn'))??'',source:responseCode}}
-            misconception={lesson.mistake} fix={values.get(key(id,'Review'))??''} save={record}/></section>}
-        </article>
-        {readingLesson&&flow.slice(activeIndex+1).map(renderNode)}
+        </article>:retrying?practice(item):<div className="daily-lesson" key={day.id}>
+          {flow.map(node=>node.kind==='concept'
+            ?<TeachingStep key={node.section.anchor} section={node.section} hidden={hideTeaching} controls={controls}/>
+            :practice(node.step))}
+          <div className="day-finish"><h2>Day checkpoint</h2><p>{chapterFor(day.id).pass}</p></div>
+        </div>}
         <footer>{!notes&&previousDay&&<a href={previousDay.url}>← Previous day</a>}
           {tab!=='Learn'?<button onClick={()=>{
             select('Learn')
@@ -695,32 +708,29 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
               window.scrollTo(0,lessonScroll.current)
             })
           }}>Back to lesson</button>:null}
-          {!notes&&nextStep?<a className="next" href={nextStep.url} onClick={event=>{
-            if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return
-            if(nextNode.kind==='concept'&&!closedDay&&day.id!=='D11') searchAnchor.current=nextNode.section.anchor
-            else jump.current='step'
-          }}>Next section · {nextStep.id} · {nextNode.kind==='concept'?nextNode.section.title:nextStep.title} →</a>
-          :!notes&&nextDay&&<a className="next" href={nextDay.url}>Next day · {nextDay.day.title} →</a>}</footer>
+          {!notes&&nextDay&&<a className="next" href={nextDay.url}>Next day · {nextDay.day.title} →</a>}</footer>
       </main>
-      <aside>
+      <aside tabIndex={-1}>
         {tools&&readingLesson&&<Scratch key={id} id={id} values={values} edit={edit}/>}
         <details><summary>Lesson outline</summary>
           {['basics','method','explanation','example','prompt'].map((part,i)=><button key={part} onClick={()=>{
+            if(i<4) revealDay(day.id)
             select('Learn')
             requestAnimationFrame(()=>{
-              const block=document.querySelector<HTMLElement>('[data-block="'+part+'"]')
+              const block=document.querySelector<HTMLElement>((i<2?'':'#active-problem ')+'[data-block="'+part+'"]')
               const section=block?.closest('details')
               if(section) section.open=true
               block?.scrollIntoView({block:'center'})
             })
           }}>{['Prerequisites','Method','Explanation','Example','Question'][i]}</button>)}
           <h3>Today's problems</h3>
-          {steps.map(x=><button key={x.id} disabled={runnerBusy} onClick={()=>{
-            if(id===x.id){
+          {steps.map(x=><a key={x.id} className="problem-link" href={x.url}
+            aria-current={x===item?'location':undefined} onClick={event=>{
+              if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
               select('Learn')
-              requestAnimationFrame(()=>document.getElementById('active-problem')?.scrollIntoView())
-            }else{jump.current='step';location.hash=x.url}
-          }}>{x.id} · {x.title}</button>)}
+              if(x===item) requestAnimationFrame(()=>document.getElementById('active-problem')?.scrollIntoView())
+              else focusQuestion.current=true
+            }}>{x.id} · {x.title}{isPractice(x.id)?' (optional)':''}</a>)}
         </details>
         <section className="progress">
           <h3>Required practice</h3>

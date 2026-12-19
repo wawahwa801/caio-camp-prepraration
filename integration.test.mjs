@@ -1,3 +1,4 @@
+import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -22,9 +23,9 @@ try {
     try{await panel.getByText('Verified',{exact:true}).waitFor({timeout:30000})}
     catch(error){throw Error(await panel.innerText(),{cause:error})}
   }
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   await page.goto(origin)
-  await page.getByRole('button',{name:'Choose day'}).waitFor()
+  await current(page).getByRole('button',{name:'Choose day'}).waitFor()
   const second=await page.context().newPage()
   await second.goto(origin)
   await second.getByText('Study guide already open').waitFor()
@@ -46,7 +47,7 @@ try {
   await click('Choose day')
   console.log('Chrome',browser.version(),'viewport',page.viewportSize())
   await page.keyboard.press('Escape')
-  assert.ok(await page.getByRole('button',{name:'Choose day'}).evaluate(b=>b===document.activeElement))
+  assert.ok(await current(page).getByRole('button',{name:'Choose day'}).evaluate(b=>b===document.activeElement))
   await page.keyboard.press('Enter')
   for(const [day,n] of [['D18',90],['D18',75],['D25',120],['D27',90]]){
     await page.getByLabel('Study day').selectOption(day)
@@ -54,7 +55,7 @@ try {
     await page.locator('.planner').getByText(n+' of '+n,{exact:false}).waitFor()
   }
   await page.getByLabel('First study date').fill('2099-01-01')
-  assert.ok(await page.getByRole('button',{name:'Jump to today'}).isDisabled())
+  assert.ok(await current(page).getByRole('button',{name:'Jump to today'}).isDisabled())
   await page.getByLabel('First study date').fill('2001-01-01')
   await page.getByText('All lessons remain available.',{exact:false}).waitFor()
   const today=await page.evaluate(()=>new Date().toLocaleDateString('sv-SE'))
@@ -68,24 +69,24 @@ try {
   await page.getByLabel('Bias gradient').fill('-10/3')
   await click('Submit attempt')
   await click('Solution')
-  await page.getByText('Check submitted numbers').click()
+  await current(page).getByText('Check submitted numbers').click()
   await page.getByText('Automatic check · 2 of 2 correct').waitFor()
   assert.equal(await page.locator('.queue button').count(),0)
   await click('Learn')
   for(const day of ['D05','D06']){
     await page.locator('nav a.day').filter({hasText:day}).click()
-    const routes=await page.locator('nav section a:not(.day)').evaluateAll((links,day)=>links.map(a=>a.getAttribute('href')).filter(h=>h?.includes('/'+day+'.')),day)
+    const routes=await page.locator('aside a.problem-link').evaluateAll((links,day)=>links.map(a=>a.getAttribute('href')).filter(h=>h?.includes('/'+day+'.')),day)
     assert.equal(routes.length,5)
     for(const route of routes){
       await page.goto(origin+'/'+route)
-      const assessment=page.locator('.assessment')
-      await page.getByLabel('Your answer',{exact:true}).fill('Synthetic reasoning for assessment')
+      const assessment=current(page).locator('.assessment')
+      await current(page).getByLabel('Your answer',{exact:true}).fill('Synthetic reasoning for assessment')
       if(route.endsWith('D06.1')){
         await click('Move C up')
         await page.getByText('Saved locally').waitFor()
         await verified()
         await page.reload()
-        assert.equal(await page.getByLabel('Your answer').inputValue(),'Workflow · A → C → B → D\nSynthetic reasoning for assessment')
+        assert.equal(await current(page).getByLabel('Your answer').inputValue(),'Workflow · A → C → B → D\nSynthetic reasoning for assessment')
       }
       assert.ok(await assessment.getByText('Show hint 1').isDisabled())
       await assessment.getByText('Submit attempt',{exact:true}).click()
@@ -101,7 +102,7 @@ try {
   await page.getByText('Saved locally').waitFor()
   await verified()
   await page.reload()
-  await page.locator('.assessment').getByText('A retry is scheduled.',{exact:false}).waitFor()
+  await current(page).locator('.assessment').getByText('A retry is scheduled.',{exact:false}).waitFor()
   console.log('All ten first-day assessments support partial credit, retry and reload')
   for(const day of ['D12','D13','D19','D23','D26']){
     await page.locator('nav a.day').filter({hasText:day}).click()
@@ -128,7 +129,7 @@ try {
       }
     }
     await page.getByText('Saved locally').waitFor()
-    await page.getByText('Folder · Verified',{exact:true}).waitFor({timeout:30000})
+    await current(page).getByText('Folder · Verified',{exact:true}).waitFor({timeout:30000})
     await page.reload()
     assert.equal(await mock.getByLabel('Answer for '+day+'.1').inputValue(),'synthetic answer')
     if(practical) assert.equal(await mock.getByLabel('main.py',{exact:true}).inputValue(),program)
@@ -158,7 +159,7 @@ try {
     await verified()
     await page.reload()
     await page.getByText('Compare attempts (2)').click()
-    await page.getByRole('button',{name:/Attempt 1 ·/}).click()
+    await current(page).getByRole('button',{name:/Attempt 1 ·/}).click()
     await page.getByText('synthetic answer',{exact:true}).waitFor()
     await mock.getByText('Reference and marking criteria').first().click()
     for(const select of await mock.locator('details[open] select').all()) await select.selectOption('2')

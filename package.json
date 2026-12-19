@@ -6,7 +6,8 @@
     "build": "tsc && vite build --base=./",
     "test:reviewer": "node runner/reviewer.test.mjs",
     "start": "node server.mjs",
-    "test": "npm run build && node curriculum.test.mjs && node timeline.test.mjs && node chapter-browser.test.mjs && node backups.test.mjs && node recovery.test.mjs && node test.mjs && node stream4.test.mjs && node integration.test.mjs && node mock-expiry.test.mjs && node navigation.test.mjs && node keyboard.test.mjs"
+    "test": "npm run build && node curriculum.test.mjs && node timeline.test.mjs && node chapter-browser.test.mjs && node backups.test.mjs && node recovery.test.mjs && node test.mjs && node stream4.test.mjs && node integration.test.mjs && node mock-expiry.test.mjs && node navigation.test.mjs && node keyboard.test.mjs",
+    "test:editor": "node editor-offline.test.mjs"
   },
   "dependencies": {
     "@lezer/highlight": "^1.2.5",

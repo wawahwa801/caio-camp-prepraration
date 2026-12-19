@@ -18,3 +18,5 @@
 .runner .controls label,.runner select{max-width:100%}
 .runner details p{font-size:14px;margin:12px 0}
 .runner .setup{border-left:2px solid #686d84;padding-left:12px;line-height:1.9;overflow-wrap:anywhere}
+.runner .trace-link{display:inline;color:#9cdcfe;text-decoration:underline;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:none;border:0;padding:0}
+.runner .project-search{padding:12px;border:1px solid #464953;border-radius:8px;margin-bottom:12px}

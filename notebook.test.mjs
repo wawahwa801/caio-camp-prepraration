@@ -1,9 +1,10 @@
+import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {origin} from './server.mjs'
 
 export async function checkNotebook(page,run){
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   const verified=()=>page.locator('.backup').getByText('Verified',{exact:true}).waitFor()
   const external=[]
   await page.route('**/*',route=>{
@@ -50,13 +51,13 @@ export async function checkNotebook(page,run){
   await page.locator('.note-preview img').nth(2).waitFor()
   await verified()
   await click('Learn')
-  await page.locator('[data-block=explanation]').evaluate(p=>{
+  await current(page).locator('[data-block=explanation]').evaluate(p=>{
     const range=document.createRange()
     range.selectNodeContents(p)
     getSelection().removeAllRanges()
     getSelection().addRange(range)
   })
-  await page.getByLabel('Note heading').selectOption({label:'Vector review'})
+  await current(page).getByLabel('Note heading').selectOption({label:'Vector review'})
   await click('Add to notes')
   await page.getByText('Added to Notes').waitFor()
   await click('Notes')

@@ -12,7 +12,7 @@ export type Result=Output & {
 }
 export type Entry=Result & {
   task?:string;source:string;dataset:string;action:string;event?:EditorEvent;project?:Project
-  cell?:number;snippet?:string;observation?:string
+  cell?:number;selection?:number;snippet?:string;observation?:string
 }
 
 export function snapshot(source:string,project:Project){

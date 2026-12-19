@@ -1,16 +1,17 @@
+import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 
 export async function checkStudy(page,start,stop,routes){
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   const saved=()=>page.getByText('Saved locally').waitFor()
   const retry=()=>page.getByRole('spinbutton')
   const go=async route=>{
     await page.goto(route)
     await click('Learn')
-    await page.locator('article').getByText(route.split('/').pop(),{exact:true}).waitFor()
+    await current(page).locator('article').getByText(route.split('/').pop(),{exact:true}).waitFor()
   }
   await go(routes[0])
-  await page.locator('[data-block=explanation]').evaluate(p=>{
+  await current(page).locator('[data-block=explanation]').evaluate(p=>{
     const range=document.createRange()
     range.setStart(p.firstChild,0)
     range.setEnd(p.firstChild,12)
@@ -25,20 +26,20 @@ export async function checkStudy(page,start,stop,routes){
   const answers=[44,5,3136,4,7,32,6,12,40,33]
   for(const [i,route] of routes.entries()){
     await go(route)
-    await page.getByLabel('Your answer').fill('sample response')
+    await current(page).getByLabel('Your answer').fill('sample response')
     await click('Submit attempt')
     await click('Solution')
     if(await page.getByText('Surrender and reveal reference').count()){
       page.once('dialog',d=>d.accept())
       await click('Surrender and reveal reference')
-      await page.getByText(/Submitted .*Assisted.*Gave up/).waitFor()
+      await current(page).getByText(/Submitted .*Assisted.*Gave up/).waitFor()
     }
-    for(const c of await page.locator('.assessment select').all()) await c.selectOption('1')
+    for(const c of await current(page).locator('.assessment select').all()) await c.selectOption('1')
     await click('Send to error log')
     await click('Review')
-    await page.getByLabel('Cause').fill('sample mistake')
+    await current(page).getByLabel('Cause').fill('sample mistake')
     await click('Start skill retry')
-    assert.equal(await page.getByText('sample response').count(),0)
+    assert.equal(await current(page).getByText('sample response').count(),0)
     await retry().fill(String(answers[i]))
     if(i!==0){
       await click('Check retry')
@@ -57,37 +58,37 @@ export async function checkStudy(page,start,stop,routes){
   await click('Jump to source')
   await page.locator('mark:focus').waitFor()
   await page.getByLabel('Highlight destination').selectOption({index:1})
-  await page.locator('[data-block=example]').evaluate(p=>{
+  await current(page).locator('[data-block=example]').evaluate(p=>{
     const range=document.createRange()
     range.selectNodeContents(p)
     window.getSelection().removeAllRanges()
     window.getSelection().addRange(range)
   })
   await click('Reattach highlight')
-  await page.locator('[data-block=example] mark').waitFor()
+  await current(page).locator('[data-block=example] mark').waitFor()
   await click('Notes')
   assert.equal(await page.getByLabel('Annotation').inputValue(),'sample annotation')
   await click('Learn')
-  await page.getByLabel('Your answer').fill('changed')
+  await current(page).getByLabel('Your answer').fill('changed')
   await click('Review')
   assert.equal(await retry().inputValue(),'44')
   await retry().fill('43')
   await click('Check retry')
   await page.getByText('Try again · Answer 44').waitFor()
-  await page.getByText(/Retry due/).waitFor()
+  await current(page).getByText(/Retry due/).waitFor()
   await page.getByText(/Original submission/).click()
-  await page.getByText('answer — sample response').waitFor()
-  assert.equal(await page.getByLabel('Cause').inputValue(),'sample mistake')
+  await current(page).getByText('answer — sample response').waitFor()
+  assert.equal(await current(page).getByLabel('Cause').inputValue(),'sample mistake')
   await click('Start skill retry')
   await retry().fill('50')
   await click('Check retry')
   await page.getByText('Correct · Answer 50').waitFor()
-  assert.equal(await page.getByText(/Retry due/).count(),0)
+  assert.equal(await current(page).getByText(/Retry due/).count(),0)
   await saved()
   await click('Learn')
-  await page.getByText('Formula and notation',{exact:true}).click()
-  await page.getByText('Select formula source for Notes').click()
-  await page.locator('[data-block=formula]').evaluate(p=>{
+  await current(page).getByText('Formula and notation',{exact:true}).click()
+  await current(page).getByText('Select formula source for Notes').click()
+  await current(page).locator('[data-block=formula]').evaluate(p=>{
     const range=document.createRange()
     range.selectNodeContents(p)
     window.getSelection().removeAllRanges()
@@ -96,6 +97,6 @@ export async function checkStudy(page,start,stop,routes){
   await click('Add to notes')
   await saved()
   await page.reload()
-  assert.match(await page.locator('[data-block=formula] mark').textContent(),/d_in|d_\{in\}/)
+  assert.match(await current(page).locator('[data-block=formula] mark').textContent(),/d_in|d_\{in\}/)
   console.log('Highlights, assessment snapshots, ten skill checks and interrupted retry passed')
 }

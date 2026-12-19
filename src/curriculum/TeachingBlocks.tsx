@@ -46,17 +46,9 @@ export function Illustration({anchor}:{anchor:string}){
       <Equation tex="K_{ij}=(1+x_i x_j)^2"/>
       <Matrix values={[-1,0,1].map(x=>[-1,0,1].map(z=>(1+x*z)**2))}/>
     </Figure>
-    case 'D08-1':return <>
-      <Figure caption="Two paths lead to A. Going through B costs 2 instead of 4. Both copies of A represent the same state.">
-        <pre>{'S\n├─4→ A ─3→ G\n└─1→ B ─1→ A ─3→ G'}</pre>
-      </Figure>
-      <TraceTable caption="A* frontier after each expansion, in order of f = g + h" columns={['Expanded','Next (g, f)','Other (g, f)']}
+    case 'D08-1':return <TraceTable caption="A* frontier after each expansion, in order of f = g + h" columns={['Expanded','Next (g, f)','Other (g, f)']}
         rows={[['S','B (1, 4)','A (4, 6)'],['B','A (2, 4)','—'],['A','G (5, 5)','—']]}/>
-    </>
-    case 'D10-1':return <Figure caption="Both logits share the hidden value 1. On the backward pass their contributions add at the shared node.">
-      <pre>{'x = 2 → × 0.5 → ReLU → 1\n                       ├─ × 0    → 0\n                       └─ × ln 3 → ln 3\nsoftmax → (0.25, 0.75) → loss ≈ 0.288'}</pre>
-      <Equation tex="L=-\log p_2"/>
-    </Figure>
+    case 'D10-1':return <Equation tex="L=-\log p_2"/>
     case 'D17-1':return <Filter/>
     case 'D24-1':return <Figure caption="Each row sums to one. With values 1 and 5, the first query returns 4 and the second returns 3. Darker cells have less weight.">
       <TraceTable heat caption="Attention weights after row softmax" columns={['Query','Key 1','Key 2']}

@@ -1,3 +1,4 @@
+import {current} from './lesson-locators.mjs'
 import {checkNotebook} from './notebook.test.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
@@ -34,17 +35,17 @@ try {
     page.setDefaultTimeout(8000)
     page.on('pageerror',e=>errors.push(e.message))
     await page.goto(origin)
-    await page.getByLabel('Your answer').waitFor()
+    await current(page).getByLabel('Your answer').waitFor()
     return page
   }
   let page=await fresh()
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   const verified=()=>page.locator('.backup').getByText('Verified',{exact:true}).waitFor()
-  const answer=()=>page.getByLabel('Your answer')
+  const answer=()=>current(page).getByLabel('Your answer')
   await click('Notes')
   await page.getByLabel('Search notebook').fill('sample response')
-  await page.getByText('D01.1 · Imported response').click()
-  await page.getByText('sample response',{exact:true}).waitFor()
+  await current(page).getByText('D01.1 · Imported response').click()
+  await current(page).getByText('sample response',{exact:true}).waitFor()
   await click('Learn')
   await checkNotebook(page,run)
   await answer().fill('first')

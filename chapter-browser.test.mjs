@@ -1,3 +1,4 @@
+import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {once} from 'node:events'
@@ -27,14 +28,14 @@ try{
     return route.continue()
   })
   await page.goto(origin)
-  await page.getByRole('button',{name:'Choose day'}).click()
+  await current(page).getByRole('button',{name:'Choose day'}).click()
   await page.getByLabel('Study day').selectOption('D18')
   await page.getByLabel('Study budget').selectOption('90')
   await page.locator('.planner').getByText('90 of 90',{exact:false}).waitFor()
   await page.keyboard.press('Escape')
   await page.getByText('Saved locally',{exact:true}).waitFor()
   await page.reload()
-  await page.getByRole('button',{name:'Choose day'}).click()
+  await current(page).getByRole('button',{name:'Choose day'}).click()
   await page.getByLabel('Study day').selectOption('D18')
   assert.equal(await page.getByLabel('Study budget').inputValue(),'90')
   await page.keyboard.press('Escape')
@@ -42,16 +43,16 @@ try{
   await page.getByLabel('Search problems').fill('Soften the assignment')
   await page.locator('.result').filter({hasText:'D14.2'}).click()
   await page.locator('[id="D14-2"] math').first().waitFor()
-  await page.locator('[aria-controls="D14-3"]').click()
+  await page.locator('#D14-3 > h2').focus()
   assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'D14-3')
-  assert.equal(await page.locator('.chapter svg').count(),3)
+  assert.equal(await page.locator('#D14-3 svg').count(),3)
   assert.equal(await page.locator('.chapter .katex-error').count(),0)
   assert.equal(await page.locator('.chapter').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true)
   await page.locator('nav .day').filter({hasText:'D05'}).click()
-  await page.locator('[aria-controls="D05-3"]').click()
+  await page.locator('#D05-3 > h2').waitFor()
   await page.locator('[id="D05-3"]').getByText('Python demonstration').click()
   assert.match(await page.locator('[id="D05-3"] textarea').inputValue(),/torch.load/)
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   await page.keyboard.press('Control+k')
   await page.getByLabel('Search problems').fill('Separate two classes')
   await page.locator('.result').filter({hasText:'Separate two classes'}).click()
@@ -59,7 +60,13 @@ try{
   const dayLink=id=>page.locator('nav .day').filter({hasText:id})
   const visit=async day=>{
     await dayLink(day).press('Enter')
-    await page.locator('#'+day+'-1').waitFor()
+    await page.locator('#'+day+'-1').waitFor({state:'attached'})
+    const toggle=page.locator('.day-explanations[aria-expanded=false]')
+    if(await toggle.count()){
+      assert.equal(await page.locator('.chapter:visible').count(),0)
+      assert.ok(await page.locator('[data-question]:visible').count()>0)
+      await toggle.click()
+    }
   }
   await page.setViewportSize({width:1280,height:900})
   await page.evaluate(()=>document.documentElement.style.zoom='2')
@@ -68,21 +75,48 @@ try{
     'D15-1':/4.0, 5/,'D16-2':/0.01418/,'D21-1':/0.72727/,
     'D22-1':/None/,'D24-1':/4\.\][\s\S]*3\./
   }
+  const controls={
+    'D02-2':['η = 1.5','loss is 4'],'D03-1':['x₁ = 0.75','slack = 1.5'],
+    'D04-1':['Quiet','4 belong to A'],'D09-1':['≥ 0.1','2 false positives'],
+    'D14-1':['Update 1','Point 3 now belongs'],'D15-1':['Sweep 2','0.8 × 5 = 4'],
+    'D20-2':['Right of both','This gives (0, 0)']
+  }
+  let diagrams=0
   for(const [day,{blocks}] of Object.entries(chapters)){
     await visit(day)
-    const rendered=await page.locator('details.chapter,[data-step]').evaluateAll(nodes=>nodes.map(el=>el.dataset.step||el.id))
+    const rendered=await page.locator('.chapter,[data-step]').evaluateAll(nodes=>nodes.map(el=>el.dataset.step||el.id))
     assert.deepEqual(rendered,blocks.flatMap(b=>[b.anchor,...b.problems]),day)
     for(const b of blocks){
       const section=page.locator('#'+b.anchor)
-      const link=page.locator('[aria-controls="'+b.anchor+'"]')
-      await link.focus()
-      await link.press('Enter')
-      assert.equal(await section.evaluate(el=>el.open&&el.contains(document.activeElement)),true,b.anchor)
+      assert.equal(await section.evaluate(el=>el.tagName),'SECTION')
+      await section.locator(':scope > p').first().waitFor()
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
       assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
       assert.ok(paragraphs.every(p=>p.trim().length>25),b.anchor)
       assert.equal(await section.locator('.katex-error').count(),0)
       assert.ok(await section.evaluate(node=>node.scrollWidth<=node.clientWidth+1),b.anchor)
+      const figure=section.locator('.lesson-diagram')
+      if(await figure.count()){
+        diagrams++
+        const svg=figure.locator('svg[role=img][aria-label]')
+        assert.ok(await svg.evaluate(el=>{
+          const box=el.getBoundingClientRect()
+          return box.width>0 && [...el.querySelectorAll('text')].every(t=>{
+            const r=t.getBoundingClientRect()
+            return r.left>=box.left-1 && r.right<=box.right+1 && r.top>=box.top-1 && r.bottom<=box.bottom+1
+          })
+        }),b.anchor+' diagram bounds')
+        if(controls[b.anchor]){
+          const [name,result]=controls[b.anchor]
+          const before=await svg.innerHTML()
+          const button=figure.getByRole('button',{name,exact:true})
+          await button.press('Enter')
+          assert.equal(await button.getAttribute('aria-pressed'),'true')
+          assert.notEqual(await svg.innerHTML(),before)
+          assert.ok((await figure.locator('figcaption').innerText()).includes(result),b.anchor)
+          delete controls[b.anchor]
+        }
+      }
       if(b.anchor==='D03-2'){
         assert.equal(await section.locator('figure math mtd').count(),9)
         assert.equal(await section.locator('figure math mtd').nth(4).textContent(),'1')
@@ -115,6 +149,8 @@ try{
     console.log(day,'offline',blocks.length,'sections')
   }
   await page.evaluate(()=>document.documentElement.style.zoom='1')
+  assert.equal(diagrams,25)
+  assert.deepEqual(controls,{})
   assert.deepEqual(errors,[])
   if(process.env.CAIO_LABS){
     await visit('D15')
@@ -123,7 +159,7 @@ try{
     assert.match(await demo.locator('[aria-live] pre').innerText(),/4.0, 5/)
     await demo.scrollIntoViewIfNeeded()
     const y=await page.evaluate(()=>window.scrollY)
-    await page.getByRole('button',{name:'Notes',exact:true}).evaluate(el=>el.click())
+    await current(page).getByRole('button',{name:'Notes',exact:true}).evaluate(el=>el.click())
     await page.locator('.notebook').waitFor()
     await click('Back to lesson')
     // Poll from Node. Playwright's waitForFunction can require eval under Chrome CSP.
@@ -136,18 +172,19 @@ try{
     } while(Date.now()<until)
     assert.ok(Math.abs(restored-y)<5, 'Expected scroll '+y+', got '+restored)
     assert.equal(await demo.getByPlaceholder('Your prediction').inputValue(),'Compare against the hand calculation')
-    const form=page.locator('article .math-fields input')
+    const form=current(page).locator('article .math-fields input')
     for(const [i,value] of ['3','10','8'].entries())await form.nth(i).fill(value)
-    await page.locator('[data-question] textarea').first().fill('Frozen values give B=10 and then A=max(3,8)=8. These are fixed because B terminates.')
+    await current(page).locator('[data-question] textarea').first().fill('Frozen values give B=10 and then A=max(3,8)=8. These are fixed because B terminates.')
     await click('Submit attempt')
     await click('Review in Solution')
     await click('Compare solution')
     assert.equal(await page.getByText('Confirmed done.',{exact:true}).count(),0)
-    for(const field of await page.locator('.assessment select').all())await field.selectOption('2')
+    for(const field of await current(page).locator('.assessment select').all())await field.selectOption('2')
     await click('Confirm done')
     await page.getByText('Confirmed done.',{exact:true}).waitFor()
-    await page.getByRole('button',{name:/^Next section/}).click()
-    assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'D15-2')
+    await page.locator('#D15-2 > h2').waitFor()
+    assert.equal(await current(page).getByRole('button',{name:/^Next section/}).count(),0)
+    assert.equal(await page.locator('[data-step="D15.2"] .assessment').count(),1)
   }
   assert.deepEqual(errors,[])
   console.log('Offline concept search, outline focus, matrix math, plots, checkpoint source and D18 budget reload passed')

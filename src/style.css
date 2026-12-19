@@ -59,7 +59,6 @@ progress{display:block;width:100%;height:10px;accent-color:#ff777c;margin-bottom
 .progress a{padding-left:0;color:#ff9398}
 nav h3{margin:24px 0 4px}
 nav section:first-child h3{margin-top:0}
-nav details{margin:12px 10px;font-size:14px}
 article .credit,.return{font-size:14px;color:#c1c3cc}
 .credit a{display:inline-block;text-decoration:underline}
 @media(min-width:741px){nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}}
@@ -126,18 +125,12 @@ article [data-block=prompt]{background:#271e25;border-color:#ff9095;color:#fff;f
 }
 
 /* A day's reading and practice share the same column. */
-.day-intro,.day-step,.step-heading,.inline-editor,.review-work,[data-question],.assessment{scroll-margin-top:1.5rem}
-.day-intro p,.day-step p{line-height:1.7;font-size:1.06rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.day-order,.step-actions,.inline-editor:not(.lab){display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-.day-order{margin:1.6rem 0}
-.day-order button{font-size:.85rem;text-align:left}
-.day-order [aria-current]{background:#381f26;color:#ffb5b9;border-color:#cc656d}
-.day-step,.step-heading{border-top:1px solid #3c4048;padding-top:1.6rem;margin:2.5rem 0 1rem;display:block}
-.day-step h2,.step-heading h2{letter-spacing:-.025em;line-height:1.24;margin:.5rem 0;font-size:clamp(1.35rem,2.4vw,1.85rem)}
-.step-meta,.step-heading small{color:#a1e8d3;font-weight:600;font-size:.86rem}
-.step-question{background:#271e25;border-left:3px solid #ff9095;padding:1rem 1.2rem;border-radius:0 10px 10px 0}
-.step-actions{margin-top:.9rem}
-.step-actions button:first-child{color:#a1e8d3;border-color:#457767}
+.day-intro,.practice,.step-heading,.inline-editor,.review-work,[data-question],.assessment{scroll-margin-top:1.5rem}
+.day-intro p{line-height:1.7;font-size:1.06rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.inline-editor:not(.lab){display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.step-heading{border-top:1px solid #3c4048;padding-top:1.6rem;margin:2.5rem 0 1rem;display:block}
+.step-heading h2{letter-spacing:-.025em;line-height:1.24;margin:.5rem 0;font-size:clamp(1.35rem,2.4vw,1.85rem)}
+.step-heading small{color:#a1e8d3;font-weight:600;font-size:.86rem}
 .inline-editor{margin:1rem 0}
 .inline-editor small{margin:0;color:#c1c3cc}
 .inline-editor label{width:100%}
@@ -147,9 +140,8 @@ article [data-block=prompt]{background:#271e25;border-color:#ff9095;color:#fff;f
 .inline-action[aria-expanded=true]{color:#a1e8d3;border-color:#457767}
 .note-directory{max-height:30vh;overflow:auto;margin:0 0 1.8rem;border-bottom:1px solid #40414b}
 .note-directory>.controls{position:sticky;top:0;background:#191a1f;padding:.35rem 0;margin:0;z-index:1}
-@media(max-width:740px){.day-order{flex-wrap:nowrap;overflow-x:auto}.day-order button{flex:none;max-width:85%}.day-step,.day-intro{width:100%}.step-actions small{margin-left:0}}
 .chapter details{margin-block:.8rem;padding-block:.4rem;border-top:1px solid #373942}.chapter pre{overflow:auto;max-width:100%;white-space:pre}.chapter summary{cursor:pointer;line-height:1.6}
-.chapter-outline button{margin:0 .45rem .5rem 0;text-align:left}.chapter{scroll-margin-top:2rem}.chapter>summary{font-size:1.15rem;font-weight:600;color:#a1e8d3}.chapter p{line-height:1.65}
+.chapter{scroll-margin-top:2rem}.chapter p{line-height:1.65}
 .chapter{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .chapter-demo textarea,.chapter-demo input{display:block;width:100%;margin:.6rem 0}
 .chapter-demo textarea{font: .95rem/1.5 ui-monospace,monospace;white-space:pre;overflow:auto}
@@ -178,3 +170,16 @@ footer .next{max-width:100%;overflow-wrap:anywhere}
 .note-preview .katex{display:inline-block;vertical-align:middle;max-width:100%}
 .note-preview .katex math{overflow:visible}
 .lesson-math::-webkit-scrollbar,.note-preview .katex::-webkit-scrollbar,.chapter-equation::-webkit-scrollbar{display:none}
+
+.daily-lesson .chapter,.day-finish{display:block;margin:2.5rem 0 1rem;line-height:1.7}
+.daily-lesson .chapter>h2,.day-finish h2{font-size:clamp(1.4rem,2.5vw,1.9rem);line-height:1.2;letter-spacing:-.025em;margin-bottom:.55rem}
+.daily-lesson .chapter>p,.day-finish p{font-size:1.1rem;max-width:68ch}
+.daily-lesson .practice{margin-bottom:3rem}
+.day-finish{border-top:1px solid #40414b}
+@media(max-width:740px){.daily-lesson .chapter,.day-intro,.daily-lesson .runner{width:100%}}
+
+.skip-tools{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:0}
+.skip-tools:focus{position:fixed;z-index:5;top:12px;left:12px;clip-path:none;width:auto;height:auto;padding:.7rem 1rem}
+
+.daily-lesson .chapter[hidden]{display:none}
+.day-explanations{margin:1em 0}

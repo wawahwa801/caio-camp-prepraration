@@ -125,6 +125,7 @@ def execute(request, scope):
                 capture_plot(result, 500000)
         except (ImportError, OSError, MemoryError) as exc:
             result.update(status='runner-error', message=str(exc))
+            traceback.print_exc()
         except Exception:
             result['status'] = 'failed'
             traceback.print_exc()

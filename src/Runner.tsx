@@ -1,3 +1,4 @@
+import {ProjectSearch,Trace,type Jump} from './ProjectTools'
 import {PythonEditor} from './PythonEditor'
 import {datasetFor} from './access'
 import {labs,projectFor} from './labs'
@@ -33,12 +34,14 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
   save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
   const simulation=deadline!==undefined
-  const [file,select]=useState('main.py')
+  const [selectedFile,select]=useState('main.py')
   const [setup,setSetup]=useState<Setup>()
   const [notice,setNotice]=useState('')
   const editor=useRef<HTMLTextAreaElement>(null)
   const project=useMemo<Project>(()=>workspace?JSON.parse(workspace):fresh,[workspace])
   const {files,mode,notebook}=project
+  const file=Object.hasOwn(files,selectedFile)?selectedFile:'main.py'
+  const cellId=(i:number)=>'cell-'+id.replace('.','-')+'-'+i
   const lab=labs[id]
   const fashion=lab.dataset==='FashionMNIST'
   const income=projectFor(id)==='D12'
@@ -47,6 +50,36 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
   const cells=source.split(divider)
+  const [searching,search]=useState(false)
+  const root=useRef<HTMLElement>(null)
+  const jump:Jump=(name,offset,length)=>{
+    const main=name==='main.py'
+    if(!main&&!Object.hasOwn(files,name)){
+      setNotice('That file is no longer in the draft.')
+      return
+    }
+    let cell=-1
+    // A search can match the separator itself, which is hidden in cell view.
+    const boundary=source.lastIndexOf(divider,offset)
+    const onSeparator=boundary>=0&&offset<boundary+divider.length
+    if(notebook&&main&&!onSeparator){
+      cell=0
+      while(cell<cells.length-1&&offset>cells[cell].length){
+        offset-=cells[cell].length+divider.length
+        cell++
+      }
+    }else if(notebook) change({notebook:false})
+    select(name)
+    requestAnimationFrame(()=>{
+      const area=cell<0?editor.current:root.current?.querySelector<HTMLTextAreaElement>('#'+cellId(cell))
+      if(!area)return
+      area.focus({preventScroll:true})
+      area.setSelectionRange(offset,offset+length)
+      const line=area.value.slice(0,offset).split('\n').length-1
+      area.scrollTop=Math.max(0,line*parseFloat(getComputedStyle(area).lineHeight)-area.clientHeight/3)
+      area.scrollIntoView({block:'center'})
+    })
+  }
   const dataset=datasetFor(id,mode)
   const split=adult?'32,561 development / 16,281 sealed':lab.split
   async function finalScore(entry:Entry){
@@ -110,6 +143,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
     setBusy(true)
     setNotice('')
     const draft:Entry={task:id,source,project,action,cell,dataset,status:'interrupted',
+      selection:action==='cell'&&cell===undefined?editor.current?.selectionStart:undefined,
       snippet:action==='cell'?code:undefined,message:'No final result received. Check your draft and retry.'}
     const running=action!=='export'&&action!=='inspect'
     if(action!=='export') setSetup(undefined)
@@ -159,7 +193,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
     }
     return <div key={i} className="cell">
       <div className="tools">
-        <label htmlFor={'cell-'+i}>Cell {i+1}</label>
+        <label htmlFor={cellId(i)}>Cell {i+1}</label>
         <button disabled={busy} onClick={()=>execute('cell',i)}>Run cell</button>
         <button aria-label={'Move cell '+(i+1)+' up'} disabled={!i} onClick={()=>move(-1)}>↑</button>
         <button aria-label={'Move cell '+(i+1)+' down'} disabled={i===cells.length-1} onClick={()=>move(1)}>↓</button>
@@ -167,7 +201,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
           if(!code||confirm('Remove this cell?')) edit(cells.filter((_,j)=>j!==i).join(divider))
         }}>Remove</button>
       </div>
-      <PythonEditor className="code" id={'cell-'+i} spellCheck={false} value={code}
+      <PythonEditor className="code" id={cellId(i)} spellCheck={false} value={code}
         onChange={e=>edit(cells.map((s,j)=>i===j?e.target.value:s).join(divider))}/>
       {result&&<div className="cell-output">Saved output
         {result.output&&<pre>{result.output}</pre>}
@@ -176,7 +210,13 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
     </div>
   }
 
-  return <section className="runner">
+  return <section className="runner" ref={root} onKeyDown={e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f'){
+      e.preventDefault()
+      search(true)
+      root.current?.querySelector<HTMLInputElement>('.project-search input')?.focus()
+    }
+  }}>
     <div className="setup">
       <div><b>{lab.group?lab.group+' shared project':id+' project'}</b> · {dataset} · {split}</div>
       {lab.group&&<div>Edits and runs are shared across this day’s coding tasks. Test checks {id}.</div>}
@@ -189,7 +229,14 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
       {['main.py',...Object.keys(files)].map(name=><button key={name} aria-pressed={!notebook&&name===file}
         onClick={()=>{change({notebook:false});select(name)}}>{name}</button>)}
       <button disabled={Object.keys(files).length>=12} onClick={addFile}>+ File</button>
+      <button aria-expanded={searching} onClick={()=>search(!searching)}>Find and replace</button>
     </div>
+    {searching&&<ProjectSearch sources={{'main.py':source,...files}} jump={jump} close={()=>search(false)}
+      apply={next=>{
+        const {'main.py':main,...modules}=next
+        if(main!==source)edit(main)
+        change({files:modules})
+      }}/>}
     {notebook?<>{cells.map(renderCell)}
       <button disabled={cells.length>=64} onClick={()=>edit(source+divider)}>+ Cell</button>
     </>:<>
@@ -243,7 +290,16 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
     <h3>Console</h3>
     <div aria-live="polite">{busy?'Working on CPU…':notice||(!latest?'Ready':(latest.task??id)+' · '+latest.dataset+' · '+latest.action+' · '+latest.status)}</div>
     {!busy&&latest&&latest.status!=='draft'&&<>
-      <pre>{[latest.message,latest.output,latest.check&&'Passed · '+latest.check].filter(Boolean).join('\n')||'Finished'}</pre>
+      <Trace entry={latest} output={[latest.message,latest.output,latest.check&&'Passed · '+latest.check].filter(Boolean).join('\n')||'Finished'}
+        jump={(name,offset,length)=>{
+          const saved=name==='main.py'?latest.source:latest.project?.files[name]
+          const current=name==='main.py'?source:files[name]
+          if(current!==saved){
+            setNotice('The draft has changed since this run. Run again for current line numbers.')
+            return
+          }
+          jump(name,offset,length)
+        }}/>
       {latest.grid&&<ValidationGrid grid={latest.grid}/>}
       {latest.plot&&<img alt="Last Python figure" src={'data:image/png;base64,'+latest.plot}/>}
       {latest.csv&&<a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(latest.csv)}>Download submission.csv</a>}

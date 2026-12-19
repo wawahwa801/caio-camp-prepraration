@@ -2,11 +2,13 @@
 
 27 days · 150 exercises · 38 Python labs · contract v1
 
-The timeline covers five phases. Expand **Extra practice** for optional problems outside the planned day. D12, D13, D19, D23 and D26 offer untimed practice and an explicit timed simulation. On D13, choose the official paper or the local practice set. [Coverage, credits and integration notes](CURRICULUM.md) describe what is available.
+The timeline covers five phases. Optional practice appears inline and is outside the day budget. D12, D13, D19, D23 and D26 offer untimed practice and an explicit timed simulation. On D13, choose the official paper or the local practice set. [Coverage, credits and integration notes](CURRICULUM.md) describe what is available.
 
 On macOS install Node.js with npm and Google Chrome. Double-click **Start CAIO.command** in Finder. First launch needs internet for npm packages. Keep the terminal open and press Ctrl+C there to stop. Subsequent launches rebuild from local files. For a manual start run `npm ci`, `npm run build`, then `npm start` and visit http://127.0.0.1:4173/. Keep the same Chrome profile and origin.
 
 The preview starts on D05. **Home** shows the resume link, checkpoint, due corrections and all five rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, an unfinished problem stays open. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
+
+The lessons include 25 inline diagrams across 22 days. Seven have controls for exploring gradient descent, margins, conditional probability, ROC thresholds, K-means, Bellman updates and threshold classifiers. Each selection updates the figure and its explanation offline without changing your score.
 
 Every lesson includes an editable reference in **Notes**. Use **Drawing pad** and **Attach drawing** to save handwritten work as an image in that note. **Preview** displays saved images and mathematics. D06.1 saves the reordered workflow alongside the written explanation. In **Review**, log a mistake, set a retry interval and check a new example. **Error history** links back to the original attempt after a retry passes. For private import, manual JSON restore and rollback, see [storage and recovery](STORAGE.md).
 
@@ -14,20 +16,22 @@ See [integration audit and verification results](RELEASE-CHECKS.md) for remainin
 
 ## Study and final review
 
-The course stays at 150 questions until expansion is explicitly approved. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** to jump between sections.
+The course stays at 150 questions until expansion is explicitly approved. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** for optional shortcuts.
 
-**Learn** opens one continuous lesson for the day. Work down the page or jump to a problem by ID. **Study** opens its full explanation. Use **Next section** at the bottom to advance within the day. **Next day** appears after the last section. Open **Notes** in the header to search across days by concept, heading, quote or note text.
+**Learn** opens one continuous lesson for the day. Read and work directly down the page. Explanations, diagrams, examples and exercises appear together. Each exercise has its own submission and review controls. Selecting a different exercise updates the resume point without replacing the lesson. On closed-book days, **Show day explanations after your attempt** reveals the teaching material together. **Next day** appears after the day checkpoint. Open **Notes** in the header to search across days by concept, heading, quote or note text.
 
-Python files, notebook cells, scratch code and examples highlight syntax locally. A red underline marks a possible syntax error while you type. Run the code to check for runtime errors.
+Python files, notebook cells, scratch code and examples show line numbers and highlight syntax locally. A red underline marks a possible syntax error while you type. Press Enter after a colon to indent. Type an opening bracket to insert a pair, or select an expression first to surround it. Move the caret next to a bracket to see its partner. In the Python workspace, press **⌘ F** or **Ctrl F** for case-sensitive project search. Click a result to select the text in a file or notebook cell. **Replace all** asks for confirmation before changing drafts across files.
 
-1. Write directly under a problem or fill in its calculation fields. Choose **Review draft** to activate that problem for submission. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
-2. For a Python question, choose **Open Python workspace** under the prompt. Edit and **Test** the code there, then explain your result below it. One workspace is active at a time so exercises that share a project use the same files. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.
+Run the code to check for runtime errors. In the console, select a linked traceback line to open that location in the current draft. If its source has changed, run again to refresh the line numbers.
+
+1. Write directly under a problem or fill in its calculation fields. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
+2. For Python questions, edit and **Test** the code under the prompt and explain your result below it. Exercises in the same project share files and run history. Changes in one editor appear in the others. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.
 3. Choose **Submit attempt**. On 64 exercises, **Check submitted numbers** compares individual values, including fractions and intermediate steps. D06.1 checks the reordered workflow. You can request local feedback separately. None of these actions changes the error log or completes a question.
 4. Open **Solution** to compare the submitted work and reference. Surrendering early marks the current submission and future work on that question as assisted. Confirm a partial score to schedule a retry. Score each criterion from 0 to 2. Choose **Confirm done** for full credit or **Send to error log** for missed marks. Edits remain provisional until confirmed again. A completed assisted attempt remains distinct from independent mastery.
 
 ## Calendar and simulations
 
-Open **Chapter outline** to jump to a teaching section. Inside **Python demonstration**, predict the output, run the example, explain the result and change one value. Example edits last until reload. The graded editor keeps its own files. Running an example restarts the Python kernel, so rerun any previously loaded cells before continuing a project.
+Inside **Python demonstration**, predict the output, run the example, explain the result and change one value. Example edits last until reload. The graded editor keeps its own files. Running an example restarts the Python kernel, so rerun any previously loaded cells before continuing a project.
 
 Use **Choose day** to set a private start date, jump to today or open any day. D18 offers a 90-minute core and a compact 75-minute route covering D18.1 and D18.2. D25 supports 120–270 minutes and D27 supports 90–150 minutes in five-minute increments. Enter official session minutes within the selected day’s budget. The catch-up preview keeps the oldest unfinished required day together and defers enrichment first. Skipping a date never removes a problem. D25 groups outstanding corrections by skill and ranks the top three by marks lost.
 
@@ -121,6 +125,7 @@ After setup, disconnect from the network and run the following commands.
 node curriculum.test.mjs
 .venv/bin/python -IB runner/setup_test.py
 CAIO_LABS=1 npm test
+CAIO_LABS=1 CAIO_CACHED_LAB=1 npm run test:editor
 node backup-size.test.mjs
 node runner/browser.test.mjs
 node runner/projects.test.mjs
@@ -139,7 +144,7 @@ The extra browser test requires the build from npm test and a free port 4173. It
 
 ### Stream 3 acceptance on the target Mac
 
-Use a fresh virtual environment and both verified caches. Run the commands above one at a time. The Adult check expects 16,281 predictions, majority macro F1 of 0.433034, denied access to the label file and rejection of reversed rows. The browser checks cover setup, optional feedback with a simulated reply and assisted status. The integration test checks scoring after a timed submission. The reviewer unit test checks limits and refusal conditions without a model. Run `node runner/reviewer.live.mjs` separately only with normal memory pressure and the local model installed. It uses a synthetic answer and reports either a reply length or a memory guard skip.
+Use a fresh virtual environment and both verified caches. Run the commands above one at a time. The Adult check expects 16,281 predictions, majority macro F1 of 0.433034, denied access to the label file and rejection of reversed rows. The browser checks cover setup, optional feedback with a simulated reply and assisted status. The integration test checks scoring after a timed submission. The reviewer unit test checks limits and refusal conditions without a model. Run `node runner/reviewer.live.mjs` separately only with normal memory pressure and the local model installed. It checks a correct proof, an incorrect mean and a premature Python return. Review each response against the printed expectation. The script measures elapsed time and sampled Ollama process memory, and skips remaining cases under memory pressure.
 
 On an Apple M1 with 8 GiB and Python 3.14.3, D05.3 Quick used CPU, two threads, batch size 64 and zero data loader workers. During training, headless Chrome accepted edits in at most 19 ms per character, scrolled 300 pixels, saved the exact draft across reload and acknowledged Stop in 96 ms. Memory pressure stayed at level 2. System-wide swap was 11,226 MiB before training, 11,328 MiB during training and 11,384 MiB after Stop. These readings include other processes.
 

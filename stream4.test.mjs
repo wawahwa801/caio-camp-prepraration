@@ -1,3 +1,4 @@
+import {current as scoped} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -85,14 +86,14 @@ try {
   page.setDefaultTimeout(12000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>scoped(page).getByRole('button',{name,exact:true}).click()
   const verified=()=>page.locator('.backup').getByText('Verified',{exact:true}).waitFor()
   await page.goto(origin+'/#/day/04/foundations/D04.1')
-  await page.getByText('Imported response · ungraded').click()
+  await scoped(page).getByText('Imported response · ungraded').click()
   await page.getByText('An original draft',{exact:true}).waitFor()
   await page.getByText('D04.1 · New').waitFor()
   await click('Review')
-  assert.ok(await page.getByRole('button',{name:'Record a self-assessment'}).isDisabled())
+  assert.ok(await scoped(page).getByRole('button',{name:'Record a self-assessment'}).isDisabled())
   await page.getByLabel('Default retry interval').selectOption('7')
   // Hold the upload in flight while the same review is edited locally.
   let release
@@ -144,13 +145,13 @@ try {
     name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
   await upload({...file,records:{...file.records,'v1/D04.1/Notes':'tamper'}})
   await page.getByText(/Cannot verify this file/).waitFor()
-  assert.ok(await page.getByText('Apply preview and reload').isDisabled())
+  assert.ok(await scoped(page).getByText('Apply preview and reload').isDisabled())
   await upload(file)
-  await page.getByText(/checksum verified/).waitFor()
+  await scoped(page).getByText(/checksum verified/).waitFor()
   const revisionPicker=page.getByLabel('Backup revision')
   assert.equal(await revisionPicker.inputValue(),'file')
   await revisionPicker.selectOption('')
-  assert.equal(await page.getByText(/checksum verified/).count(),0)
+  assert.equal(await scoped(page).getByText(/checksum verified/).count(),0)
   await upload({schema:1,records:{'v1/D04.1/Notes':'Legacy page'}})
   await page.getByText(/Legacy copy/).waitFor()
   await Promise.all([page.waitForEvent('load'),click('Apply preview and reload')])

@@ -1,0 +1,8 @@
+.lesson-diagram{margin:1.25rem 0;padding:clamp(.65rem,2vw,1.25rem);background:#141b26;border:1px solid #37455a;border-radius:14px;min-width:0}
+.lesson-diagram strong{display:block;font:600 1.05rem/1.4 system-ui;letter-spacing:normal}
+.lesson-diagram [role=group]{display:flex;gap:6px;flex-wrap:wrap;margin-top:.85rem}
+.lesson-diagram button{padding:.42rem .7rem;line-height:1.4;background:#1d2838;border:1px solid #46546b;color:#d9e2f0}
+.lesson-diagram button:hover{border-color:#92c6ff}
+.lesson-diagram button[aria-pressed=true]{background:#75e4c5;color:#102621;border-color:#75e4c5;font-weight:600}
+.lesson-diagram svg{display:block;width:100%;max-width:500px;height:auto;margin:1rem auto;font:500 14px system-ui;font-variant-numeric:tabular-nums}
+.lesson-diagram figcaption{font:400 .96rem/1.55 system-ui;color:#d1dae8;border-top:1px solid #37455a;padding-top:.8rem}

@@ -25,7 +25,7 @@ export function Passage({block,text,quotes}:{block:string,text:string,quotes:Hig
   })}</p>
 }
 
-export function Clip({problem,save,quotes,headings}:{problem:Problem,save:Save,quotes:Highlight[],headings:{key:string;title:string}[]}){
+export function Clip({problem,save,quotes,headings,active}:{active:boolean,problem:Problem,save:Save,quotes:Highlight[],headings:{key:string;title:string}[]}){
   const [heading,assign]=useState('')
   const [replace,target]=useState('')
   const [clip,setClip]=useState<Highlight>()
@@ -37,7 +37,8 @@ export function Clip({problem,save,quotes,headings}:{problem:Problem,save:Save,q
       const range=selection.getRangeAt(0)
       const node=range.startContainer
       const p=(node instanceof Element?node:node.parentElement)?.closest<HTMLElement>('[data-block]')
-      if(!p || !p.contains(range.endContainer)){
+      const owner=p?.closest<HTMLElement>('[data-step]')
+      if(!p || !p.contains(range.endContainer) || (owner?owner.dataset.step!==problem.id:!active)){
         setClip(undefined)
         return
       }
@@ -61,7 +62,7 @@ export function Clip({problem,save,quotes,headings}:{problem:Problem,save:Save,q
     }
     document.addEventListener('selectionchange',changed)
     return ()=>document.removeEventListener('selectionchange',changed)
-  },[problem.id,problem.solutionId])
+  },[active,problem.id,problem.solutionId])
   return <div className="clip">
     <button disabled={!clip} onClick={()=>{
       const existing=quotes.find(q=>q.id===replace)

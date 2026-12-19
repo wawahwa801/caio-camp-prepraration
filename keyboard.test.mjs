@@ -1,3 +1,4 @@
+import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -26,12 +27,12 @@ try{
     throw Error('Keyboard could not reach '+target)
   }
   async function activate(name){
-    await reach(page.getByRole('button',{name,exact:true}))
+    await reach(name==='Skip to study tools'?page.locator('#active-problem .skip-tools'):current(page).getByRole('button',{name,exact:true}))
     await key('Enter')
   }
   await page.goto(origin)
   await activate('Hide timeline')
-  await reach(page.getByLabel('Your answer',{exact:true}))
+  await reach(current(page).getByLabel('Your answer',{exact:true}))
   await page.keyboard.type('Synthetic solution')
   await activate('Submit attempt')
   await activate('Review in Solution')
@@ -43,10 +44,11 @@ try{
   await page.keyboard.type('44')
   await key('Enter')
   await page.getByText('Correct · Answer 44').waitFor()
+  await activate('Skip to study tools')
   await activate('Backups and restore')
   await page.getByRole('dialog').waitFor()
   await key('Escape')
-  assert.ok(await page.getByRole('button',{name:'Backups and restore'}).evaluate(el=>document.activeElement===el))
+  assert.ok(await current(page).getByRole('button',{name:'Backups and restore'}).evaluate(el=>document.activeElement===el))
   await key('Control+k')
   await page.keyboard.type('D13.1')
   await key('Enter')

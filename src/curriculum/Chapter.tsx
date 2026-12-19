@@ -1,3 +1,4 @@
+import {Diagram} from './Diagrams'
 import {CodeBlock,Illustration,type DemoControls} from './TeachingBlocks'
 import {LessonText} from '../LessonText'
 import inventory from './inventory.json'
@@ -35,36 +36,25 @@ export function matchConcept(day:string,term:string){
 }
 
 export function reveal(anchor:string){
-  const target=document.getElementById(anchor) as HTMLDetailsElement|null
+  const target=document.getElementById(anchor)
   if(!target) return
-  target.open=true
-  target.querySelector('summary')?.focus({preventScroll:true})
+  target.querySelector<HTMLElement>('h2')?.focus({preventScroll:true})
   target.scrollIntoView({block:'start'})
 }
 
-export function ChapterOutline({day}:{day:string}){
-  const chapter=chapterFor(day)
-  return <section className="chapter-outline">
-    <h3>Chapter outline</h3>
-    {chapter.blocks.map(({anchor,title},index)=>
-      <button key={anchor} aria-controls={anchor} onClick={()=>reveal(anchor)}>{index+1}. {title}</button>)}
-    <p>Use the ungraded checks within the day plan. Python examples run separately from your graded work.</p>
-    <details><summary>Chapter checkpoint</summary><p>{chapter.pass}</p></details>
-  </section>
-}
-
-export function TeachingStep({section,after,controls}:{section:Section;after:boolean;controls:DemoControls}){
+export function TeachingStep({section,hidden,controls}:{section:Section;hidden:boolean;controls:DemoControls}){
   const {anchor,title,requires,lesson,example,practice}=section
   const code=demos[anchor as keyof typeof demos]
-  return <details key={anchor} id={anchor} className="chapter foundation" open={!after}>
-    <summary>{title}{after?' · open after your attempt':''}</summary>
+  return <section id={anchor} className="chapter" hidden={hidden}>
+    <h2 tabIndex={-1}>{title}</h2>
     <small>Builds on {requires}</small>
     {lesson.split('\n\n').map((paragraph,index)=><p key={index}><LessonText text={paragraph}/></p>)}
     <p><b>Chapter example</b>　<LessonText text={example}/></p>
+    <Diagram anchor={anchor}/>
     <Illustration anchor={anchor}/>
     {anchor==='D14-3'&&<ClusterPlots/>}
     {traces[anchor]&&<details><summary>Check the trace</summary><pre>{traces[anchor]}</pre></details>}
     {code&&<CodeBlock anchor={anchor} code={code} controls={controls}/>}
     <p><b>Try it</b>　<LessonText text={practice}/></p>
-  </details>
+  </section>
 }

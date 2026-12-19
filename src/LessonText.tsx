@@ -1,3 +1,4 @@
+import {memo} from 'react'
 import katex from 'katex'
 
 // Keep the original strings for notebook offsets, exports and existing answers.
@@ -41,7 +42,7 @@ function convert(raw:string){
   if(raw.startsWith('∂')) return '\\frac{\\partial '+raw[1]+'}{\\partial '+raw.at(-1)+'}'
   return raw.replace(/\^(\d+)/,'^{$1}').replaceAll('−','-').replaceAll('²','^2').replaceAll('³','^3').replaceAll('σ','\\sigma ').replace(/_(\w+)/,'_{$1}')
 }
-export function LessonText({text}:{text:string}){
+export const LessonText=memo(function LessonText({text}:{text:string}){
   const parts=[]
   let pos=0
   for(const match of text.matchAll(pattern)){
@@ -55,7 +56,7 @@ export function LessonText({text}:{text:string}){
     pos=start+raw.length
   }
   return pos?[...parts,text.slice(pos)]:text
-}
+})
 
 export function sourceText(range:Range){
   const copy=range.cloneContents()

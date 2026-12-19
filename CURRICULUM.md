@@ -6,7 +6,7 @@ All scheduled objectives are timeline priorities. The additional exercises are e
 
 ## Integrated Timeline chapters
 
-Use the chapter outline in Learn to jump to a teaching section. The same section appears once in the daily sequence, immediately before its related work. Problem search includes the teaching titles and topics. The existing exercise headings, calculation fields, Python starters, submission records and retry IDs retain their roles. Chapter checks carry no marks. Each editable demonstration runs in its own local directory and starts a fresh process. Prediction, code and interpretation drafts remain in memory while navigating. Reload clears them. The graded project and global notebook use their existing persistent stores.
+Learn presents each day as one continuous lesson. Each concept leads straight into its related practice, including the full workspace for each coding problem. Problem search includes the teaching titles and topics. The existing exercise headings, calculation fields, Python starters, submission records and retry IDs retain their roles. Chapter checks carry no marks. Each editable demonstration runs in its own local directory and starts a fresh process. Prediction, code and interpretation drafts remain in memory while navigating. Reload clears them. The graded project and global notebook use their existing persistent stores.
 
 [Chapter inventory](CHAPTERS.md) lists prerequisites, placement, reasoning, examples, checks, evidence and review status. Run `node chapters.mjs` to check placement and the generated report. The Timeline line ranges refer to the source version used for authoring. New edits to the source need a fresh comparison.
 

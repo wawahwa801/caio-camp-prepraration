@@ -1,3 +1,4 @@
+import {current} from '../lesson-locators.mjs'
 import {chromium} from 'playwright-core'
 import {execFileSync} from 'node:child_process'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -21,9 +22,9 @@ try {
   page.setDefaultTimeout(15000)
   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
   await page.goto(origin+'/#/day/05/experiment/D05.3')
-  const click=name=>page.getByRole('button',{name,exact:true}).click()
+  const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   await click('Editor')
-  const editor=page.getByLabel('main.py',{exact:true})
+  const editor=current(page).getByLabel('main.py',{exact:true})
   const source=await editor.inputValue()+`
 model=nn.Sequential(nn.Flatten(),nn.Linear(784,128),nn.ReLU(),nn.Linear(128,10))
 opt=torch.optim.Adam(model.parameters())
@@ -61,10 +62,10 @@ for epoch in range(500):
     return scrollY
   })
   assert.ok(scroll>0)
-  await page.getByText('Working on CPU…').waitFor()
+  await current(page).getByText('Working on CPU…').waitFor()
   const t=performance.now()
   await click('Stop')
-  await page.locator('.runner > pre').filter({hasText:'Kernel stopped'}).waitFor()
+  await current(page).locator('.runner > pre').filter({hasText:'Kernel stopped'}).waitFor()
   console.log({maxEditMs:Math.round(Math.max(...times)),scroll,stopMs:Math.round(performance.now()-t)})
   sample('After Stop')
   await page.getByText('Saved locally',{exact:true}).waitFor()
