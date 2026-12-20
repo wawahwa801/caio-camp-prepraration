@@ -32,6 +32,7 @@ function Sampling(){
  <summary>Monte Carlo inference · what if no samples survive?</summary>
  <p>To estimate P(rain | alarm), simulate from the joint model and keep only trials with the alarm on. Divide rainy survivors by all survivors. Before you run a simulation, estimate how many rows the denominator will contain.</p>
  <Slider name="Alarm probability (%)" min={1} max={20} value={rate} set={set}/>
+ <button onClick={()=>set(1)}>Reset alarm probability</button>
  <p aria-live="polite">In 100 independent trials expect {rate} survivors. Chance of zero survivors = (1 − {rate}/100)¹⁰⁰ ≈ {(100*(1-rate/100)**100).toFixed(3)}%.</p>
  <p>With no survivors the ratio is undefined. Instead sample rain from its prior, fix the alarm on and weight each sample by the alarm probability given its weather. With two rainy draws weighted 0.04 each and eight dry draws weighted 0.005 each, the estimate is 0.08 / 0.12 = 2/3. A handful of heavy weights can still make this unstable.</p>
  <Check ask="Keep the same draws but double the dry alarm rate. Does the posterior rise?">The rainy mass stays 0.08 while dry mass grows to 0.08. The estimate falls to 1/2 because an alarm is now less diagnostic.</Check>
@@ -39,14 +40,14 @@ function Sampling(){
 }
 export function Depth({anchor}:{anchor:string}){
  if(anchor==='D12-1')return <Field/>
- if(anchor==='D21-1')return <Sampling/>
+
  const example=examples[anchor]
  if(!example)return null
  const [title,body,question,solution]=example
- return <details id={anchor+'-reasoning'} className="stage-one">
+ return <>{anchor==='D21-1'&&<Sampling/>}<details id={anchor+'-reasoning'} className="stage-one">
   <summary>{title}</summary><p>{body}</p>
   <Check ask={question}>{solution}</Check>
- </details>
+ </details></>
 }
 
 // Each example changes one assumption before asking for a second derivation.

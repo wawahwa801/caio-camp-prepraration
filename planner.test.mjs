@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict'
+import {createServer} from 'vite'
+
+const server=await createServer({server:{middlewareMode:true,hmr:false,watch:null},appType:'custom'})
+try{
+  const {available,eligible,routeFor,reviewMinutes,studyPlan,plannedMinutes}=await server.ssrLoadModule('/src/Planner.tsx')
+  const {lessons,days,mockDays,isPractice}=await server.ssrLoadModule('/src/course.ts')
+  const values=new Map()
+  const tasks=days.flatMap(day=>lessons.filter(({problem:p})=>p.id.startsWith(day.id+'.')&&!isPractice(p.id))
+    .map(({problem})=>({...problem,day})))
+  const required=tasks.filter(t=>t.priority!=='Enrichment')
+  assert.equal(required.length,99)
+  assert.equal(required.reduce((n,t)=>n+t.minutes,0),4725)
+  assert.equal(days.reduce((n,d)=>n+plannedMinutes(d.id,values),0),5610)
+  for(const [id,min] of [['D25',120],['D27',90]]){
+    const full=studyPlan(id,values)
+    const max=plannedMinutes(id,values)
+    for(let n=min;n<=max;n+=5){
+      values.set('v1/budget/'+id,String(n))
+      assert.equal(plannedMinutes(id,values),n)
+      assert.ok(studyPlan(id,values).every(([minutes])=>minutes>0))
+    }
+    assert.deepEqual(studyPlan(id,values),full)
+  }
+  for(const day of mockDays){
+    const first=required.find(t=>t.day.id===day)
+    assert.ok(eligible(first,values))
+    values.set('v1/session/'+day,'1')
+    assert.ok(!eligible(first,values))
+    assert.equal(reviewMinutes(day,values),0)
+  }
+  for(const n of [75,90]){
+    values.set('v1/budget/D18',String(n))
+    assert.equal(reviewMinutes('D18',values),0)
+    assert.deepEqual(required.filter(t=>t.day.id==='D18'&&eligible(t,values)).map(t=>t.id),['D18.1','D18.2'])
+    assert.equal(routeFor(tasks,'D18.P1',values,()=>false).next.id,'D18.1')
+    assert.equal(routeFor(tasks,'D18.2',values,id=>id==='D18.2').next.day.id,'D20')
+  }
+  values.set('v1/session/D18','180')
+  assert.equal(available('D18',values),0)
+  assert.equal(routeFor(tasks,'D18.P1',values,()=>false).next.day.id,'D20')
+  assert.equal(routeFor(tasks,'D05.1',values,()=>true).next,undefined)
+  console.log('Study totals, compact routes, optional links, lecture conflicts and protected mocks passed')
+}finally{await server.close()}
