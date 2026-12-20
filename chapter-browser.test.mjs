@@ -45,13 +45,13 @@ try{
   await page.locator('[id="D14-2"] math').first().waitFor()
   await page.locator('#D14-3 > h2').focus()
   assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'D14-3')
-  assert.equal(await page.locator('#D14-3 svg').count(),3)
+  assert.equal(await page.locator('#D14-3 .cluster-plots svg').count(),3)
   assert.equal(await page.locator('.chapter .katex-error').count(),0)
   assert.equal(await page.locator('.chapter').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true)
   await page.locator('nav .day').filter({hasText:'D05'}).click()
   await page.locator('#D05-3 > h2').waitFor()
   await page.locator('[id="D05-3"]').getByText('Python demonstration').click()
-  assert.match(await page.locator('[id="D05-3"] textarea').inputValue(),/torch.load/)
+  assert.match(await page.locator('[id="D05-3"] .chapter-demo textarea').inputValue(),/torch.load/)
   const click=name=>current(page).getByRole('button',{name,exact:true}).click()
   await page.keyboard.press('Control+k')
   await page.getByLabel('Search problems').fill('Separate two classes')
@@ -76,12 +76,25 @@ try{
     'D22-1':/None/,'D24-1':/4\.\][\s\S]*3\./
   }
   const controls={
+    'D02-1':['Add 0.10 per km','2.89'],'D03-2':['Add x²','height 4'],
+    'D05-3':['Epoch 3','risen by 0.05'],'D06-2':['Round 2','A and C'],
+    'D14-4':['Vertical','20%'],
     'D02-2':['η = 1.5','loss is 4'],'D03-1':['x₁ = 0.75','slack = 1.5'],
     'D04-1':['Quiet','4 belong to A'],'D09-1':['≥ 0.1','2 false positives'],
     'D14-1':['Update 1','Point 3 now belongs'],'D15-1':['Sweep 2','0.8 × 5 = 4'],
     'D20-2':['Right of both','This gives (0, 0)']
   }
   let diagrams=0
+  const explorers={
+    'D10-1':['Use both hidden units',null,'All four corners'],
+    'D14-1':['Update','End','distances = 40'],
+    'D10-2':['Input weight w₁','Home','closes the ReLU'],
+    'D14-2':['Observation x','Home','0.8808'],
+    'D14-3':['Radius ε','End','core = 4'],
+    'D16-2':['Midpoint x','End','slope = 1'],
+    'D20-1':['Candidate rules M','End','100000 fixed'],
+    'D24-1':['Key width d','Home','≈ 4.6']
+  }
   for(const [day,{blocks}] of Object.entries(chapters)){
     await visit(day)
     const rendered=await page.locator('.chapter,[data-step]').evaluateAll(nodes=>nodes.map(el=>el.dataset.step||el.id))
@@ -90,11 +103,40 @@ try{
       const section=page.locator('#'+b.anchor)
       assert.equal(await section.evaluate(el=>el.tagName),'SECTION')
       await section.locator(':scope > p').first().waitFor()
+      const intro=section.locator('.topic-intro')
+      assert.equal(await intro.locator('h3').innerText(),b.introduction.heading)
+      assert.equal(await intro.locator(':scope > p').count(),3)
+      const answer=intro.locator('details p')
+      assert.equal(await answer.isVisible(),false)
+      await intro.locator('summary').press('Enter')
+      assert.equal(await answer.evaluate(el=>{
+        const copy=el.cloneNode(true)
+        for(const math of copy.querySelectorAll('.lesson-math')) math.replaceWith(math.dataset.source)
+        return copy.textContent
+      }),b.introduction.answer)
+      assert.ok(await answer.isVisible())
+      await intro.locator('summary').press('Enter')
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
       assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
       assert.ok(paragraphs.every(p=>p.trim().length>25),b.anchor)
       assert.equal(await section.locator('.katex-error').count(),0)
       assert.ok(await section.evaluate(node=>node.scrollWidth<=node.clientWidth+1),b.anchor)
+      if(explorers[b.anchor]){
+        const [name,key,expected]=explorers[b.anchor]
+        const panel=section.locator('.explorer')
+        const original=await panel.locator('figcaption').innerText()
+        if(key)await panel.getByRole('slider',{name,exact:true}).press(key)
+        else await panel.getByRole('button',{name,exact:true}).click()
+        assert.ok((await panel.locator('figcaption').innerText()).includes(expected),b.anchor)
+        if(b.anchor==='D14-1'){
+          await panel.getByRole('button',{name:'Start with stacked centres'}).click()
+          await panel.getByRole('slider',{name:'Update'}).press('End')
+          assert.match(await panel.locator('figcaption').innerText(),/distances = 80/)
+        }
+        await panel.getByRole('button',{name:'Reset',exact:true}).click()
+        assert.equal(await panel.locator('figcaption').innerText(),original)
+        delete explorers[b.anchor]
+      }
       const figure=section.locator('.lesson-diagram')
       if(await figure.count()){
         diagrams++
@@ -122,7 +164,7 @@ try{
         assert.equal(await section.locator('figure math mtd').nth(4).textContent(),'1')
       }
       if(b.anchor==='D08-1')assert.equal(await section.locator('tbody tr').count(),3)
-      if(b.anchor==='D10-1')assert.match(await section.locator('figcaption').innerText(),/shared/)
+      if(b.anchor==='D10-1')assert.match(await section.locator('.lesson-diagram figcaption').innerText(),/shared/)
       if(b.anchor==='D17-1'){
         await section.locator('input[type=range]').press('ArrowRight')
         assert.match(await section.locator('output').innerText(),/-2/)
@@ -149,7 +191,8 @@ try{
     console.log(day,'offline',blocks.length,'sections')
   }
   await page.evaluate(()=>document.documentElement.style.zoom='1')
-  assert.equal(diagrams,25)
+  assert.deepEqual(explorers,{})
+  assert.equal(diagrams,36)
   assert.deepEqual(controls,{})
   assert.deepEqual(errors,[])
   if(process.env.CAIO_LABS){

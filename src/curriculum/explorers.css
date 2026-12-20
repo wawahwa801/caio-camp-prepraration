@@ -1,0 +1,16 @@
+.explorer{margin:1.6rem 0;padding:clamp(.8rem,2.3vw,1.4rem);border-radius:14px;background:linear-gradient(150deg,#182435,#131923);border:1px solid #43516a}
+.explorer>div:first-child{display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.explorer strong{font-size:1.12rem}
+.explorer p,.explorer figcaption{color:#d4dfed;line-height:1.55}
+.explorer svg{display:block;width:100%;max-width:490px;margin:1rem auto;font:500 14px system-ui;font-variant-numeric:tabular-nums}
+.explore-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:.8rem 1.4rem;align-items:center}
+.explore-controls label{display:grid;grid-template-columns:1fr auto;gap:.35rem;font-size:.96rem;margin:0}
+.explore-controls b{color:#75e4c5;font-variant-numeric:tabular-nums}
+.explorer .explore-controls input{width:100%;grid-column:1/-1;margin:0;accent-color:#75e4c5;min-height:32px;cursor:pointer}
+.explorer button[aria-pressed=true]{background:#75e4c5;color:#132023}
+.explorer figcaption{margin-top:.9rem;padding-top:.8rem;border-top:1px solid #43516a}
+.explorer .prediction{margin:1rem 0 0;padding:.65rem;border:1px solid #515762;border-radius:10px;min-width:0}
+.explorer .prediction button{display:inline-block;margin:3px}
+.explorer .prediction button[aria-pressed=true]{border-color:#67ddc4;color:#132023}
+.explorer .prediction button:disabled{cursor:default}
+.explorer .prediction p{margin:.5em}

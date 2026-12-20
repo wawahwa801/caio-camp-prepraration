@@ -1,12 +1,16 @@
 # Timeline chapter review
 
-Reviewed local revision `a8752cd`. The 27 chapters contain 58 teaching sections, 415 inventory rows and eight local Python examples. The bank has 150 distinct IDs. The curriculum comparison uses the Timeline paragraphs and shared checklists as its reference. The section fingerprints are a regression check for changes to the reviewed material.
+Reviewed local revision `a8752cd`. The 27 chapters contain 58 teaching sections, 415 inventory rows and eight local Python examples. The original bank had 150 distinct IDs. The first expansion added 25 optional exercises across 16 days. The second added 50 across 22 days. The third added 75 across all 27 days, bringing the total to 300. The curriculum comparison uses the Timeline paragraphs and shared checklists as its reference. The section fingerprints are a regression check for changes to the reviewed material.
 
 The initial comparison found gaps in two-step descent, nonlinear separation, device placement, AC-3, saturation, fold dispersion, minibatch SGD, causal masking, HMM scaling, weighted A* and delete relaxation. The chapter text now addresses those topics. The EM example now states all four observations before asking for a prediction. The browser review also caught and verified fixes for next-section navigation after confirmation and layout overflow in the convolution illustration.
 
 ## Offline teaching review
 
 All 58 sections now include an extra explanation before the practice step. The review traced the first assumption that could prevent a learner from completing the exercise. Examples include deriving residual slopes from a small change on D02, tracing the first resolution proof on D07, normalizing fractional counts on D14 and checking how pooled recall hides uneven performance on D24. The new paragraphs are recorded under **Reasoning** in CHAPTERS.md. The numerical checks in timeline.test.mjs cover selected intermediate results. A learner may still find a step unclear, especially when a listed prerequisite is unfamiliar.
+
+## Beginner explanations
+
+Each of the 58 topics opens with a guiding question, a three-paragraph explanation and an ungraded self-check with a worked answer. The earlier explanations and practice remain in the same order. The checks are for reflection and have no effect on exercise completion or the error log. The snapshots cover both layers. Readability has not been tested with a class of beginners.
 
 ## Daily evidence
 
@@ -57,11 +61,11 @@ All 58 sections now include an extra explanation before the practice step. The r
 - `node runner/test.mjs`, `node runner/projects.test.mjs`, `node runner/extended.test.mjs` and `node runner/examples.test.mjs` passed with the local Python sandbox. Tests use small fixtures including a prepared FashionMNIST subset. The suite uses accelerated deadlines.
 - Coverage is based on the document and a separate code and content pass in this session. The browser walkthrough checks availability, order, worked outputs and selected calculations. It does not measure how well a learner can solve every task unaided. See the expanded concept and depth audit below for the paragraph cross-reference and follow-up teaching.
 - Demo edits last until reload. Running a demo restarts the shared Python worker in an example directory. Graded files and saved work stay intact. The demo controls are outside the timed interfaces.
-- The publication decision and the 150-question cap follow the Website checklist.
+- The selected expansion stops at 300 questions. The original 116 scheduled IDs and timed papers are unchanged.
 
 ## Expanded concept and depth audit
 
-[The chapter inventory](CHAPTERS.md) records 190 individual Timeline paragraph placements and 415 concept, practice and pass-condition rows. Read each row with its anchored explanation, prerequisite, example, practice, and day pass rule. A blank exercise field points to instruction and practice inside the chapter. It does not indicate a missing bank entry. [Exercise coverage](COVERAGE.md) carries the exact priority, difficulty, time, objective and expected work for each of the 150 exercises.
+[The chapter inventory](CHAPTERS.md) records 190 individual Timeline paragraph placements and 415 concept, practice and pass-condition rows. Read each row with its anchored explanation, prerequisite, example, practice, and day pass rule. A blank exercise field points to instruction and practice inside the chapter. It does not indicate a missing bank entry. [Exercise coverage](COVERAGE.md) carries the exact priority, difficulty, time, objective and expected work for each of the 300 exercises.
 
 The supplementary teaching paragraphs address one or more previously compressed steps on every day. They include a worked L1 kink in D02, the probability interpretation needed for D04, first-order substitution in D07, ROC versus calibration in D09, the batch loss derivative in D10, EM's local guarantee in D14, fixed-policy evaluation in D15 and a shattering argument in D20. D22 traces a rollout and separates it from expectimax. D24 includes separate explanations of transfer, privacy and fairness. The general writing, debugging and submission chapters use short decision examples in place of further bank questions.
 

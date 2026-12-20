@@ -7,7 +7,7 @@ export const fresh:Project={files:{},mode:'quick',notebook:false}
 type Output={output?:string;plot?:string}
 export type Result=Output & {
   status:'ok'|'failed'|'runner-error'|'interrupted'|'draft'
-  grid?:number[][];holdout?:number;message?:string;check?:string;csv?:string;cells?:Output[]
+  checkpoint?:string;grid?:number[][];holdout?:number;message?:string;check?:string;csv?:string;cells?:Output[]
   metric?:Run['metric'];parameters?:Run['parameters'];seed?:number;split?:string
 }
 export type Entry=Result & {

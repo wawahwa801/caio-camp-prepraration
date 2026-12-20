@@ -8,6 +8,11 @@ if ! node -e 'for (const [name,entry] of Object.entries(require("./package-lock.
   npm ci --prefer-offline
 fi
 npm run build
+# Reuse the guide if it is already serving this build at the saved study origin.
+if curl -fs --max-time 2 http://127.0.0.1:4173/ | cmp -s - dist/index.html; then
+  open -a 'Google Chrome' http://127.0.0.1:4173/
+  exit 0
+fi
 node server.mjs &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT

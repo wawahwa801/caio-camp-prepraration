@@ -2,12 +2,13 @@ import {ProjectSearch,Trace,type Jump} from './ProjectTools'
 import {PythonEditor} from './PythonEditor'
 import {datasetFor} from './access'
 import {labs,projectFor} from './labs'
-import {useMemo,useRef,useState} from 'react'
+import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {divider,Experiments,fresh,snapshot,type Entry,type Project,type Result} from './Experiments'
 import './runner.css'
 
 export type Setup={packages:Record<string,string>;free:number;adult:string;fashion:string;epochs:number[]}
-export async function request(body:object):Promise<Result & {feedback?:string;archive?:string;setup?:Setup}>{
+export type RubricFeedback={criterion:string;line:number;quote:string;comment:string}
+export async function request(body:object):Promise<Result & {feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
   try {
     const {token}=await (await fetch('/api/session')).json()
     const response=await fetch('/api/python',{method:'POST',headers:{
@@ -29,8 +30,8 @@ function ValidationGrid({grid}:{grid:number[][]}){
   </table>
 }
 export const stopRun=()=>request({action:"stop"})
-export function Runner({deadline,id,source,history,save,edit,workspace,update,busy,setBusy}:{
-  deadline?:number;id:string;source:string;history?:string;workspace?:string;busy:boolean
+export function Runner({deadline,remaining,id,source,history,save,edit,workspace,update,busy,setBusy}:{
+  deadline?:number;remaining?:string;id:string;source:string;history?:string;workspace?:string;busy:boolean
   save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
   const simulation=deadline!==undefined
@@ -52,6 +53,54 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
   const cells=source.split(divider)
   const [searching,search]=useState(false)
   const root=useRef<HTMLElement>(null)
+  const [expanded,expand]=useState(false)
+  const recent=useRef<HTMLTextAreaElement|null>(null)
+  const pageTop=useRef(0)
+  function resizeEditor(open:boolean){
+    const area=recent.current?.isConnected?recent.current:root.current?.querySelector<HTMLTextAreaElement>('.python-surface textarea')
+    if(open) pageTop.current=window.scrollY
+    const caret=area&&[area.selectionStart,area.selectionEnd,area.scrollTop,area.scrollLeft]
+    expand(open)
+    requestAnimationFrame(()=>{
+      if(!root.current)return
+      if(!open) window.scrollTo(0,pageTop.current)
+      if(!area?.isConnected||!caret)return
+      area.focus({preventScroll:true})
+      area.setSelectionRange(caret[0],caret[1])
+      area.scrollTop=caret[2]
+      area.scrollLeft=caret[3]
+      if(open) root.current.scrollTop+=area.getBoundingClientRect().top-root.current.getBoundingClientRect().top-58
+      else if(area.getBoundingClientRect().bottom<0||area.getBoundingClientRect().top>innerHeight) area.scrollIntoView({block:'center'})
+    })
+  }
+  useLayoutEffect(()=>{
+    const el=root.current
+    if(!expanded||!el)return
+    const viewport=window.visualViewport
+    function fit(){
+      if(!el||!viewport)return
+      el.style.setProperty('--keyboard-height',viewport.height+'px')
+      el.style.top=viewport.offsetTop+'px'
+      el.style.left=viewport.offsetLeft+'px'
+      el.style.width=viewport.width+'px'
+    }
+    const background:HTMLElement[]=[]
+    for(let node:HTMLElement|null=el;node?.parentElement&&node!==document.body;node=node.parentElement){
+      for(const child of node.parentElement.children){
+        if(child!==node&&child instanceof HTMLElement&&!child.inert){child.inert=true;background.push(child)}
+      }
+    }
+    fit()
+    viewport?.addEventListener('resize',fit)
+    viewport?.addEventListener('scroll',fit)
+    return ()=>{
+      viewport?.removeEventListener('resize',fit)
+      viewport?.removeEventListener('scroll',fit)
+      for(const child of background) child.inert=false
+      for(const name of ['--keyboard-height','top','left','width'])el.style.removeProperty(name)
+      el.scrollTop=0
+    }
+  },[expanded])
   const jump:Jump=(name,offset,length)=>{
     const main=name==='main.py'
     if(!main&&!Object.hasOwn(files,name)){
@@ -210,13 +259,22 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
     </div>
   }
 
-  return <section className="runner" ref={root} onKeyDown={e=>{
+  return <section className={expanded?'runner expanded':'runner'} ref={root}
+    onFocusCapture={e=>{if(e.target instanceof HTMLTextAreaElement&&e.target.closest('.python-surface')) recent.current=e.target}}
+    onKeyDown={e=>{
+    if(expanded&&e.key==='Escape'){e.preventDefault();resizeEditor(false);return}
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f'){
       e.preventDefault()
       search(true)
       root.current?.querySelector<HTMLInputElement>('.project-search input')?.focus()
     }
   }}>
+    {expanded&&<div className="edit-actions">
+      <button onClick={()=>resizeEditor(false)}>Exit full screen</button>
+      <button disabled={busy} onClick={()=>execute('run')}>Run all</button>
+      <button onClick={()=>execute('stop')}>Stop</button>
+      {remaining&&<small>{remaining} left</small>}
+    </div>}
     <div className="setup">
       <div><b>{lab.group?lab.group+' shared project':id+' project'}</b> · {dataset} · {split}</div>
       {lab.group&&<div>Edits and runs are shared across this day’s coding tasks. Test checks {id}.</div>}
@@ -225,6 +283,7 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
       <div>{lab.check}</div>
     </div>
     <div className="tools files">
+      {!expanded&&<button onClick={()=>resizeEditor(true)}>Full screen</button>}
       <button aria-pressed={notebook} onClick={()=>{change({notebook:true});select('main.py')}}>Notebook</button>
       {['main.py',...Object.keys(files)].map(name=><button key={name} aria-pressed={!notebook&&name===file}
         onClick={()=>{change({notebook:false});select(name)}}>{name}</button>)}
@@ -254,10 +313,10 @@ export function Runner({deadline,id,source,history,save,edit,workspace,update,bu
         <option value="full">Full · 60,000 images</option>
         <option value="fallback">Fallback · synthetic stripes</option>
       </select>}
-      <button disabled={busy} onClick={()=>execute('run')}>Run all</button>
+      {!expanded&&<button disabled={busy} onClick={()=>execute('run')}>Run all</button>}
       {!notebook&&file==='main.py'&&<button disabled={busy} onClick={()=>execute('cell')}>Run cell</button>}
       <button disabled={busy} onClick={()=>execute('test')}>Test</button>
-      <button onClick={()=>execute('stop')}>Stop</button>
+      {!expanded&&<button onClick={()=>execute('stop')}>Stop</button>}
       <button disabled={busy} onClick={()=>execute('stop')}>Restart kernel</button>
       <button disabled={busy} onClick={()=>execute('export')}>Download project</button>
       <a download="main.py" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(source)}>Download main.py</a>

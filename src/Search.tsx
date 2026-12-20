@@ -10,7 +10,7 @@ export function Search({items,open}:{items:Result[];open:(url:string,anchor?:str
   const [filters,setFilters]=useState<Record<string,string>>({})
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
-      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+      if(!document.querySelector('.runner.expanded')&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
         e.preventDefault()
         if(!document.querySelector('dialog[open]')) dialog.current?.showModal()
       }
@@ -54,7 +54,7 @@ export function Search({items,open}:{items:Result[];open:(url:string,anchor?:str
         </div>
       </form>
       {results.map(x=><button className="result" key={x.id} onClick={()=>choose(x)}>
-        <b>{x.id}</b> {related(x)?.title??x.title}<small>{x.status}</small>
+        <b>{x.id}</b> {related(x)?.title??x.title}<small>{x.priority} · {x.status}</small>
       </button>)}
       {!results.length&&<p>No matching problems. Try clearing a filter.</p>}
     </dialog>

@@ -1,3 +1,8 @@
+import {Priority,units} from './priority/Priority'
+import {Breadth,modules} from './breadth/Breadth'
+import {Stage,topics} from './stage/Stage'
+import {Explorer} from "./Explorers"
+import {IntroGraphic} from './IntroGraphic'
 import {Diagram} from './Diagrams'
 import {CodeBlock,Illustration,type DemoControls} from './TeachingBlocks'
 import {LessonText} from '../LessonText'
@@ -6,7 +11,7 @@ import demos from './demos.json'
 import partitions from './partitions.json'
 
 function ClusterPlots(){
-  return <figure style={{margin:0}}>
+  return <figure className="cluster-plots" style={{margin:0}}>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,150px),1fr))'}}>
       {Object.entries(partitions.labels).map(([name,labels])=>
         <div key={name}>{name}
@@ -32,29 +37,52 @@ const traces:Record<string,string>={
 export const chapterFor=(day:string)=>inventory[day as keyof typeof inventory]
 export type Section=ReturnType<typeof chapterFor>['blocks'][number]
 export function matchConcept(day:string,term:string){
-  return term?chapterFor(day).blocks.find(s=>[s.title,...s.topics].some(t=>t.toLowerCase().includes(term))):undefined
+  const unit=term&&units.find(u=>u.anchor.startsWith(day+'-')&&u.title.toLowerCase().includes(term))
+  if(unit)return {...chapterFor(day).blocks.find(s=>unit.anchor.startsWith(s.anchor+'-'))!,anchor:unit.anchor,title:unit.title}
+  const extra=term&&chapterFor(day).blocks.find(s=>modules[s.anchor]?.[0].toLowerCase().includes(term))
+  if(extra)return {...extra,anchor:extra.anchor+'-more',title:modules[extra.anchor][0]}
+  return term?chapterFor(day).blocks.find(s=>[s.title,...s.topics,topics[s.anchor]??''].some(t=>t.toLowerCase().includes(term))):undefined
 }
 
 export function reveal(anchor:string){
   const target=document.getElementById(anchor)
   if(!target) return
-  target.querySelector<HTMLElement>('h2')?.focus({preventScroll:true})
+  if(target instanceof HTMLDetailsElement)target.open=true
+  const focus=target.matches('[tabindex]')?target:target.querySelector<HTMLElement>('h2,summary')
+  focus?.focus({preventScroll:true})
   target.scrollIntoView({block:'start'})
 }
 
 export function TeachingStep({section,hidden,controls}:{section:Section;hidden:boolean;controls:DemoControls}){
-  const {anchor,title,requires,lesson,example,practice}=section
+  const {anchor,title,requires,introduction,lesson,example,practice}=section
   const code=demos[anchor as keyof typeof demos]
   return <section id={anchor} className="chapter" hidden={hidden}>
     <h2 tabIndex={-1}>{title}</h2>
     <small>Builds on {requires}</small>
+    <Stage anchor={anchor} controls={controls}/>
+    <div className="topic-intro">
+      <h3>{introduction.heading}</h3>
+      {introduction.paragraphs.map((text,i)=><p key={i}><LessonText text={text}/></p>)}
+      <IntroGraphic anchor={anchor}/>
+      <div className="topic-check">
+        <p><b>Quick check</b>　{introduction.question}</p>
+        <details>
+          <summary>Show reasoning</summary>
+          <p><LessonText text={introduction.answer}/></p>
+        </details>
+      </div>
+    </div>
+    <h3>How it works</h3>
     {lesson.split('\n\n').map((paragraph,index)=><p key={index}><LessonText text={paragraph}/></p>)}
-    <p><b>Chapter example</b>　<LessonText text={example}/></p>
+    <p className="worked-step"><b>Worked example</b><LessonText text={example}/></p>
     <Diagram anchor={anchor}/>
     <Illustration anchor={anchor}/>
+    <Explorer anchor={anchor}/>
     {anchor==='D14-3'&&<ClusterPlots/>}
     {traces[anchor]&&<details><summary>Check the trace</summary><pre>{traces[anchor]}</pre></details>}
     {code&&<CodeBlock anchor={anchor} code={code} controls={controls}/>}
-    <p><b>Try it</b>　<LessonText text={practice}/></p>
+    <Breadth anchor={anchor} controls={controls}/>
+    <Priority anchor={anchor}/>
+    <p className="practice-step"><b>Try it</b><LessonText text={practice}/></p>
   </section>
 }

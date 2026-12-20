@@ -1,3 +1,4 @@
+import {evaluateDelivery,imageScore} from '../delivery.mjs'
 import {promisify} from 'node:util'
 import {review} from './reviewer.mjs'
 import {createHash} from 'node:crypto'
@@ -100,8 +101,13 @@ export function runtime(base=home){
     }
     if(request.simulation&&action==='score') throw Error('Scoring is unavailable during a simulation.')
     const adult=typeof project==='string'&&project.startsWith('D12.')&&mode==='full'
-    const demo=typeof project==='string'&&Object.hasOwn(demos,project)
-    if(demo&&(request.simulation||action!=='run'||mode!=='quick'||notebook||!files||Object.keys(files).length))
+    const variant=['warmup','images','trip-paper'].includes(project)
+    const evaluate=project==='images'?imageScore:text=>evaluateDelivery(text,project)
+    if(variant&&action==='variant-score'&&!request.simulation)return {status:'ok',holdout:evaluate(source)}
+    if(project==='delivery'&&action==='delivery-score'&&!request.simulation)
+      return {status:'ok',holdout:evaluateDelivery(source)}
+    const demo=typeof project==='string'&&(variant||Object.hasOwn(demos,project)||['delivery','mask','pixels','tree-lab','rules-lab','game-lab'].includes(project))
+    if(demo&&((request.simulation&&!variant)||action!=='run'||mode!=='quick'||notebook||!files||Object.keys(files).length))
       throw Error('Examples only support standalone quick runs.')
     if(typeof project!=='string'||(!demo&&!Object.hasOwn(labs,project))||
        !['quick','full','fallback'].includes(mode)||!['run','cell','test','export','inspect','score'].includes(action)||
@@ -112,7 +118,7 @@ export function runtime(base=home){
          /^(main|run|caio_project|caio_data)\.py$/i.test(name)||typeof text!=='string')||
        Object.values(files).reduce((n,v)=>n+v.length,0)>100000||
        typeof source!=='string'||source.length>(adult&&action==='score'?256000:100000)) throw Error('Invalid run request')
-    const group=demo?'example-'+project:labs[project].group??project
+    const group=demo?'example-'+project+(variant&&Number.isSafeInteger(request.deadline)?'-'+request.deadline:''):labs[project].group??project
     const modules=JSON.stringify(files)
     const simulation=request.simulation===true?request.deadline:false
     // The browser may be asleep or closed when a practical expires.
@@ -133,6 +139,10 @@ export function runtime(base=home){
         if(adult&&action==='score'&&result.status==='ok'){
           try {result={status:'ok',holdout:adultScore(result.adult_predictions)}}
           catch {result={status:'runner-error',message:'Verify the Adult cache and submission, then retry.'}}
+        }
+        if((project==='delivery'||variant)&&result.csv){
+          try{evaluate(result.csv)}
+          catch(error){delete result.csv;result.status='failed';result.message=error.message}
         }
         resolve(result)
       }

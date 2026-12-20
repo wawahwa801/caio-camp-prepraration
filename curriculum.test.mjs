@@ -40,10 +40,22 @@ const source=[
 assert.equal(days.length,27)
 assert.deepEqual(Object.keys(phases),['D01','D07','D12','D19','D26'])
 assert.deepEqual([...mockDays],['D12','D13','D19','D23','D26'])
-assert.equal(lessons.length,150)
-assert.equal(lessons.filter(l=>isPractice(l.problem.id)).length,34)
-for(const extract of [l=>l.problem.id,l=>l.problem.solutionId,l=>l.problem.prompt,l=>l.solution])
-  assert.equal(new Set(lessons.map(extract)).size,150)
+assert.equal(lessons.length,300)
+const paperIds=[...mockDays].flatMap(day=>days.find(d=>d.id===day).blocks.flatMap(b=>b.problems).filter(id=>!isPractice(id)))
+assert.deepEqual(paperIds,['D12','D13','D19','D23','D26'].flatMap(d=>Array.from({length:d==='D26'?6:5},(_,i)=>d+'.'+(i+1))))
+assert.equal(days.reduce((sum,d)=>sum+d.minutes,0),5610)
+assert.equal(lessons.filter(l=>isPractice(l.problem.id)).length,184)
+for(const extract of [l=>l.problem.id,l=>l.problem.solutionId])
+  assert.equal(new Set(lessons.map(extract)).size,300)
+// A changed number or punctuation alone does not make a new practice question.
+for(const extract of [l=>l.title,l=>l.problem.prompt,l=>l.solution,l=>l.example]){
+  const seen=new Map()
+  for(const lesson of lessons){
+    const words=extract(lesson).toLowerCase().replace(/[^a-z]+/g,' ').trim()
+    assert.ok(!seen.has(words),'Repeated text in '+seen.get(words)+' and '+lesson.problem.id)
+    seen.set(words,lesson.problem.id)
+  }
+}
 assert.deepEqual(Object.keys(readings),Array.from({length:24},(_,i)=>'R'+(i+1)))
 assert.deepEqual(new Set(days.flatMap(d=>d.resources)),new Set(Object.keys(readings)))
 const starters={}
@@ -61,7 +73,11 @@ for (const [i,day] of days.entries()) {
   assert.equal(schedule[day.id].reduce((sum,[minutes])=>sum+minutes,0),day.minutes)
   assert.ok(objectives[day.id] && day.passRule && !day.originalDate)
   for(const ref of day.resources) assert.equal(new URL(readings[ref][1]).protocol,'https:')
-  if(mockDays.has(day.id)) assert.equal(tasks.length,entries.length)
+  if(mockDays.has(day.id)){
+    const companions=entries.filter(l=>isPractice(l.problem.id))
+    assert.equal(companions.length,6,day.id)
+    assert.ok(companions.every(l=>!l.starter && !l.problem.projectId))
+  }
   for(const l of entries) {
     const p=l.problem
     assert.ok(day.resources.includes(l.reading),p.id+' '+l.reading)
@@ -70,7 +86,9 @@ for (const [i,day] of days.entries()) {
     assert.ok(['Introductory','Intermediate','Advanced','Olympiad'].includes(p.difficulty),p.id)
     assert.doesNotMatch(l.walkthrough,/https?:|\bsee (the )?solution\b/i,p.id)
     assert.equal(new Set([l.explanation,l.walkthrough,l.example,p.prompt,l.solution]).size,5,p.id)
-    assert.equal(p.priority,p.sourceLabel==='Extension'?'Enrichment':p.sourceLabel)
+    const promoted=['D12.5','D19.5','D23.5'].includes(p.id)?'Priority':
+      ['D03.3','D05.5','D07.3','D08.3','D17.5','D22.5','D26.6'].includes(p.id)?'Core':undefined
+    assert.equal(p.priority,promoted??(p.sourceLabel==='Extension'?'Enrichment':p.sourceLabel))
     if(isPractice(p.id)) assert.equal(p.priority,'Enrichment')
     assert.equal(p.solutionId,p.id+'.v1')
     assert.equal(p.hints.length,2)
@@ -89,7 +107,7 @@ for (const [i,day] of days.entries()) {
 assert.deepEqual(Object.keys(starters).sort(),Object.keys(labs).sort())
 execFileSync('python3',['-c','import ast,json,sys\nfor name,code in json.load(sys.stdin).items(): ast.parse(code, filename=name)'],{input:JSON.stringify(starters)})
 assert.doesNotMatch(JSON.stringify({lessons,days,schedule,readings}),/docs\.google\.com|\/Users\/|@gmail\.com|December \d|January [1-3]\b/i)
-console.log(days.length+' days, 116 matched IDs, 34 additions, 24 resources and '+Object.keys(starters).length+' Python starters passed')
+console.log(days.length+' days, 116 matched IDs, 184 additions, 24 resources and '+Object.keys(starters).length+' Python starters passed')
 
 // Independently reconstruct numerical checkpoints. Open-ended work is assessed by method.
 const key=id=>lessons.find(l=>l.problem.id===id).solution.replaceAll(' ','')
@@ -131,10 +149,13 @@ const curriculumModule=async name=>{
   return import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
 }
 const {foundations}=await curriculumModule('foundations')
-const {schemas}=await curriculumModule('calculations')
-assert.equal(lessons.length,150)
+const {schemas,supplemental}=await curriculumModule('calculations')
+assert.equal(lessons.length,300)
 assert.deepEqual(Object.keys(foundations),days.map(day=>day.id))
-assert.equal(Object.keys(schemas).length,64)
+assert.equal(Object.keys(schemas).length,136)
+assert.equal(Object.keys(supplemental).length,8)
+const checkpoints={...schemas,...supplemental}
+assert.equal(Object.keys(checkpoints).length,144)
 for(const [id,schema] of Object.entries(schemas)){
   assert.equal(lessons.find(l=>l.problem.id===id)?.problem.type,'calculation',id)
   assert.equal(new Set(schema.labels).size,schema.expected.length)
@@ -143,14 +164,14 @@ for(const [id,schema] of Object.entries(schemas)){
 assert.deepEqual(schemas['D05.1'].expected,[32,16,32,3,21*16+17*3])
 assert.equal(schemas['D17.1'].expected[1],16*(25*3+1))
 assert.equal(schemas['D09.1'].expected.at(-1),140/170)
-console.log('27 offline chapters and 64 calculation schemas passed')
+console.log('27 offline chapters and 144 exercises with numerical checks passed')
 
 const {checkpointSkills,readingAt,rehearsal,resourceGuide}=await curriculumModule('preparation')
 const table=coverage(lessons,readings,readingAt)
-assert.equal(new Set(lessons.map(l=>l.objective)).size,150)
+assert.equal(new Set(lessons.map(l=>l.objective)).size,300)
 if(process.argv.includes('--write-coverage')) writeFileSync('COVERAGE.md',table)
 assert.ok(readFileSync('COVERAGE.md','utf8')===table,'Refresh COVERAGE.md with node curriculum.test.mjs --write-coverage')
-console.log('150 distinct objectives, prerequisite order and coverage table passed')
+console.log('300 distinct objectives, prerequisite order and coverage table passed')
 
 // The first two practical days must provide inputs without shipping the submission.
 for(const [id,inputs] of Object.entries({
@@ -180,8 +201,15 @@ console.log('Offline lesson structure, starter boundaries and worked numeric exa
 
 import {verifyNumbers} from './key-evidence.mjs'
 const {output:hand}=await build({logLevel:'silent',ssr:{noExternal:true},build:{ssr:'src/curriculum/HandCalculation.tsx',write:false}})
-const {numbersVerified}=await import('data:text/javascript;base64,'+Buffer.from(hand[0].code).toString('base64'))
-verifyNumbers(schemas,numbersVerified)
+const {numbersVerified,checkpointsMatch}=await import('data:text/javascript;base64,'+Buffer.from(hand[0].code).toString('base64'))
+verifyNumbers(checkpoints,checkpointsMatch)
+const witness='Final A = (5-3)÷2\nFinal B = sqrt(4)\nFinal C = 2^2-1\nYour answer\n'
+assert.ok(checkpointsMatch('D08.3',witness))
+assert.ok(!numbersVerified('D08.3',witness))
+const {arithmetic}=await curriculumModule('arithmetic')
+assert.equal(arithmetic('−2^2 + 3 × (4/2)'),2)
+assert.equal(arithmetic('ln(exp(2))'),2)
+for(const bad of ['1/0','(3','1 +','2/3/4','alert(1)','2 3','2^99999','9'.repeat(161)])assert.ok(Number.isNaN(arithmetic(bad)),bad)
 console.log('Prompt-based numeric keys, fractions, rounding and malformed entries passed')
 
 import {evidenceTable} from './key-evidence.mjs'
@@ -197,7 +225,7 @@ for(const {problem:{id},reading} of lessons){
   const {section,access,offline}=readingAt(id,reading)
   assert.ok(section&&access&&offline,id)
 }
-const evidence=evidenceTable(lessons,labs,schemas,skillId,variant)
+const evidence=evidenceTable(lessons,labs,checkpoints,skillId,variant)
 if(process.argv.includes('--write-coverage')) writeFileSync('KEYS.md',evidence)
 assert.ok(readFileSync('KEYS.md','utf8')===evidence,'Refresh KEYS.md with node curriculum.test.mjs --write-coverage')
 console.log('All key records, component retries, recovery links and reading locators passed')

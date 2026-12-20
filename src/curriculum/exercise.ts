@@ -1,6 +1,7 @@
 import {imageData} from './starters'
 import {calculationSchema} from './calculations'
 import {lesson, type readings} from './lesson'
+import {labs} from '../labs'
 import {plans} from './plans'
 import type {Problem} from '../contracts'
 
@@ -101,22 +102,35 @@ strengths = [.01, .1, 1, 10, 100]`,
   'D24.4':'import torch\nfrom torch import nn\ntorch.manual_seed(42)\nX = torch.randn(2, 6, 8)',
   'D25.3':'# Rebuild your chosen workflow from scratch.'
 }
-const calculations = new Set('01.1 02.1 02.2 03.1 03.2 04.1 04.2 04.3 08.1 08.2 09.1 10.1 10.2 13.1 13.2 13.3 14.1 14.2 14.4 15.1 15.2 16.1 16.2 17.1 17.2 18.1 18.2 20.1 20.5 21.1 21.3 22.1 22.2 24.1 24.2 24.3 26.1 26.2 26.3 26.4 26.5 02.P1 02.P2 03.P2 04.P1 04.P2 09.P1 09.P2 10.P1 11.P1 14.P2 15.P1 15.P2 15.P3 16.P2 17.P1 17.P2 18.P1 20.P1 20.P2 21.P1 21.P2 24.P2'.split(' '))
 const reading:Record<string,keyof typeof readings>={
+  'D01.P4':'R12','D01.P5':'R2','D03.P7':'R18','D05.P5':'R24','D06.P6':'R17','D08.P8':'R6',
+  'D11.P5':'R8','D12.P2':'R16','D12.P4':'R16','D12.P5':'R17','D14.P8':'R20','D16.P6':'R24',
+  'D19.P2':'R22','D19.P3':'R16','D19.P4':'R7','D19.P5':'R16','D19.P6':'R16','D20.P7':'R16',
+  'D23.P1':'R16','D23.P2':'R17','D23.P4':'R16','D23.P5':'R16',
+  'D26.P1':'R12','D26.P2':'R12','D26.P3':'R13','D26.P4':'R12','D26.P5':'R12','D26.P6':'R12',
+  'D27.P3':'R2','D27.P4':'R2',
+  'D01.P1':'R12','D01.P2':'R12','D01.P3':'R2','D05.P1':'R24','D05.P4':'R8','D06.P1':'R16',
+  'D11.P3':'R8','D14.P6':'R20','D14.P7':'R13','D27.P2':'R2',
+  'D04.P3':'R13','D11.P2':'R8','D14.P4':'R20','D14.P5':'R13','D20.P3':'R16','D24.P4':'R9',
   'D01.1':'R4','D01.2':'R4','D01.3':'R12','D03.3':'R18','D09.2':'R17','D11.2':'R8','D12.2':'R17',
   'D12.3':'R16','D13.3':'R4','D13.4':'R13','D13.5':'R13','D18.3':'R9','D13.1':'R13','D13.2':'R4','D14.1':'R20','D14.3':'R20',
   'D14.P1':'R20','D14.4':'R13','D16.4':'R24','D17.5':'R8','D18.4':'R15','D19.4':'R16',
   'D19.2':'R9','D20.3':'R16','D20.4':'R16','D23.3':'R16','D24.5':'R9','D26.4':'R13'
 }
 
+// D05 and D06 have dedicated practical lessons instead of entries in plans.
+const practicalDays:Record<string,Pick<typeof plans[string],'resources'|'refresher'>>={
+  D05:{resources:['R7'],refresher:'A batch contains examples. The forward pass computes predictions and backward accumulates derivatives for the optimizer.'},
+  D06:{resources:['R9'],refresher:'Fit each preprocessing step on training rows. Evaluate the frozen pipeline on unseen rows using the same metric across candidates.'}
+}
 export function expand(row:Exercise) {
   const {id,title,label,time,criteria,prompt,solution,explanation,example,hints,mistake,exit}=row
   const day=id.slice(0,3)
-  const plan=plans[day]
-  const project=/^D(12\.|19\.[1-4]|23\.[234])/.test(id)
+  const plan=plans[day]??practicalDays[day]
+  const project=labs[id]?.group
   const seed=starters[id]??(project?'# Continue the '+day+' project with the same split and evaluation metric.':undefined)
   const starter=seed && seed+'\n# TODO '+title+'\n'
-  const numeric=calculations.has(id.slice(1))
+  const numeric=!!calculationSchema(id)
   return lesson(id,title,Number(time.split('–')[0]),label,row.difficulty,{
     step:row.step,walkthrough:row.walkthrough,
     objective:row.objective,prerequisites:row.prerequisites,refresher:plan.refresher,explanation,example,hints,solution,mistake,exit,prompt,starter,

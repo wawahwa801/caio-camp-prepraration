@@ -66,9 +66,9 @@ const pages:Record<string,[number,string]>={
   D01:[85,'§4.3.3 Gradient descent'],D02:[85,'§4.3.3 Gradient descent'],D03:[90,'§4.6 Support vector machines (kernels in §4.6.4)'],
   D04:[96,'§4.8.1 Bayes theorem'],D07:[174,'§8.9 Logic and constraints'],
   D08:[167,'§8.5.3 A*'],D20:[211,'§11.4–5 True error and PAC learning'],D26:[143,'Ridge regression'],
-  'D01.2':[167,'A*'],'D02.2':[88,'§4.4.5 Logistic cost'],'D02.3':[143,'Ridge regression'],
+  'D01.2':[167,'A*'],'D02.P3':[88,'§4.4.5 Logistic cost'],'D20.P4':[217,'§12.3 VC dimension'],'D02.2':[88,'§4.4.5 Logistic cost'],'D02.3':[143,'Ridge regression'],
   'D20.2':[217,'§12.3 VC dimension'],'D26.5':[228,'Gradient derivation'],'D26.6':[211,'True and training error'],'D03.1':[92,'§4.6.4 Kernel methods'],'D03.P1':[148,'§7.7 Valid kernels'],
-  'D08.2':[169,'Minimax'],'D08.3':[171,'Backtracking'],'D08.P4':[171,'Backtracking'],
+  'D08.2':[169,'Minimax'],'D08.3':[171,'Backtracking'],'D08.P4':[171,'Backtracking'],'D08.P8':[171,'Backtracking'],
   'D13.2':[184,'Markov decision processes'],'D13.3':[123,'K-means'],
   'D26.2':[269,'Conditional probability'],'D26.3':[167,'A*']
 }
@@ -81,8 +81,12 @@ export function readingAt(id:string,ref:string){
   let topic=section
   if(ref==='R15'&&id.startsWith('D16')) topic='§4.1 Multilayer perceptrons'
   if(ref==='R15'&&/^D24\.(2|3|P2)$/.test(id)) topic='§1.3 and §1.6 Linear algebra and probability background'
+  if(ref==='R15'&&id==='D24.P9') topic='Recommender systems and matrix factorization'
+  if(ref==='R15'&&id==='D24.P8') topic='Self-supervised language model pretraining'
+  if(ref==='R9'&&id==='D24.P4') topic='Supervised learning, ensemble methods'
+  if(ref==='R15'&&id==='D24.P5') topic='Background on model behaviour and data ethics'
   if(ref==='R9'&&id.startsWith('D18')) topic='Text feature extraction'
-  if(ref==='R6'&&id.startsWith('D21')) topic=id==='D21.3'||id==='D21.P1'?'Lecture 18, HMMs':'Lectures 13–16, Bayes nets'
+  if(ref==='R6'&&id.startsWith('D21')) topic=id==='D21.3'||['D21.P1','D21.P6','D21.P8'].includes(id)?'Lecture 18, HMMs':'Lectures 13–16, Bayes nets'
   if(ref==='R6'&&id.startsWith('D22')) topic='Lectures 2–7, search, CSPs and game trees'
   return {section:topic,fragment:'',access,offline}
 }

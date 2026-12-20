@@ -6,7 +6,7 @@ import {runtime} from './runtime.mjs'
 
 const {output}=await build({logLevel:'silent',build:{ssr:'src/course.ts',write:false}})
 const course=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
-const lessons=course.lessons.filter(l=>/^D0[56]\./.test(l.problem.id))
+const lessons=course.lessons.filter(l=>/^D0[56]\.[1-5]$/.test(l.problem.id))
 const dir=mkdtempSync('/private/tmp/caio-')
 const {run,stop}=runtime(dir)
 async function check(project,source,action='test',expected='ok',mode='quick'){

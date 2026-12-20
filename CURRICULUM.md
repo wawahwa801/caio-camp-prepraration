@@ -1,6 +1,6 @@
 # Curriculum coverage
 
-The 27 days span five phases. There are 116 scheduled question and solution pairs, 31 original supplements and three attributed adaptations. Extra practice IDs use the day prefix and a P suffix. Retries, readings and alternative routes contribute zero to the total.
+The 27 days span five phases. There are 116 scheduled question and solution pairs, 181 original supplements and three attributed adaptations. Extra practice IDs use the day prefix and a P suffix. Retries, readings and alternative routes contribute zero to the total.
 
 All scheduled objectives are timeline priorities. The additional exercises are enrichment. The [official overview](https://iaiocanada.com/caio-2026-27/) and [preparation page](https://iaiocanada.com/prepare/) describe two selection days with five-hour rounds. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five support untimed study and timed simulation.
 
@@ -20,9 +20,17 @@ Learn presents each day as one continuous lesson. Each concept leads straight in
 
 The plots use the seed and transforms in the D14-3 demonstration. To refresh the offline data, store the standardized coordinates rounded to four places as rows and each estimator’s predicted labels by class name in `src/curriculum/partitions.json`. Compare cluster membership up to label permutation.
 
+## Additional practice
+
+The 75 questions in [appliedPractice.ts](src/curriculum/appliedPractice.ts) include six untimed questions on each of D12, D13, D19, D23 and D26. The other 45 appear on the remaining 22 days. The practice questions use new IDs and separate answers. Timed sessions continue to load the original scheduled IDs only. The new exercises cover proof repair, intermediate representations, code tracing and unfamiliar applications such as forecasting, audio segmentation and delivery planning. Each includes two hints, a worked solution, four rubric criteria and a component retry.
+
+The preceding 50 questions in [independentPractice.ts](src/curriculum/independentPractice.ts) cover 22 days. They include device placement and gradient flow on D05, stratification on D06, density clustering on D14 and identifying the first error on D25. Each has two hints, a worked solution, four rubric criteria and a separate retry. Practice remains optional, including the eight additions beside the PyTorch and tabular labs.
+
+The 25 additions in [extraPractice.ts](src/curriculum/extraPractice.ts) use unused P identifiers and stay outside the 116 scheduled exercises. Their placement follows the concept being practised. For instance, D14.P4 follows the first centroid lesson and D14.P3 follows the mixture lesson. Each addition includes its own worked solution, two hints, four rubric criteria and a parameterized component retry in [reviewSkills.ts](src/reviewSkills.ts). The integrated diagrams on D10, D14, D16, D20 and D24 use separate examples from the assessments.
+
 ## Exercise coverage
 
-The [150-row coverage table](COVERAGE.md) maps each Learn objective to prior skills, assessed work, an example and an exit check. Open Quick refresher in Learn for the prerequisite references. The 116 scheduled IDs match the question and solution inventories. The 34 additions retain their existing IDs. All 140 title-only objectives now describe observable outcomes. D05 and D06 retain their ten existing objectives.
+The [300-row coverage table](COVERAGE.md) maps each Learn objective to prior skills, assessed work, an example and an exit check. Open Quick refresher in Learn for the prerequisite references. The 116 scheduled IDs match the question and solution inventories. The 34 additions retain their existing IDs. All 140 title-only objectives now describe observable outcomes. D05 and D06 retain their ten existing objectives.
 
 Run `node curriculum.test.mjs --write-coverage` after content edits and review the table diff. The normal test rejects stale rows, duplicate objectives and missing or forward prerequisite references. The teaching step column records the operation to check between the explanation and the example. The review assumes high-school contest math, basic gradients and variance, and USACO Silver programming. For each exercise, read the objective and explanation, follow the named step with different inputs, then attempt the prompt without readings or solution access. Keep uncertain prerequisites in Quick refresher.
 
@@ -41,7 +49,7 @@ Run `node curriculum.test.mjs --write-coverage` after content edits and review t
 
 ### Difficulty review
 
-The review changed 32 ratings. The original priority and minute allocations remain unchanged. Source Extension still appears as Enrichment. Each lesson carries an explicit difficulty so a starter, timed day or priority label cannot determine it. Difficulty also affects default hint delays.
+The review changed 32 ratings. Source labels, minute estimates and the timed paper rosters stay unchanged. Camp progress counts 48 Priority and 51 Core exercises. D12.5, D19.5 and D23.5 now count as Priority. D03.3, D05.5, D07.3, D08.3, D17.5, D22.5 and D26.6 now count as Core. The other 17 scheduled extensions and 184 extra problems count as Enrichment. Each lesson carries an explicit difficulty so a starter, timed day or priority label cannot determine it. Difficulty also affects default hint delays.
 
 | Level | Before | After | Reasoning expected |
 | --- | ---: | ---: | --- |
@@ -54,7 +62,7 @@ D05.3 and D06.2 require defending evaluation and fitting boundaries. D11.2 reuse
 
 ### Offline evidence
 
-The isolated Chrome course test blocks external requests. It checks all 150 routes for an explanation, teaching step, worked example and prompt in order. It also opens the ten D05–06 lessons and their editors. These checks establish availability and order. The content review is separate from user testing and independent key verification.
+The isolated Chrome course test blocks external requests. It checks all 300 routes for an explanation, teaching step, worked example and prompt in order. It also opens the ten scheduled D05–06 lessons and their editors. These checks establish availability and order. The content review is separate from user testing and independent key verification.
 
 With seed 42, `node runner/test.mjs` exercised the seven D05–06 code starters with reference completions. Quick FashionMNIST used 1,600 training and 400 validation images. Accuracy was 62.75%, 72.75% and 76% over three epochs. The synthetic fallback was checked separately. The runner reloaded the checkpoint, resumed an interrupted run, rejected label 8 with eight outputs, accepted the repaired ten-output model and checked the three learning-rate records.
 
@@ -64,41 +72,41 @@ On the same five stratified folds of 240 development rows, majority and logistic
 
 | Day | Assessed skill | Minutes | Scheduled | Extra | Pass rule |
 | --- | --- | ---: | ---: | ---: | --- |
-| D01 | Diagnostic | 90 | 3 | 0 | Identify five weaknesses and save a justified partial solution with a verification plan. |
-| D02 | Calculus and optimization | 90 | 3 | 2 | Derive linear and logistic gradients unaided and verify a coordinate numerically. |
-| D03 | SVMs and kernels | 90 | 3 | 2 | Check four kernel or margin calculations and defend a validation-based choice. |
-| D04 | Bayesian reasoning | 90 | 3 | 2 | Normalize two posteriors and explain why conditioning can create dependence. |
-| D05 | PyTorch fundamentals | 270 | 5 | 0 | Rebuild the training loop unaided and save a validated model. |
-| D06 | Tabular ML | 270 | 5 | 0 | Compare on identical folds and export complete ordered predictions. |
-| D07 | Logic and resolution | 90 | 3 | 1 | Write three resolution arguments and distinguish entailment from satisfiability using countermodels. |
-| D08 | Search and constraints | 90 | 3 | 4 | Trace a frontier, justify a pruning decision and propagate domains without notes. |
-| D09 | Evaluation and leakage | 90 | 3 | 2 | Repair three flawed evaluation designs and explain why each estimate was biased. |
-| D10 | Neural network derivatives | 90 | 3 | 1 | Compute all gradients of a small network and check shapes, signs and scale. |
-| D11 | PyTorch rebuild | 90 | 3 | 1 | Rebuild an unaided loop and document which checkpoint skills need repair. |
-| D12 | Tabular mock | 270 | 5 | 0 | Submit a reproducible pipeline, two controlled changes and a verified full-length file. |
-| D13 | Scientific round | 270 | 5 | 0 | Attempt every part, mark unjustified steps and rewrite two weak arguments. |
-| D14 | Clustering and PCA | 270 | 5 | 2 | Trace two EM iterations, compare clustering methods and derive an update or PCA projection. |
-| D15 | Decisions and reinforcement learning | 270 | 5 | 3 | Reconcile hand updates with a planned policy and explain deviations in a learned policy. |
-| D16 | Networks from scratch | 270 | 5 | 2 | Demonstrate falling loss on easy data, verify three smooth coordinates and explain a failure mode. |
-| D17 | Computer vision | 270 | 5 | 2 | Trace image shapes, compare to an MLP and reload a validated CNN. |
-| D18 | Language and attention | 270 | 5 | 2 | Build a text classifier and compute TF-IDF, cosine similarity and masked attention correctly. |
-| D19 | Vision or text mock | 300 | 5 | 0 | Produce one valid artifact and distinguish clean performance from robustness. |
-| D20 | Statistical learning | 270 | 5 | 2 | Derive a simultaneous risk bound, prove a VC dimension and repair validation. |
-| D21 | Bayesian networks and HMMs | 270 | 5 | 2 | Compute a posterior by elimination and enumeration and normalize a forward message. |
-| D22 | Planning and search | 270 | 5 | 2 | Verify optimal cost against Dijkstra, solve a constrained grid and justify a minimal plan. |
-| D23 | Unfamiliar practical | 270 | 5 | 0 | Deliver a valid baseline and final artifact with two controlled comparisons and a recovery plan. |
-| D24 | Modern machine learning | 270 | 5 | 2 | Verify masked attention, reconstruct missing ratings and interpret two fairness gaps. |
-| D25 | Targeted repair | 120–270 | 4 | 0 | Demonstrate three corrected recurring errors on independent retests. |
-| D26 | Theory mock | 300 | 6 | 0 | Attempt all six parts, justify each proof and check signs, dimensions and response format. |
-| D27 | Readiness review | 90–150 | 4 | 0 | Explain your workflow and execute the essential checks from memory. |
+| D01 | Diagnostic | 90 | 3 | 5 | Identify five weaknesses and save a justified partial solution with a verification plan. |
+| D02 | Calculus and optimization | 90 | 3 | 8 | Derive linear and logistic gradients unaided and verify a coordinate numerically. |
+| D03 | SVMs and kernels | 90 | 3 | 7 | Check four kernel or margin calculations and defend a validation-based choice. |
+| D04 | Bayesian reasoning | 90 | 3 | 7 | Normalize two posteriors and explain why conditioning can create dependence. |
+| D05 | PyTorch fundamentals | 270 | 5 | 6 | Rebuild the training loop unaided and save a validated model. |
+| D06 | Tabular ML | 270 | 5 | 6 | Compare on identical folds and export complete ordered predictions. |
+| D07 | Logic and resolution | 90 | 3 | 6 | Write three resolution arguments and distinguish entailment from satisfiability using countermodels. |
+| D08 | Search and constraints | 90 | 3 | 8 | Trace a frontier, justify a pruning decision and propagate domains without notes. |
+| D09 | Evaluation and leakage | 90 | 3 | 9 | Repair three flawed evaluation designs and explain why each estimate was biased. |
+| D10 | Neural network derivatives | 90 | 3 | 7 | Compute all gradients of a small network and check shapes, signs and scale. |
+| D11 | PyTorch rebuild | 90 | 3 | 6 | Rebuild an unaided loop and document which checkpoint skills need repair. |
+| D12 | Tabular mock | 270 | 5 | 6 | Submit a reproducible pipeline, two controlled changes and a verified full-length file. |
+| D13 | Scientific round | 270 | 5 | 6 | Attempt every part, mark unjustified steps and rewrite two weak arguments. |
+| D14 | Clustering and PCA | 270 | 5 | 9 | Trace two EM iterations, compare clustering methods and derive an update or PCA projection. |
+| D15 | Decisions and reinforcement learning | 270 | 5 | 8 | Reconcile hand updates with a planned policy and explain deviations in a learned policy. |
+| D16 | Networks from scratch | 270 | 5 | 7 | Demonstrate falling loss on easy data, verify three smooth coordinates and explain a failure mode. |
+| D17 | Computer vision | 270 | 5 | 7 | Trace image shapes, compare to an MLP and reload a validated CNN. |
+| D18 | Language and attention | 270 | 5 | 7 | Build a text classifier and compute TF-IDF, cosine similarity and masked attention correctly. |
+| D19 | Vision or text mock | 300 | 5 | 6 | Produce one valid artifact and distinguish clean performance from robustness. |
+| D20 | Statistical learning | 270 | 5 | 7 | Derive a simultaneous risk bound, prove a VC dimension and repair validation. |
+| D21 | Bayesian networks and HMMs | 270 | 5 | 8 | Compute a posterior by elimination and enumeration and normalize a forward message. |
+| D22 | Planning and search | 270 | 5 | 9 | Verify optimal cost against Dijkstra, solve a constrained grid and justify a minimal plan. |
+| D23 | Unfamiliar practical | 270 | 5 | 6 | Deliver a valid baseline and final artifact with two controlled comparisons and a recovery plan. |
+| D24 | Modern machine learning | 270 | 5 | 9 | Verify masked attention, reconstruct missing ratings and interpret two fairness gaps. |
+| D25 | Targeted repair | 120–270 | 4 | 4 | Demonstrate three corrected recurring errors on independent retests. |
+| D26 | Theory mock | 300 | 6 | 6 | Attempt all six parts, justify each proof and check signs, dimensions and response format. |
+| D27 | Readiness review | 90–150 | 4 | 4 | Explain your workflow and execute the essential checks from memory. |
 
-The study plan and problem estimates describe the same minutes. Defer Extension work, displayed as Enrichment, first. D18 offers a 90-minute theory core and retains the 75-minute compact route. D25 and D27 show their full budgets plus instructions for shorter sessions. D13 records official-paper marks separately in the browser. Choose a single route. The practice set remains available offline.
+The study plan and problem estimates describe the same minutes. Defer Enrichment first. D18 offers a 90-minute theory core and retains the 75-minute compact route. D25 and D27 show their full budgets plus instructions for shorter sessions. D13 records official-paper marks separately in the browser. Choose a single route. The practice set remains available offline.
 
 ## Grading and evidence
 
 Every lesson includes a refresher, explanation, worked example, attempt, two hints, solution, common mistake, exit question and optional reading. Four criteria give up to eight points. Award two for complete evidence, one for partial evidence and zero for missing or incorrect work. Accept equivalent correct methods. Use the reasoning criteria even when arithmetic or execution fails. For experiments, judge controls, measurements and interpretation against the reference method. There is no fixed winning score.
 
-64 exercises include numeric checkpoints. D03.1 checks matrix entries and symmetry separately. D03.2 checks the weight and score fields. D04.1 checks joint masses and posterior. Decimal and fractional entries use absolute tolerance 0.0001 except D18.2, where 0.0005 allows the requested three decimals. These diagnostics appear after submission. The learner assigns rubric credit and keeps the submitted snapshot.
+144 exercises include numeric checkpoints. The latest 75 questions comprise 32 of the 136 calculations and 43 of the 126 written tasks. Eight written tasks (D01.2, D03.P1, D08.3, D08.P1–P3, D14.P1 and D22.P2) also offer optional numerical steps. These preserve the written task and rubric. The checker stops at the first missing or inconsistent step. D03.1 checks matrix entries and symmetry separately. D03.2 checks the weight and score fields. D04.1 checks joint masses and posterior. Decimal, fractional and arithmetic entries use absolute tolerance 0.0001 except D18.2, where 0.0005 allows the requested three decimals. These diagnostics appear after submission. The learner assigns rubric credit and keeps the submitted snapshot.
 
 ## Content review for sections 1.5–1.10
 
@@ -116,8 +124,8 @@ Use [the coverage table](COVERAGE.md) to plan a lesson and [the instructor key r
 
 | Scope | Evidence and limits |
 | --- | --- |
-| 64 calculations | [Prompt-based calculations](key-evidence.mjs) check every numeric field, including negative signs, fractions, finite decimals, rounding and malformed input. Written reasoning is assessed separately. |
-| 48 written responses | The instructor report supplies witnesses, bounds, or acceptance conditions. Accept algebraically equivalent answers, valid alternate proofs and countermodels meeting the same premises. A learner-selected paper, personal error history or free-form report has no single predetermined response. |
+| 136 calculations and 8 written tasks with numerical steps | [Prompt-based calculations](key-evidence.mjs) check every numeric field, including negative signs, fractions, finite decimals, rounding and malformed input. Written reasoning is assessed separately. |
+| 126 written responses | The instructor report supplies witnesses, bounds, or acceptance conditions. Accept algebraically equivalent answers, valid alternate proofs and countermodels meeting the same premises. A learner-selected paper, personal error history or free-form report has no single predetermined response. |
 | 38 labs | `node runner/test.mjs` and `node runner/extended.test.mjs` run positive cases and defective outputs. The latter includes deliberately small fixtures. A shape or range pass alone cannot verify training, data separation or a report. |
 | Independent lab baselines | `.venv/bin/python -B runner/reference_checks.py` uses temporary files and the prepared Quick image cache. It computes paired folds, 10,000 grid episodes, NumPy derivatives, CNN validation, text corruption, noisy-feature fits, elimination, search, Latin-square solutions and grouped sensor evaluation. The other starter runs cover D03.3, D05–06, D11.2, D14.3, D18.3–4 and D24.4. |
 | Remaining limits | The review covers Quick and specified fallback routes. It does not certify every optional dataset, a fresh full-size Adult or FashionMNIST run, external grading or learner-specific submissions. No unresolved fixed numeric key mismatch remained. |
@@ -136,7 +144,7 @@ The D16.4 maximum absolute discrepancy was below 3×10⁻¹³ across W1[0,0], W2
 
 ### Marking and retries
 
-The skill column in KEYS.md uses the same stable IDs as the planner. Each first retry shows the changed input and expected component answer. Later attempts vary the input by index. The editable cause suggestion uses the lesson misconception. A scalar retry can clear a reminder only. All 150 tasks need the full original rubric to establish independent work. Award method credit separately from arithmetic, output checks and model performance. A valid alternative earns the same marks.
+The skill column in KEYS.md uses the same stable IDs as the planner. Each first retry shows the changed input and expected component answer. Later attempts vary the input by index. The editable cause suggestion uses the lesson misconception. A scalar retry can clear a reminder only. All 300 tasks need the full original rubric to establish independent work. Award method credit separately from arithmetic, output checks and model performance. A valid alternative earns the same marks.
 
 ## Further practice
 
@@ -184,7 +192,7 @@ All 24 destinations responded during review. R10 and R11 returned course titles 
 
 ## Integration and checks
 
-- Run `npm test` for type checking, production build, content checks, numerical checkpoints and offline Chrome tests. Run `node curriculum.test.mjs` for content checks alone. The tests compare original labels and budgets by ID, check distinct prompts and keys, parse every starter and exercise all 150 routes. Numerical tests cover selected key results. Proofs and open-ended rubrics need human judgment.
+- Run `npm test` for type checking, production build, content checks, numerical checkpoints and offline Chrome tests. Run `node curriculum.test.mjs` for content checks alone. The tests compare original labels and budgets by ID, check distinct prompts and keys, parse every starter and exercise all 300 routes. Numerical tests cover selected key results. Proofs and open-ended rubrics need human judgment.
 - All 38 coding exercises use the local runner. See the [setup and verification guide](README.md) and [expected outputs](src/labs.json). D12, D15, D16, D17, D19 and D23 each share a notebook, files and experiment history across coding questions. Written answers and assessment snapshots are keyed by question. D12, D19 and D23 include synthetic holdout scoring. D12 Full also supports the original UCI Adult split. Timed projects allow scoring after submission or expiry.
 - The official D13 record uses `v1/D13/official`. Include it in storage migrations. Every exercise has a checked retry for one component skill. Full proofs and programs still use the original rubrics. Timed simulation responses are stored separately under `v1/mock/{day}`. See the setup guide for the five timed days.
 - Keep the private study profile and imported attempts outside Git.

@@ -41,7 +41,7 @@ console.log('All twelve delay boundaries, two overrides and project identity che
 const {variant,correctRetry}=await load('study')
 const {pages,formulas}=await load('notebookData')
 const topics=lessons.map(l=>({...l.problem,title:l.title}))
-assert.equal(Object.keys(formulas).length,150)
+assert.equal(Object.keys(formulas).length,300)
 for(const note of pages(topics,new Map())){
   const id=note.topic.id
   assert.ok(note.text&&note.text===formulas[id],id)
@@ -60,7 +60,7 @@ const samples={'D01.1':60,'D02.2':-3,'D03.1':64,'D04.3':.4,'D05.1':44,'D06.5':33
   'D16.4':8,'D17.P2':56,'D18.4':10,'D19.4':8,'D20.P2':19,'D21.1':.375,'D22.4':2,
   'D23.1':60,'D24.4':6,'D25.3':9,'D26.2':2.25,'D27.3':48}
 for(const [id,value] of Object.entries(samples)) assert.equal(variant(id,0).answer,value,id)
-console.log('150 seeded pages, 1,500 variants and independent examples across 27 days passed')
+console.log('300 seeded pages, 3,000 variants and independent examples across 27 days passed')
 
 const base=await realpath(await mkdtemp(join(tmpdir(),'caio-stream4-check-')))
 const server=serve(base)

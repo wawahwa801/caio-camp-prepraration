@@ -83,7 +83,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
         <label>Shared simulation project <select value={task} disabled={busy} onChange={e=>choose(e.target.value)}>
           {labsHere.map(q=><option key={q.id} value={q.id}>{q.id} · {q.title}</option>)}
         </select></label>
-        <Runner key={task} deadline={record.deadline} id={task} source={source} edit={source=>edit({source})}
+        <Runner key={task} deadline={record.deadline} remaining={remaining} id={task} source={source} edit={source=>edit({source})}
           workspace={record.workspace} update={workspace=>edit({workspace})}
           history={record.runs} save={runs=>edit({runs})} busy={busy} setBusy={setBusy}/>
       </section>}

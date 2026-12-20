@@ -26,7 +26,7 @@ for(const {expect,...sample} of samples){
   const start=performance.now()
   try{
     const result=await review(sample)
-    assert.ok(result.trim().length>0)
+    assert.ok(result.comment.trim().length>0)
     console.log({task:sample.task,expect,result,elapsedMs:Math.round(performance.now()-start),beforeMiB:before,peakOllamaRssMiB:Math.max(peak,memory())})
   }finally{clearInterval(timer)}
 }

@@ -25,7 +25,7 @@ export async function checkCourse(page) {
         if(chapter.querySelectorAll('[data-step]').length!==chapter.querySelectorAll('.assessment').length || !sections.length || [...sections].some(s=>
           !s.id.startsWith(id.slice(0,3)+'-') || s.querySelectorAll(':scope > p').length<3))
           throw Error('Missing chapter sections '+id)
-        if(id==='D14.1' && document.querySelectorAll('#D14-3 svg').length!==3)
+        if(id==='D14.1' && document.querySelectorAll('#D14-3 .cluster-plots svg').length!==3)
           throw Error('Missing clustering comparison')
       }
       if(id==='D11.1' && !document.body.textContent.includes('Eight unaided checks')) throw Error('Missing D11 map')
@@ -44,7 +44,7 @@ export async function checkCourse(page) {
     }
     return all
   })
-  assert.equal(new Set(ids).size,150)
+  assert.equal(new Set(ids).size,300)
   const visit=async suffix=>{
     await page.evaluate(hash=>{location.hash=hash},'#/day/'+suffix)
     await current(page).locator('article b').getByText(suffix.split('/').at(-1),{exact:true}).waitFor()
@@ -112,9 +112,25 @@ export async function checkCourse(page) {
   await current(page).getByText('Submit attempt',{exact:true}).click()
   if(!await current(page).getByText('Check submitted numbers').evaluate(el=>el.parentElement.open))
     await current(page).getByText('Check submitted numbers').click()
-  await page.getByText('Posterior · Correct').waitFor()
+  await current(page).getByText(/Step 1 · Spam joint mass/).waitFor()
+  assert.equal(await current(page).getByText('Posterior · Correct').count(),0)
+  await current(page).getByLabel('Spam joint mass',{exact:true}).fill('.3 × .8 × .7')
+  await current(page).getByLabel('Other joint mass',{exact:true}).fill('(.7*.1)*.2')
+  await click('Submit attempt')
+  await current(page).getByText('Check submitted numbers').click()
+  await current(page).getByText('Posterior · Correct').waitFor()
   await visit('08/practice/D08.P2')
   await current(page).getByText('CC BY-NC 4.0',{exact:false}).waitFor()
+  const reason=current(page).getByLabel('Your answer',{exact:true})
+  await reason.fill('I compared both routes via A.')
+  assert.equal(await cells.count(),3)
+  for(const [i,value] of ['2','1+2','1+1+2'].entries())await cells.nth(i).fill(value)
+  assert.equal(await reason.inputValue(),'I compared both routes via A.')
+  await click('Submit attempt')
+  await current(page).getByText('Check submitted numbers').click()
+  await current(page).getByText('Automatic check · 3 of 3 correct').waitFor()
+  await click('Review in Solution')
+  assert.equal(await current(page).getByText('Compare solution').count(),0)
   await visit('13/foundations/D13.1')
   await page.getByText('Choose the official paper or this practice set').click()
   await page.getByLabel(/Official paper · attempted/).fill('Practice record')
@@ -129,5 +145,5 @@ export async function checkCourse(page) {
   await page.reload()
   assert.equal(await current(page).getByRole('textbox',{name:'PSD proof',exact:true}).inputValue(),'Squared norm')
   assert.equal(await cells.nth(8).inputValue(),'9')
-  console.log('150 offline routes, calculation fields, practice credit and starter drafts passed')
+  console.log('300 offline routes, calculation fields, practice credit and starter drafts passed')
 }

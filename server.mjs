@@ -3,6 +3,7 @@ import {backups} from './backups.mjs'
 import {runtime,home} from './runner/runtime.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
+import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const port=Number(process.env.CAIO_TEST_PORT??4173)
@@ -16,6 +17,17 @@ export function serve(base){
     const {host,origin:from}=req.headers
     if(host!==new URL(origin).host || (from && from!==origin)){
       return res.writeHead(403).end()
+    }
+    if(req.url==='/api/camp-password' && req.method==='POST'){
+      if(from!==origin||req.headers['x-caio-token']!==token) return res.writeHead(403).end()
+      res.setHeader('Cache-Control','no-store')
+      res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+      res.setHeader('Content-Type','text/plain; charset=utf-8')
+      try {
+        const password=(await readFile(join(base??home,'camp-password.txt'),'utf8')).trim()
+        if(password) return res.end(password)
+      } catch {}
+      return res.writeHead(404).end()
     }
     if(req.url==='/api/backup' && req.method==='POST'){
       if(from!==origin||req.headers['x-caio-token']!==token) return res.writeHead(403).end()

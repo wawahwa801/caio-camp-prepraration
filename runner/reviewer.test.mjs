@@ -17,13 +17,20 @@ async function fake(url,options){
   assert.equal(body.keep_alive,0)
   assert.equal(body.options.num_ctx,2048)
   assert.equal(body.options.num_predict,192)
-  assert.deepEqual(JSON.parse(body.prompt),work)
-  return Response.json({response:'Check the batch mean.'})
+  assert.deepEqual(JSON.parse(body.prompt),{task:work.task,rubric:[[1,work.rubric]],work:[[1,work.work]]})
+  assert.deepEqual(body.format.properties.line.enum,[1])
+  return Response.json({response:JSON.stringify({line:1,criterion:1,comment:'Check the batch mean.'})})
 }
 await assert.rejects(review(work,()=>false,fake),/pressure/)
 await assert.rejects(review({...work,work:'x'.repeat(2201)},()=>true,fake),/Invalid/)
 assert.equal(calls,0)
-assert.equal(await review(work,()=>true,fake),'Check the batch mean.')
+assert.deepEqual(await review(work,()=>true,fake),{
+  criterion:work.rubric,line:1,quote:work.work,comment:'Check the batch mean.'})
+for(const [line,criterion] of [[2,1],[3,1],[1,2],[0,1]]){
+  await assert.rejects(review({...work,work:'one\n  '},()=>true,async url=>Response.json(
+    url.endsWith('/tags')?{models:[{name:model}]}:{response:JSON.stringify({line,criterion,comment:'Bad citation'})}
+  )),/failed/)
+}
 assert.equal(calls,2)
 await assert.rejects(review(work,()=>true,async()=>Response.json({models:[]})),/not installed/)
 const {run}=runtime()

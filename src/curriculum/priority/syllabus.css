@@ -1,0 +1,33 @@
+dialog.syllabus{width:min(850px,96vw);max-height:92dvh;padding:0;overscroll-behavior:contain;scroll-padding-top:8rem;overflow-wrap:anywhere}
+.syllabus button,.syllabus select,.syllabus input{white-space:normal;max-width:100%;min-width:0;min-height:38px;margin:3px 2px;text-align:left}
+.syllabus button[aria-pressed=true]{color:#a3eee0;border-color:#83e4cc}
+.syllabus h3,.syllabus h4{margin:1rem 0 .4rem}
+.syllabus h4{font-size:1.04rem}
+.syllabus p{margin:.6rem 0 1rem}
+.audit-head{position:sticky;top:0;background:#1c2028;border-bottom:1px solid #545860;padding:.55rem;z-index:1}
+.audit-body{padding:0 4% 1rem}
+.audit-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.5rem;align-items:end}
+.audit-controls select,.audit-controls input,.audit-row textarea{width:100%;display:block;border-radius:7px;background:#101319;color:white;padding:8px}
+.audit-row{padding:1rem 0;border-top:1px solid #434952}
+.audit-row small{color:#a7ceca}
+.audit-row summary{cursor:pointer;margin:.6rem 0;color:#b1d8ff}
+.return-syllabus{position:fixed;right:1rem;bottom:1rem;z-index:9;background:#1b3937;border-color:#8cd8bf}
+.priority-unit{border-left:2px solid #78d9bf;padding-left:1rem;scroll-margin-top:12px}
+.priority-unit svg{width:100%;max-width:520px;display:block}
+@media(max-height:500px){.audit-head{position:static}}
+.syllabus .audit-head{display:grid;grid-template-columns:auto 1fr 1fr;align-items:stretch;gap:4px}
+.syllabus .audit-head button{margin:0;display:block;padding:6px 8px;text-align:center}
+.syllabus .audit-body a{display:inline;padding:0;color:#a4d7ff}
+.syllabus .unit-list button{display:block;width:calc(100% - 4px)}
+.priority-unit label{display:block;margin-top:8px}
+.priority-unit .regions pre{white-space:pre}
+@media(max-width:600px){
+ .syllabus .audit-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .syllabus .audit-controls label{min-width:0}
+ .syllabus .audit-controls input,.syllabus .audit-controls select{min-width:0}
+ .syllabus .audit-controls label:first-child{grid-column:1/-1}
+ .syllabus .audit-controls button{grid-column:1/-1;text-align:center}
+ .syllabus .audit-row button{display:block;width:calc(100% - 4px)}
+ .syllabus .audit-head button{font-size:13px}
+ .return-syllabus{bottom:6px;right:6px;padding:6px 9px}
+}

@@ -16,6 +16,14 @@ const validGrade=g=>isObject(g?.credit)&&Number.isFinite(g.max)&&g.max>=0&&
 const validMetric=m=>text(m?.name)&&Number.isFinite(m.value)&&Number.isFinite(m.baseline)&&['min','max'].includes(m.direction)
 function validate(key,value){
   check(typeof value==='string')
+  if(/^v1\/seen\/D(13|26)$/.test(key))return check(value.split('\n').every(id=>id.length<=60))
+  if(/^v1\/variant\/D(12|19|23|26)\/\d+$/.test(key)){
+    const p=JSON.parse(value)
+    return check('v1/variant/'+p.day+'/'+p.deadline===key&&Number.isSafeInteger(p.deadline)&&
+      (p.finished===undefined||Number.isFinite(p.finished))&&[p.questions,p.rubric].every(list=>Array.isArray(list)&&list.every(text))&&
+      text(p.answer)&&text(p.source)&&[p.csv,p.submittedCode,p.output,p.checkpoint].every(optionalText)&&
+      (p.score===undefined||Number.isFinite(p.score)))
+  }
   if(key==='v1/settings/retryDays') return check(/^(1|2|3|5|7|14|21|30)$/.test(value))
   if(key==='v1/budget/D18') return check(value==='75'||value==='90'||value==='270')
   if(key==='v1/budget/D25'||key==='v1/budget/D27'){
@@ -51,6 +59,7 @@ function validate(key,value){
         typeof c.prompt==='string'&&typeof c.draft==='string'&&Number.isFinite(c.answer)&&
         (!c.grade||validGrade(c.grade))))
   }
+  if(/^v1\/evidence\/D(12|19|23)\.5$/.test(key))return check(/^(checked|draft)\n/.test(value)&&value.length<=3010)
   if(key==='v1/D13/official') return
   if(/^v1\/mock\/D(12|13|19|23|26)(\/\d+)?$/.test(key)){
     const mock=JSON.parse(value)
@@ -72,6 +81,13 @@ function validate(key,value){
   }
   if(key.endsWith('/Assessment')){
     const a=JSON.parse(value)
+    if(a.round!==undefined)check(Number.isInteger(a.round)&&a.round>=0&&a.round<=a.attempts.length)
+    if(a.retest!==undefined){
+      const r=a.retest
+      check(a.round>0&&isObject(r)&&text(r.answer)&&text(r.source)&&optionalText(r.project)&&optionalText(r.runs))
+      if(r.project!==undefined)validate(key.replace(/Assessment$/,'Project'),r.project)
+      if(r.runs!==undefined)validate(key.replace(/Assessment$/,'Runs'),r.runs)
+    }
     check(Number.isInteger(a.hints)&&Array.isArray(a.attempts)&&a.attempts.every(x=>
       optionalText(x.working)&&optionalText(x.check)&&text(x.answer)&&text(x.code)&&text(x.at)&&optionalText(x.id)&&isObject(x.credit)&&Object.values(x.credit).every(Number.isFinite)))
   }

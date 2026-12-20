@@ -110,7 +110,14 @@ def execute(request, scope):
                 return dict(status='ok', archive=base64.b64encode(archive(project, request)).decode())
             if ids is None:
                 sync_files(request['files'])
-                ids = [] if group.startswith('example-') else prepare(project, request['mode'], Path(data).parent)
+                if project == 'images':
+                    from variants import strips
+                    ids = strips()
+                elif project in ('delivery','warmup','trip-paper'):
+                    from delivery import trips
+                    ids = trips(project)
+                else:
+                    ids = [] if group.startswith('example-') else prepare(project, request['mode'], Path(data).parent)
             if request['action'] == 'score':
                 predictions = submission(project, request['source'], ids)
                 if group == 'D12' and request['mode'] == 'full':
@@ -121,12 +128,29 @@ def execute(request, scope):
                 if ids:
                     Path('submission.csv').unlink(missing_ok=True)
             evaluate(request, scope, result, output)
+            if project == 'images' and 'csv' in result:
+                import numpy as np
+                path = Path('centroids.npy')
+                if not path.exists() or path.stat().st_size > 4096:
+                    raise ValueError('Save centroids.npy before exporting.')
+                centers = np.load(path, allow_pickle=False)
+                if centers.shape != (2,64) or not np.isfinite(centers).all():
+                    raise ValueError('Expected two finite 64-pixel class centroids.')
+                import csv
+                submitted = list(csv.reader(result['csv'].splitlines()))[1:]
+                test = np.loadtxt('test.csv', delimiter=',', skiprows=1, usecols=range(1,65))
+                predicted = ((test[:,None,:]-centers)**2).sum(2).argmin(axis=1)
+                if [row[1:] for row in submitted] != [[str(y)] for y in predicted]:
+                    raise ValueError('Checkpoint predictions do not reproduce the submitted labels.')
+                result['checkpoint'] = base64.b64encode(path.read_bytes()).decode()
             if not request['notebook']:
                 capture_plot(result, 500000)
         except (ImportError, OSError, MemoryError) as exc:
+            result.pop('csv', None)
             result.update(status='runner-error', message=str(exc))
             traceback.print_exc()
         except Exception:
+            result.pop('csv', None)
             result['status'] = 'failed'
             traceback.print_exc()
     result['output'] = output.getvalue()

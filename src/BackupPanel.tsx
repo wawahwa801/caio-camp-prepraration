@@ -41,7 +41,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
         generation++
         report(old=>({...old,message:'Pending changes'}))
       } else if(event.type==='saved') schedule(event.key.endsWith('/Assessment')||event.key.endsWith('/Runs')||
-        event.key.startsWith('v1/study/')||event.key.startsWith('v1/mock/'))
+        event.key.startsWith('v1/study/')||event.key.startsWith('v1/mock/')||event.key.startsWith('v1/variant/'))
     })
     schedule()
     const interval=window.setInterval(flush,15000)

@@ -1,7 +1,7 @@
 import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-import {mkdtemp,rm} from 'node:fs/promises'
+import {mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {once} from 'node:events'
 import {origin,serve} from './server.mjs'
 import {backups} from './backups.mjs'
@@ -33,6 +33,20 @@ try {
   await page.bringToFront()
   await click('Home')
   const overview=page.getByRole('dialog',{name:'Study overview'})
+  const bank='https://iaiocanada.com/platform/questionbank/'
+  const official=overview.locator('.official-mock')
+  assert.equal(await official.getByRole('link').getAttribute('href'),bank)
+  const show=official.getByRole('button',{name:'Show camp password'})
+  await show.click()
+  await official.getByText(/No camp password/).waitFor()
+  await writeFile(dir+'/camp-password.txt','fixture-only',{mode:0o600})
+  const endpoint=origin+'/api/camp-password'
+  assert.equal((await context.request.get(endpoint)).status(),404)
+  assert.equal((await context.request.post(endpoint,{headers:{Origin:origin}})).status(),403)
+  await show.click()
+  await official.getByText('fixture-only').waitFor()
+  await official.getByRole('button',{name:'Hide camp password'}).click()
+  assert.equal(await official.locator('code').count(),0)
   assert.equal(await overview.getByRole('button',{name:/min · Open practice/}).count(),5)
   await overview.getByRole('button',{name:/D13 ·/}).click()
   await page.waitForURL('**/D13.1')
@@ -76,7 +90,7 @@ try {
   for(const day of ['D05','D06']){
     await page.locator('nav a.day').filter({hasText:day}).click()
     const routes=await page.locator('aside a.problem-link').evaluateAll((links,day)=>links.map(a=>a.getAttribute('href')).filter(h=>h?.includes('/'+day+'.')),day)
-    assert.equal(routes.length,5)
+    assert.equal(routes.length,11)
     for(const route of routes){
       await page.goto(origin+'/'+route)
       const assessment=current(page).locator('.assessment')
@@ -103,10 +117,15 @@ try {
   await verified()
   await page.reload()
   await current(page).locator('.assessment').getByText('A retry is scheduled.',{exact:false}).waitFor()
-  console.log('All ten first-day assessments support partial credit, retry and reload')
+  console.log('All twenty-two D05 and D06 assessments support partial credit, retry and reload')
   for(const day of ['D12','D13','D19','D23','D26']){
     await page.locator('nav a.day').filter({hasText:day}).click()
     const practical=['D12','D19','D23'].includes(day)
+    await page.waitForURL('**/'+day+'.1')
+    const panel=page.locator('main .official-mock')
+    assert.equal(await panel.getByRole('link').getAttribute('href'),bank)
+    assert.equal(await panel.getByRole('link').getAttribute('target'),'_blank')
+    assert.match(await panel.innerText(),practical?/Part 2 · Practical/:/Part 1 · Theory/)
     await click(practical?'Start practical simulation':'Start theory simulation')
     const mock=page.locator('.mock-session')
     // The first simulation lazily loads its bundle after confirmation.
@@ -116,8 +135,11 @@ try {
       throw Error(day+' simulation failed to open. '+errors.join(' | ')+' '+(await page.locator('body').innerText()).slice(0,300),{cause:error})
     }
     await mock.getByLabel('Answer for '+day+'.1').fill('synthetic answer')
+    assert.equal(await page.locator('.official-mock').count(),0)
     await page.keyboard.press('Control+k')
     assert.equal(await page.locator('dialog[open],nav,.assessment').count(),0)
+    assert.equal(await mock.getByLabel(/^Answer for D/).count(),day==='D26'?6:5)
+    assert.equal(await mock.getByLabel(/^Answer for D\d+\.P/).count(),0)
     assert.equal(await mock.getByRole('timer').getAttribute('aria-live'),'off')
     const withCsv=process.env.CAIO_LABS&&day==='D12'
     const program=withCsv?'import shutil\nshutil.copyfile("sample_submission.csv","submission.csv")\nprint(37+5)':'print(37+5)'

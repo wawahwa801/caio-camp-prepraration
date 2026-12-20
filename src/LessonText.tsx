@@ -42,6 +42,10 @@ function convert(raw:string){
   if(raw.startsWith('∂')) return '\\frac{\\partial '+raw[1]+'}{\\partial '+raw.at(-1)+'}'
   return raw.replace(/\^(\d+)/,'^{$1}').replaceAll('−','-').replaceAll('²','^2').replaceAll('³','^3').replaceAll('σ','\\sigma ').replace(/_(\w+)/,'_{$1}')
 }
+function plain(text:string,offset:number){
+  return text.split(/([σ∇∂Σμγηλ]|\bQ\b)/u).map((part,i)=>i%2?
+    <span key={offset+'-'+i} data-notation="">{part}</span>:part)
+}
 export const LessonText=memo(function LessonText({text}:{text:string}){
   const parts=[]
   let pos=0
@@ -51,11 +55,11 @@ export const LessonText=memo(function LessonText({text}:{text:string}){
     if(!math) continue
     const html=katex.renderToString(math,{output:'mathml',throwOnError:false,trust:false,maxExpand:300})
     if(html.includes('katex-error')) continue
-    if(start>pos) parts.push(text.slice(pos,start))
+    if(start>pos) parts.push(...plain(text.slice(pos,start),pos))
     parts.push(<span className="lesson-math" key={start} data-source={raw} dangerouslySetInnerHTML={{__html:html}}/>)
     pos=start+raw.length
   }
-  return pos?[...parts,text.slice(pos)]:text
+  return [...parts,...plain(text.slice(pos),pos)]
 })
 
 export function sourceText(range:Range){

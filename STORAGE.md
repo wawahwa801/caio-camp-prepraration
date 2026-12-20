@@ -4,9 +4,13 @@ In Learn, select part of the refresher, explanation, example or question and cho
 
 Submit your draft in **Learn**. In **Solution**, compare the frozen response, code and attached working against the reference. Saving a draft score has no effect on the error log. Confirm full marks or explicitly send the attempt to the error log. In **Review**, use **Log an ungraded mistake** to record a problem without assigning marks. Add an explanation, edit the skill and use **Suggest cause and fix for empty fields** to get a starting point.
 
-**Pending retries** lists unresolved entries across the course. Choose a default interval in Review and adjust an individual due date on its entry. Each of the 150 exercises has a numerical check of a component skill. Previous work stays hidden in the retry form until submission. Integer answers must match exactly. Decimal answers allow an absolute error of 0.0001. A miss schedules another check and a pass clears that reminder. **Error history** keeps both pending and passed entries. D25 groups pending entries by skill and ranks the top three by recoverable marks, breaking ties by frequency.
+**Pending retries** lists unresolved entries across the course. Choose a default interval in Review and adjust an individual due date on its entry. Each of the 300 exercises has a numerical check of a component skill. Previous work stays hidden in the retry form until submission. Integer answers must match exactly. Decimal answers allow an absolute error of 0.0001. A miss schedules another check and a pass clears that reminder. **Error history** keeps both pending and passed entries. D25 groups pending entries by skill and ranks the top three by recoverable marks, breaking ties by frequency.
 
 Lesson status is New, Practising or Independent. Independent requires full unaided credit and no outstanding correction for that lesson. Imported answers, ungraded mistakes and retry scores are excluded from full-credit counts. Checking a component skill leaves the original grade intact. Use the original rubric to assess a complete proof or program.
+
+Timeline completion uses only Priority and Core questions. Camp priority is derived from the course on every load. Changing a requirement leaves the original grades, retry history and mock records intact. The three optional evidence records use `v1/evidence/D12.5`, `v1/evidence/D19.5` and `v1/evidence/D23.5`. They are included in private folder backups. Changing the written evidence clears its self-check.
+
+Reading positions use `reading/1/Dxx` in browser local storage. They contain a section or exercise identifier, element index and vertical offset. They stay out of the private folder. Diagram predictions and D00 choices live in memory.
 
 ## Integration
 
@@ -34,7 +38,7 @@ To move a browser profile, choose **Export private copy**. On the destination, o
 
 After updating an existing checkout, run `npm ci` once to install the local Markdown and math renderers. Preview works offline. Use **New note** for a standalone page, or edit the heading and folder on an existing lesson. Folder names group notes without moving any local files.
 
-Use **Preview** for Markdown and inline math such as `$x^2$`. For a displayed equation, put `$$` on separate lines above and below the expression. All 150 lessons start with an editable reference or key formula. Existing text, including a deliberately empty note, takes precedence. **Insert formula** appends the lesson reference again. **Add image** accepts PNG, JPEG and WebP up to 2 MiB each. The notebook keeps a local copy by content hash. Multiple uses share the same image. Removing an image reference leaves its stored copy in the profile. The editor reserves backup space by limiting new attachments when the profile nears 24 million characters.
+Use **Preview** for Markdown and inline math such as `$x^2$`. For a displayed equation, put `$$` on separate lines above and below the expression. All 300 exercises start with an editable reference or key formula. Existing text, including a deliberately empty note, takes precedence. **Insert formula** appends the lesson reference again. **Add image** accepts PNG, JPEG and WebP up to 2 MiB each. The notebook keeps a local copy by content hash. Multiple uses share the same image. Removing an image reference leaves its stored copy in the profile. The editor reserves backup space by limiting new attachments when the profile nears 24 million characters.
 
 **Export note** and **Export notebook** download Markdown with image data embedded, plus linked quotes, source IDs and annotations. The full export includes private responses even if a filter is active. Keep it private. External images and raw HTML are disabled in the app preview.
 
@@ -78,3 +82,7 @@ The database version stays at 1. No rewrite is required. Existing drafts, privat
 | `v1/study/{id}/{quoteId}` | A formula selection uses the existing highlight format with `block` set to `formula`. |
 
 For a synthetic restore, begin with `{"v1/session/D18":"15","v1/D18.1/Learn":"sample"}`. Select the short route and save. The restored records should include `{"v1/session/D18":"15","v1/D18.1/Learn":"sample","v1/budget/D18":"75"}`. Verify that 60 minutes remain for personal practice and the draft still reads “sample”. Regrading should change only the grade and reminder on the same journal entry while retaining explanations and retry history.
+
+## Independent retests
+
+Existing assessment records remain valid. A fresh retest stores a round boundary and a separate answer, Python source, project and run history inside the problem’s Assessment record. The boundary is the number of submissions before the fresh attempt. Only later submissions affect assistance for this round. Backup validation checks that boundary and applies the existing project and run checks to the nested workspace. Original editor files and graded review entries stay separate. Confirming a decision and returning to the original workspace ends the temporary workspace. Export any retest project you wish to keep before leaving it.

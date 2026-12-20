@@ -1,12 +1,13 @@
+import {shortRoutes} from './alignment'
 import {useRef,useState} from 'react'
-import {days,lessons,mockDays,schedule} from './course'
+import {days,lessons,mockDays,schedule,isPractice} from './course'
 import {skillId} from './skills'
 import {marksLost,type Review} from './study'
 
 const minimum:Record<string,number>={D18:75,D25:120,D27:90}
 export function studyPlan(id:string,values:Map<string,string>):[number,string][]{
   const minutes=Number(values.get('v1/budget/'+id))
-  if(!minimum[id]||!minutes) return schedule[id]
+  if(!minimum[id]||!minutes||minutes===days.find(d=>d.id===id)?.minutes) return schedule[id]
   if(id==='D18'&&minutes===90) return [[60,'D18.1 · Sparse features'],[30,'D18.2 · Cosine and attention']]
   if(id==='D18'&&minutes===75) return [[35,'D18.1 · Sparse features'],[40,'D18.2 · Attention']]
   if(id==='D27') return [...schedule[id].slice(0,3),[minutes-85,'Corrections and logistics']]
@@ -23,6 +24,55 @@ export function plannedMinutes(id:string,values:Map<string,string>){
   return studyPlan(id,values).reduce((sum,[n])=>sum+n,0)
 }
 
+export function available(id:string,values:Map<string,string>){
+  return Math.max(0,plannedMinutes(id,values)-Number(values.get('v1/session/'+id)??0))
+}
+export function reviewMinutes(id:string,values:Map<string,string>){
+  if(mockDays.has(id)||id==='D18'&&plannedMinutes(id,values)<=90)return 0
+  const reserved=lessons.reduce((sum,{problem:p})=>
+    sum+(p.id.startsWith(id+'.')&&!isPractice(p.id)&&p.priority!=='Enrichment'?p.minutes:0),0)
+  return Math.max(0,available(id,values)-reserved)
+}
+export function eligible(t:{id:string;minutes:number;day:{id:string}},values:Map<string,string>){
+  const day=t.day.id
+  if(mockDays.has(day))return available(day,values)>=plannedMinutes(day,values)
+  if(day==='D18'&&plannedMinutes(day,values)<=90&&!['D18.1','D18.2'].includes(t.id))return false
+  return available(day,values)>=t.minutes
+}
+export function routeFor<T extends {id:string;minutes:number;priority:string;day:{id:string}}>(
+ tasks:T[],current:string,values:Map<string,string>,complete:(id:string)=>boolean){
+  const index=tasks.findIndex(t=>t.id===current)
+  const start=index>=0?index:Math.max(0,tasks.findIndex(t=>t.day.id===current.slice(0,3)))
+  const left=[...tasks.slice(start),...tasks.slice(0,start)].filter(t=>t.priority!=='Enrichment'&&!complete(t.id))
+  return {left,next:left.find(t=>eligible(t,values))}
+}
+
+export function trade(id:string,values:Map<string,string>){
+  const scheduled=lessons.filter(l=>l.problem.id.startsWith(id+'.')&&!isPractice(l.problem.id))
+  const required=scheduled.reduce((n,{problem:p})=>n+(p.priority==='Enrichment'?0:p.minutes),0)
+  const available=Math.max(0,plannedMinutes(id,values)-Number(values.get('v1/session/'+id)??0))
+  const estimate=scheduled.find(l=>l.problem.id===id+'.5')!.problem.minutes
+  const slot=Math.max(0,Math.min(estimate,available-required))
+  return {estimate,free:Math.max(0,slot-15),shortfall:Math.max(0,required+15-available)}
+}
+
+export function Tradeoffs({values}:{values:Map<string,string>}){
+  const rows=Object.keys(shortRoutes).map(id=>({id,...trade(id,values)}))
+  return <details><summary>Short demonstrations · up to {rows.reduce((n,x)=>n+x.free,0)} min available</summary>
+    <p>The 27 days keep their original lengths. Try D00 before D01 as an optional introduction. The following practice slots let you revisit the new material without extending the calendar. Use only the minutes actually released below.</p>
+    <ul>
+      <li>D14 · up to 40 min for the D04 count table and D21 chain</li>
+      <li>D15 · up to 40 min for the D07 proof and D08 frontier</li>
+      <li>D16 · up to 40 min for D06 tree and neighbor comparisons</li>
+      <li>D18 · up to 35 min for the D09 regression audit</li>
+      <li>D24 · up to 45 min for the shared ethics lesson</li>
+    </ul>
+    <p>On D23 choose the original sensor session or open day explanations for the delivery rehearsal. Either occupies the 270-minute slot. Only the original questions earn camp credit.</p>
+    <p>Reserve required practice and official sessions first. Replace one extension with a 15-minute demonstration only if it fits. These estimates assume you planned the longer work. No time is added to your calendar.</p>
+    {rows.map(x=><p key={x.id}>{x.id}.5 · {shortRoutes[x.id][0]} · {x.estimate} min full · {x.free} min released{x.shortfall>0?' · short route needs '+x.shortfall+' more min':''}</p>)}
+  </details>
+}
+
 type Block={id:string;url:string;minutes:number;priority:string;day:{id:string};title:string}
 const dateIndex=(iso:string)=>Date.parse(iso+'T00:00:00Z')/86400000
 function today(){
@@ -31,7 +81,7 @@ function today(){
 }
 export function Planner({blocks,current,done,values,edit,open}:{
   blocks:Block[];current:string;done:Set<string>;values:Map<string,string>
-  edit:(key:string,value:string)=>void;open:(url:string)=>void
+  edit:(key:string,value:string)=>void;open:(url:string,catchUp:boolean)=>void
 }){
   const dialog=useRef<HTMLDialogElement>(null)
   const [chosen,choose]=useState(current)
@@ -44,22 +94,24 @@ export function Planner({blocks,current,done,values,edit,open}:{
   const minutesKey='v1/session/'+day.id
   const official=Number(values.get(minutesKey)??0)
   const due=blocks.filter(x=>!done.has(x.id)&&x.priority!=='Enrichment')
-  function go(id:string){
-    const block=due.find(x=>x.day.id===id)??blocks.find(x=>x.day.id===id)!
+  function go(id:string,catchUp=false){
+    const block=(catchUp?preview.find(x=>!x.defer):due.find(x=>x.day.id===id&&eligible(x,values)))??blocks.find(x=>x.day.id===id)!
     dialog.current?.close()
-    open(block.url)
+    open(block.url,catchUp)
   }
   const limit=start?Math.min(index,days.length-1):days.findIndex(d=>d.id===current)
   const backlog=due.filter(x=>Number(x.day.id.slice(1))<=limit+1)
   const next=backlog[0]?.day.id
   const plan=days.find(x=>x.id===next)
-  const available=(id:string)=>Math.max(0,plannedMinutes(id,values)-Number(values.get('v1/session/'+id)??0))
-  const budget=plan?Math.min(available(plan.id),target?available(target.id):Infinity):0
+  const dayBudget=(id:string)=>available(id,values)
+  const budget=plan?Math.min(dayBudget(plan.id),target?dayBudget(target.id):Infinity):0
   let remaining=budget
   const preview=backlog.filter(x=>x.day.id===next).map(x=>{
-    remaining-=x.minutes
-    return {...x,defer:remaining<0}
+    const defer=!eligible(x,values)||remaining<x.minutes
+    if(!defer)remaining-=x.minutes
+    return {...x,defer}
   })
+  remaining=budget
   return <>
     <button onClick={()=>{refresh(today());choose(current);dialog.current?.showModal()}}>Choose day</button>
     <dialog className="planner" aria-label="Study calendar" ref={dialog}>
@@ -86,6 +138,9 @@ export function Planner({blocks,current,done,values,edit,open}:{
           onChange={e=>{if(e.target.validity.valid) edit(minutesKey,e.target.value)}}/>
       </label>
       <p>{Math.max(0,total-official)} of {total} minutes available for personal practice.</p>
+      {chosen==='D25'&&total-official<140&&<p>Use the short session for targeted repairs. The three required exercises need 140 minutes in total. Carry unfinished work forward.</p>}
+      {mockDays.has(chosen)&&official>0&&<p>Reserve a separate uninterrupted {total}-minute slot for this mock.</p>}
+      <Tradeoffs values={values}/>
       <button onClick={()=>go(chosen)}>Open {chosen}</button>
       <h2>Catch-up preview</h2>
       {!plan?<p>No required backlog through this day.</p>:<>
@@ -95,7 +150,7 @@ export function Planner({blocks,current,done,values,edit,open}:{
           return <li key={label}>{label} · {n} min {remaining<0&&'· defer'}</li>
         })}</ol>:mockDays.has(plan.id)?<p>Keep this rehearsal together. Reserve its full allotted time before starting.</p>:
           <ol>{preview.map(x=><li key={x.id}>{x.id} · {x.title} · {x.minutes} min {x.defer&&'· defer'}</li>)}</ol>}
-        <button onClick={()=>go(plan.id)}>Resume {plan.id}</button>
+        <button disabled={!preview.some(x=>!x.defer)||mockDays.has(plan.id)&&budget<plannedMinutes(plan.id,values)} onClick={()=>go(plan.id,true)}>Resume {plan.id}</button>
       </>}
       <p>This preview does not move deadlines or mark any work complete.</p>
     </dialog>

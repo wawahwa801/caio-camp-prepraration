@@ -1,6 +1,42 @@
 # Integrated course audit
 
-The initial study build combines all five streams. The core workflows have automated coverage. Full content and device acceptance remain open. Use the 150-question set as the review baseline. Expansion requires explicit approval. The curriculum suite fixes the count at 150.
+The initial study build combines all five streams. The core workflows have automated coverage. Full content and device acceptance remain open. The current approved bank has 300 questions.
+
+## Current alignment checks
+
+The 116 scheduled exercises contain 48 Priority, 51 Core and 17 Enrichment items. The first two groups account for 99 completion requirements. The 184 extra exercises and the optional simulation variants add no requirements. The 4,725 estimated minutes of required exercises leave at most 885 minutes within a 5,610-minute calendar for lectures, reading and repairs. Treat the Stage 2 and 3 menus as alternatives when time runs short.
+
+- Run `node retest.test.mjs` after building to verify that an untouched starter cannot be submitted, early rubric labels withhold the key, and a new code attempt survives a reload with its earlier submission intact. The keyboard check exercises the written route after a component retry.
+- The syllabus check visits 205 distinct destinations for 346 entries. See [the coverage report](STAGE-3.md) for the three partial entries and 56 deferred entries. A link alone does not establish mastery.
+- Reproduce the field example using Day 12 Full training data. Exclude ID and target from the duplicate comparison. Check for 49 rows in repeated profiles, 25 repeats beyond first occurrences and 191 positive labels among 1,843 records missing occupation. The group split is a sensitivity analysis because the file has no verified person identifier.
+- For device acceptance, verify VoiceOver, a hardware restart and a full uninterrupted timed rehearsal on the intended Mac. Run `node runner/reviewer.live.mjs` only when memory pressure allows it. Simulated reviewer responses test the interface but cannot establish model quality.
+
+## Expansion to 300 questions
+
+The 75 additions include 32 calculations and 43 written tasks. Comparing the exported records before and after expansion found all 225 earlier records unchanged. The curriculum checks now compare titles, examples, prompts and worked solutions after stripping numbers and punctuation. Each new exercise has two hints, a worked solution, four rubric criteria and a retry. All 300 routes opened offline and all 3,000 retry variants passed the component checks.
+
+A temporary Chrome profile reached all 75 new references and rubrics. Each numerical check accepted the independently evaluated inputs. Each new written task could be sent to the error log. The five timed simulations still contain only the original 26 scheduled questions in total. Retakes, archived grading, reload and backup passed. External account sign-in and the official platform's exam and scoring flow are outside these local checks.
+
+## Expansion to 225 questions
+
+The production build and the curriculum and Timeline checks passed. Comparing the exported lesson records before and after this expansion found no changes to the previous 175. The 50 additions cover 22 days and leave the 116 scheduled questions and timed papers intact.
+
+Chrome opened all 225 routes offline. In a separate temporary profile, all 25 new calculation questions accepted independently derived values for submission and all 25 new written questions supported surrender and scheduling a retry. Every new question displayed its reference solution and four rubric criteria. The review checks covered 2,250 retry variants. Written answers still require a learner to compare reasoning with the rubric.
+
+## Expansion to 175 questions
+
+The production build passed. A comparison against the pre-expansion course found all 150 original lesson records unchanged. The 25 additional exercises span 16 days. They are optional and do not change the five timed papers. The course browser test visited 175 routes, and the study tests checked 175 seeded notes and 1,750 generated component retries.
+
+An isolated browser profile reached the reference solution and all four rubric criteria on every new question. The 15 calculation questions used independently computed inputs. The ten written questions used confirmed surrender and comparison, then scheduled a retry. This checks the assessment workflow. A human still evaluates the reasoning.
+
+Eight interactive examples cover XOR, backpropagation, K-means initialization, Gaussian mixtures, DBSCAN, finite differences, generalization bounds and attention. The chapter browser test checks their controls and resets. A separate 375-pixel viewport pass checked slider endpoints and horizontal fit.
+
+## Lesson visuals and practice checks, December 18, 2026
+
+- The chapter browser test reached all 27 days at double zoom, including 36 diagram panels and 12 interactive controls. It checked the 58 beginner explanations and opened and closed their answers with the keyboard.
+- All 150 routes passed. The numeric checks cover 64 calculation exercises and eight written tasks. Tests cover arithmetic expressions, invalid inputs, rounding, the first inconsistent step and the separate unlock rules for written tasks.
+- With external browser requests blocked, the editor test closed and restarted Chrome and the local server, recovered the saved project and ran cached FashionMNIST in a fresh Python session. The pool contained 2,000 examples. This does not verify a Mac reboot with Wi-Fi off or Finder launch after reboot.
+- The reviewer tests used simulated model responses. They checked valid source lines, invalid references, dismissal, unchanged rubric fields and the assisted-attempt flag. The installed local model was present. The live test stopped before generation at elevated memory pressure, so there are no response-time, peak-memory or advice-quality results for the three cases yet.
 
 ## Study interface release at `acaf995`
 

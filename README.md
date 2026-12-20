@@ -1,14 +1,30 @@
 # CAIO study guide
 
-27 days · 150 exercises · 38 Python labs · contract v1
+27 days · 300 exercises · 38 Python labs · contract v1
 
-The timeline covers five phases. Optional practice appears inline and is outside the day budget. D12, D13, D19, D23 and D26 offer untimed practice and an explicit timed simulation. On D13, choose the official paper or the local practice set. [Coverage, credits and integration notes](CURRICULUM.md) describe what is available.
+[Stage 1 review and day budgets](STAGE-1.md) maps the new lessons, ungraded checks and offline test results. On D23 choose **Open alternative delivery rehearsal** for the regression lab. It uses a separate Python project. Your sensor answers and scores stay intact.
+
+[Stage 2 applications and rehearsal guide](STAGE-2.md) lists 14 optional activities. Use **Home → Stage 2** to choose one. On mock days, **Alternative practice and seen tasks** keeps variant submissions separate from the original papers. Untimed scratch responses last in the current page until reload. Timed attempts use local backups.
+
+[Stage 3 priority review](STAGE-3.md) adds 13 optional activities. Open **Syllabus → Camp preparation** for the 3 h 45 min review route or **Complete syllabus** for the 346-topic audit. Shared concept notes also appear in Notes. Exercise results and curriculum coverage are separate.
+
+The timeline covers five phases. Optional practice appears inline and is outside the day budget. D12, D13, D19, D23 and D26 lead with the official CAIO mock and also offer untimed practice and local timed simulations. D13 also links to a written paper. [Coverage, credits and integration notes](CURRICULUM.md) describe what is available.
 
 On macOS install Node.js with npm and Google Chrome. Double-click **Start CAIO.command** in Finder. First launch needs internet for npm packages. Keep the terminal open and press Ctrl+C there to stop. Subsequent launches rebuild from local files. For a manual start run `npm ci`, `npm run build`, then `npm start` and visit http://127.0.0.1:4173/. Keep the same Chrome profile and origin.
 
 The preview starts on D05. **Home** shows the resume link, checkpoint, due corrections and all five rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, an unfinished problem stays open. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
 
-The lessons include 25 inline diagrams across 22 days. Seven have controls for exploring gradient descent, margins, conditional probability, ROC thresholds, K-means, Bellman updates and threshold classifiers. Each selection updates the figure and its explanation offline without changing your score.
+For a first introduction, open **D00** from Home or D01. The optional 45–60 minute lesson explores agents, decision making and four interactive environments. It leaves the calendar and progress untouched.
+
+Timeline percentages count independent full credit on the 99 Priority and Core problems, excluding any with pending retries. Ten former extensions now count. **Home → What counts toward completion?** lists them. Existing grades stay unchanged. Record evidence separately at the final practical exercises on D12, D19 and D23. These are personal checks. **Choose day → Short demonstrations** estimates time available if you use the shorter versions of five extensions, allowing for official sessions.
+
+Reopen a day from the timeline to resume at the last paragraph or exercise. Positions are local to this browser and stay outside progress backups. **Start from the top** resets the current position. Select a supported symbol or open **Notation help** for an example. In a Python lab, use **Full screen** to keep Run and Stop in view. Exit with the button or Escape.
+
+Each day is one continuous lesson. Each topic starts with a question and a concrete example. Try the **Quick check** in your head, then open **Show reasoning** to compare your answer. These checks are ungraded. **How it works** continues into the technical explanation, worked example and practice.
+
+Eight interactive diagrams sit beside the worked examples on Days 10, 14, 16, 20 and 24. Use the controls to separate XOR, compare two K-means starting points, follow a gradient through ReLU, change Gaussian membership, inspect DBSCAN neighbourhoods, check a finite difference, tighten a confidence bound or mix attention values. **Predict from the start** lets you forecast a change before revealing the result. **Reset** returns to the example. These controls stay outside grading and timed papers.
+
+The remaining 36 inline diagrams span all 27 days. Twelve have controls for exploring residuals, feature maps, checkpoints, validation folds, PCA, gradient descent, margins, conditional probability, ROC thresholds, K-means, Bellman updates and threshold classifiers. Each selection updates the figure and its explanation offline without changing your score.
 
 Every lesson includes an editable reference in **Notes**. Use **Drawing pad** and **Attach drawing** to save handwritten work as an image in that note. **Preview** displays saved images and mathematics. D06.1 saves the reordered workflow alongside the written explanation. In **Review**, log a mistake, set a retry interval and check a new example. **Error history** links back to the original attempt after a retry passes. For private import, manual JSON restore and rollback, see [storage and recovery](STORAGE.md).
 
@@ -16,7 +32,7 @@ See [integration audit and verification results](RELEASE-CHECKS.md) for remainin
 
 ## Study and final review
 
-The course stays at 150 questions until expansion is explicitly approved. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** for optional shortcuts.
+The 300 questions include 116 scheduled exercises and 184 optional practice exercises. The 75 newest questions appear beside their topics and use the existing hint, review and retry workflow. On mock days, six optional questions appear in the lesson. Starting the timer opens the original paper and keeps practice scores separate. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** for optional shortcuts.
 
 **Learn** opens one continuous lesson for the day. Read and work directly down the page. Explanations, diagrams, examples and exercises appear together. Each exercise has its own submission and review controls. Selecting a different exercise updates the resume point without replacing the lesson. On closed-book days, **Show day explanations after your attempt** reveals the teaching material together. **Next day** appears after the day checkpoint. Open **Notes** in the header to search across days by concept, heading, quote or note text.
 
@@ -26,10 +42,14 @@ Run the code to check for runtime errors. In the console, select a linked traceb
 
 1. Write directly under a problem or fill in its calculation fields. Use **Math scratchpad** for Markdown, LaTeX between dollar signs, images and drawings. The desktop slider changes the panel width. Attach drawings before leaving the pad.
 2. For Python questions, edit and **Test** the code under the prompt and explain your result below it. Exercises in the same project share files and run history. Changes in one editor appear in the others. The practice submission includes the matching test summary for the same task, code, files, execution mode and notebook setting. A failed runner does not assign marks. Check **I used outside help** if appropriate.
-3. Choose **Submit attempt**. On 64 exercises, **Check submitted numbers** compares individual values, including fractions and intermediate steps. D06.1 checks the reordered workflow. You can request local feedback separately. None of these actions changes the error log or completes a question.
+3. Choose **Submit attempt**. On 144 exercises, **Check submitted numbers** identifies the first missing or inconsistent step. Use decimals, fractions, parentheses, powers and functions such as `sqrt(2)` or `ln(3)`. Write nested fractions with parentheses. The eight extra written exercises have optional numerical steps that cannot unlock a solution by themselves. D06.1 checks the reordered workflow. You can request local feedback separately. None of these actions changes the error log or completes a question.
 4. Open **Solution** to compare the submitted work and reference. Surrendering early marks the current submission and future work on that question as assisted. Confirm a partial score to schedule a retry. Score each criterion from 0 to 2. Choose **Confirm done** for full credit or **Send to error log** for missed marks. Edits remain provisional until confirmed again. A completed assisted attempt remains distinct from independent mastery.
 
 ## Calendar and simulations
+
+For the official mock, open **Home** or any mock day and choose **[Open CAIO Question Bank](https://iaiocanada.com/platform/questionbank/)**. Sign in with your own account if requested. Choose **CAIO → Training Camp**, then **Part 1 · Theory** for D13 or D26, or **Part 2 · Practical** for D12, D19 or D23. Select **Mock Competition**. The official platform needs internet and handles its own timing and results.
+
+Use **Show camp password** only for the separate camp access prompt. On a private Mac the local server reads the password on request from `~/Library/Application Support/CAIO/camp-password.txt`. Keep this file readable only by your user. Anyone with access to the running local guide can reveal it. The file is outside the repository, browser study records and exported backups. The revealed value hides after 30 seconds or when you change browser tabs. If you use **Copy password**, the clipboard keeps the copied text until replaced.
 
 Inside **Python demonstration**, predict the output, run the example, explain the result and change one value. Example edits last until reload. The graded editor keeps its own files. Running an example restarts the Python kernel, so rerun any previously loaded cells before continuing a project.
 
@@ -103,19 +123,19 @@ The first call returns epoch zero if no checkpoint exists. The helper verifies S
 
 ## Optional local feedback
 
-With the optional model `qwen2.5-coder:1.5b` already installed, run `OLLAMA_NO_CLOUD=1 ollama serve` on the Mac if Ollama is stopped. In Learn, submit a practice attempt and open **Optional local feedback**. Choose the reasoning or the code. The app sends a short task and rubric plus up to 2,200 characters of that submitted field to the [Ollama generation API](https://docs.ollama.com/api/generate) on 127.0.0.1 only. It never downloads a model. The 2,048-token context, 192-token reply cap and immediate unload limit memory use. Feedback requires normal macOS memory pressure and an idle runner. It is unavailable during timed work.
+With the optional model `qwen2.5-coder:1.5b` already installed, run `OLLAMA_NO_CLOUD=1 ollama serve` on the Mac if Ollama is stopped. In Learn, submit a practice attempt and open **Optional local feedback** once solution comparison is available. Choose the reasoning or the code. The app sends a short task and rubric plus up to 2,200 characters of that submitted field to the [Ollama generation API](https://docs.ollama.com/api/generate) on 127.0.0.1 only. It never downloads a model. The 2,048-token context, 192-token reply cap and immediate unload limit memory use. Feedback requires normal macOS memory pressure and an idle runner. It is unavailable during timed work.
 
-Suggestions can be wrong. The app does not save the reply or change marks. Receiving feedback flags later attempts on the question as assisted. Self-assessment and code checks work without Ollama.
+Each suggestion shows the rubric criterion and quotes the submitted line it refers to. The reviewer can choose the wrong line or give poor advice. **Dismiss feedback** removes the suggestion without changing marks or the error log. The reply is temporary. Receiving feedback flags later attempts on the question as assisted. Self-assessment and code checks work without Ollama.
 
 ## Integration handoff
 
 Run `npm test` with port 4173 free, Chrome installed and Python 3 available for starter syntax checks. It type-checks, builds, then uses an isolated Chrome profile and blocks external page requests across a browser and server restart. Tested with Node 18.20.8 and npm 10.8.2. Finder launch still needs a manual Mac check.
 
 - Stream 1 owns src/contracts.ts. The same loopback server now serves the editor and Python API.
-- Stream 2 supplies 150 lessons through src/course.ts. See [curriculum coverage and integration notes](CURRICULUM.md). Dates belong to private profiles. The first day, problem, attempt, grade, run and backup examples are typed fixtures. The backup checksum covers the UTF-8 bytes of `{}`.
+- Stream 2 supplies 300 exercises through src/course.ts. See [curriculum coverage and integration notes](CURRICULUM.md). Dates belong to private profiles. The first day, problem, attempt, grade, run and backup examples are typed fixtures. The backup checksum covers the UTF-8 bytes of `{}`.
 - Stream 3 keeps main.py in v1/{projectId}/Editor, modules and mode in v1/{projectId}/Project, and snapshots with editor events in v1/{projectId}/Runs. Shared projects use the day ID. Other projects use the problem ID. Earlier per-question drafts are assembled into cells without deleting the original keys. Assessment submissions include the module source. Check failures have status failed. Infrastructure failures and cancellation emit runner-error. Neither awards marks.
 - Stream 4 supplies the journal and ProgressStore. See [storage notes](STORAGE.md). Read returns undefined for absent keys. Write resolves on transaction completion and emits pending followed by saved or failed. Preserve v1/resume and v1/{problemId}/{Learn|Editor|Notes|Review} when migrating. Completed rubric scores and confirmed surrenders are keyed by attempt ID in Review. Revising a score updates that entry and its retry status.
-- Practice unlocks hints while the Learn question is visible in the active tab. Only unlocks persist. Submit to open the rubric. Submission leaves both hint delays intact. Comparison opens after submission and the final delay, on an explicit surrender, or immediately when all structured numerical fields match or the submitted project passes its matching test. Reasoning still needs manual review. Provisional credit has no effect on access. Only the learner’s confirmed decision updates Review.
+- Practice unlocks hints while the Learn question is visible in the active tab. Only unlocks persist. Submit to open the rubric. Submission leaves both hint delays intact. Comparison opens after submission and the final delay, on an explicit surrender, or immediately when all structured numerical fields match. Passing a code test enables optional feedback while the full reference stays gated. After a confirmed assisted result, clear pending skill retries and select **Start independent retest**. This opens a separate blank answer and starter workspace. Original drafts, grades and runs remain saved. Reasoning still needs manual review. Provisional credit has no effect on access. Only the learner’s confirmed decision updates Review.
 
 ## Verification
 
@@ -137,7 +157,7 @@ node runner/responsiveness.test.mjs
 CAIO_LABS=1 node runner/reviewer.test.mjs
 ```
 
-Expect 150 lesson routes and a Chrome restart pass including saved output when CAIO_LABS is set. The runner checks denied backup reads, shared cell state, plots, stop, restart and seven coding tasks using temporary projects. Expected negative cases include the deliberately broken eight-class head and reversed submission. A valid submission has 40 ordered rows. On the tested Mac the quick and full third-epoch validation accuracies were 0.760 and 0.863. D06 mean macro F1 was 0.357 for majority and 0.869 for logistic regression. Treat these as reference results, not thresholds.
+Expect 300 exercise routes and a Chrome restart pass including saved output when CAIO_LABS is set. The runner checks denied backup reads, shared cell state, plots, stop, restart and seven coding tasks using temporary projects. Expected negative cases include the deliberately broken eight-class head and reversed submission. A valid submission has 40 ordered rows. On the tested Mac the quick and full third-epoch validation accuracies were 0.760 and 0.863. D06 mean macro F1 was 0.357 for majority and 0.869 for logistic regression. Treat these as reference results, not thresholds.
 
 The extra browser test requires the build from npm test and a free port 4173. It checks the notebook after an offline browser and server restart, experiment comparisons, project restoration, ZIP download and assessment snapshots. The project test checks filename validation, helper refresh, ZIP contents, interrupted Adam training and recovery after damaging a checkpoint. Tests use temporary projects. The extended suite exercises all 31 additional validators with small fixtures, verifies holdout scoring and rejects reversed submissions. It checks the runner interface, leaving full model quality and method assessment to the course rubric.
 
