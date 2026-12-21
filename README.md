@@ -32,6 +32,14 @@ Every lesson includes an editable reference in **Notes**. Use **Drawing pad** an
 
 See [integration audit and verification results](RELEASE-CHECKS.md) for remaining limitations.
 
+## Using the new study tools
+
+Use **Choose day → Actual study time** to record minutes for reading, exercises, lectures, debugging and corrections. Fill every box, using zero where needed. Three complete logs unlock an estimate of time to reserve for overruns. Enter planned lecture time separately to reduce the daily practice budget.
+
+Open **Syllabus → Camp preparation → IAIO webinar guide** to find the matching lesson and practice. In **Complete syllabus**, read the scope beside related scores. Expand the optional derivations in D03, D10, D14, D15, D20 and D21. D14, D16, D21 and D24 include a case that asks for a metric and a split before revealing a comparison.
+
+See the [Phase B and C report](RELEASE-CHECKS.md) for tested behavior and remaining device checks.
+
 ## Study and final review
 
 The 300 questions include 116 scheduled exercises and 184 optional practice exercises. The 75 newest questions appear beside their topics and use the existing hint, review and retry workflow. On mock days, six optional questions appear in the lesson. Starting the timer opens the original paper and keeps practice scores separate. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** for optional shortcuts.

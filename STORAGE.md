@@ -76,6 +76,7 @@ The database version stays at 1. No rewrite is required. Existing drafts, privat
 
 | Record | Restore behavior |
 | --- | --- |
+| `v1/time/D01` through `v1/time/D27` | Optional JSON array of five minute strings for reading, exercises, lectures, debugging and corrections. Each entry is blank or an integer from 0 to 1440. Only fully recorded days enter the average overrun calculation. The values stay separate from planned sessions, grades and readiness. |
 | `v1/budget/D18`, `v1/budget/D25`, `v1/budget/D27` | Decimal strings for the selected minutes. Missing values use the original schedule. |
 | `v1/{id}/Assessment` | `outsideHelp` remembers the checkbox. Each new code attempt may contain `verifiedTest`. Older summaries alone cannot unlock comparison early. Only the highest unlocked stage persists across reloads. |
 | `v1/study/{id}/{attemptId}` | `skillId` groups related repairs. Custom skill names take precedence. The response may include the matching project check. |
