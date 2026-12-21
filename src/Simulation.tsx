@@ -1,11 +1,12 @@
 import {Diagnostic} from './Diagnostic'
 import {LessonText} from './LessonText'
 import {markingGuide} from './curriculum/preparation'
-import {useEffect,useRef,useState} from 'react'
+import {useMemo,useEffect,useRef,useState} from 'react'
 import type {Problem} from './contracts'
 import {Runner,stopRun,request} from './Runner'
 import {labs} from './labs'
-import {divider,submittedSource,type Entry} from './Experiments'
+import {labIssue,sameProject,writtenIssue,guidance} from './mockEvidence'
+import {fresh,divider,submittedSource,type Entry} from './Experiments'
 
 export type SimulationRecord={
   version:1; day:string; deadline:number; finishedAt?:number; answers:Record<string,string>
@@ -25,17 +26,11 @@ export function Simulation({initial,questions,save,exit,grade}:{
   const current=useRef(record)
   const starter=labsHere.map(q=>'# '+q.id+'\n'+q.lesson.starter).join(divider)
   const source=record.source??starter
-  // A shared project can contain code for another question. Require an explanation
-  // or an attributable run for each question receiving full credit.
-  function submitted(q:Question){
-    const answer=(record.answers[q.id]??'').trim()
-    const reasoning=q.type==='theory'||/\b(prove|justify|derive|explain|show)\b/i.test(q.prompt)
-    if(!labs[q.id]&&(/[\p{L}\p{N}]/u.test(answer))&&
-       (!reasoning||(answer.match(/[\p{L}\p{N}]+/gu)?.length??0)>=3))return true
-    const program=(s:string)=>s.split('\n').filter(line=>!/^\s*(#|$)/.test(line)).join('\n').trim()
-    return !!labs[q.id]&&runs.some(r=>r.task===q.id&&r.action==='test'&&!!r.check&&
-      program(r.source)&&program(r.source)!==program(starter)&&r.status==='ok')
-  }
+  const project=useMemo(()=>record.workspace?JSON.parse(record.workspace):fresh,[record.workspace])
+  const runs=useMemo<Entry[]>(()=>record.runs?JSON.parse(record.runs):[],[record.runs])
+  const issue=(q:Question)=>labs[q.id]?labIssue(runs,q.id,source,project,starter):
+    writtenIssue(record.answers[q.id]??'',q.prompt)
+  const submitted=(q:Question)=>!issue(q)
   function full(q:Question){return q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)}
   function commit(fields:Partial<SimulationRecord>){
     const next={...current.current,...fields}
@@ -66,7 +61,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
   const remaining=[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
   const snapshot=submittedSource(source,record.workspace)
   // Use the last successful export frozen with the mock, even after a later failed run.
-  const runs:Entry[]=finished&&record.runs?JSON.parse(record.runs):[]
+
   const submission=runs.find(e=>e.csv&&e.status==='ok'&&labsHere.some(q=>q.id===e.task))
   async function scoreSubmission(){
     if(!submission||!record.finishedAt||busy||record.holdout!==undefined) return
@@ -89,10 +84,9 @@ export function Simulation({initial,questions,save,exit,grade}:{
     <h1>{record.day} · {labsHere.length?'Practical':'Theory'} simulation</h1>
     {!finished?<><p role="timer" aria-live="off">Time remaining: {remaining}</p>
       <p>Only simulation drafts are available. Submit any unfinished work before leaving.</p>
-      <p>For full credit, explain your reasoning where requested using at least three words or numbers.
-        {labsHere.length>0&&' For each lab, select its task and pass Test with edited code before submitting. Running code or writing an answer alone still allows partial credit.'}</p>
+      <p>These checks verify submission evidence. Judge correctness and reasoning against the rubric after submission.</p>
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
-        <Diagnostic id={q.id}/><label>Answer for {q.id}<textarea value={record.answers[q.id]??''}
+        <Diagnostic id={q.id}/>{!labs[q.id]&&<p>{guidance(q.id)}</p>}<label>Answer for {q.id}<textarea value={record.answers[q.id]??''}
           onChange={e=>edit({answers:{...current.current.answers,[q.id]:e.target.value}})}/></label>
       </section>)}
       {task&&<section>
@@ -103,12 +97,22 @@ export function Simulation({initial,questions,save,exit,grade}:{
           workspace={record.workspace} update={workspace=>edit({workspace})}
           history={record.runs} save={runs=>edit({runs})} busy={busy} setBusy={setBusy}/>
       </section>}
+      <section aria-label="Submission checklist"><h2>Submission checklist</h2>
+        <p>Partial submissions are allowed. For full lab credit, pass Test for each task on the final shared project.</p>
+        <ul>{questions.map(q=><li key={q.id}>{q.id} — {issue(q)||(labs[q.id]?'Current project passed Test':'Response recorded')}</li>)}</ul>
+        {!!labsHere.length&&<p>{!submission?'No saved CSV export.':sameProject(submission,source,project)?
+          'CSV matches the current project.':'Last successful CSV is from a different project version. Export again to replace it.'}</p>}
+      </section>
       <button onClick={()=>{if(confirm('Submit this simulation, including any unfinished answers?')) finish()}}>Submit simulation</button>
     </>:<>
       <p>Simulation submitted. Your answers are frozen. Score each criterion to send missed marks to Review.</p>
       <h2>{completed===questions.length?`Self-assessed total · ${scored} / ${max}`:`Self-assessment · ${completed} of ${questions.length} questions scored`}</h2>
       {labsHere.length>0&&<section>
         {submission?<><p>Last saved submission · {submission.dataset} · {submission.task}</p>
+          <details><summary>Code that produced the frozen CSV ({submission.project?.mode??'quick'})</summary>
+            <p>{sameProject(submission,source,project)?'Matches submitted project':'Different from submitted project'}</p>
+            <pre>{submittedSource(submission.source,JSON.stringify(submission.project))}</pre>
+          </details>
           <a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(submission.csv!)}>Download frozen CSV</a>
           {record.holdout===undefined?<button disabled={busy} onClick={scoreSubmission}>Score frozen submission</button>:
             <p>Final holdout macro F1 · {record.holdout.toFixed(4)} · Separate from rubric marks</p>}
@@ -116,8 +120,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
         </>:<p>No successful CSV export was saved. Score the method using the rubric.</p>}
       </section>}
       {labsHere.length>0&&<details><summary>Submitted project</summary><pre>{snapshot}</pre></details>}
-      <p>For full credit, explain your reasoning where requested using at least three words or numbers.
-        {labsHere.length>0&&' For each lab, select its task and pass Test with edited code before submitting. Running code or writing an answer alone still allows partial credit.'}</p>
+      <p>These checks verify submission evidence. Judge correctness and reasoning against the rubric after submission.</p>
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
         <Diagnostic id={q.id} go={exit}/><h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
         <details><summary>Reference and marking criteria</summary><p>{markingGuide}</p><p><LessonText text={q.lesson.solution}/></p><p>Common mistake: <LessonText text={q.lesson.mistake}/></p>
@@ -130,7 +133,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
             <option value="" disabled>Choose marks</option>
             {Array.from({length:c.max+1},(_,i)=><option key={i} value={i}>{i} / {c.max}</option>)}
           </select></label>)}
-          {!submitted(q)&&<p>Full credit requires a response with reasoning where requested, or a passed Test of edited code for this specific lab. You can assign missing marks and send it to Review.</p>}
+          {!submitted(q)&&<p>{issue(q)} Full credit requires submission evidence. You can assign missing marks and send it to Review.</p>}
           <button disabled={!q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)||(full(q)&&!submitted(q))}
             onClick={()=>{if(!full(q)||submitted(q))grade(q.id,commit({confirmed:{...record.confirmed,[q.id]:true}}),snapshot)}}>
             {q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)?'Confirm done':'Send to error log'}

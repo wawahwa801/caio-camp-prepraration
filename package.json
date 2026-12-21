@@ -6,7 +6,7 @@
     "build": "tsc && vite build --base=./",
     "test:reviewer": "node runner/reviewer.test.mjs",
     "start": "node server.mjs",
-    "test": "npm run build && node curriculum.test.mjs && node timeline.test.mjs && node planner.test.mjs && node chapter-browser.test.mjs && node backups.test.mjs && node recovery.test.mjs && node test.mjs && node stream4.test.mjs && node integration.test.mjs && node mock-expiry.test.mjs && node navigation.test.mjs && node alignment.test.mjs && node keyboard.test.mjs && node retest.test.mjs && node phase-a.test.mjs && node phase-bc.test.mjs && node release.test.mjs",
+    "test": "npm run build && node curriculum.test.mjs && node timeline.test.mjs && node planner.test.mjs && node chapter-browser.test.mjs && node backups.test.mjs && node recovery.test.mjs && node test.mjs && node stream4.test.mjs && node integration.test.mjs && node mock-expiry.test.mjs && node navigation.test.mjs && node alignment.test.mjs && node keyboard.test.mjs && node retest.test.mjs && node phase-a.test.mjs && node phase-bc.test.mjs && node release.test.mjs && node evidence.test.mjs",
     "test:stage3": "npm run build && node syllabus.test.mjs",
     "test:stage2": "npm run build && node breadth.test.mjs && node variants-run.test.mjs && node isolation.test.mjs",
     "test:stage1": "npm run build && node curriculum.test.mjs && node timeline.test.mjs && node stage-run.test.mjs && node stage-browser.test.mjs && node chapter-browser.test.mjs && node alignment.test.mjs",
