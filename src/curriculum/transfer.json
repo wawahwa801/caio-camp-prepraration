@@ -1,0 +1,127 @@
+{
+  "D01.P3": {
+    "prompt": "Two runs have the same score and different predictions. What single example would distinguish their behaviour?",
+    "hint": "Try two labelled rows and swap which row is right.",
+    "answer": "With labels (0,1), predictions (0,0) and (1,1) both score 50%. Only the latter catches the positive. Keep row IDs, labels, split and predictions together. The scalar accuracy cannot recover the error pattern."
+  },
+  "D03.P1": {
+    "prompt": "Can a valid kernel have a negative entry? Construct one and prove validity for any finite sample.",
+    "hint": "Allow scalar features to have opposite signs.",
+    "answer": "Use K(x,z) = xz. Inputs 1 and −1 give cross entry −1. For arbitrary real coefficients the quadratic form is the square of the sum of cᵢxᵢ. Every such square is nonnegative. This establishes the general claim, whereas testing one matrix would only check that sample."
+  },
+  "D04.P7": {
+    "prompt": "A sensor has a 10% false alarm rate. Two identical columns both fire. Bound the false probability of both firing if the columns instead came from sensors with unknown dependence.",
+    "hint": "Draw two subsets each covering one tenth of the good cases.",
+    "answer": "Copies fire together on 10%. For unknown dependence, overlap can be anywhere from 0% to 10%. Disjoint and identical subsets attain the endpoints. The familiar 1% requires conditional independence on good cases."
+  },
+  "D05.P1": {
+    "prompt": "You detach a hidden activation before passing it to another trainable layer. Which weights can still learn from this path?",
+    "hint": "Separate the value carried forward from the chain of derivatives.",
+    "answer": "For y = v × detach(h), the derivative with respect to v is still h. The backward path to h is cut. A nonzero gradient on v therefore cannot certify that the earlier layer receives one. Inspect both layers immediately after backward."
+  },
+  "D06.P5": {
+    "prompt": "A system represents an unknown category and a dropped reference category by the same zero vector. Can a downstream decision tree tell them apart when every other input matches?",
+    "hint": "List the information the tree actually receives.",
+    "answer": "Identical input vectors follow identical branches at every split. Add an explicit unknown indicator and preserve the training mapping. This makes distinction possible, though the tree still needs informative examples to learn what to do."
+  },
+  "D07.P2": {
+    "prompt": "Match P(x,f(x)) against P(f(y),f(A)). Here A is a constant and f builds a term. Does changing the first occurrence of x to a fresh z change the answer?",
+    "hint": "Carry the constraint from the first argument into the second.",
+    "answer": "Originally x must equal both f(y) and A. A constant cannot unify with a term headed by f. With z in the first slot choose z = f(y) and x = A. The repeated variable was enforcing equality."
+  },
+  "D09.P9": {
+    "prompt": "Two validation folds have 1 and 9 cases. The model gets the first case right and 3 of the 9 right. Compare equal-fold and equal-case accuracy.",
+    "hint": "What is sampled uniformly in each average?",
+    "answer": "Equal-fold accuracy is (1 + 1/3)/2 = 2/3. Equal-case accuracy is 4/10. Fold averaging gives the single case the same influence as the other nine together. State the population you intend to represent."
+  },
+  "D11.P2": {
+    "prompt": "Two identical copies of a network receive the same example with different neighbours. Dropout is disabled. The example’s output changes. What hypothesis can you test without training?",
+    "hint": "Ask which operation reads other rows of the batch.",
+    "answer": "A training-mode batch normalization layer uses neighbours to estimate moments. Switch standard layers with running statistics into evaluation mode and repeat with identical inputs. If the effect disappears, inspect those statistics. If it persists, check custom batch operations."
+  },
+  "D12.P5": {
+    "prompt": "You used a test result once to choose between two preprocessing pipelines. Can a new random seed restore the independence of that test set?",
+    "hint": "Trace the path from test labels to the chosen pipeline.",
+    "answer": "The selection itself carries information from the test results. Repeating training changes randomness while retaining the choice. Freeze the procedure and evaluate on untouched data, or label the old result exploratory if none remain."
+  },
+  "D13.P6": {
+    "prompt": "A claim is true for n = 1. You can prove P(n) implies P(n+2). What additional fact would establish it for every positive integer? Prove why one starting value is insufficient.",
+    "hint": "Draw the directed edges between successive reachable indices.",
+    "answer": "Add P(2). Repeated steps from 1 reach every odd positive integer and from 2 reach every even one. Without the second base, the claim “n is odd” satisfies the premise and the step but fails at 2."
+  },
+  "D14.P6": {
+    "prompt": "Can adding a single point join two DBSCAN clusters while leaving the distance threshold fixed? Give coordinates with at least three neighbours including the point itself required for core status.",
+    "hint": "Make two dense groups slightly less than two radii apart.",
+    "answer": "Use radius 1 and groups {0, 0.1, 0.2} and {2, 2.1, 2.2}. All are core and the gap is 1.8. Add 1.1. It sees at least 0.2, itself and 2, so it is core and joins the groups. A non-core border point alone could not create that core path."
+  },
+  "D15.P7": {
+    "prompt": "An agent sees a locked door. A key was either collected earlier or left behind. When is adding a single bit to the state sufficient?",
+    "hint": "Compare histories with the same proposed state under the same action.",
+    "answer": "Include a has-key bit. It suffices if reward and next-state distributions depend only on current location, that bit and the action. A hidden door timer that also changes success probabilities would defeat the proposal."
+  },
+  "D16.P6": {
+    "prompt": "A derivative checker agrees with your code on x = 0 and x = 1. Why are these particularly poor probes for a cached value accidentally replaced by its square?",
+    "hint": "Solve the equation describing accidental agreement.",
+    "answer": "Both satisfy x² = x. At x = −2, the correct derivative 2x equals −4 and the faulty 2x² equals 8. Test at negative and non-unit inputs to separate the two rules."
+  },
+  "D17.P5": {
+    "prompt": "An image label is the horizontal position of a landmark in a width-8 image, indexed from 0. You mirror an image labelled 2. What label and what automated test should accompany the transform?",
+    "hint": "Match the two endpoints first.",
+    "answer": "The correct position is 7−2 = 5. Reflect twice and check that both image and label return to their originals. Also test 0 maps to 7, since an incorrect 8−x rule also passes the double-reflection test."
+  },
+  "D18.P2": {
+    "prompt": "Would adding position vectors to word embeddings before taking their plain average distinguish reversed sentences of equal length?",
+    "hint": "Separate the sum of words from the sum of positions.",
+    "answer": "No. The sum of position vectors is unchanged and the words are simply permuted. A model needs an interaction such as position-dependent weights on the words. For two distinct vectors a and b, compare 2a+b with 2b+a."
+  },
+  "D19.P4": {
+    "prompt": "You save only weights but promise to resume Adam training exactly. What evidence would test this promise?",
+    "hint": "Compare the very next step in two copies of the same run.",
+    "answer": "Resume one copy and continue the other on the same batch. Compare gradients, parameters and optimizer state after a step. Adam uses past moments and step count. Exact continuation can also require scheduler, sampler and random states. Matching predictions before the step is insufficient."
+  },
+  "D20.P3": {
+    "prompt": "A model assigns 0.9 to every positive and 0.8 to every negative on a balanced sample. Give a threshold that has perfect accuracy here and explain why the probabilities remain suspect.",
+    "hint": "Separate ordering, decision and frequency.",
+    "answer": "Any threshold strictly between 0.8 and 0.9 works. Yet the group predicted at 0.8 contains zero positives on this sample. Ranking and classification can both be perfect while empirical calibration is poor. Check fresh data before changing the mapping."
+  },
+  "D22.P1": {
+    "prompt": "The heuristic max(h₁,h₂) selects a different function at neighbouring nodes. Can it still be consistent when both components are consistent?",
+    "hint": "Choose the maximizing function at the first node only.",
+    "answer": "For edge u to v of cost c, choose i attaining the maximum at u. Then max h(u) = hᵢ(u) ≤ c+hᵢ(v) ≤ c+max h(v). Both heuristics vanish at a goal, so the maximum does too. The proof never requires the same winner at v."
+  },
+  "D23.P2": {
+    "prompt": "A training window ends at second 10, but its label depends on the next three seconds. Is it independent of validation beginning at 10?",
+    "hint": "Mark the full span used to produce each labelled example.",
+    "answer": "The label uses seconds 10 through 13, so input separation alone fails. If the training label uses a three-second future interval, end the last training input by second 7 for a split at 10, assuming half-open intervals. Check recording groups as well."
+  },
+  "D24.P6": {
+    "prompt": "Can a two-dimensional linear bottleneck reproduce every vector (a,b,a+b,a−b) exactly? Give both maps.",
+    "hint": "Count independent coordinates instead of stored coordinates.",
+    "answer": "Encode by keeping the first two coordinates. Decode (a,b) as (a,b,a+b,a−b). Their composition is the identity on this subspace even though its rank is at most two. It cannot be the identity on all of four-dimensional space."
+  },
+  "D26.P4": {
+    "prompt": "Three pairwise independent fair bits are observed. Must their joint probability of all ones be 1/8? Construct a test case.",
+    "hint": "Generate two independent bits and derive a third using parity.",
+    "answer": "Let C be A XOR B. The outcomes 000, 011, 101 and 110 each have probability 1/4. Any two positions show every pair exactly once, but 111 is absent. Multiplying three marginal probabilities needs a stronger assumption."
+  },
+  "D27.P1": {
+    "prompt": "A report gives an average of 80 for one class and 60 for another. Your colleague claims 70 overall. What is the least extra information you need?",
+    "hint": "Try doubling the size of just one class.",
+    "answer": "Only the ratio of the class sizes is needed. With fraction p in the first class the mean is 60+20p. A result of 70 requires p = 1/2. Absolute counts matter for other claims such as uncertainty."
+  },
+  "D14.P7": {
+    "prompt": "Your storage budget allows one component. The first two singular values are equal and positive, and all others vanish. A teammate says the unique best direction is the first axis returned by the software. How would you test the word unique?",
+    "hint": "Compare the two principal directions and a rotation halfway between them.",
+    "answer": "Each leading direction retains half the variance. If the two orthonormal principal directions have the same variance λ and zero covariance, the variance along their unit combination with coefficients a and b is λ(a²+b²) = λ. There are infinitely many optimal lines in that plane. Different returned directions can therefore be equally correct."
+  },
+  "D10.P1": {
+    "prompt": "A weight w used twice in a program is replaced with two separate parameters a and b initialized to the same value. For output ax+b and target 0, take x = 2 and a = b = 1. With loss equal to half the squared output, do the parameters stay equal after a gradient step of 0.1?",
+    "hint": "Ask how much each use contributes to the derivative before combining terms.",
+    "answer": "The output is 3. The independent derivatives are 6 and 3, so a becomes 0.4 and b becomes 0.7. A single shared weight receives both contributions, giving 1−0.1×9 = 0.1. Equal initialization does not enforce sharing. The optimizer must update the same parameter."
+  },
+  "D16.P3": {
+    "prompt": "For f(x) = |x| at zero, a centred difference gives zero at every positive step size. A student argues that convergence as the step shrinks proves differentiability. Find the gap.",
+    "hint": "Compute the left and right slopes separately.",
+    "answer": "The symmetric numerator is h−h = 0 for every positive h. On the right, the one-sided slope is 1. On the left it is −1. A derivative would force both to agree, so the symmetric check alone cannot prove differentiability. Probe both sides when the graph may have a corner."
+  }
+}

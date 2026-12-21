@@ -1,3 +1,4 @@
+import {Reasoning} from './Reasoning'
 import {Priority,units} from './priority/Priority'
 import {Breadth,modules} from './breadth/Breadth'
 import {Stage,topics} from './stage/Stage'
@@ -72,6 +73,7 @@ export function TeachingStep({section,hidden,controls}:{section:Section;hidden:b
         </details>
       </div>
     </div>
+    <Reasoning key={anchor} anchor={anchor}/>
     <h3>How it works</h3>
     {lesson.split('\n\n').map((paragraph,index)=><p key={index}><LessonText text={paragraph}/></p>)}
     <p className="worked-step"><b>Worked example</b><LessonText text={example}/></p>

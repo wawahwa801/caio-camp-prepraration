@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {build} from 'vite'
+const {output}=await build({logLevel:'silent',build:{ssr:'src/course.ts',write:false}})
+const {lessons,isPractice}=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
+const read=name=>JSON.parse(readFileSync('src/curriculum/'+name+'.json'))
+const stories=read('reasoning'), variants=read('transfer'),inventory=read('inventory')
+assert.equal(lessons.length,300)
+assert.equal(lessons.filter(x=>isPractice(x.problem.id)).length,184)
+assert.equal(lessons.filter(x=>x.problem.priority!=='Enrichment').length,99)
+for(const get of [x=>x.problem.prompt,x=>x.solution,x=>x.problem.hints,x=>x.problem.rubric]){
+ const records=lessons.map(x=>JSON.stringify(get(x)).toLowerCase().replace(/\s+/g,' '))
+ assert.equal(new Set(records).size,300)
+}
+const words=text=>new Set(text.toLowerCase().match(/[a-z]{3,}/g)??[])
+const tokens=lessons.map(x=>words(x.problem.prompt))
+const pairs=[]
+for(const [i,x] of lessons.entries()){
+ const {id,prompt,rubric,hints}=x.problem
+ assert.equal(new Set(hints).size,2,id)
+ assert.equal(rubric.length,4,id)
+ for(const t of [x.prerequisites,x.objective,prompt,x.solution,x.mistake,...hints,...rubric.map(c=>c.criterion)])assert.ok(t?.trim(),id)
+ for(let j=0;j<i;j++){
+   const common=Array.from(tokens[i]).filter(t=>tokens[j].has(t)).length
+   const score=common/(tokens[i].size+tokens[j].size-common)
+   if(Number.isFinite(score))pairs.push({score,ids:[lessons[j].problem.id,id]})
+ }
+}
+for(const [id,c] of Object.entries(variants)){
+ const x=lessons.find(x=>x.problem.id===id)
+ assert.ok(x&&isPractice(id)&&x.problem.priority==='Enrichment',id)
+ assert.ok(c.prompt&&c.hint&&c.answer,id)
+}
+const lines=['# Teaching review for the v1.0 follow-up','','Run `node teaching-audit.mjs` to check this inventory or append `--write` to refresh it. The structural audit checks all 300 exercises for prerequisite, objective, prompt, two different hints, solution, misconception and four criteria. Prompt texts, hint pairs, reference solutions and full rubrics are distinct after normalizing case and whitespace. See [the answer evidence](KEYS.md) for individual checks. These are structural checks. Open proofs and explanations still require human judgement.','','## Teaching sequence','','Read each prediction after the topic introduction. Choose either answer or open the explanation directly. Before reading the changed case, identify which premise of the explanation it alters. The last column lists ungraded extensions available after solution comparison. The original problem and its marks remain intact.','','| Day | Starting knowledge | Predict and explain | Related exercises with a second case |','|---|---|---|---|']
+for(const [day,chapter] of Object.entries(inventory)){
+ const blocks=chapter.blocks.filter(b=>stories[b.anchor])
+ assert.ok(blocks.length,day)
+ lines.push('| '+[day,blocks.map(b=>b.requires).join(' / '),blocks.map(b=>stories[b.anchor].title).join(' / '),Object.keys(variants).filter(id=>id.startsWith(day+'.')).join(', ')||'—'].map(s=>s.replaceAll('|','/')).join(' | ')+' |')
+}
+assert.equal(Object.values(inventory).flatMap(c=>c.blocks).filter(b=>stories[b.anchor]).length,Object.keys(stories).length)
+lines.push('','## Pairs to inspect for repetition','','The ten highest overlaps use intersection divided by union of distinct English words of at least three letters. This ignores numbers and symbols. Similar wording can support deliberate progression. Review the mathematical operation before retiring a task.','','| Questions | Word overlap |','|---|---|')
+for(const p of pairs.sort((a,b)=>b.score-a.score).slice(0,10))lines.push('| '+p.ids.join(' and ')+' | '+Math.round(100*p.score)+'% |')
+const report=lines.join('\n')+'\n'
+if(process.argv.includes('--write'))writeFileSync('TEACHING.md',report)
+else assert.equal(readFileSync('TEACHING.md','utf8'),report)
+console.log(lessons.length,'exercises,',Object.keys(stories).length,'worked predictions,',Object.keys(variants).length,'second cases')

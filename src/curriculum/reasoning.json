@@ -1,0 +1,548 @@
+{
+  "D01-1": {
+    "title": "Why start with one training example?",
+    "context": "Imagine predicting the length of a queue. One extra arrival adds w people to your estimate. With two arrivals you predict 2w. The true length is 5. At w = 2 you predict 4, so your residual, prediction minus observation, is −1.",
+    "predict": "Your loss is half the squared residual. Should w rise or fall to reduce the loss?",
+    "choices": [
+      "Rise",
+      "Fall"
+    ],
+    "why": "A negative residual means the prediction is too low. Subtracting a positive step would push it even lower. The sign of an error matters before you square it.",
+    "method": "Let $e=2w-5$. Squaring makes errors on both sides costly. The factor ½ cancels the 2 from differentiating the square. A small change in w gets doubled on its way to e, so $dL/dw=e\\cdot2=-2$. Subtract 0.1 times this slope. The new weight is 2.2, the prediction 4.4 and the loss 0.18 instead of 0.5.",
+    "change": "What if the input is −2 and the residual is still −1?",
+    "answer": "The derivative becomes +2. Decrease the weight to raise the prediction. When you see a sum of losses, make this sign check on one row before adding the contributions.",
+    "correct": 0
+  },
+  "D02-1": {
+    "title": "Why does the transpose appear?",
+    "context": "Treat a matrix as a spreadsheet. Each row is one observation, each column a feature. Three rows with two features need two weights. Multiplying by the weights gives three predictions. To adjust the weights, information must travel in the other direction.",
+    "predict": "For rows (1,0), (1,2), (1,−1) and errors 2, −1, 3, which errors directly influence the second weight?",
+    "choices": [
+      "All three equally",
+      "Only the last two"
+    ],
+    "why": "The first row multiplies the second weight by zero. A large error there cannot change the slope with respect to this weight. Dimensions can be right even when the values are wrong.",
+    "method": "For half the sum of squared errors, each row contributes its error times its feature. Column one gives 2−1+3 = 4. Column two gives 0−2−3 = −5. Reading columns as rows is exactly transposition, so $X^T e$ has shape (2 × 3)(3 × 1) = (2 × 1). The result has one entry per weight, as it must.",
+    "change": "Would averaging the three losses change the downhill direction?",
+    "answer": "Both coordinates divide by three. The direction stays the same, but an unchanged learning rate now takes a step one third as long. Compare the loss reduction used by your code before comparing gradients.",
+    "correct": 1
+  },
+  "D02-2": {
+    "title": "A correct direction can still lose",
+    "context": "Walk toward the bottom of a bowl with height $L(w)=2w^2$. The slope is 4w. One gradient step of size η changes w to $(1-4\\eta)w$. That multiplier tells us the fate of every starting point.",
+    "predict": "Starting at 1 with η = 0.4, does crossing zero mean the update failed?",
+    "choices": [
+      "No, the distance shrinks",
+      "Yes, the slope changes sign"
+    ],
+    "why": "Crossing the minimum only tells you which side you are on. Compare distances from zero to determine whether the loss fell.",
+    "method": "The next weights are −0.6 and 0.36. Their signs alternate, but each distance is 60% of the last. For any nonzero start we need $|1-4\\eta|<1$. Opening the absolute value gives −1 < 1−4η < 1, hence 0 < η < 0.5. On a surface with several directions the steepest one can limit every step.",
+    "change": "What happens at exactly 0.5? Test a nonzero point before asserting convergence.",
+    "answer": "Weights alternate between w and −w forever. Heights are equal. A flat loss trace can hide large parameter changes, so check updates as well as losses.",
+    "correct": 0
+  },
+  "D03-2": {
+    "title": "How a similarity table can be impossible",
+    "context": "Suppose a table claims to contain inner products of hidden vectors. An inner product multiplies matching coordinates and adds. A vector dotted with itself has squared length, which can never be negative. Can this simple fact reject a whole table?",
+    "predict": "Two diagonal entries are 1 and their cross entry is 2. Can two real vectors produce these values?",
+    "choices": [
+      "Yes, every entry is positive",
+      "No, examine their difference"
+    ],
+    "why": "Entrywise positivity ignores how the values interact. If vectors u and v existed, their difference would have squared length 1−2−2+1 = −2.",
+    "method": "The trick is to choose coefficients before computing a length. For coefficients c, the squared length of the weighted sum of hidden vectors expands to $c^T K c$. This must be nonnegative for every c. That requirement is called positive semidefiniteness. To disprove it, look for a single combination such as (1,−1). To prove it for a kernel, exhibit a feature map that works for arbitrary inputs or argue for every finite sample.",
+    "change": "Does a zero length for a nonzero coefficient vector also refute validity?",
+    "answer": "No. Identical feature vectors cancel with coefficients 1 and −1. This is why the definition permits equality. A singular matrix can still be a legitimate kernel matrix.",
+    "correct": 1
+  },
+  "D04-1": {
+    "title": "Turn a conditional probability into a head count",
+    "context": "A rare part defect occurs in 1 of every 100 parts. The alarm catches 90% of defects and also sounds on 10% of good parts. Picture sorting 1,000 parts into bins. Use expected counts so we can see which population each percentage describes.",
+    "predict": "An alarm sounds. Is a defective part more likely than a good part?",
+    "choices": [
+      "A good part is more likely",
+      "A defective part is more likely"
+    ],
+    "why": "The 90% rate applies to the ten defective parts. The modest false alarm rate applies to 990 good parts, a much larger group.",
+    "method": "Of the ten defects, nine trigger alarms. Of the 990 good parts, 99 do. Knowing the alarm fired removes every quiet part. The new denominator is 108, so the chance of a defect is 9/108 = 1/12. Bayes’ rule does exactly this sorting in proportions. Multiplying prior frequency by alarm likelihood gives a joint frequency. Dividing by total alarm frequency makes the remaining probabilities sum to one.",
+    "change": "A second column in the file repeats the first alarm exactly. Should a second positive entry raise your estimate?",
+    "answer": "No. Once you know the first value, the copy is certain in both classes. Multiplying by the same likelihood again would assume two independent measurements given the class.",
+    "correct": 0
+  },
+  "D05-1": {
+    "title": "A program can run and solve the wrong problem",
+    "context": "Your batch contains two examples. A linear layer returns one prediction per row, stored as a column with shape (2, 1). Targets are a flat list with shape (2,). You subtract them. PyTorch aligns dimensions from the right and stretches dimensions of length one where necessary. This is broadcasting.",
+    "predict": "Predictions are [[2],[5]] and targets are [2,5]. What is the mean squared error of that subtraction?",
+    "choices": [
+      "Zero",
+      "4.5"
+    ],
+    "why": "Matching values are reassuring, but first count the subtractions. A column minus a row creates one difference for every pair. It never checks whether those pairs refer to the same example.",
+    "method": "The column repeats sideways and the row repeats downwards. Your error rows become (0, −3) and (3, 0). Four squares sum to 18. Averaging gives 4.5. For one target per example, use pred.squeeze(-1) to remove just the last singleton axis, then assert pred.shape == target.shape. Now the two errors are zero.",
+    "change": "Why test the final minibatch with exactly one example?",
+    "answer": "An unrestricted squeeze() would remove both singleton axes from shape (1,1), leaving a scalar. Keeping the batch dimension lets the same downstream code work on every batch.",
+    "correct": 1
+  },
+  "D06-1": {
+    "title": "Design the split by describing tomorrow",
+    "context": "A classifier recognizes faulty machines from sound. You have ten recordings from each machine. The model can hear the room and motor as well as the fault. Suppose the goal is to deploy at factories whose machines have never been recorded.",
+    "predict": "Which test asks the intended question?",
+    "choices": [
+      "Hold out entire machines",
+      "Shuffle recordings individually"
+    ],
+    "why": "With a row shuffle a distinctive motor can occur on both sides. A model could remember the usual label for that motor without learning the transferable sound of a fault.",
+    "method": "Write a prediction contract before coding. One observation is a clip, but the unit that must be new is a machine. Assign machine IDs to groups, split groups, then fit scaling and feature selection only on training clips. Apply those frozen operations to held-out clips. Check that the intersection of machine IDs is empty. For new factories, hold out factories too if their rooms could give away the label.",
+    "change": "What if deployment instead means predicting tomorrow on these same machines?",
+    "answer": "The machine may now recur. Split by time, check when each label becomes available and prevent overlapping windows from carrying future information across the split. The right boundary follows the intended claim.",
+    "correct": 0
+  },
+  "D07-1": {
+    "title": "How to find a counterexample before writing a proof",
+    "context": "Every team has a member who can debug. Does that give us one person who can debug for every team? Write the claim as a loop. For each team, a search returns a suitable member. Ask whether the return value is allowed to depend on the loop variable.",
+    "predict": "Which construction disproves the stronger statement?",
+    "choices": [
+      "One team with two debuggers",
+      "Two teams with disjoint members"
+    ],
+    "why": "In a one-team example either debugger works everywhere. To force a contradiction you need at least two different demands that no single person can meet.",
+    "method": "Take teams A and B with only Ana and Bo respectively. Both can debug. The premise $\\forall t\\;\\exists p\\;R(t,p)$ holds, where R means that p can debug for t. The proposed conclusion moves the choice outside the loop. Its negation says that for each person there is some team they cannot serve. Ana fails on B and Bo fails on A. This is a complete countermodel because the premise and the negated conclusion hold together.",
+    "change": "Does the reverse implication hold? Start with the single shared person.",
+    "answer": "Yes. Pick an arbitrary team and use that same person as the witness. Since the team was arbitrary, this proves the claim for every team.",
+    "correct": 1
+  },
+  "D08-1": {
+    "title": "Why finding the goal is too early",
+    "context": "You are implementing shortest paths with a priority queue. From S there is a direct edge to G costing 8, an edge to A costing 2 and an edge from A to G costing 3. Let the estimated remaining costs at A and G be 2 and 0. The priority f adds distance already paid, g, to the remaining estimate, h.",
+    "predict": "When S is expanded, is the first route to G ready to return?",
+    "choices": [
+      "No, remove A next",
+      "Yes, G is already reachable"
+    ],
+    "why": "A generated route gives an upper bound. An unfinished route may still beat it. A has priority 2+2 = 4, smaller than the goal’s 8.",
+    "method": "Remove A, relax its outgoing edge and replace the best known distance to G with 2+3 = 5. The queue can keep the stale 8 if you ignore outdated entries. With nonnegative costs, a lower-bound heuristic that is zero at G and reopening on improvements, the first current goal removed is optimal. Otherwise a frontier point on a cheaper route would have priority at most that cheaper cost and would have been removed first.",
+    "change": "Change h(A) to 7. Which line of the proof fails?",
+    "answer": "A now has priority 9 even though a complete route through it costs 5. The estimate exceeds the true remaining cost of 3. The queue removes the cost-8 goal first, so the frontier argument fails.",
+    "correct": 0
+  },
+  "D09-1": {
+    "title": "Choose a metric by paying for mistakes",
+    "context": "A safety inspector can review alerts. Missing a fault costs 20 units and reviewing a false alarm costs 1. Among 100 cases, four have faults. Compare silence with a rule that finds three faults and raises nine false alarms.",
+    "predict": "Which choice has the smaller total cost?",
+    "choices": [
+      "Silence at 96% accuracy",
+      "The alert rule at 90% accuracy"
+    ],
+    "why": "Accuracy treats each mistake as one unit. Here one missed fault costs as much as twenty false alarms. Start by writing the four counts before applying a formula.",
+    "method": "Silence loses 4 × 20 = 80. The rule has 3 true positives, 1 false negative, 9 false positives and 87 true negatives. Its cost is 20+9 = 29. Precision is 3/12, the fraction of alerts that are real. Recall is 3/4, the fraction of faults found. Each fraction answers a different question. Choose the decision threshold on validation data and keep the test set for a final check.",
+    "change": "At what cost per missed fault would the two rules tie, with false alarms still costing 1?",
+    "answer": "Let c be that cost. Silence costs 4c and the rule costs c+9. Equality gives c = 3. If you change the real-world cost, the preferred rule can reverse.",
+    "correct": 1
+  },
+  "D10-2": {
+    "title": "Backpropagation as a chain of exchange rates",
+    "context": "Imagine turning a dial w. It changes a hidden value h, which changes a prediction z, which changes the loss L. A derivative tells you the local exchange rate between adjacent quantities. Let x = 2, h = max(0, wx−1), z = 3h and L = ½(z−5)². Start at w = 1. The forward pass gives h = 1, z = 3 and L = 2.",
+    "predict": "If w increases by 0.01, which direction should the loss move?",
+    "choices": [
+      "Down, toward the target",
+      "Up, because all the weights are positive"
+    ],
+    "why": "The prediction is too small. Increasing w raises z while the gate is open. Whether that helps depends on the target. Even a positive weight can have a negative loss gradient.",
+    "method": "Read the computation backwards. One extra unit of z changes loss locally at rate z−5 = −2. Each unit of h buys three units of z. Each unit of w buys two units of h because the input is 2 and the positive side of the ReLU gate has slope 1. Multiply the rates to get $dL/dw=(-2)(3)(1)(2)=-12$. The predicted loss is 2−0.12 = 1.88. Direct evaluation at 1.01 gives 1.8818. The small gap comes from curvature.",
+    "change": "What happens at w = 0 if the target still demands a larger output?",
+    "answer": "The input to the gate is −1. Small turns of w leave h at zero, so this path contributes zero gradient even though the loss is large. If the same weight also feeds another path, add the contribution of that path. Multiplication follows a chain, addition combines branches.",
+    "correct": 0
+  },
+  "D11-1": {
+    "title": "Three switches that are easy to confuse",
+    "context": "You evaluate an image twice. Its score changes despite identical input and no optimizer step. Think of a model as parameters plus behaviour plus stored statistics. Dropout randomly silences units during training. Batch normalization can use the current batch and update running estimates of mean and variance.",
+    "predict": "Does turning off gradient recording alone give repeatable validation?",
+    "choices": [
+      "Yes, nothing can change now",
+      "No, the model can still behave as if training"
+    ],
+    "why": "Gradient recording controls the calculation of derivatives. Dropout and batch statistics use a separate training-mode flag. A forward pass can alter stored statistics without computing a single gradient.",
+    "method": "Start with a deterministic input pipeline. Call model.eval() to switch standard dropout and batch normalization into evaluation behaviour. Use torch.no_grad() around the forward pass to save memory. Neither operation applies an optimizer update. For a diagnosis, compare predictions on a fixed batch and check the stored statistics before and after evaluation. Return to model.train() before learning again.",
+    "change": "If repeated predictions still differ, what would isolate the input pipeline?",
+    "answer": "Save one already transformed tensor and feed that exact tensor twice. If the difference disappears, examine random crops or augmentations. If it persists, inspect stochastic layers and numerical nondeterminism before changing the learning rate.",
+    "correct": 1
+  },
+  "D12-2": {
+    "title": "A valid file can contain the wrong answers",
+    "context": "You have predictions for three delivery IDs. The sample submission expects IDs 17, 4, 9 in that order. A sorting operation gave you probabilities for 4, 9, 17 in that order, equal to 0.8, 0.2, 0.6. This is the same problem as keeping a permutation and its inverse straight.",
+    "predict": "Which probability belongs on the first line?",
+    "choices": [
+      "0.8, the first prediction",
+      "0.6, the prediction keyed by 17"
+    ],
+    "why": "Checking only the length and range would accept the wrong file. The invariant you need is that the identity of each example stays attached to its prediction.",
+    "method": "Build a lookup from prediction ID to score after checking for duplicate IDs. Verify the expected and observed ID sets agree, then read the lookup in template order. The resulting scores are 0.6, 0.8, 0.2. Write the file, read it back and compare both ordered IDs and values. Keep the fitted preprocessing alongside the model so you can recreate this result without fitting again.",
+    "change": "Why check duplicates before constructing a dictionary?",
+    "answer": "A dictionary assignment can silently replace an earlier score for the same ID. Comparing sets also loses multiplicity. Check row counts and uniqueness on each side before the join.",
+    "correct": 1
+  },
+  "D13-1": {
+    "title": "Find a proof by asking what survives a move",
+    "context": "Imagine a board with ten lit squares. A move flips exactly two different squares. Could you reach a position with one lit square? Searching every sequence would be a formidable graph problem. Look instead for a quantity that each edge of the graph preserves. Such a quantity is an invariant.",
+    "predict": "What survives every legal move?",
+    "choices": [
+      "Parity of the lit count",
+      "The lit count itself"
+    ],
+    "why": "Flipping two dark squares adds two. Flipping two lit squares removes two. Flipping one of each leaves the count unchanged. Those three cases cover every move.",
+    "method": "Turn the observation into induction. Let P(k) say that after any k moves the count is even. P(0) holds because ten is even. Assume P(k) and take any legal next move. Each possible change is even, so P(k+1) follows. Thus one lit square is unreachable. Notice the order of discovery. We looked for an obstruction starting from the target, then wrote the proof forwards from the initial condition.",
+    "change": "Is every even target reachable if moves are restricted to two squares in the same row?",
+    "answer": "No. Each row now has its own parity invariant. On a two-row board starting dark, one lit square in each row has even total but is impossible. A necessary condition need not be sufficient.",
+    "correct": 0
+  },
+  "D14-1": {
+    "title": "A cluster depends on the ruler",
+    "context": "A point records a journey’s time in hours and its price in dollars. Its differences from centre A are (1, 0), and from centre B are (0, 3). Squared Euclidean distance adds the squares of coordinate differences. In these units A costs 1 and B costs 9.",
+    "predict": "Report time in minutes. Does the assigned centre change?",
+    "choices": [
+      "Yes, the point moves to B",
+      "No, the journey did not change"
+    ],
+    "why": "The journey stayed the same, but the algorithm compares numbers. Converting hours to minutes multiplies that column’s contribution to squared distance by 3,600. The new costs are 3,600 and 9.",
+    "method": "K-means alternates two decisions. Assign each point to its closest centre. Then choose the best centre for each fixed group. For times 1 and 5 the squared cost at c is $(1-c)^2+(5-c)^2=2(c-3)^2+8$. The smallest possible value occurs at 3, their mean. The same reasoning applies coordinate by coordinate. Each step can only preserve or lower the chosen objective, yet another initialization may find a better partition.",
+    "change": "Would multiplying every coordinate by 60 change the nearest centre?",
+    "answer": "All squared distances acquire the same positive factor. Rankings and exact ties stay unchanged. Scaling one feature changes its relative importance. Choose that importance deliberately and inspect the resulting groups.",
+    "correct": 0
+  },
+  "D14-4": {
+    "title": "PCA as the best shadow",
+    "context": "Put three centred points at (−2,−1), (0,0) and (2,1). Imagine shining light onto a line and retaining only each point’s signed location along it. A unit direction u gives coordinate $x^T u$. A longer direction would artificially inflate every coordinate, so require length one.",
+    "predict": "Which line preserves the most spread here?",
+    "choices": [
+      "The horizontal axis",
+      "The line pointing along (2,1)"
+    ],
+    "why": "The horizontal axis keeps the first coordinate but discards vertical variation. All three original points lie exactly on the diagonal direction, so projecting along that line can preserve everything.",
+    "method": "Normalize (2,1) by dividing by √5. The three coordinates are −√5, 0 and √5. Their squared sum is 10, versus 8 along the horizontal axis. Reconstruction multiplies the coordinate by the unit direction. Each original vector splits into a shadow and a perpendicular remainder. Pythagoras makes their squared lengths add, so maximizing retained squared length minimizes reconstruction error.",
+    "change": "Suppose the same cloud moves by (100,0). What belongs in the encoder and decoder?",
+    "answer": "Subtract the training mean (100,0) before projecting and add it back after reconstruction. Otherwise you may spend your single coordinate describing the cloud’s location instead of its variation.",
+    "correct": 1
+  },
+  "D15-1": {
+    "title": "A Bellman sweep is a dynamic programming layer",
+    "context": "From A you can stop for 2 or move to B for zero immediate reward. From B you can stop for 6. A reward one step later is worth half as much now. Start a table of values at zero, as though there were no moves left. A synchronous sweep reads an old table and writes a fresh one.",
+    "predict": "After one sweep, what value should A have?",
+    "choices": [
+      "2",
+      "3"
+    ],
+    "why": "There is only one move in the first layer. Going to B uses it up. Reading the newly computed B value would let that route take two moves while the other route takes one.",
+    "method": "First write A = max(2, 0+0.5×0) = 2 and B = 6. Swap the tables. Now A = max(2, 0.5×6) = 3. The best action changes because the horizon changed. The Bellman rule combines an immediate reward with a discounted future value and takes the best action. A terminal transition ends the sum, even if an implementation supplies another observation.",
+    "change": "What if moving from A reaches B only half the time and otherwise ends with nothing?",
+    "answer": "The expected continuation is 0.5×6 + 0.5×0 = 3. Discount it once to get 1.5 and take the certain 2. The two factors of 0.5 have different meanings, probability and delay.",
+    "correct": 0
+  },
+  "D16-2": {
+    "title": "Build a second opinion for your gradient",
+    "context": "A gradient bug can lower the loss for several steps. Test the local derivative directly. For $f(x,y)=x^2y$, hold y = 3 and start at x = 2. Move one coordinate a small distance h in both directions. The secant slope compares the two function values across a width of 2h.",
+    "predict": "For h = 0.1 the values are 13.23 and 10.83. Which gradient does this check?",
+    "choices": [
+      "24",
+      "12"
+    ],
+    "why": "The difference of 2.4 spans 0.2, because one measurement is to the left and one to the right. Dividing by h alone doubles the slope.",
+    "method": "The analytic derivative is 2xy = 12. Repeat with y perturbed while x stays fixed. You should obtain x² = 4. In code, copy the original parameters, restore after each perturbation and keep the input batch identical. Use several step sizes. Very small h can make nearly equal floating-point values lose significant digits when subtracted.",
+    "change": "At x = 0 a symmetric check of max(0,x) returns 0.5. Must an implementation returning 0 be broken?",
+    "answer": "No. The left slope is zero and the right slope is one. There is no ordinary derivative at the corner. Move the test away from the corner before deciding the backward pass is wrong.",
+    "correct": 1
+  },
+  "D17-1": {
+    "title": "Why a filter can recognize the same edge twice",
+    "context": "A one-dimensional strip of pixels is [1,1,4,4,1]. Slide weights [−1,1] one place at a time. Each output subtracts the left pixel from its right neighbour. This is the operation commonly implemented by a convolution layer without flipping the filter.",
+    "predict": "How many trainable weights are used across the four positions, excluding bias?",
+    "choices": [
+      "Two",
+      "Eight"
+    ],
+    "why": "There are eight multiplications but the same pair of weights participates in every window. Weight sharing lets a learned detector work at multiple locations.",
+    "method": "The responses are 0, 3, 0, −3. The sign distinguishes a rise from a fall. Applying ReLU now keeps only the rise. In two dimensions a 3 × 3 filter reading RGB needs 27 weights because each of nine locations contributes three channels. Four such filters use 108 weights plus four biases. A larger image changes the number of windows and computation, while keeping the same parameters.",
+    "change": "On the original strip, what if the stride, the distance between starts, is two?",
+    "answer": "Windows start at indices 0 and 2, giving responses 0 and 0. The sharp edge still exists, but the sampled windows miss it. Reducing spatial resolution can remove useful evidence.",
+    "correct": 0
+  },
+  "D18-1": {
+    "title": "Why an uncommon word may be more useful",
+    "context": "You are matching a search query to four documents. Every document contains “report”, but only one contains “glacier”. A term’s document frequency counts how many documents contain it, regardless of repetitions within each document. The inverse document frequency used here is $\\ln(N/df)$ for N documents and positive document frequency df.",
+    "predict": "If one report repeats “glacier” ten times, what happens to its document frequency?",
+    "choices": [
+      "It stays at one",
+      "It rises to ten"
+    ],
+    "why": "The term count inside that report is ten. Document frequency asks a yes-or-no question once per document. Keep these two counters separate when building a sparse representation.",
+    "method": "With raw count times inverse document frequency, “report” always gets a factor ln(4/4) = 0 and “glacier” gets ln(4) ≈ 1.386. Store just the nonzero coordinates with their indices. To compare directions, cosine divides the dot product by both lengths. Doubling a nonzero vector doubles both numerator and denominator. Always check which smoothing rule your library uses before comparing exact values.",
+    "change": "A new document contains only unseen words. How would you compare it with a query?",
+    "answer": "A frozen vocabulary may encode it as zero. The cosine formula would divide by zero. Detect that case explicitly and choose a fallback such as no match. Refitting the vocabulary on evaluation text changes both the axes and what the model has seen.",
+    "correct": 0
+  },
+  "D18-2": {
+    "title": "Attention as a weighted lookup",
+    "context": "In an ordinary dictionary you ask for a key and get one value. In attention a query describes what you want, each key describes what is available and each value contains the information to return. Suppose two final similarity scores are 0 and ln(3), and the values are 2 and 10.",
+    "predict": "After exponentiating and normalizing the scores, which output do you expect?",
+    "choices": [
+      "6",
+      "8"
+    ],
+    "why": "Equal averaging would give 6. Exponentiation turns the two scores into 1 and 3, so the second value gets three times the weight of the first.",
+    "method": "Divide by 4 to get probabilities ¼ and ¾. The output is ¼ × 2 + ¾ × 10 = 8. For vectors, use the same weights on each coordinate. Each query gets a separate distribution over keys. A causal mask forbids looking at future keys by excluding their scores before normalization. Masking the second entry leaves all the weight on the first.",
+    "change": "Why does replacing a forbidden score with zero fail?",
+    "answer": "Zero still contributes exp(0) = 1. Use a negative infinity mask for excluded entries and make sure at least one allowed key remains in each row. An entirely excluded row has no valid probability distribution.",
+    "correct": 1
+  },
+  "D19-1": {
+    "title": "Find the clue that will disappear",
+    "context": "A text classifier identifies requests for refunds and repairs. Training and validation contain many messages produced by the same two templates. One template signs off with “Regards” and the other with “Thanks”. The model scores 98%. You will deploy on messages typed from scratch.",
+    "predict": "Which experiment best tests whether the model learned the request itself?",
+    "choices": [
+      "Hold out template families",
+      "Shuffle messages again"
+    ],
+    "why": "A second shuffle leaves the same shortcut in both partitions. If two messages differ only by an order number, splitting them is a poor test of transfer to unfamiliar wording.",
+    "method": "Mark which template generated each message and hold out whole families. Check that both labels have training examples and that the evaluation supports the comparison. Fit the text vocabulary only on training messages. As a second diagnostic keep the model fixed and swap sign-offs on otherwise identical pairs. A changed prediction gives direct evidence that this irrelevant wording can affect the decision.",
+    "change": "What if every refund uses one template and every repair uses the other?",
+    "answer": "Template and label are perfectly confounded. Holding out one template also removes a class from training. Collect examples of both intents under multiple templates or explicitly narrow the claim. A clever split cannot supply missing comparisons.",
+    "correct": 0
+  },
+  "D20-1": {
+    "title": "Pay for every model you could have chosen",
+    "context": "Suppose a fixed model has at most a 1% chance of a misleading estimate. You inspect twenty models on the same sample and report the most flattering result. Let each bad event mean that one fixed model’s estimate is misleading.",
+    "predict": "Without assuming independence, what upper bound follows for at least one bad event?",
+    "choices": [
+      "1%",
+      "20%"
+    ],
+    "why": "The selected model depends on the observations. Its index is no longer fixed in advance. A bound that holds for all twenty models at once will still hold for whichever one you select.",
+    "method": "For each outcome, the indicator of at least one failure is at most the sum of twenty failure indicators. Taking expectations proves the union bound. The sum here is at most 20 × 0.01 = 0.20. Overlapping failures can be counted multiple times, so the result is an upper limit. For a target failure budget δ split equally across M prespecified models, give each model δ/M.",
+    "change": "If the twenty models are identical, what bound can you justify more sharply?",
+    "answer": "There is only one distinct event, so 1% suffices. Conversely, if the sample inspires new models outside the prespecified set, the original simultaneous guarantee need not cover them. Keep fresh evaluation data.",
+    "correct": 1
+  },
+  "D21-1": {
+    "title": "Eliminate a hidden choice without losing its effects",
+    "context": "A fair coin selects bag A or B. Bag A produces red with probability 0.9 and bag B with probability 0.1. Draw twice with replacement from the selected bag. The hidden variable is the bag. Each single draw has red probability 0.5.",
+    "predict": "What is the probability of two reds?",
+    "choices": [
+      "0.41",
+      "0.25"
+    ],
+    "why": "Replacement restores the bag’s contents. It does not pick a new bag. A first red increases the plausibility of A and thus the probability of another red.",
+    "method": "Condition on the bag first. In A the joint chance is 0.9², in B it is 0.1². Multiply by their prior probabilities and add to obtain 0.5 × 0.81 + 0.5 × 0.01 = 0.41. This is variable elimination in miniature. Multiply the factors involving a hidden variable, then sum over its possible values. The resulting table can still couple the surviving variables.",
+    "change": "What process would make 0.25 correct?",
+    "answer": "Flip a fresh independent coin before each draw. The bag choice is no longer a shared cause. Two independent marginal probabilities of 0.5 now multiply correctly.",
+    "correct": 0
+  },
+  "D22-1": {
+    "title": "Design a heuristic by removing obstacles",
+    "context": "A robot can move one square horizontally or vertically at unit cost. Its target lies three columns east and two rows north. A wall may force a detour. To design a lower bound, imagine an easier world where every legal move still exists and the walls have disappeared.",
+    "predict": "What does a five-step path in the easier world prove?",
+    "choices": [
+      "A five-step route exists in the real grid",
+      "The real route takes at least five steps"
+    ],
+    "why": "Deleting walls adds possibilities. The best cost in the larger set of paths cannot exceed the best cost among the original paths. This direction of the inequality is the heart of the proof.",
+    "method": "Every horizontal move fixes at most one column and every vertical move at most one row. The empty grid needs at least 3+2 steps and that many suffice. For any neighbour, the remaining sum of coordinate gaps changes by at most one. Thus $h(u)\\leq 1+h(v)$ on every edge. This local inequality is consistency. Adding it along a path makes intermediate estimates cancel.",
+    "change": "A diagonal move now costs one. Give a counterexample and repair the estimate.",
+    "answer": "At offset (1,1) the old estimate 2 exceeds the true cost 1. In the empty eight-direction grid, pair horizontal and vertical corrections in diagonals until one gap vanishes. The larger absolute gap is both necessary and sufficient.",
+    "correct": 1
+  },
+  "D23-2": {
+    "title": "Can you explain the improvement?",
+    "context": "Your baseline gets 70 correct predictions out of 100. A new pipeline gets 76. Both the representation and the classifier changed. The question is which change survives when you keep the other fixed. Imagine a two-by-two table with old and new versions on each axis.",
+    "predict": "Which run isolates the representation change from the baseline?",
+    "choices": [
+      "New features and the old classifier",
+      "New features and the new classifier again"
+    ],
+    "why": "Repeating the combined system helps assess variability, but the two interventions are still bundled. Keep split, metric, tuning budget and random seeds matched across comparisons.",
+    "method": "With old features, old and new classifiers score 70 and 72. With new features they score 69 and 76. The feature change gives −1 with the old classifier and +4 with the new one. This difference of five points is an interaction. It explains why you cannot assign the full six-point gain to a single component. State the configuration under which the change helped.",
+    "change": "If you only have the 70 and 76 runs at the deadline, what can you defend?",
+    "answer": "Report the observed six-point difference for the complete pipelines on that split. You cannot identify either component’s separate effect or guarantee the gain on a fresh sample. Keep the baseline and list the missing comparison.",
+    "correct": 0
+  },
+  "D24-1": {
+    "title": "Read each matrix axis as a question",
+    "context": "Two output positions ask questions about three source tokens. Each query and key has four coordinates. Each source value has five. Start by drawing a table with a row per question and a column per source. A cell contains one dot product measuring alignment.",
+    "predict": "What shape should the table of attention weights have?",
+    "choices": [
+      "2 × 5",
+      "2 × 3"
+    ],
+    "why": "The five value coordinates describe the payload after retrieval. They play no part in deciding which source a query attends to. Count query–key pairs to find the weight shape.",
+    "method": "Multiply Q of shape 2 × 4 by the transpose of K, shape 4 × 3 after transposition. Divide scores by √4 = 2. Under the rough model of independent, zero-mean, unit-variance product terms, their sum has variance 4. Dividing by 2 restores variance 1 and helps avoid overly concentrated probabilities. Normalize each row over the three keys, then multiply by V of shape 3 × 5. You obtain two vectors with five coordinates each.",
+    "change": "If every value vector is identical, can different attention weights produce different outputs here?",
+    "answer": "No. Each row sums to one, so each weighted sum returns the same vector. This gives a useful unit test for normalization. It assumes at least one allowed key and no dropout or additional output transformation.",
+    "correct": 1
+  },
+  "D24-2": {
+    "title": "From a score to a generated sequence",
+    "context": "A text generator produces two raw scores, ln(4) for token A and zero for B. At temperature T, divide each score by T, exponentiate and normalize. Sampling then draws a token from this distribution and uses it as part of the input for the next step.",
+    "predict": "Raising T from 1 to 2 changes the probability of A from 4/5 to what?",
+    "choices": [
+      "2/3",
+      "2/5"
+    ],
+    "why": "Temperature scales the scores before exponentiation. Dividing an already normalized probability by two would leave the probabilities short of a total of one.",
+    "method": "Exponentiating half of ln(4) yields √4 = 2. The other weight remains 1. The ordering is unchanged, but the less likely token now has a larger chance. For a concrete path, if B comes next with conditional probability 0.3 after A, then at this setting the path A then B has probability (2/3) × 0.3 = 0.2.",
+    "change": "Is taking the most probable token at each step guaranteed to find the most probable two-token sequence?",
+    "answer": "No. Suppose A and B start with probabilities 0.6 and 0.4. After A the best continuation has probability 0.5, while after B one continuation is certain. Greedy decoding gets 0.3 and the other path gets 0.4. Compare whole paths when that is the objective.",
+    "correct": 0
+  },
+  "D25-1": {
+    "title": "Find the earliest wrong assumption",
+    "context": "Three lab runs all lost marks. The classifier looked better after tuning, the holdout score collapsed and the reported feature ranking changed. Each run used statistics fitted on the full dataset. Decide whether the three symptoms share a cause before assigning three independent repairs.",
+    "predict": "Which change most directly tests the suspected leakage?",
+    "choices": [
+      "Try a deeper model",
+      "Refit preprocessing inside each training split"
+    ],
+    "why": "A deeper model changes another variable while preserving the suspected information leak. First make the comparison valid. You can investigate capacity after you have a defensible baseline.",
+    "method": "Use the same raw rows and fold assignments. Fit the scaler only on each training fold and apply it to the corresponding held-out fold. Record the fitted mean and compare it with the training-only mean. A corrected workflow can score higher or lower. The decisive evidence is whether changing a validation row can alter a fitted training statistic while the split and training data remain fixed.",
+    "change": "How would you turn that dependency into a regression test?",
+    "answer": "Replace a validation value with a huge outlier. Refit the training pipeline deterministically and assert that its fitted scaling statistics are identical. The transformed validation value should change. This checks the cause directly without assuming a particular score.",
+    "correct": 1
+  },
+  "D26-1": {
+    "title": "Work backwards from the word unique",
+    "context": "A least-squares model predicts a total using two weights. Suppose the only observation requires a+b = 4. Both (4,0) and (2,2) fit perfectly. To prove uniqueness you need to rule out directions that can move without changing the objective.",
+    "predict": "Which change preserves the fit for every starting pair?",
+    "choices": [
+      "Add t to a and subtract t from b",
+      "Add t to both weights"
+    ],
+    "why": "The first move changes the sum by zero. It is a null direction, a nonzero change that the data cannot detect. Solving the equations alone may hide this freedom.",
+    "method": "Along the exact-fit line, the squared length is $a^2+(4-a)^2=2(a-2)^2+8$. The smallest exact-fit weights are therefore (2,2). Now distinguish that constrained choice from adding a positive penalty to the loss. The penalized problem allows some error in exchange for smaller weights. For a general linear map X, curvature along a nonzero direction v becomes $\\|Xv\\|^2+\\lambda\\|v\\|^2$. The second term is strictly positive when all coordinates are penalized and λ > 0.",
+    "change": "If you penalize only a and the data never use b, is uniqueness guaranteed?",
+    "answer": "No. Moving only b changes neither prediction nor penalty. To finish a uniqueness proof, check that no nonzero direction escapes both terms. A single unchecked direction can invalidate the claim.",
+    "correct": 0
+  },
+  "D27-1": {
+    "title": "Reconstruct a formula when memory fails",
+    "context": "You remember that the variance of an average decreases with sample size. Rebuild the claim before using it. For two independent measurements with common variance 4, first form their sum and then divide by two. Variance measures squared distance from the mean, so scaling by a factor scales variance by its square.",
+    "predict": "What is the variance of their average?",
+    "choices": [
+      "4",
+      "2"
+    ],
+    "why": "The sum has variance 8 because the two centred errors have zero expected product. Dividing the sum by two divides its variance by four. This is where a missing square can undo the argument.",
+    "method": "For n independent measurements of common variance σ², the sum has variance nσ². Scaling by 1/n gives $\\sigma^2/n$. Test n = 1 to recover the original variance. Then ask what would break the proof. If measurements share a source of error, the cross terms need not vanish. You should be able to name that exact step before using the formula.",
+    "change": "A file contains ten copies of the same noisy reading. What precision do you gain by averaging them?",
+    "answer": "None. The average is the reading itself for every outcome, so its variance stays σ². When you recall a formula, pair it with one limiting case and one example in which dropping an assumption changes the answer.",
+    "correct": 1
+  },
+  "D03-1": {
+    "title": "A margin is a distance, not just a score",
+    "context": "A classifier separates points by the sign of 3x+4y−5. At (2,1) the score is 5. A teammate doubles all three coefficients. The point now scores 10. Before calling this an improvement, picture the line on graph paper.",
+    "predict": "Did the distance between the point and the boundary double?",
+    "choices": [
+      "No, the boundary stayed put",
+      "Yes, the score doubled"
+    ],
+    "why": "Both equations vanish on the same line. Scaling all coefficients by a positive number leaves every prediction unchanged. A physical distance should be unchanged too.",
+    "method": "The vector (3,4) is perpendicular to the line, since moving along (4,−3) changes the score by zero. Its length is 5. Moving one unit along the perpendicular changes the score by 5. The shortest trip from the point to the boundary is therefore 5/5 = 1. After scaling, the same calculation gives 10/10 = 1. This explains the denominator in the geometric margin.",
+    "change": "What changes if you multiply everything by −1 instead?",
+    "answer": "The boundary and unsigned distances persist. All nonzero signs flip, so the labels reverse unless you swap their interpretation. A fixed labelled training set makes this distinction important.",
+    "correct": 0
+  },
+  "D04-2": {
+    "title": "Observing an outcome can connect two independent causes",
+    "context": "Two independent fair switches A and B each turn on a lamp. Either switch suffices. The four equally likely settings are 00, 01, 10 and 11. Before seeing the lamp, knowing A tells you nothing about B.",
+    "predict": "The lamp is on. You discover A is off. How likely is B to be on?",
+    "choices": [
+      "One half",
+      "Certain"
+    ],
+    "why": "The lit lamp rules out 00. Knowing A is off also rules out 10 and 11. Only 01 remains. Independent causes can become dependent when you observe their common effect.",
+    "method": "Before checking A, the probability of B given light was 2/3 from the three remaining configurations. After checking A it becomes 1. In a graph both arrows point into the lamp. This pattern is a collider. Conditioning on the lamp selects examples according to a rule involving both parents. Think of filtering rows of a table before computing a correlation.",
+    "change": "What if you discover that A is on instead?",
+    "answer": "Settings 10 and 11 remain equally likely, so B has probability 1/2. Learning that A explains the light lowers the need for B as an explanation. This effect is sometimes called explaining away.",
+    "correct": 1
+  },
+  "D05-3": {
+    "title": "Why Adam remembers two numbers per weight",
+    "context": "Imagine one gradient coordinate whose sign keeps flipping, and another that stays positive. Squaring both hides the sign. Averaging signed values hides large oscillations. Adam stores both a smoothed direction m and a smoothed squared magnitude v. To see the mechanics, start both at zero and use decay 0.5 for both in this toy example.",
+    "predict": "The gradients are +4 then −4. After updating twice, which quantity can be negative?",
+    "choices": [
+      "Only the direction m",
+      "Both m and v"
+    ],
+    "why": "Each update mixes half of the previous estimate with half of the new observation. A mixture of squared observations stays nonnegative. The signed estimate gives extra influence to the recent negative gradient.",
+    "method": "After step one, m = 2 and v = 8. After step two, m = 1−2 = −1 and v = 4+8 = 12. The weights on observations sum to 0.75 because the starting estimates were zero. Divide both by 1−0.5² = 0.75 to obtain −4/3 and 16. Adam divides the corrected direction by the square root of the corrected squared magnitude plus a small stabilizer. Ignoring that stabilizer gives −1/3. Subtracting this scaled direction increases the parameter.",
+    "change": "If gradients are +4 both times, what happens to the normalized direction?",
+    "answer": "The second m becomes 3 and its corrected value is 4. The squared estimate stays 16 after correction. The ratio is now +1. Same magnitudes, different consistency. Real implementations typically use different decays for the two estimates.",
+    "correct": 0
+  },
+  "D10-1": {
+    "title": "Turn raw scores into a loss you can debug",
+    "context": "A two-class model emits raw scores, called logits, of 0 and ln(3). Each score can be any real number. Softmax converts them to probabilities by exponentiating and dividing by the sum. The probabilities are 1/4 and 3/4. Suppose the first class is correct.",
+    "predict": "If you add 1,000 to both scores, should confidence change?",
+    "choices": [
+      "Yes, larger scores mean more confidence",
+      "No, only score differences matter"
+    ],
+    "why": "Both exponentials would acquire the same multiplier. It cancels from the ratio. A computer may overflow before cancellation, which is why stable implementations subtract the largest score first.",
+    "method": "The loss for one true class is the negative natural log of its probability. Here it is ln(4), larger than the loss ln(4/3) for a correct second class. Write the loss as log of the sum of exponentials minus the true score. The derivative of the first term gives each softmax probability. The second term subtracts one only at the true class. The gradient is (−3/4, 3/4), so descent raises the true score and lowers the other one.",
+    "change": "What quick check follows for any number of classes?",
+    "answer": "The logit gradients sum to zero since probabilities sum to one. This agrees with invariance to a common shift. For ordinary class-index training with PyTorch cross entropy, feed raw logits and integer class indices so the loss handles normalization once.",
+    "correct": 1
+  },
+  "D11-2": {
+    "title": "Averaging batches can quietly change the objective",
+    "context": "Memory allows only two examples per forward pass. Your last batch has one example. You want the same gradient as a single mean over all three. Imagine their individual gradients are 2, 4 and 12 under identical weights.",
+    "predict": "What gradient should enter the optimizer?",
+    "choices": [
+      "6",
+      "7.5"
+    ],
+    "why": "The two batch means are 3 and 12. Giving each mean half the influence makes the final example worth as much as the first two together. A mean over examples gives each example one vote.",
+    "method": "Multiply the first mean by 2/3 and the last by 1/3 to get 6. In a training loop, clear gradients once, multiply each batch mean loss by its share of examples and call backward on each weighted loss. Gradients accumulate. Step the optimizer once after all three examples. This assumes the loss separates by example and each individual forward result matches the full-batch computation.",
+    "change": "Why might batch normalization still spoil exact equality?",
+    "answer": "Training-mode normalization uses statistics from the current batch. Splitting it changes the activations before weighting the losses. Reweighting can correct an averaging error but cannot reconstruct the missing batch statistics.",
+    "correct": 0
+  },
+  "D16-1": {
+    "title": "How a shared bias collects gradients",
+    "context": "A dense layer maps a batch of two rows to three output scores per row. The bias is a vector of length three added to every row. Picture one wire from each bias entry splitting into two paths. The loss sends back rows (1,−2,1) and (3,1,−4), already including any averaging.",
+    "predict": "Which operation recovers the gradient of the shared bias?",
+    "choices": [
+      "Sum across each row",
+      "Sum down each column"
+    ],
+    "why": "The first bias changes the first score in both examples. Collect the two contributions that depend on that same variable. Summing across a row instead would give one result per example.",
+    "method": "The bias gradient is (4,−1,−3). It has length three, matching the bias. In NumPy, if G stores the two rows, G.sum(axis=0) eliminates the batch axis. In contrast, a separate bias per example would have kept both rows. Think of backward through broadcasting as collecting copies of one variable back into its original slot.",
+    "change": "If the loss was already averaged, should you divide the result by two again?",
+    "answer": "No. Every upstream derivative already contains that factor. A second division would halve this update relative to a correct gradient check. Identify where the averaging first enters the graph.",
+    "correct": 1
+  },
+  "D20-2": {
+    "title": "What it takes to prove a capacity claim",
+    "context": "A threshold on the number line predicts 1 when x is at least t and 0 otherwise. A set is shattered if every assignment of binary labels to the same fixed points can be achieved by some choice of t. Two points have four possible assignments.",
+    "predict": "Which pattern is impossible on two distinct points ordered left to right?",
+    "choices": [
+      "1 then 0",
+      "0 then 1"
+    ],
+    "why": "Once the left point meets the threshold, every point to its right meets it too. This argument holds for every pair. A single unsuccessful attempt to find t would not suffice.",
+    "method": "For one fixed point, put t below it to obtain 1 and above it to obtain 0. That proves a lower bound of one. For any two ordered points, the forbidden assignment proves the upper bound. A shattered larger set would also shatter its subsets by restricting the labels. Thus the largest size, called the VC dimension, is exactly one.",
+    "change": "If the threshold may also reverse its direction, can it shatter three ordered points?",
+    "answer": "No. The pattern 0,1,0 requires two changes and either direction allows at most one. Both constant patterns and both changing patterns are possible on two points, so the new dimension is two.",
+    "correct": 0
+  },
+  "D21-2": {
+    "title": "Predict first, then listen to the sensor",
+    "context": "A hidden machine is hot or cool. Yesterday it was hot with probability 0.6. A hot machine stays hot with probability 0.8 and a cool machine heats up with probability 0.3. A light flashes with probability 0.9 when hot and 0.1 when cool.",
+    "predict": "Before looking at the light, what is today’s chance of heat?",
+    "choices": [
+      "0.8",
+      "0.6"
+    ],
+    "why": "You do not know yesterday’s state. Weight each possible transition by how plausible its starting state was. The two paths to heat contribute 0.6 × 0.8 and 0.4 × 0.3.",
+    "method": "The predicted hot probability is 0.60, leaving 0.40 for cool. A flash changes these weights to 0.54 and 0.04. They sum to 0.58, the probability of observing the flash. Renormalizing gives 0.54/0.58 = 27/29 for hot. Feed the normalized pair into tomorrow’s prediction. Save each normalizing factor if you need the likelihood of the entire observation sequence.",
+    "change": "How should you handle a missing sensor reading that is missing independently of the state?",
+    "answer": "Keep the predicted probabilities. A missing reading is different from observing that the light stayed dark, which would multiply by the complementary emission probabilities. If failures depend on temperature, missingness itself can be evidence.",
+    "correct": 1
+  }
+}
