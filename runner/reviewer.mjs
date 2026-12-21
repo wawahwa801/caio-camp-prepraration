@@ -46,9 +46,12 @@ export async function review({task,rubric,work},available=normalPressure,send=fe
        !Number.isInteger(line)||!lines[line-1]?.trim()||
        typeof comment!=='string'||!comment.trim())throw Error('Unlinked suggestion')
     // Resolve both references from the submission. Never display model-generated quotes.
-    const quote=lines[line-1]
-    const suggestion=verificationQuestion(task,criteria[criterion-1],lines,line,comment.trim())
-    return {criterion:criteria[criterion-1],line,quote,comment:suggestion}
+    // A model can point at the accumulator instead of the loop exit.
+    const exit=lines.findIndex((_,i)=>inLoop(lines,i))
+    const selected=exit>=0&&/\b(loop|iterat\w*|return|indentation)\b/i.test(task+' '+criteria[criterion-1])?exit+1:line
+    const quote=lines[selected-1]
+    const suggestion=verificationQuestion(task,criteria[criterion-1],lines,selected,comment.trim())
+    return {criterion:criteria[criterion-1],line:selected,quote,comment:suggestion}
   } catch {
     throw Error('Local feedback failed or timed out. Your work and marks are unchanged.')
   }
@@ -57,19 +60,24 @@ export async function review({task,rubric,work},available=normalPressure,send=fe
 
 // Keep high-risk arithmetic and control-flow claims out of generated advice.
 // The learner checks the operation against their own source and rubric.
-export function verificationQuestion(task,criterion,lines,line,comment){
-  const quoted=lines[line-1]
+function inLoop(lines,index){
+  const quoted=lines[index]
   if(/^\s*return\b/.test(quoted)){
     let depth=quoted.search(/\S/)
-    for(let i=line-2;i>=0;i--){
+    for(let i=index-1;i>=0;i--){
       const indent=lines[i].search(/\S/)
       if(indent<0||indent>=depth||/^\s*#/.test(lines[i]))continue
       if(/^\s*(?:async\s+)?(?:for|while)\b/.test(lines[i]))
-        return 'Trace two iterations. At this indentation, when does return exit the function, and which inputs have been processed by then?'
+        return true
       if(/^\s*(?:async\s+)?def\b/.test(lines[i]))break
       depth=indent
     }
   }
+  return false
+}
+
+export function verificationQuestion(task,criterion,lines,line,comment){
+  if(inLoop(lines,line-1))return 'Trace two iterations. At this indentation, when does return exit the function, and which inputs have been processed by then?'
   if(/\b(?:mean squared error|mse|root mean square(?:d error)?|rmse|mean absolute error|mae)\b/i.test(task+' '+criterion))
     return 'Which individual errors enter the sum, how many are there, and where do you divide by that count before reporting the metric?'
   if(/^[^.!?]{1,320}\?$/.test(comment)&&!/\b(?:correct|incorrect|wrong|right|obviously)\b/i.test(comment))return comment

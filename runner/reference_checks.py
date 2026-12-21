@@ -2,6 +2,8 @@
 Run with the project Python. No learner code, network, profile or saved work.
 """
 import os
+import sys
+import subprocess
 from contextlib import chdir
 from heapq import heappop, heappush
 from itertools import product
@@ -41,6 +43,33 @@ def export(task, ids, predictions):
     print(task, len(ids), 'ordered rows')
 
 
+def recover(task, ids, model, frame):
+    """Reload only our own disposable fixture in an isolated interpreter."""
+    expected = list(map(str, model.predict(frame)))
+    export(task, ids, expected)
+    joblib.dump((model, frame), 'recovery.joblib')
+    # Lose the exported file, then reconstruct it without the fitting process.
+    Path('submission.csv').unlink()
+    start = perf_counter()
+    subprocess.run([sys.executable, '-IB', '-c', """
+import joblib, pandas as pd
+model, features = joblib.load('recovery.joblib')
+rows = pd.read_csv('test.csv', dtype={'ID':str})
+pd.DataFrame({'ID':rows.ID,'target':model.predict(features)}).to_csv('submission.csv',index=False)
+"""], check=True, timeout=120)
+    restored = Path('submission.csv').read_text()
+    assert submission(task, restored, ids) == expected
+    lines = restored.splitlines()
+    first = lines[1].split(',')[0]
+    for invalid in [lines[:0:-1], [first + ',', *lines[2:]], [first + ',unknown', *lines[2:]]]:
+        try:
+            submission(task, '\n'.join([lines[0], *invalid]), ids)
+        except AssertionError:
+            continue
+        raise AssertionError('Invalid export passed')
+    print(task, 'fresh process regenerated', len(ids), 'rows and rejected reversal', round(perf_counter()-start,2), 's')
+
+
 def income():
     ids = labs.prepare('D12.1')
     data = pd.read_csv('train.csv', dtype={'sector': object})
@@ -77,7 +106,7 @@ def income():
         experiments.append((setting, scores['test_f1'].mean(), scores['fit_time'].sum(), scores['test_recall'].mean()))
     verify('D12.4', experiments=experiments)
     test = pd.read_csv('test.csv', dtype={'sector': object})
-    export('D12.5', ids, models[winner].fit(X,y).predict(test[X.columns]))
+    recover('D12.5', ids, models[winner].fit(X,y), test[X.columns])
 
 
 def grid():
@@ -190,7 +219,7 @@ def messages():
         words[i][j]=''
     stressed = [' '.join(row) for row in words]
     verify('D19.4', X_valid=xv,valid=valid,stressed=stressed,stress_pred=chosen.predict(stressed), **labels)
-    export('D19.4',ids,chosen.predict(pd.read_csv('test.csv').text))
+    recover('D19.4',ids,chosen,pd.read_csv('test.csv').text)
 
 
 def sensors():
@@ -200,7 +229,7 @@ def sensors():
     cols = ['temperature','load']
     xt,yt,xv,yv = train[cols],train.target,valid[cols],valid.target
     model = make_pipeline(StandardScaler(),LogisticRegression()).fit(xt,yt)
-    export('D23.2',ids,model.predict(pd.read_csv('test.csv')[cols]))
+    recover('D23.2',ids,model,pd.read_csv('test.csv')[cols])
     folds = list(GroupKFold(3).split(xt,yt,groups=train.site))
     records = []
     for name,degree,c in [('base',1,1),('quadratic',2,1),('penalty',1,.1)]:

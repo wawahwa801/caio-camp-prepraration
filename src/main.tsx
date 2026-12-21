@@ -1,3 +1,4 @@
+import {Diagnostic} from './Diagnostic'
 import {Variant,VariantMenu,papers,type Paper} from './Variants'
 import {modules} from './curriculum/breadth/Breadth'
 import {FoundationsIntro} from './curriculum/FoundationsIntro'
@@ -624,6 +625,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         </div>
         <article aria-label={id+' · '+item.title}>
           <h3><b>{id}</b>　{item.priority}　·　{id==='D25.4'?'60–130':id==='D27.4'?'20–65':item.minutes} min　·　{item.difficulty}</h3>
+          {readingLesson&&<Diagnostic id={id} go={!retry&&(assessment?.attempts.length||reviews.length)?followLesson:undefined}/>}
           {readingLesson&&campPriority[id]&&<p className="camp-note">Now required for camp progress · originally {item.sourceLabel}. Previous marks stay unchanged.</p>}
           {readingLesson&&shortRoutes[day.id]&&id===day.id+'.5'&&<details className="short-route">
             <summary>15-minute option · {shortRoutes[day.id][0]}</summary>
@@ -688,6 +690,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     if(dest.url===route)requestAnimationFrame(()=>reveal(anchor+'-more'))
     else{searchAnchor.current=anchor+'-more';location.hash=dest.url}
   }
+  function followLesson(target:string){
+    const d=target.slice(0,3)
+    revealDay(d)
+    select('Learn')
+    if(day.id===d)requestAnimationFrame(()=>reveal(target))
+    else{searchAnchor.current=target;location.hash=items.find(x=>x.day.id===d)!.url}
+  }
   if(variant)return <><BackupPanel hidden/><Variant key={variant.deadline} paper={variant} edit={edit} exit={()=>setVariant(undefined)}/></>
   if(mockOpen&&mock) return <><header><strong><b>✦</b> CAIO</strong><small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
     <BackupPanel hidden/><Suspense fallback={<p>Opening simulation…</p>}><Simulation initial={mock} questions={sequence.filter(x=>x.day.id===mock.day)}
@@ -702,7 +711,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         const previous=records.get(studyKey(entry))
         record({...entry,...(previous?.kind==='review'?previous:{}),grade,selfAssessed:true,
           due:previous?.kind==='review'&&marksLost(previous.grade)&&marksLost(grade)?previous.due:entry.due})
-      }} exit={()=>{setArchive('');setMockOpen(false)}}/></Suspense></>
+      }} exit={anchor=>{setArchive('');setMockOpen(false);if(anchor)followLesson(anchor)}}/></Suspense></>
   const simulationKey='v1/mock/'+day.id
   const historyKeys=[simulationKey,...Array.from(values.keys()).filter(k=>k.startsWith(simulationKey+'/')).sort().reverse()].filter(k=>values.has(k))
   const simulationType=day.id==='D26'||day.id==='D13'?'theory':'practical'
@@ -761,11 +770,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           if(target==='D00'){intro.current?.showModal();return}
           reading.save()
           if(target.includes('.')){openProblem(items.find(x=>x.id===target)!.url);return}
-          const d=target.slice(0,3)
-          revealDay(d)
-          select('Learn')
-          if(day.id===d)requestAnimationFrame(()=>reveal(target))
-          else{searchAnchor.current=target;location.hash=items.find(x=>x.day.id===d)!.url}
+          followLesson(target)
         }}/></Suspense>}
       <Planner blocks={sequence} current={day.id} done={new Set(sequence.filter(x=>independent(x.id,all)).map(x=>x.id))}
         values={values} edit={edit} open={openDay}/>

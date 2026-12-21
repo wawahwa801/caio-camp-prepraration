@@ -10,7 +10,7 @@ fi
 npm run build
 # Reuse the guide if it is already serving this build at the saved study origin.
 if curl -fs --max-time 2 http://127.0.0.1:4173/ | cmp -s - dist/index.html; then
-  if ! curl -fs --max-time 2 http://127.0.0.1:4173/api/session | grep -q '"isolatedAttempts":true'; then
+  if ! curl -fs --max-time 2 http://127.0.0.1:4173/api/session | grep -q '"studyTime":true'; then
     echo "An older guide is running. Save your work, stop its server and reopen Start CAIO.command."
     exit 1
   fi

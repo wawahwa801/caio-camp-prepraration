@@ -1,3 +1,4 @@
+import {Diagnostic} from './Diagnostic'
 import {LessonText} from './LessonText'
 import {markingGuide} from './curriculum/preparation'
 import {useEffect,useRef,useState} from 'react'
@@ -12,7 +13,7 @@ export type SimulationRecord={
 }
 type Question=Problem&{title:string;lesson:{solution:string;mistake:string;starter?:string}}
 export function Simulation({initial,questions,save,exit,grade}:{
-  initial:SimulationRecord; questions:Question[]; save:(record:SimulationRecord)=>void; exit:()=>void
+  initial:SimulationRecord; questions:Question[]; save:(record:SimulationRecord)=>void; exit:(anchor?:string)=>void
   grade:(id:string,state:SimulationRecord,source:string)=>void
 }){
   const [record,setRecord]=useState(initial)
@@ -86,7 +87,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
     {!finished?<><p role="timer" aria-live="off">Time remaining: {remaining}</p>
       <p>Only simulation drafts are available. Submit any unfinished work before leaving.</p>
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
-        <label>Answer for {q.id}<textarea value={record.answers[q.id]??''}
+        <Diagnostic id={q.id}/><label>Answer for {q.id}<textarea value={record.answers[q.id]??''}
           onChange={e=>edit({answers:{...current.current.answers,[q.id]:e.target.value}})}/></label>
       </section>)}
       {task&&<section>
@@ -111,7 +112,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
       </section>}
       {labsHere.length>0&&<details><summary>Submitted project</summary><pre>{snapshot}</pre></details>}
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
-        <h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
+        <Diagnostic id={q.id} go={exit}/><h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
         <details><summary>Reference and marking criteria</summary><p>{markingGuide}</p><p><LessonText text={q.lesson.solution}/></p><p>Common mistake: <LessonText text={q.lesson.mistake}/></p>
           {q.rubric.map(c=><label key={c.id}><LessonText text={c.criterion}/> <select value={record.credit?.[q.id]?.[c.id]??''} onChange={e=>{
             const marks={...record.credit?.[q.id],[c.id]:Number(e.target.value)}
@@ -130,7 +131,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
           {record.confirmed?.[q.id]&&<p role="status">Assessment confirmed</p>}
         </details>
       </section>)}
-      <button disabled={busy} onClick={exit}>Return to lessons</button>
+      <button disabled={busy} onClick={()=>exit()}>Return to lessons</button>
     </>}
   </main>
 }

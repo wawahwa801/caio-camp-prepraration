@@ -65,3 +65,11 @@ if(process.env.CAIO_LABS){
 assert.match(verificationQuestion('Compute MAE','', ['errors'],1,'Correct.'),/divide by that count/)
 assert.match(verificationQuestion('','',['for item in xs:', '    if item:', '        return item'],3,'Correct.'),/indentation/)
 assert.doesNotMatch(verificationQuestion('','',['for item in xs:', '    process(item)', 'return total'],3,'Correct.'),/indentation|Correct/)
+
+const loop={task:'Trace the loop',rubric:'Check the return position.',work:'def total(xs):\n    for x in xs:\n        s += x\n        return s'}
+const resultForLoop=await review(loop,()=>true,async url=>url.endsWith('/tags')?
+ Response.json({models:[{name:model}]}):
+ Response.json({response:JSON.stringify({line:3,criterion:1,comment:'Check this step.'})}))
+assert.equal(resultForLoop.line,4)
+assert.equal(resultForLoop.quote,'        return s')
+assert.match(resultForLoop.comment,/two iterations/)

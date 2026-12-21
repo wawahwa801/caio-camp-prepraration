@@ -30,7 +30,25 @@ function Note({row,values,edit}:Pick<Props,'values'|'edit'>&{row:Row}){
  return <label>Shared with Notes · {page.title}
  <textarea value={page.text} onChange={e=>edit(key,JSON.stringify({...page,text:e.target.value}))}/></label>
 }
-function Camp({tasks,current,values,mistakes,progress,go}:Props){
+// Match the published titles only. Exercises are local applications.
+const webinars=[
+ ['2026 · Zindi ML workflow','D06-2','D06.4'],
+ ['2026 · AI ethics','D24-2-stage','D24.3'],
+ ['2026 · Bayesian learning','D04-1-stage','D26.2'],
+ ['2025 · Statistical learning','D20-1','D20.1'],
+ ['2024 · 1 · AI foundations','D00','D15.P7'],
+ ['2024 · 2 · Social consequences','D20-2-case','D24.3'],
+ ['2024 · 3 · Kernels','D03-2-derive','D03.1'],
+ ['2024 · 4 · Data preparation','D06-1','D06.2'],
+ ['2024 · 5 · Generative deployment','D24-2-images','D24.4'],
+ ['2024 · 6 · Supervision','D02-1','D02.1'],
+ ['2024 · 7 · Search','D08-1','D08.1'],
+ ['2024 · 8 · Evaluation','D09-1','D09.1'],
+ ['2024 · 9 · Reinforcement','D15-1','D15.2'],
+ ['2024 · 10 · Zindi orientation','D12-1','D12.5'],
+ ['2024 · 11 · Unsupervised methods','D14-1','D14.1']
+]
+function Camp({tasks,current,values,mistakes,progress,go,webinarsOpen}:Props&{webinarsOpen:boolean}){
  const required=tasks.filter(t=>t.priority!=='Enrichment')
  const {left,next}=routeFor(tasks,current,values,id=>progress(id)==='Independent')
  const budget=(day:string)=>available(day,values)
@@ -48,6 +66,12 @@ function Camp({tasks,current,values,mistakes,progress,go}:Props){
  {next?<><button data-target={next.id} onClick={()=>go(next.id)}>Continue {next.id} · {next.title} · {next.minutes} min</button>
  <p>Skipping leaves {done}/{required.length} complete. Solving independently and clearing retries brings you to {done+1}/{required.length}. Optional activities below carry no credit.</p></>:<p>{left.length?'No remaining task fits its day. Review the planner.':'All required exercises are complete.'}</p>}
  {frequent.length>0&&<><h3>Repeated errors</h3>{frequent.map(g=><button key={g[0].skillId||g[0].skill} data-target={g.at(-1)!.problemId} onClick={()=>go(g.at(-1)!.problemId)}>{g[0].skill} · {g.length} attempts with errors · {g.filter(x=>x.due).length} retries pending</button>)}</>}
+ <details id="webinars" open={webinarsOpen}><summary>IAIO webinar guide · 15 sessions</summary>
+ <p><a href="https://iaio-official.org/webinars/" target="_blank" rel="noreferrer">Official webinar list</a> · reviewed 20 December 2026. Use the titles to prioritize theory. The two Zindi entries cover workflow. Local exercises, dataset handling and submission drills are broader preparation. The pairings do not predict exam content.</p>
+ {webinars.map(([title,lesson,practice])=><div key={title}><h4>{title}</h4>
+ <button data-target={lesson} onClick={()=>go(lesson)}>Lesson · {lesson}</button>
+ <button data-target={practice} onClick={()=>go(practice)}>Practice · {practice}{practice==='D24.4'?' · attention component only':''}</button></div>)}
+ </details>
  <h3>Optional review · 3 h 45 min</h3>
  <p>Use existing review time after official sessions and required work. Reserve 15 minutes for the syllabus audit and 20 for readiness. Each suggestion assumes you choose it alone. Keep timed days intact and move optional work to another review slot.</p>
  {['3.7 · Transfer cases · 90 min','3.3 · Probability and graphs · 55 min','3.4 · Generation · 45 min'].map((title,i)=>
@@ -84,7 +108,7 @@ export function Syllabus(props:Props){
   const panel=dialog.current!
   leaving.current=true
   const topic=document.activeElement?.closest<HTMLElement>('[data-topic]')?.dataset.topic
-  last.current=(topic?'[data-topic="'+topic+'"] ':'')+'[data-target="'+target+'"]'
+  last.current=(document.activeElement?.closest("#webinars")?"#webinars ":topic?'[data-topic="'+topic+'"] ':'')+'[data-target="'+target+'"]'
   scroll.current=panel.scrollTop
   panel.close()
   back(true)
@@ -125,6 +149,7 @@ export function Syllabus(props:Props){
    <h4>{row.id} · {row.title}</h4>
    {row.gap&&<p>{row.gap==='Deferred'?'Deferred from camp preparation. No dedicated lesson.':row.gap}</p>}
    {row.anchors.map(a=><button key={a} data-target={a} onClick={()=>go(a)}>{a} · {units.find(u=>u.anchor===a)?.title??'Lesson'}</button>)}
+   {row.scope&&<p>Scope · {row.scope}</p>}
    {row.questions.map(q=><button key={q} data-target={q} onClick={()=>go(q)}>{q} · {status(q)}</button>)}
    {!row.questions.length&&<small> No scored check</small>}
    <details open={expanded.current.has(row.id)} onToggle={e=>{
@@ -151,7 +176,7 @@ export function Syllabus(props:Props){
  <button aria-pressed={!full} onClick={()=>{mode(false);dialog.current!.scrollTop=0}}>Camp preparation</button>
  <button aria-pressed={full} onClick={()=>{mode(true);dialog.current!.scrollTop=0}}>Complete syllabus</button></div>
  <div className="audit-body">
- {visible&&(!full?<Camp {...props} go={go}/>:directory())}
+ {visible&&(!full?<Camp {...props} go={go} webinarsOpen={last.current.startsWith("#webinars ")}/>:directory())}
  </div>
  </dialog>
  </>

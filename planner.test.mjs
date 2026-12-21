@@ -27,6 +27,8 @@ try{
   }
   for(const day of mockDays){
     const first=required.find(t=>t.day.id===day)
+    assert.equal(catchUpDay([first],values,plannedMinutes(day,values)-1),undefined)
+    assert.equal(catchUpDay([first],values,plannedMinutes(day,values)),day)
     assert.ok(eligible(first,values))
     values.set('v1/session/'+day,'1')
     assert.ok(!eligible(first,values))

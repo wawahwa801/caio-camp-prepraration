@@ -91,7 +91,7 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  <h1>{p.day} · {title}</h1>
  {!p.finished&&<p role="timer">Seconds remaining · {Math.max(0,Math.ceil((p.deadline-now)/1000))}</p>}
  <ol>{p.questions.map(q=><li key={q}>{q}</li>)}</ol>
- {p.edition&&<p>Practice edition {p.edition} · {project==='written'?'Three rotating question families. Use an unseen official paper for a fresh benchmark.':'Repeat runs use the same data within this attempt.'}</p>}
+ {p.edition&&<p>Practice edition {p.edition} · {project==='written'?'Three rotating question families. Use an unseen official paper for a fresh benchmark.':'Repeat runs use the same data within this attempt. Later editions may share rows or patterns. Avoid ID shortcuts and use an unseen official task to measure transfer.'}</p>}
  <label>Attempt report<textarea readOnly={!!p.finished} value={p.answer} onChange={e=>{if(Date.now()<p.deadline)save({answer:e.target.value})}}/></label>
  {project!=='written'&&<>
  <PythonEditor className="code" aria-label="Variant Python" value={p.source} readOnly={!!p.finished} onChange={e=>{if(Date.now()<p.deadline)save({source:e.target.value})}}/>

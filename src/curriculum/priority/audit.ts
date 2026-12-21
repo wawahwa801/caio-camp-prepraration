@@ -136,6 +136,59 @@ const coreDepth=new Set([68,71,83,90,91,118,124,133,143,144,184,218,219])
 const extraAnchors:Record<number,string>={68:'D07-1-reasoning',71:'D24-2-reasoning',83:'D21-1-reasoning',90:'D06-1-reasoning',91:'D06-1-reasoning',
  93:'D03-1-reasoning',99:'D14-2-reasoning',110:'D15-1-reasoning',124:'D06-1-reasoning',143:'D20-2-reasoning',
  218:'D07-1-reasoning',219:'D07-1-reasoning',79:'D04-1-reasoning',42:'D08-1-reasoning',87:'D02-1-reasoning',144:'D24-2-reasoning',150:'D23-2-stage',184:'D23-2-stage',236:'D21-1-sampling'}
+// A related score describes the operation in the exercise, never the entire topic.
+const scope:Record<number,string>={}
+function practice(ids:number[],targets:string,operation:string,anchor?:string){
+ for(const id of ids){
+  checks[id]=targets
+  scope[id]=operation
+  if(anchor)extraAnchors[id]=anchor+' '+(extraAnchors[id]??'')
+ }
+}
+practice([26,27,28,29,31,53,55],'D22.3 D22.5','Grid neighbors and operator preconditions. Changing doors and factored state keys are self-checks.','D08-1-derive')
+practice([30,54],'D08.P1','Queue and stack order. Draw the repeated states separately.','D08-1-derive')
+practice([35],'D08.P1 D22.P3','DFS and cost thresholds. Depth-limited restarts are an ungraded comparison.','D08-1-derive')
+practice([42],'D01.2 D08.1','A* frontier ordering. Reorder by the heuristic alone for the ungraded greedy trace.','D08-1-derive')
+practice([44,56],'D22.3','Measured expansions. Prove the branching bound separately in the lesson.','D08-1-derive')
+practice([118],'D14.5 D14.P9','Weighted mean and mixing proportions. Try the coin likelihood separately.','D14-2-derive')
+practice([149],'D23.P5','Residuals and MAE. MSE, negative R² and constant targets use the ungraded example.','D09-1-derive')
+practice([218],'D07.P4','Resolution applies the same rules. Agenda and goal-tree traces are self-checks.','D07-1-derive')
+practice([37,38],'D22.1 D01.2 D08.1 D08.P2 D08.P7 D22.P1 D26.3','Heuristic and path costs on individual graphs.')
+practice([46,47,48],'D08.2','Minimax values and pruning order.')
+practice([62],'D08.2 D22.P5','Hand traces only. Implementation is ungraded.')
+practice([70],'D07.P5','Translate a necessary condition into logic.')
+practice([87,88],'D01.1 D02.1 D13.1','Linear least-squares derivatives and minimization.')
+practice([93],'D03.1 D03.2 D03.3','Gram matrices, dual scores and SVC tuning.','D03-2-derive')
+practice([95,96,97],'D14.1 D13.3','Assignments and centroid updates.')
+practice([107],'D15.1 D15.2 D15.3 D15.4 D15.P2 D15.P8','Value and Q updates, including exploration.')
+practice([108],'D15.4 D15.P6','Exploration probabilities and learning on a grid.')
+practice([110],'D15.1 D15.P1 D15.P3 D15.P4 D15.5','Policy improvement and the contraction bound.','D15-1-derive')
+practice([109,252,261],'D13.2 D15.1 D15.P1 D15.P3 D15.5 D15.P5 D15.P7','State values, transitions and policy comparisons.','D15-1-derive')
+practice([119,120],'D01.1 D02.1 D02.P1 D13.1 D26.1','Quadratic objectives and their derivatives.')
+practice([125],'D02.3 D02.P2 D26.1','Penalties in the objective.')
+practice([129,130],'D06.2 D06.5','Imputation and the impact of deletion.')
+practice([131],'D06.2 D06.P5','Category encoding and column order.')
+practice([132],'D06.2 D06.P3','Scaling and distance.')
+practice([139,140,141],'D06.P1 D06.3 D09.2 D19.1 D20.4 D23.1','Split design and validation estimates.')
+practice([142,151],'D03.3 D05.5 D23.3','Hyperparameter comparisons with controlled validation.')
+practice([144],'D19.4 D23.4 D23.P5','Stress tests and residual patterns.')
+practice([148],'D09.P5 D20.P3','Ranking, ties and calibration.')
+practice([146],'D09.1 D09.P2 D09.P3 D09.P4 D09.P7','Precision, recall and aggregation.')
+practice([147],'D09.1','Confusion counts.')
+practice([150],'D06.2 D09.P6 D09.P9 D23.P2 D23.P4','Fold construction and temporal leakage.')
+practice([152,156],'D05.1 D10.1 D16.1 D16.2 D26.5','Forward shapes and gradients through dense layers.','D10-2-derive')
+practice([153],'D05.2 D05.3 D05.4 D05.5 D10.2 D11.1 D11.2 D16.3 D16.4','Loss, gradient checks and the training loop.')
+practice([158],'D17.1 D17.2 D17.3','Convolution sizes and CNN implementation.')
+practice([160,304,306],'D18.2 D18.4 D24.1 D24.4','Attention shapes and masks only.')
+practice([167],'D04.1 D04.3 D26.2','Normalize joint evidence to obtain a posterior.','D21-1-derive')
+practice([177],'D20.2 D20.P4','Shattering and upper bounds.')
+practice([178],'D13.4 D20.1 D20.P1 D20.P6 D26.4','Concentration and union bounds. D13 covers the sample mean only.','D20-1-derive')
+practice([159],'D24.P6','Linear autoencoder reconstruction and bottleneck rank.')
+practice([184],'D06.4 D12.3 D12.5 D19.2 D19.3 D19.4 D19.5 D23.2 D23.5 D27.2','Model comparison, delivery, reporting and format checks. A checklist alone cannot verify an artifact.')
+practice([216],'D07.1 D07.2 D07.3 D07.P1 D07.P5','Truth assignments, quantifiers and formalization.')
+practice([217],'D07.1 D07.3 D07.P2 D07.P3 D07.P4 D07.P6','Resolution, unification and invalid inference.')
+practice([49,50,51,52],'D08.2','The score covers full-tree minimax only. Cutoffs, the horizon, books and solved play use the ungraded comparison.')
+practice([60,65,66,163,170,172,229,243,246,247,248,250,251,253,254,255,256,305],'','The lesson checks this separately. Adjacent exercises use a different procedure.')
 const aliases:Record<number,string>={
  33:'bfs',34:'dfs',35:'iddfs',36:'ucs',43:'a star a*',48:'alpha beta',82:'markov chain',91:'knn k nearest neighbors',
  93:'svm',94:'gp gaussian process',99:'gmm',101:'som',104:'tsne',105:'umap',109:'mdp',150:'time-series forward chaining temporal forward chaining rolling validation',
@@ -150,5 +203,5 @@ export const audit=source.map((topic,index)=>{
  const questions=checks[topic.id]===undefined?detail.questions:words(checks[topic.id])
  const anchors=[...new Set([...words(extraAnchors[topic.id]??''),...detail.anchors])]
  const depth:Depth=coreDepth.has(topic.id)?'A':detail.depth
- return {...topic,...detail,depth,questions,anchors,parent,version,coverage,chapter:chapters[ends.findIndex(end=>topic.id<=end)],alias:aliases[topic.id]??''}
+ return {...topic,...detail,scope:scope[topic.id],depth,questions,anchors,parent,version,coverage,chapter:chapters[ends.findIndex(end=>topic.id<=end)],alias:aliases[topic.id]??''}
 })

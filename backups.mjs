@@ -27,6 +27,11 @@ function validate(key,value){
       (p.score===undefined||Number.isFinite(p.score)))
   }
   if(key==='v1/settings/retryDays') return check(/^(1|2|3|5|7|14|21|30)$/.test(value))
+  if(/^v1\/time\/D(0[1-9]|1\d|2[0-7])$/.test(key)){
+    const fields=JSON.parse(value)
+    return check(Array.isArray(fields)&&fields.length===5&&fields.every(n=>typeof n==='string'&&
+      (n===''||Number.isInteger(Number(n))&&Number(n)>=0&&Number(n)<=1440&&n.trim()!=='')))
+  }
   if(key==='v1/budget/D18') return check(value==='75'||value==='90'||value==='270')
   if(key==='v1/budget/D25'||key==='v1/budget/D27'){
     const n=Number(value)

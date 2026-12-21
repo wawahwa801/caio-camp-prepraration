@@ -77,6 +77,35 @@ export function Tradeoffs({values}:{values:Map<string,string>}){
   </details>
 }
 
+const activities=['Reading','Exercises','Camp lectures','Debugging','Corrections']
+function TimeLog({day,total,values,edit}:{day:string;total:number;values:Map<string,string>;edit:(key:string,value:string)=>void}){
+ const key='v1/time/'+day
+ const entries:string[]=values.has(key)?JSON.parse(values.get(key)!):activities.map(()=>'')
+ const sum=(fields:string[])=>fields.reduce((n,v)=>n+Number(v),0)
+ const actual=sum(entries)
+ const complete=entries.every(Boolean)
+ const logs=days.flatMap(d=>{
+  const raw=values.get('v1/time/'+d.id)
+  if(!raw)return []
+  const fields:string[]=JSON.parse(raw)
+  return fields.every(Boolean)?[{id:d.id,delta:sum(fields)-plannedMinutes(d.id,values)}]:[]
+ })
+ const overrun=logs.length?Math.ceil(logs.reduce((n,d)=>n+Math.max(0,d.delta),0)/logs.length):0
+ return <details><summary>Actual study time · {logs.length} days recorded</summary>
+ <p>Enter minutes once per activity, including zero. Try a theory day, a lab and a compact day. These local totals compare with your current plan. They do not deduct time or change grades.</p>
+ {activities.map((label,i)=><label key={label}>{label} · actual minutes
+ <input type="number" min={0} max={1440} value={entries[i]} onChange={e=>{
+  if(!e.target.validity.valid)return
+  const next=entries.slice()
+  next[i]=e.target.value
+  edit(key,JSON.stringify(next))
+ }}/></label>)}
+ <p role="status">{actual} of {total} min · {complete?actual>total?(actual-total)+' min over plan. Move optional extensions to a later review slot.':(total-actual)+' min spare.':'Fill all five fields to compare days.'}</p>
+ {logs.length>0&&<ul>{logs.map(d=><li key={d.id}>{d.id} · {d.delta>0?'+':''}{d.delta} min vs plan</li>)}</ul>}
+ {logs.length>=3&&<p>Reserve {overrun} min for overruns based on your average extra time. Suggested optional time on {day} after required work and planned sessions · {Math.max(0,reviewMinutes(day,values)-overrun)} min. Keep mock days intact.</p>}
+ </details>
+}
+
 type Block={id:string;url:string;minutes:number;priority:string;day:{id:string};title:string}
 const dateIndex=(iso:string)=>Date.parse(iso+'T00:00:00Z')/86400000
 function today(){
@@ -143,6 +172,7 @@ export function Planner({blocks,current,done,values,edit,open}:{
         <input type="number" min={0} max={total} value={values.get(minutesKey)??''} placeholder="0"
           onChange={e=>{if(e.target.validity.valid) edit(minutesKey,e.target.value)}}/>
       </label>
+      <TimeLog day={day.id} total={total} values={values} edit={edit}/>
       {official>total&&<p role="alert">Your saved lecture takes {official} minutes. Increase the budget or correct the lecture time. No personal work fits.</p>}
       <p>{Math.max(0,total-official)} of {total} minutes available for personal practice.</p>
       {chosen==='D25'&&total-official<140&&<p>Use the short session for targeted repairs. The three required exercises need 140 minutes in total. Carry unfinished work forward.</p>}
