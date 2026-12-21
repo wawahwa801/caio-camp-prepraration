@@ -15,7 +15,7 @@ Learn presents each day as one continuous lesson. Each concept leads straight in
 | D03 introduced dot products and valid kernels but assumed familiarity with the dual. | D03-1 and D03-2 connect margin geometry to the constraints, multipliers, score and a PSD counterexample before the matrix editor. R4 §4.6 begins on p. 90 and §4.6.4 on p. 92. The deeper kernel treatment includes §7.4 on p. 145 and §7.7 on p. 148. |
 | D05 split the graph, update and full project across different exercises. | D05-1 through D05-3 follow the batch into a validation checkpoint. The demonstration uses synthetic images with the same dimensions and random inputs. Its loss checks execution only. |
 | D14 described a weighted update. The density and singular-value checks depended on extra practice. | D14-2 carries a fixed-variance example through two E and M steps. D14-3 shows three fits on identical standardized points. D14-4 computes the principal direction and reconstruction without the optional bank items. |
-| D18 only offered 75 or 270 minutes. | The 90-minute option reserves 60 for sparse features and 30 for cosine and attention. |
+| D18 only offered 75 or 270 minutes. | The 90-minute option reserves 35 for sparse features, 40 for attention and 15 for review and corrections. |
 | D22 asked for a comparison of search methods. | D22-1 includes a seeded independent grid demonstration with the same ties and explicit unreachable cases. |
 
 The plots use the seed and transforms in the D14-3 demonstration. To refresh the offline data, store the standardized coordinates rounded to four places as rows and each estimator’s predicted labels by class name in `src/curriculum/partitions.json`. Compare cluster membership up to label permutation.

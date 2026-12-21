@@ -8,14 +8,12 @@ const minimum:Record<string,number>={D18:75,D25:120,D27:90}
 export function studyPlan(id:string,values:Map<string,string>):[number,string][]{
   const minutes=Number(values.get('v1/budget/'+id))
   if(!minimum[id]||!minutes||minutes===days.find(d=>d.id===id)?.minutes) return schedule[id]
-  if(id==='D18'&&minutes===90) return [[60,'D18.1 · Sparse features'],[30,'D18.2 · Cosine and attention']]
+  if(id==='D18'&&minutes===90) return [[35,'D18.1 · Sparse features'],[40,'D18.2 · Attention'],[15,'Review and corrections']]
   if(id==='D18'&&minutes===75) return [[35,'D18.1 · Sparse features'],[40,'D18.2 · Attention']]
   if(id==='D27') return [...schedule[id].slice(0,3),[minutes-85,'Corrections and logistics']]
   if(id==='D25'){
-    const extra=minutes-120
-    const add=Math.floor(extra/4)
-    const plan:[number,string][]=[[20,'Triage'],[35+add,'First skill'],[35+add,'Second skill'],[30+add,'Third skill']]
-    if(extra) plan.push([extra-3*add,'Retest and consolidate'])
+    const plan:[number,string][]=[[35,'D25.1 · Audit'],[45,'D25.2 · Retakes'],[Math.min(60,minutes-80),'D25.3 · Rebuild'+(minutes<140?' · carry '+(140-minutes)+' min forward':'')]]
+    if(minutes>140)plan.push([minutes-140,'Corrections and optional work'])
     return plan
   }
   return schedule[id]
@@ -44,7 +42,24 @@ export function routeFor<T extends {id:string;minutes:number;priority:string;day
   const index=tasks.findIndex(t=>t.id===current)
   const start=index>=0?index:Math.max(0,tasks.findIndex(t=>t.day.id===current.slice(0,3)))
   const left=[...tasks.slice(start),...tasks.slice(0,start)].filter(t=>t.priority!=='Enrichment'&&!complete(t.id))
-  return {left,next:left.find(t=>eligible(t,values))}
+  const slots=allocation(tasks,values)
+  return {left,next:left.find(t=>slots.has(t.id))}
+}
+
+// Reserve planned minutes in course order, including work already credited.
+// No wall-clock or activity history enters the calculation.
+export function allocation(tasks:{id:string;minutes:number;priority:string;day:{id:string}}[],values:Map<string,string>){
+  const remaining=new Map<string,number>()
+  const slots=new Set<string>()
+  for(const t of tasks){
+    const d=t.day.id
+    if(t.priority==='Enrichment'||!eligible(t,values))continue
+    const left=remaining.get(d)??available(d,values)
+    if(t.minutes>left)continue
+    slots.add(t.id)
+    remaining.set(d,left-t.minutes)
+  }
+  return slots
 }
 
 export function catchUpDay<T extends {day:{id:string};id:string;minutes:number}>(
@@ -77,35 +92,6 @@ export function Tradeoffs({values}:{values:Map<string,string>}){
   </details>
 }
 
-const activities=['Reading','Exercises','Camp lectures','Debugging','Corrections']
-function TimeLog({day,total,values,edit}:{day:string;total:number;values:Map<string,string>;edit:(key:string,value:string)=>void}){
- const key='v1/time/'+day
- const entries:string[]=values.has(key)?JSON.parse(values.get(key)!):activities.map(()=>'')
- const sum=(fields:string[])=>fields.reduce((n,v)=>n+Number(v),0)
- const actual=sum(entries)
- const complete=entries.every(Boolean)
- const logs=days.flatMap(d=>{
-  const raw=values.get('v1/time/'+d.id)
-  if(!raw)return []
-  const fields:string[]=JSON.parse(raw)
-  return fields.every(Boolean)?[{id:d.id,delta:sum(fields)-plannedMinutes(d.id,values)}]:[]
- })
- const overrun=logs.length?Math.ceil(logs.reduce((n,d)=>n+Math.max(0,d.delta),0)/logs.length):0
- return <details><summary>Actual study time · {logs.length} days recorded</summary>
- <p>Enter minutes once per activity, including zero. Try a theory day, a lab and a compact day. These local totals compare with your current plan. They do not deduct time or change grades.</p>
- {activities.map((label,i)=><label key={label}>{label} · actual minutes
- <input type="number" min={0} max={1440} value={entries[i]} onChange={e=>{
-  if(!e.target.validity.valid)return
-  const next=entries.slice()
-  next[i]=e.target.value
-  edit(key,JSON.stringify(next))
- }}/></label>)}
- <p role="status">{actual} of {total} min · {complete?actual>total?(actual-total)+' min over plan. Move optional extensions to a later review slot.':(total-actual)+' min spare.':'Fill all five fields to compare days.'}</p>
- {logs.length>0&&<ul>{logs.map(d=><li key={d.id}>{d.id} · {d.delta>0?'+':''}{d.delta} min vs plan</li>)}</ul>}
- {logs.length>=3&&<p>Reserve {overrun} min for overruns based on your average extra time. Suggested optional time on {day} after required work and planned sessions · {Math.max(0,reviewMinutes(day,values)-overrun)} min. Keep mock days intact.</p>}
- </details>
-}
-
 type Block={id:string;url:string;minutes:number;priority:string;day:{id:string};title:string}
 const dateIndex=(iso:string)=>Date.parse(iso+'T00:00:00Z')/86400000
 function today(){
@@ -127,22 +113,23 @@ export function Planner({blocks,current,done,values,edit,open}:{
   const minutesKey='v1/session/'+day.id
   const official=Number(values.get(minutesKey)??0)
   const due=blocks.filter(x=>!done.has(x.id)&&x.priority!=='Enrichment')
+  const slots=allocation(blocks,values)
   function go(id:string,catchUp=false){
-    const block=(catchUp?preview.find(x=>!x.defer):due.find(x=>x.day.id===id&&eligible(x,values)))??blocks.find(x=>x.day.id===id)!
+    const block=(catchUp?preview.find(x=>!x.defer):due.find(x=>x.day.id===id&&slots.has(x.id)))??blocks.find(x=>x.day.id===id)!
     dialog.current?.close()
     open(block.url,catchUp)
   }
   const limit=start?Math.min(index,days.length-1):days.findIndex(d=>d.id===current)
   const backlog=due.filter(x=>Number(x.day.id.slice(1))<=limit+1)
   const first=backlog[0]?.day.id
-  const feasible=catchUpDay(backlog,values,target?available(target.id,values):Infinity)
+  const feasible=catchUpDay(backlog.filter(x=>slots.has(x.id)),values,target?available(target.id,values):Infinity)
   const next=feasible??first
   const plan=days.find(x=>x.id===next)
   const dayBudget=(id:string)=>available(id,values)
   const budget=plan?Math.min(dayBudget(plan.id),target?dayBudget(target.id):Infinity):0
   let remaining=budget
   const preview=backlog.filter(x=>x.day.id===next).map(x=>{
-    const defer=!eligible(x,values)||remaining<x.minutes
+    const defer=!slots.has(x.id)||remaining<x.minutes
     if(!defer)remaining-=x.minutes
     return {...x,defer}
   })
@@ -172,7 +159,6 @@ export function Planner({blocks,current,done,values,edit,open}:{
         <input type="number" min={0} max={total} value={values.get(minutesKey)??''} placeholder="0"
           onChange={e=>{if(e.target.validity.valid) edit(minutesKey,e.target.value)}}/>
       </label>
-      <TimeLog day={day.id} total={total} values={values} edit={edit}/>
       {official>total&&<p role="alert">Your saved lecture takes {official} minutes. Increase the budget or correct the lecture time. No personal work fits.</p>}
       <p>{Math.max(0,total-official)} of {total} minutes available for personal practice.</p>
       {chosen==='D25'&&total-official<140&&<p>Use the short session for targeted repairs. The three required exercises need 140 minutes in total. Carry unfinished work forward.</p>}
@@ -183,10 +169,7 @@ export function Planner({blocks,current,done,values,edit,open}:{
       {!plan?<p>No required backlog through this day.</p>:<>
         <p>{backlog.length} unfinished required blocks. {feasible?'Start with '+next+' only, with '+budget+' minutes available.':'No remaining block fits. Reserve a separate session.'}</p>
         {first!==next&&<p>{first} stays on your backlog. Its remaining work does not fit the available time.</p>}
-        {plan.id==='D25'||plan.id==='D27'?<ol>{studyPlan(plan.id,values).map(([n,label])=>{
-          remaining-=n
-          return <li key={label}>{label} · {n} min {remaining<0&&'· defer'}</li>
-        })}</ol>:mockDays.has(plan.id)?<p>Keep this rehearsal together. Reserve its full allotted time before starting.</p>:
+        {mockDays.has(plan.id)?<p>Keep this rehearsal together. Reserve its full allotted time before starting.</p>:
           <ol>{preview.map(x=><li key={x.id}>{x.id} · {x.title} · {x.minutes} min {x.defer&&'· defer'}</li>)}</ol>}
         <button disabled={!preview.some(x=>!x.defer)||mockDays.has(plan.id)&&budget<plannedMinutes(plan.id,values)} onClick={()=>go(plan.id,true)}>Resume {plan.id}</button>
       </>}

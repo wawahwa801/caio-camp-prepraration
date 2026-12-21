@@ -1683,7 +1683,7 @@ Some terms appear almost everywhere in a collection and tell us little about whi
 
 #### How it works
 
-Spend 60 minutes on tokenization and weighting. Split text into tokens, count occurrences and retain adjacent pairs as bigrams to distinguish word order. Use raw count times ln(N/df) to downweight ubiquitous terms. A language model predicts the next token from context. On the compact 75-minute route use 35 minutes here and 40 on D18.2.
+Spend 60 minutes on tokenization and weighting. Split text into tokens, count occurrences and retain adjacent pairs as bigrams to distinguish word order. Use raw count times ln(N/df) to downweight ubiquitous terms. A language model predicts the next token from context. For either compact route use 35 minutes here and 40 on D18.2. With 90 minutes keep the last 15 for review.
 
 A bigram model estimates the next token from the preceding token by counting successors. If red occurs after very three times and blue once, their unsmoothed probabilities are .75 and .25. With a vocabulary of red, blue and green, add-one smoothing gives counts 4, 2, 1 over total 7, allowing a previously unseen successor. Estimate counts and vocabulary from training text only. TF-IDF instead describes a document with sparse weighted counts. Explain why its unigram vector loses order while a bigram feature can retain a local phrase.
 
@@ -2365,7 +2365,7 @@ Close the solution and try a version about two classes of different sizes. Chang
 
 #### How it works
 
-Use the selected study plan. With two hours, triage for 20 minutes and spend 35, 35 and 30 on the three skills. Include a changed-input retest and one-line postmortem in each. Defer longer rebuilds, formula review and note cleanup. With 270 minutes, allow 60–75 per skill and consolidate the retests in the remaining time.
+Use the selected study plan. With two hours, spend 35 minutes auditing errors, 45 retaking two questions and 40 starting the rebuild. Finish its remaining 20 minutes in a later slot. Include a changed-input retest and one-line postmortem in each. Defer longer rebuilds, formula review and note cleanup. With 270 minutes, allow 60–75 per skill and consolidate the retests in the remaining time.
 
 If repeated mistakes arise from summing probabilities instead of conditioning, reconstruct the denominator using a count table with new values. Explain why those counts cover all cases consistent with the evidence. Solve a variant with notes closed and compare the reasoning as well as the number. Record the specific rule that prevents recurrence. When time is short, do this for the highest-loss skills first and move formula recall to the remaining block.
 

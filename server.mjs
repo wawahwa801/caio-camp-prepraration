@@ -64,7 +64,7 @@ export function serve(base){
     if(req.method!=='GET') return res.writeHead(405).end()
     if(req.url==='/api/session'){
       return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store',
-        'Cross-Origin-Resource-Policy':'same-origin'}).end(JSON.stringify({token,isolatedAttempts:true,studyTime:true}))
+        'Cross-Origin-Resource-Policy':'same-origin'}).end(JSON.stringify({token,isolatedAttempts:true,paperValidation:true}))
     }
     const path=req.url==='/'?'/index.html':req.url
     if(path!=='/index.html'&&!/^\/assets\/[\w-]+\.(js|css)$/.test(path)) return res.writeHead(404).end()

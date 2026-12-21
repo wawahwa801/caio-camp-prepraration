@@ -1,3 +1,4 @@
+import {validPaper} from './paper.mjs'
 import {Diagnostic} from './Diagnostic'
 import {Variant,VariantMenu,papers,type Paper} from './Variants'
 import {modules} from './curriculum/breadth/Breadth'
@@ -51,7 +52,7 @@ function sharedSource(group:string,previous?:Map<string,string>){
     '# '+x.id+' · '+x.title+'\n'+(previous?.get(key(x.id,'Editor'))??x.lesson.starter)
   ).join(divider)
 }
-const first=items.find(x=>x.id==='D05.1')!
+const first=items.find(x=>x.id==='D01.1')!
 const sequence=items.filter(x=>!isPractice(x.id))
 const tabs=['Learn','Editor','Solution','Notes','Review'] as const
 type Tab=typeof tabs[number]
@@ -66,6 +67,10 @@ async function start(){
   const journal=new Map<string,Entry>()
   let damaged=false
   for(const [k,value] of Object.entries(records)){
+    if(k.startsWith('v1/variant/')){
+      try{if(!validPaper(k,JSON.parse(value)))throw Error()}
+      catch{damaged=true;continue}
+    }
     if(!k.startsWith('v1/study/')){
       values.set(k,value)
       continue
@@ -83,7 +88,8 @@ async function start(){
     }
   }
   if(!items.some(x=>x.url===location.hash)){
-    const last=items.find(x=>x.url===resume)??first
+    const imported=Object.keys(records).some(k=>k.startsWith('v1/private/'))
+    const last=items.find(x=>x.url===resume)??(imported?items.find(x=>x.id==='D05.1')!:first)
     // Reopen an explicitly chosen optional workspace without recommending it as required work.
     const entries=Array.from(journal.values())
     const project=projectFor(last.id)
@@ -697,7 +703,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     if(day.id===d)requestAnimationFrame(()=>reveal(target))
     else{searchAnchor.current=target;location.hash=items.find(x=>x.day.id===d)!.url}
   }
-  if(variant)return <><BackupPanel hidden/><Variant key={variant.deadline} paper={variant} edit={edit} exit={()=>setVariant(undefined)}/></>
+  if(variant)return <><BackupPanel hidden/><small role={failed?'alert':undefined}>{failed?'Browser save failed. Copy your work before leaving.':pending?'Saving…':'Saved locally'}</small><Variant key={variant.deadline} paper={variant} edit={edit} exit={()=>setVariant(undefined)}/></>
   if(mockOpen&&mock) return <><header><strong><b>✦</b> CAIO</strong><small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
     <BackupPanel hidden/><Suspense fallback={<p>Opening simulation…</p>}><Simulation initial={mock} questions={sequence.filter(x=>x.day.id===mock.day)}
       save={next=>{setMock(next);edit(archive||'v1/mock/'+next.day,JSON.stringify(next))}}
@@ -953,7 +959,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           <p>These blocks share {plannedMinutes(day.id,values)} minutes with the exercises. Personal practice has {Math.max(0,plannedMinutes(day.id,values)-Number(values.get('v1/session/'+day.id)??0))} minutes after official sessions.</p>
           <ol>{studyPlan(day.id,values).map(([minutes,topic])=><li key={topic}>{topic} · {minutes} min</li>)}</ol>
         </details>
-        {damaged&&<p role="alert">Some study records could not be read. The originals remain in this browser.</p>}
+        {damaged&&<p role="alert">Some study records could not be read. The originals remain in this browser. Use Backups and restore to preview an earlier verified copy.</p>}
         {queue.length>0&&<section className="queue"><h3>Pending retries</h3>
           {queue.map(e=><button key={e.id} onClick={()=>openReview(e)}>{e.problemId} · {e.skill} · {Date.parse(e.due)<=Date.now()?'Due now':new Date(e.due).toLocaleDateString()}</button>)}
         </section>}

@@ -1,3 +1,4 @@
+import {validPaper} from './src/paper.mjs'
 import {budgetKey,validBudget,budgetBytes,rotate,usage} from './retention.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {mkdir,realpath,readFile,readdir,writeFile,rename,link,unlink} from 'node:fs/promises'
@@ -19,6 +20,7 @@ function validate(key,value){
   if(/^v1\/seen\/D(13|26)$/.test(key))return check(value.split('\n').every(id=>id.length<=60))
   if(/^v1\/variant\/D(12|19|23|26)\/\d+$/.test(key)){
     const p=JSON.parse(value)
+    check(validPaper(key,p))
     if(p.edition!==undefined)check(Number.isSafeInteger(p.edition)&&p.edition>=1&&p.edition<=1000000)
     if(p.solutions!==undefined)check(Array.isArray(p.solutions)&&p.solutions.length===p.questions.length&&p.solutions.every(text))
     return check('v1/variant/'+p.day+'/'+p.deadline===key&&Number.isSafeInteger(p.deadline)&&

@@ -1,0 +1,38 @@
+import {useState} from 'react'
+
+type Experiment=[title:string,variable:string,question:string,explain:(n:number)=>string,series:(n:number)=>Record<string,number>]
+const experiments:Record<string,Experiment>={
+ 'D02-1':['Follow the slope','Step size in tenths','Start at x = 2 on the bowl x². Can moving farther make the loss larger?',n=>'The slope is 4. Subtract '+(n/10)+' × 4 from 2 to reach '+(2-.4*n).toFixed(1)+'. Landing across zero can still reduce the loss. Going beyond −2 increases it.',n=>({'Initial loss':4,'New loss':(2-.4*n)**2})],
+ 'D03-2':['See a nonlinear boundary','Position x','Lift a point on the line to (x, x²). Where does the horizontal cut at height 16 separate the points?',n=>'At x = '+n+' the height is '+n*n+'. Both +4 and −4 reach the cut. A line in these new coordinates makes two boundaries in the original input.',n=>({'Squared feature':n*n,'Cut height':16})],
+ 'D04-1':['Two signals, one hidden cause','Chance of a wet day in twelfths','Two sensors independently fire with probability .9 on wet days and .1 on dry days. Will they look independent if you ignore the weather?',n=>'Mix the within-weather products first. Multiplying the mixed probabilities instead assumes independence across all days. The gap '+(n===0||n===12?'vanishes because the weather is fixed.':'appears because both sensors respond to the same hidden weather.'),n=>({'Joint firing probability':.01+.8*n/12,'Product of marginals':(.1+.8*n/12)**2})],
+ 'D07-1':['Trace a proof','Inference steps','Start with A and the rules A implies B, B implies C, C implies D. Can you conclude D yet?',n=>'Forward facts · '+['A','B','C','D'].slice(0,n+1).join(', ')+'. Working backward from D, '+(n>=3?'A is known. The proof closes.':'the outstanding goal is '+['D','C','B'][n]+'.')+' Reversing an implication requires a separate rule.',n=>({'Known facts':Math.min(4,n+1),'Remaining steps':Math.max(0,3-n)})],
+ 'D08-1':['Compare frontier choices','Direct road cost','S reaches G directly or via B for two unit edges. The exact remaining costs at B and G are one and zero. Which route wins?',n=>'Greedy and breadth-first search take the direct goal. Uniform cost and A* return cost '+Math.min(2,n)+'. Greedy ignores money already spent. Breadth-first minimizes edges.',n=>({'Greedy and BFS cost':n,'A* and uniform cost':Math.min(2,n)})],
+ 'D09-1':['What one large miss changes','Last prediction','Targets are 1, 3, 5. Predict 1, 3 and a value you choose. When does the mean baseline win?',n=>'The only residual is '+(5-n)+'. R² = 1 − squared error / 8 = '+(1-(5-n)**2/8).toFixed(3)+'. Below zero, the constant prediction 3 wins on squared error.',n=>({MAE:Math.abs(5-n)/3,MSE:(5-n)**2/3})],
+ 'D10-2':['Trace the chain rule','Output weight v','Input 2 and weight 1 give hidden ReLU activation 2. Predict 2v against target 6 with half squared loss. Which slope changes sign?',n=>'The signed error is '+(2*n-6)+'. Multiply by 2 for the output weight gradient and by v × 2 for the input weight gradient. At v = 0 the hidden gradient vanishes even though the output is wrong.',n=>({'Absolute output slope':Math.abs(2*(2*n-6)),'Absolute input slope':Math.abs(2*n*(2*n-6))})],
+ 'D14-1':['When a cluster disappears','Outlier location','Points 0 and 2 form one group, 8 and 10 another. Assign one more point to its nearest center, breaking ties left. How far do the centers move?',n=>'The initial means are 1 and 9. The extra point joins the '+(n<=5?'left':'right')+' group. Its new center divides the sum by three. Changing the scale of just one feature can likewise flip assignments.',n=>({'Left center':n<=5?(2+n)/3:1,'Right center':n<=5?9:(18+n)/3})],
+ 'D15-1':['Improve a policy','Exit reward','Waiting pays 2 and returns here. Discount future rewards by .6. What would change an always-wait policy?',n=>'Waiting forever earns 2/(1−.6) = 5. '+(n>5?'Switch to exit. Waiting once before exit is worth '+(2+.6*n).toFixed(1)+'.':n===5?'Either action is optimal.':'Keep waiting.'),n=>({'Wait forever':5,'Exit now':n})],
+ 'D16-2':['A silent ReLU','Bias','An input contributes −6 to a hidden unit. With upstream derivative 1, does an update reach its bias?',n=>'The preactivation is '+(n-6)+'. '+(n>6?'The derivative flows through.':'The gate blocks learning. We take derivative zero at the kink. Check activation counts before increasing the learning rate.'),n=>({'Activation':Math.max(0,n-6),'Bias gradient':Number(n>6)})],
+ 'D18-2':['Retrieve a ranked list','Results returned','Only ranks 1, 4 and 8 are relevant among 12 documents. Which cutoff recovers every hit?',n=>'At cutoff '+n+', '+[1,4,8].filter(k=>k<=n).length+' results are relevant. Precision divides by returned results and recall divides by three. The first full-recall cutoff is 8.',n=>{const h=[1,4,8].filter(k=>k<=n).length;return {Precision:h/n,Recall:h/3}}],
+ 'D20-1':['What extra data buys','Hundreds of independent examples','Ten fixed hypotheses have losses in [0,1]. At 95% confidence, how does multiplying sample size by four affect the uniform error bound?',n=>'The two-sided union bound gives radius √(ln 400 / (2n)) for n = '+100*n+'. Quadrupling n halves the radius. This assumes the same ten rules were fixed before seeing the data.',n=>({'Current radius':Math.sqrt(Math.log(400)/(200*n)),'With four times the data':Math.sqrt(Math.log(400)/(800*n))})],
+ 'D21-1':['Choose an elimination order','Number of states of leaf A','Hidden binary H links to leaves A, B and C. B and C are binary. Keep B and C. Which product is largest before summing?',n=>'Eliminating H first joins H,A,B,C with 8 × '+n+' entries. A first joins A,H, leaving H,B,C. Compare the larger of these two products with the first order.',n=>({'H first':8*n,'A first':Math.max(2*n,8)})],
+ 'D22-1':['Look past the cutoff','Opponent reply value','A shallow search prefers left (8) to right (5). One level deeper, MIN takes the smaller of 8 and your chosen reply on the left, or 5 and 7 on the right.',n=>'Deeper search gives left '+Math.min(8,n)+' and right 5. '+(n<5?'The shallow recommendation loses '+(5-n)+' points.':'The left choice is still optimal.'),n=>({'Left after reply':Math.min(8,n),'Right after reply':5})],
+ 'D24-2':['Who bears the cost?','Cost of one miss','Model A has two misses and eight false alarms. Model B has four misses and one false alarm. Each false alarm costs one. Which model should you deploy?',n=>'At a miss cost of '+n+', choose '+(2*n+8<4*n+1?'A':'B')+' on total cost. Before deployment check how these mistakes are distributed across groups.',n=>({'A cost':2*n+8,'B cost':4*n+1})]
+}
+export function PracticeLab({anchor}:{anchor:string}){
+ const [value,set]=useState(2)
+ const [opened,open]=useState(false)
+ const experiment=experiments[anchor]
+ if(!experiment)return null
+ const [name,variable,question,explain,series]=experiment
+ const data=Object.entries(series(value))
+ const max=Math.max(...data.map(([,v])=>v),.001)
+ return <details className="stage-one" onToggle={e=>open(e.currentTarget.open)} id={anchor+'-experiment'}>
+  <summary>Extension · {name} · 3 min</summary>
+  {opened&&<><p>{question}</p><p>Predict the change, then move the slider. The longer bar shows the larger quantity at this setting.</p>
+  <label>{variable} · {value}<input type="range" min={['D07-1','D10-2','D04-1','D09-1','D02-1'].includes(anchor)?0:1} max={anchor==='D07-1'?3:12} value={value} onChange={e=>set(+e.target.value)}/></label>
+  <button onClick={()=>set(2)}>Reset example</button>
+  <div aria-live="polite">{data.map(([label,v])=><p key={label}>{label} · {+v.toFixed(4)}
+    <span aria-hidden="true" style={{display:'block',height:9,borderRadius:5,background:'currentColor',width:100*v/max+'%'}}/></p>)}
+   <p>{explain(value)}</p></div></>}
+ </details>
+}

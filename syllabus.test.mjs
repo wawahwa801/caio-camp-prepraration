@@ -32,7 +32,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(10000)
  await p.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort())
- await p.goto(origin)
+ await p.goto(origin+'/#/day/05/foundations/D05.1')
  const button=name=>p.getByRole('button',{name,exact:true})
  const panel=p.locator('dialog.syllabus')
  const rows=panel.locator('.audit-row')

@@ -12,7 +12,7 @@ const click=name=>button(name).click()
 const area=name=>current(page).getByLabel(name,{exact:true})
 const selected=el=>el.evaluate(a=>a.value.slice(a.selectionStart,a.selectionEnd))
 const errors=[]
-async function start(){
+async function start(initial=false){
   server=serve(dir+'/labs')
   await once(server,'listening')
   browser=await chromium.launchPersistentContext(dir+'/chrome',{channel:'chrome',headless:true})
@@ -20,7 +20,7 @@ async function start(){
   page.setDefaultTimeout(12000)
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
-  await page.goto(origin)
+  await page.goto(initial?origin+'/#/day/05/foundations/D05.1':origin)
   await current(page).locator('article').waitFor()
 }
 async function stop(){
@@ -28,7 +28,7 @@ async function stop(){
   if(server?.listening)await new Promise(done=>server.close(done))
 }
 try{
-  await start()
+  await start(true)
   await page.locator('[data-step="D05.2"] textarea[aria-label="main.py"]').click()
   const main=area('main.py')
   await main.fill(Array.from({length:60},(_,i)=>'x='+i).join('\n'))

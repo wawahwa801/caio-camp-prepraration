@@ -4,7 +4,7 @@ Open **Syllabus → Camp preparation** to choose the next required question or a
 
 ## Scope and time
 
-The Website plan keeps five priorities. Draw the 225 minutes from existing review time. Protect official sessions, independent coding, timed practice and corrections. Use only the pieces that fit. The planner subtracts recorded lecture time from each daily budget. Actual study time is entered manually in Choose day. After three complete days the planner suggests an overrun reserve within the same calendar.
+The Website plan keeps five priorities. Draw the 225 minutes from existing review time. Protect official sessions, independent coding, timed practice and corrections. Use only the pieces that fit. The planner subtracts recorded lecture time from each daily budget. The planner uses planned minutes only.
 
 | Section | Minutes | Official IDs | Anchors and evidence |
 | --- | ---: | --- | --- |
@@ -18,7 +18,7 @@ The Website plan keeps five priorities. Draw the 225 minutes from existing revie
 
 ## Phase B additions
 
-Syllabus links cover 178 distinct exercises, including 94 required tasks. A related exercise can assess just one operation. The scope text distinguishes the ungraded parts. Nine optional seven-minute examples and four eight-minute cases fit into spare review time individually. They add no scheduled minutes. The [verification report](RELEASE-CHECKS.md) records the five flexible required tasks without fixed topical links and the review of the 15 webinar titles.
+Syllabus links cover 182 distinct exercises, including 94 required tasks. A related exercise can assess just one operation. The scope text distinguishes the ungraded parts. Nine optional seven-minute examples and four eight-minute cases fit into spare review time individually. They add no scheduled minutes. The [verification report](RELEASE-CHECKS.md) records the five flexible required tasks without fixed topical links and the review of the 15 webinar titles.
 
 ## Source and coverage
 
@@ -47,7 +47,7 @@ Run `npm run test:stage3` with Chrome installed and a spare local port if the gu
 
 - Production TypeScript and Vite build, curriculum and Timeline checks. The 58 teaching sections retain the reviewed fingerprints, 415 inventory rows, 190 Timeline placements and eight demonstrations. Course checks preserve 300 exercises, 38 labs, 116 scheduled entries, 184 optional bank entries and five original simulations.
 - Chapter, Stage 1, breadth, alignment, keyboard, navigation and editor browser suites. Checks include all 300 offline exercise routes, masked attention, diagrams, math rendering, draft recovery, reading position, retakes and separate variant archives.
-- Stage 3 browser checks cover 346 unique rows, 269 distinct lesson and problem destinations, 13 added activities, separate chaining and Markov searches, coverage and personal filters, note persistence, focus return and narrow layouts. Link checks establish that destinations render and open. The assignment of teaching depth is an editorial judgment.
+- Stage 3 browser checks cover 346 unique rows, 273 distinct lesson and problem destinations, 13 added activities, separate chaining and Markov searches, coverage and personal filters, note persistence, focus return and narrow layouts. Link checks establish that destinations render and open. The assignment of teaching depth is an editorial judgment.
 - Integration and expiry tests exercise all five original deadlines, lockout, archived regrading and frozen drafts. Backup, recovery, study and review tests exercise rollback, interruption, retry state and existing records. Local lab checks exercise validators, damaged checkpoints, stopped runs, restart, missing data, missing optional AI, failed dataset integrity checks and offline fallback. The D05/D06 regression fixture now selects the scheduled IDs explicitly so optional entries cannot displace the D06 starters.
 - Tested with desktop Chrome on macOS, narrow emulation and a 200% CSS zoom check. Native mobile devices, other browsers, screen readers, full-scale model training, live official submissions and independent human marking were not tested. Vite warns about the main bundle size. No new service or model account is needed.
 

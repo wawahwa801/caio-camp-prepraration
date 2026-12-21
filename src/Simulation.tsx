@@ -28,9 +28,12 @@ export function Simulation({initial,questions,save,exit,grade}:{
   // A shared project can contain code for another question. Require an explanation
   // or an attributable run for each question receiving full credit.
   function submitted(q:Question){
-    if(/[\p{L}\p{N}\p{Sm}]/u.test(record.answers[q.id]??''))return true
+    const answer=(record.answers[q.id]??'').trim()
+    const reasoning=q.type==='theory'||/\b(prove|justify|derive|explain|show)\b/i.test(q.prompt)
+    if(!labs[q.id]&&(/[\p{L}\p{N}]/u.test(answer))&&
+       (!reasoning||(answer.match(/[\p{L}\p{N}]+/gu)?.length??0)>=3))return true
     const program=(s:string)=>s.split('\n').filter(line=>!/^\s*(#|$)/.test(line)).join('\n').trim()
-    return !!labs[q.id]&&runs.some(r=>r.task===q.id&&['run','test','cell'].includes(r.action??'')&&
+    return !!labs[q.id]&&runs.some(r=>r.task===q.id&&r.action==='test'&&!!r.check&&
       program(r.source)&&program(r.source)!==program(starter)&&r.status==='ok')
   }
   function full(q:Question){return q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)}
@@ -86,6 +89,8 @@ export function Simulation({initial,questions,save,exit,grade}:{
     <h1>{record.day} · {labsHere.length?'Practical':'Theory'} simulation</h1>
     {!finished?<><p role="timer" aria-live="off">Time remaining: {remaining}</p>
       <p>Only simulation drafts are available. Submit any unfinished work before leaving.</p>
+      <p>For full credit, explain your reasoning where requested using at least three words or numbers.
+        {labsHere.length>0&&' For each lab, select its task and pass Test with edited code before submitting. Running code or writing an answer alone still allows partial credit.'}</p>
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
         <Diagnostic id={q.id}/><label>Answer for {q.id}<textarea value={record.answers[q.id]??''}
           onChange={e=>edit({answers:{...current.current.answers,[q.id]:e.target.value}})}/></label>
@@ -111,6 +116,8 @@ export function Simulation({initial,questions,save,exit,grade}:{
         </>:<p>No successful CSV export was saved. Score the method using the rubric.</p>}
       </section>}
       {labsHere.length>0&&<details><summary>Submitted project</summary><pre>{snapshot}</pre></details>}
+      <p>For full credit, explain your reasoning where requested using at least three words or numbers.
+        {labsHere.length>0&&' For each lab, select its task and pass Test with edited code before submitting. Running code or writing an answer alone still allows partial credit.'}</p>
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
         <Diagnostic id={q.id} go={exit}/><h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
         <details><summary>Reference and marking criteria</summary><p>{markingGuide}</p><p><LessonText text={q.lesson.solution}/></p><p>Common mistake: <LessonText text={q.lesson.mistake}/></p>
@@ -123,7 +130,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
             <option value="" disabled>Choose marks</option>
             {Array.from({length:c.max+1},(_,i)=><option key={i} value={i}>{i} / {c.max}</option>)}
           </select></label>)}
-          {!submitted(q)&&<p>No response recorded for this question. Assign missing marks and send it to Review. Full credit requires a written response or a successful run of edited code for this task.</p>}
+          {!submitted(q)&&<p>Full credit requires a response with reasoning where requested, or a passed Test of edited code for this specific lab. You can assign missing marks and send it to Review.</p>}
           <button disabled={!q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)||(full(q)&&!submitted(q))}
             onClick={()=>{if(!full(q)||submitted(q))grade(q.id,commit({confirmed:{...record.confirmed,[q.id]:true}}),snapshot)}}>
             {q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)?'Confirm done':'Send to error log'}

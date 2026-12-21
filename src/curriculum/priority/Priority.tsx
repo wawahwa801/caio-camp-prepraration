@@ -1,3 +1,5 @@
+import {lazy,Suspense} from 'react'
+const PracticeLab=lazy(()=>import('./PracticeLab').then(m=>({default:m.PracticeLab})))
 import {Extensions} from './Extensions'
 import {Depth} from './Depth'
 import {useState} from 'react'
@@ -24,5 +26,5 @@ function Unit({unit}:{unit:typeof units[number]}){
  </details>
 }
 export function Priority({anchor}:{anchor:string}){
- return <><Depth anchor={anchor}/><Extensions anchor={anchor}/>{units.filter(u=>u.anchor.startsWith(anchor+'-')).map(u=><Unit key={u.anchor} unit={u}/>)}</>
+ return <><Depth anchor={anchor}/><Suspense fallback={null}><PracticeLab key={anchor} anchor={anchor}/></Suspense><Extensions anchor={anchor}/>{units.filter(u=>u.anchor.startsWith(anchor+'-')).map(u=><Unit key={u.anchor} unit={u}/>)}</>
 }

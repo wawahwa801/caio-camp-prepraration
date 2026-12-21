@@ -12,7 +12,7 @@ The timeline covers five phases. Optional exercises appear in expandable **Exten
 
 On macOS install Node.js with npm and Google Chrome. Double-click **Start CAIO.command** in Finder. First launch needs internet for npm packages. Keep the terminal open and press Ctrl+C there to stop. Subsequent launches rebuild from local files. For a manual start run `npm ci`, `npm run build`, then `npm start` and visit http://127.0.0.1:4173/. Keep the same Chrome profile and origin.
 
-The preview starts on D05. **Home** shows the resume link, checkpoint, due corrections and all five rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, a saved optional draft reopens in its extension. Home recommends required work separately. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
+New profiles start on D01. The private catch-up import starts on D05. **Home** shows the resume link, checkpoint, due corrections and all five rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, a saved optional draft reopens in its extension. Home recommends required work separately. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
 
 For a first introduction, open **D00** from Home or D01. The optional 45–60 minute lesson explores agents, decision making and four interactive environments. It leaves the calendar and progress untouched.
 
@@ -34,7 +34,9 @@ See [integration audit and verification results](RELEASE-CHECKS.md) for remainin
 
 ## Using the new study tools
 
-Use **Choose day → Actual study time** to record minutes for reading, exercises, lectures, debugging and corrections. Fill every box, using zero where needed. Three complete logs unlock an estimate of time to reserve for overruns. Enter planned lecture time separately to reduce the daily practice budget.
+Use **Choose day** to set a planned budget. The guide keeps one schedule without tracking study time. Short sessions can leave work pending. Mock countdowns and hint delays still apply.
+
+The syllabus includes 15 additional interactive examples. Ten existing optional exercises have deeper checks. Timed labs require a successful Test with edited code for each task receiving full credit. You still review and score your work.
 
 Open **Syllabus → Camp preparation → IAIO webinar guide** to find the matching lesson and practice. In **Complete syllabus**, read the scope beside related scores. Expand the optional derivations in D03, D10, D14, D15, D20 and D21. D14, D16, D21 and D24 include a case that asks for a metric and a split before revealing a comparison.
 

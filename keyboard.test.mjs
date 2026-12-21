@@ -30,7 +30,7 @@ try{
     await reach(name==='Skip to study tools'?page.locator('#active-problem .skip-tools'):current(page).getByRole('button',{name,exact:true}))
     await key('Enter')
   }
-  await page.goto(origin)
+  await page.goto(origin+'/#/day/05/foundations/D05.1')
   await activate('Hide timeline')
   await reach(current(page).getByLabel('Your answer',{exact:true}))
   await page.keyboard.type('Synthetic solution')

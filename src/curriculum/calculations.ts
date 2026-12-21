@@ -41,7 +41,7 @@ const checks:Record<string,Record<string,number>>={
   '22.P9':{"Fixed value":6,"Informed value":8,"Maximum fee":2},
   '23.P1':{"Numerator":4,"Denominator":10,"Score":.4},
   '23.P4':{"Day 7":4,"Day 8":6,"Day 9":9,"Day 10":4,"MAE":1},
-  '23.P5':{"Mean":0,"Early mean":-2,"Late mean":2,"MAE":2},
+  '23.P5':{"Mean":0,"Early mean":-2,"Late mean":2,"MAE":2,"MSE":14/3,"R²":-1},
   '24.P7':{"Score count":131072,"Initial KiB":256,"Long KiB":1024},
   '24.P9':{"New A":3.4,"New B":3.1,"Known A":3.4,"Known B":3.7},
   '25.P3':{"A rate":.2,"B rate":.6,"Projected A":2,"Projected B":6},
@@ -158,9 +158,9 @@ const writtenChecks:Record<string,Record<string,number>>={
   'D01.2':{'Initial f(S)':3,'First f(B)':4,'Optimal path cost':5},
   'D03.P1':{'K(0, 0)':1,'K(0, 1)':1,'K(1, 1)':0,'Gram determinant':-1},
   'D08.3':{'Final A':1,'Final B':2,'Final C':3},
-  'D08.P1':{'BFS path cost':8,'DFS path cost':8,'Least path cost':3},
+  'D08.P1':{'BFS path cost':8,'DFS path cost':8,'Least path cost':3,'Visits through limit 2':7},
   'D08.P2':{'True distance from A':2,'True distance from B':3,'Optimal cost':4},
-  'D08.P3':{'Left value':6,'Middle value at x = 7':7,'Final alpha at x = 7':7},
+  'D08.P3':{'Left value':6,'Middle value at x = 7':7,'Final alpha at x = 7':7,'Cutoff regret':1},
   'D14.P1':{'Core count':2,'Border count':4,'Noise count':1},
   'D22.P2':{'First g(A)':4,'Cost with permanent closure':8,'Cost with reopening':7}
 }

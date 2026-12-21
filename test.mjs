@@ -31,6 +31,8 @@ async function stop(){
 }
 try {
   let page=await start()
+  await page.waitForURL('**/D01.1')
+  await page.locator('nav a.day').filter({hasText:'D05'}).click()
   await page.waitForURL('**/D05.1')
   assert.equal((await fetch(origin,{headers:{Origin:'https://example.org'}})).status,403)
   await current(page).locator('article').getByText('D05.1',{exact:true}).waitFor()

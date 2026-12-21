@@ -91,7 +91,7 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  <h1>{p.day} · {title}</h1>
  {!p.finished&&<p role="timer">Seconds remaining · {Math.max(0,Math.ceil((p.deadline-now)/1000))}</p>}
  <ol>{p.questions.map(q=><li key={q}>{q}</li>)}</ol>
- {p.edition&&<p>Practice edition {p.edition} · {project==='written'?'Three rotating question families. Use an unseen official paper for a fresh benchmark.':'Repeat runs use the same data within this attempt. Later editions may share rows or patterns. Avoid ID shortcuts and use an unseen official task to measure transfer.'}</p>}
+ {p.edition&&<p>Practice edition {p.edition} · {project==='written'?'Five rotating question families in new practice. Use an unseen official paper for a fresh benchmark.':'Repeat runs use the same data within this attempt. Later editions may share rows or patterns. Avoid ID shortcuts and use an unseen official task to measure transfer.'}</p>}
  <label>Attempt report<textarea readOnly={!!p.finished} value={p.answer} onChange={e=>{if(Date.now()<p.deadline)save({answer:e.target.value})}}/></label>
  {project!=='written'&&<>
  <PythonEditor className="code" aria-label="Variant Python" value={p.source} readOnly={!!p.finished} onChange={e=>{if(Date.now()<p.deadline)save({source:e.target.value})}}/>
@@ -123,8 +123,36 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
 // archived retake remains reviewable even after the authoring rules change.
 function writtenPaper(edition:number):[string,string][]|undefined{
  const n=edition+2
- if(edition%3===1)return undefined
- if(edition%3===2)return [
+ if(edition%5===4)return [
+  ['A regression has residuals −2, 0, 2, 4. The sum of squared target deviations is 20. Compare MAE, MSE and R². Which residual matters most to MSE?',
+   'MAE = 8/4 = 2, MSE = 24/4 = 6 and R² = 1 − 24/20 = −.2. The final residual contributes 16/24 of the squared error.'],
+  ['A detector catches 90% of faults and flags 10% of good parts. Prevalence falls from .5 to .1. Compute precision twice and explain the change.',
+   'The initial posterior is .45/(.45+.05)=.9. It drops to .09/(.09+.09)=.5. The larger pool of good parts supplies more false alarms per true alert.'],
+  ['Show why a nearest-neighbor prediction can change when one coordinate is rescaled. Give two points and a query. Explain where a scaler must be fitted.',
+   'At the origin compare (2,0) and (0,3) with opposite labels. Doubling the first coordinate makes their distances 4 and 3. Fit a scaler on training rows within each fold.'],
+  ['A graph has edges S→G at 8, S→B at 2 and B→G at 3. Compare greedy search and A* using exact remaining costs. State when to test for a goal.',
+   'On pop, greedy selects G at 8 since its remaining cost is zero. A* selects B with priority 5 and improves G to 5. Testing on generation would miss this improvement.'],
+  ['A one-step policy ends for 4 or chooses a fair draw of 0 or 10. Compare expected value and the probability of earning below 3. When could preferences reverse?',
+   'The draw has mean 5 with a half chance of missing the floor. Stopping has mean 4 and zero chance of missing. A hard minimum reward favors stopping.'],
+  ['A classifier recognizes the hospital printed in an image corner. Plan a split, baseline, ablation and deployment check for a new hospital.',
+   'Separate sites and repeated patients. Compare a site-only baseline, remove the corner identically across splits and compare class recall at fixed specificity. Test once at a later unseen site.']
+ ]
+ if(edition%5===0)return [
+  ['Prove the sum of two positive semidefinite kernels is a kernel. Is their difference always safe?',
+   'Add the two nonnegative quadratic forms. Subtracting constant kernel 2 from constant kernel 1 yields a negative diagonal.'],
+  ['You know P and the rules P implies Q and Q and R imply S. Compare forward and backward chaining for S. Could adding S alone establish R?',
+   'Forward obtains Q then stops. Backward needs Q and R, with R missing. Setting P,Q,S true and R false satisfies both rules.'],
+  ['Choose a threshold when false negatives cost 9 and false positives cost 1. Prove the decision for calibrated probability p and discuss ties.',
+   'Compare 9p with 1−p. Predict positive above .1. Either choice minimizes cost at .1. Calibration must hold for the deployment population.'],
+  ['The gradient of a scalar quadratic is 4w. Show what happens to gradient descent at learning rates .25, .5 and .6 from w=1.',
+   'Each step multiplies by 1−4η. The factors 0, −1 and −1.4 produce one-step convergence, oscillation and divergence.'],
+  ['A softmax classifier returns the same distribution at every input. Design a two-example test to distinguish constant features from a frozen head.',
+   'Choose different labels, inspect the two feature vectors and compare the head gradient and parameter values across one update. Distinct features with nonzero gradient and unchanged parameters suggest a missing update.'],
+  ['A time series has weekly seasonality and labels arrive two days late. Design a rolling evaluation and explain a leakage check.',
+   'Use a weekly lag baseline. For origin t include only labels available through t−2 and fit preprocessing within that window. Change future rows and verify forecasts for earlier origins remain fixed.']
+ ]
+ if(edition%5===1)return undefined
+ if(edition%5===2)return [
   [`Minimize (x − ${n})² + (y − 1)² subject to x + y = ${n}. Derive the optimum, justify uniqueness and interpret the displacement geometrically.`,
    `Substitute y = ${n} − x. The derivative is 4x − ${4*n-2} and curvature is 4. The optimum is (${n-.5}, 0.5). Both coordinates decrease by 0.5 from the unconstrained minimum, perpendicular to the line.`],
   ['A fair coin and a double-headed coin are equally likely. Choose once and observe two heads. Predict the third toss. Would independently choosing a coin each toss change your answer?',

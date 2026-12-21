@@ -61,8 +61,8 @@ function Camp({tasks,current,values,mistakes,progress,go,webinarsOpen}:Props&{we
  const done=required.length-left.length
  return <>
  <h3>Camp preparation · {done} of {required.length} independent</h3>
- <p>{current.slice(0,3)} · {budget(current.slice(0,3))} min planned after official sessions. Time spent studying is not deducted.</p>
- {left.length>0&&next!==left[0]&&<p>{left[0].id} is deferred under the current plan. The exercise takes {left[0].minutes} min. Its day has {budget(left[0].day.id)} min available. Reschedule it before counting that day complete.</p>}
+ <p>{current.slice(0,3)} · {budget(current.slice(0,3))} min planned after official sessions. Estimates reserve required exercises in course order.</p>
+ {left.length>0&&next!==left[0]&&<p>{left[0].id} is deferred under the current plan. The exercise takes {left[0].minutes} min. Its day has {budget(left[0].day.id)} min before other required exercises. Reschedule it before counting that day complete.</p>}
  {next?<><button data-target={next.id} onClick={()=>go(next.id)}>Continue {next.id} · {next.title} · {next.minutes} min</button>
  <p>Skipping leaves {done}/{required.length} complete. Solving independently and clearing retries brings you to {done+1}/{required.length}. Optional activities below carry no credit.</p></>:<p>{left.length?'No remaining task fits its day. Review the planner.':'All required exercises are complete.'}</p>}
  {frequent.length>0&&<><h3>Repeated errors</h3>{frequent.map(g=><button key={g[0].skillId||g[0].skill} data-target={g.at(-1)!.problemId} onClick={()=>go(g.at(-1)!.problemId)}>{g[0].skill} · {g.length} attempts with errors · {g.filter(x=>x.due).length} retries pending</button>)}</>}

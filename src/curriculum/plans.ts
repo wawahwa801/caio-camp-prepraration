@@ -414,7 +414,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Demonstrate three corrected recurring errors on independent retests.",
     "refresher": "Recoverable marks are points a specific feasible repair could restore. Group them by skill before ranking.",
-    "intro": "Choose three skills from the error log. Allocate the audit, retakes, rebuild and proof work within those blocks. For 120 minutes spend 20 on triage, 35 each on the top two, then 30 on the third. Defer the proof sheet and remaining work. Extend D25.4 from 60 to 130 minutes only within the longer plan."
+    "intro": "Choose three skills from the error log. Allocate the audit, retakes, rebuild and proof work within those blocks. For 120 minutes spend 35 on the audit, 45 on two retakes and 40 starting the rebuild. Reserve another 20 later to finish it. Defer the proof sheet and remaining work. Extend D25.4 from 60 to 130 minutes only within the longer plan."
   },
   "D26": {
     "title": "Theory mock",

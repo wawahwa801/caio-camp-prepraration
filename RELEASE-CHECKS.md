@@ -1,8 +1,12 @@
 # Integrated course audit
 
-The initial study build combines all five streams. The core workflows have automated coverage. Three real study days, a disconnected Finder start after reboot and VoiceOver remain open. The current approved bank has 300 questions.
+The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot and VoiceOver remain open. The current approved bank has 300 questions.
 
-## Phase B and C verification · December 20, 2026
+## Follow-up verification
+
+The current directory links 182 distinct exercises, including 94 required tasks. The syllabus browser check visits 273 destinations. Ten optional exercises changed within the 300-question limit. Run `node release.test.mjs` after building for the 15 interactive examples and five written families. Planner checks cover cumulative reservations and duplicate cleanup. Retest recovery waits for folder verification before reload. Recheck launch performance after bundle splitting. Vite still reports large chunks.
+
+## Historical Phase B and C verification · December 20, 2026
 
 Tested application commit `ec3bc98` against `16399eb`. The device was an 8 GiB M1 MacBook Air on macOS 26.6.2 with Chrome 159.0.8154.112, Node 18.20.8 and Python 3.14.3. Tests used disposable profiles, isolated loopback ports and synthetic submissions. The clean clone used the locked offline npm cache and a copy of the prepared Python environment. No learner account or study history was used to establish readiness.
 
@@ -10,11 +14,11 @@ Tested application commit `ec3bc98` against `16399eb`. The device was an 8 GiB M
 
 | Check | Expected outcome | Result and limits |
 | --- | --- | --- |
-| B1, B2, C1 | Reconcile the Website inventory with the Timeline. Each syllabus link opens its destination and returns without granting credit. | `curriculum.test.mjs`, `timeline.test.mjs`, `syllabus.test.mjs` and `alignment.test.mjs` passed. The directory reaches 269 distinct destinations. All 15 reviewed rows now have related exercises and scoped checks. Of 178 distinct linked exercises, 94 are required. D25.1–3, D27.1 and D27.3 depend on previous work, broad recall or personal skill selection. They remain required. |
+| B1, B2, C1 | Reconcile the Website inventory with the Timeline. Each syllabus link opens its destination and returns without granting credit. | `curriculum.test.mjs`, `timeline.test.mjs`, `syllabus.test.mjs` and `alignment.test.mjs` passed. The directory reaches 269 distinct destinations. All 15 reviewed rows now have related exercises and scoped checks. Of 182 distinct linked exercises, 94 are required. D25.1–3, D27.1 and D27.3 depend on previous work, broad recall or personal skill selection. They remain required. |
 | B3, B4 | Gate comparisons on two learner decisions, and teaching links on submission. | `phase-bc.test.mjs` exercised all four gates, D13 submission and return to D14. Six derivations and three additional worked examples are collapsed extensions. The comparison requires nonblank explanations. The learner judges their quality. |
 | B5 | Distinguish transfer from template repetition and preserve historical scoring. | `breadth.test.mjs`, `isolation.test.mjs`, `variants-run.test.mjs`, `integration.test.mjs` and `.venv/bin/python -B runner/edition_checks.py` passed. D26 rotates direct calculation, constrained inference and changed-assumption problems. Edition four reuses the first family. Across editions 1–3 there were no identical complete training rows within each project. Two delivery editions share one or two test rows, including the missing distance. No complete image rows repeat. Prior image labels matched 14, 14 and 4 of 24 positions for pairs 1–2, 1–3 and 2–3. Row versus column brightness alone solves the strip data. Prefer an unseen official task to benchmark transfer. |
 | B6 | Rebuild lost output without retraining and reject malformed predictions. | `.venv/bin/python -B runner/reference_checks.py` trained disposable pipelines, deleted the exports and regenerated 40 D12, 16 D19 and 60 D23 predictions in isolated interpreters. Ordered IDs and predictions matched. Reversed rows, empty targets and unknown classes failed validation. D19.4 and D23.2 supply the artifacts for the respective final reports. Editing readiness evidence left grades intact. |
-| B7 | Keep one calendar and budget for corrections and official sessions. | Planner, Phase A and B/C tests passed for compact D18, D25 and D27, missed mock days and three synthetic logs. **Open** · Record actual minutes for a theory day, a lab and a compact day. Reassess estimates using the time log. No synthetic minutes were applied to personal plans. |
+| B7 | Keep one calendar. | Superseded by the decision to retain planned budgets only. No daily study log is required. |
 | B8 | Map webinar titles to instruction and practice without extending official claims. | The [official webinar index](https://iaio-official.org/webinars/) listed 15 sessions on December 20. The two Zindi sessions are workflow references. Local practice is broader. No specialist topic was promoted. |
 | C2 | Recompute numerical checks, compare proof witnesses and run the lab fixtures. | The [numerical checks](key-evidence.mjs), [written evidence](PROOF-REVIEW.md) and [300-row inventory](KEYS.md) cover 136 calculation, 126 written and 38 code exercises. No fixed-answer discrepancy emerged. The runner suites covered starters, deliberate failures, project export, reference tasks and ordered holdouts. Alternate proofs and self-selected problems still require human assessment. |
 
@@ -48,7 +52,7 @@ The first live reviewer trial accepted a sum as an average and missed a return i
 The 116 scheduled exercises contain 48 Priority, 51 Core and 17 Enrichment items. The first two groups account for 99 completion requirements. The 184 extra exercises and the optional simulation variants add no requirements. The 4,725 estimated minutes of required exercises leave at most 885 minutes within a 5,610-minute calendar for lectures, reading and repairs. Treat the Stage 2 and 3 menus as alternatives when time runs short.
 
 - Run `node retest.test.mjs` after building to verify that an untouched starter cannot be submitted, early rubric labels withhold the key, and a new code attempt survives a reload with its earlier submission intact. The keyboard check exercises the written route after a component retry.
-- The syllabus check visits 269 distinct destinations for 346 entries. See [the coverage report](STAGE-3.md) for the three partial entries and 56 deferred entries. A link alone does not establish mastery.
+- The syllabus check visits 273 distinct destinations for 346 entries. See [the coverage report](STAGE-3.md) for the three partial entries and 56 deferred entries. A link alone does not establish mastery.
 - Reproduce the field example using Day 12 Full training data. Exclude ID and target from the duplicate comparison. Check for 49 rows in repeated profiles, 25 repeats beyond first occurrences and 191 positive labels among 1,843 records missing occupation. The group split is a sensitivity analysis because the file has no verified person identifier.
 - For device acceptance, verify VoiceOver, a hardware restart and offline Finder startup on the intended Mac. Run `node runner/reviewer.live.mjs` only when memory pressure allows it. Simulated reviewer responses test the interface but cannot establish model quality.
 

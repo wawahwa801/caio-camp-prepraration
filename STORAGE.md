@@ -76,7 +76,7 @@ The database version stays at 1. No rewrite is required. Existing drafts, privat
 
 | Record | Restore behavior |
 | --- | --- |
-| `v1/time/D01` through `v1/time/D27` | Optional JSON array of five minute strings for reading, exercises, lectures, debugging and corrections. Each entry is blank or an integer from 0 to 1440. Only fully recorded days enter the average overrun calculation. The values stay separate from planned sessions, grades and readiness. |
+| `v1/time/D01` through `v1/time/D27` | Legacy backup compatibility only. The planner ignores these records and creates no new logs. |
 | `v1/budget/D18`, `v1/budget/D25`, `v1/budget/D27` | Decimal strings for the selected minutes. Missing values use the original schedule. |
 | `v1/{id}/Assessment` | `outsideHelp` remembers the checkbox. Each new code attempt may contain `verifiedTest`. Older summaries alone cannot unlock comparison early. Only the highest unlocked stage persists across reloads. |
 | `v1/study/{id}/{attemptId}` | `skillId` groups related repairs. Custom skill names take precedence. The response may include the matching project check. |
@@ -91,3 +91,5 @@ Existing assessment records remain valid. A fresh retest stores a round boundary
 A code retest has a persistent workspace identifier. The kernel runs under `~/Library/Application Support/CAIO/retests/<identifier>/work/projects/` with separate files and checkpoints. A prior saved retest without an identifier uses a stable problem and round directory. Browser backup restores the retest's draft and recorded history. Export important generated artifacts separately before leaving a retest.
 
 New optional papers record their edition with the attempt. The number selects the data generation and holdout scoring rules. Older records without this field keep the previous rules. Independently authored alternate written sets also retain their matching solutions for post-submission review.
+
+Use the duplicate cleanup preview in Backups and restore to inspect potential savings. Export a private copy before applying. The preview preserves the first ten regular runs, unique runs, observations, CSV exports, events, checkpoints and separate mock records.

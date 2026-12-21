@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
-import {backupLimit,commit,compare,initialStatus,request,runExclusive,sync,type Comparison} from './backup'
+import {compact} from './compact'
+import {profileSize,backupLimit,commit,compare,initialStatus,request,runExclusive,sync,type Comparison} from './backup'
 import {store,localCopy,type Records} from './store'
 
 export function BackupPanel({hidden=false}:{hidden?:boolean}){
@@ -90,6 +91,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
       location.reload()
     } catch {setReading(false);warn('Restore stopped. Check folder access and refresh the preview before retrying.')}
   }
+  const size=view&&preview?profileSize(preview,view.remote.revision):undefined
   const differences=view&&preview?Object.keys(preview).filter(k=>preview[k]!==view.local.records[k]):[]
   if(hidden) return <small className="mock-backup">Folder · {status.message}</small>
   return <section className="backup">
@@ -129,6 +131,14 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
           </select></label>
           <span>{(view.remote.bytes/1048576).toFixed(1)} MiB used</span>
         </div>
+        {size&&<p>Preview size · {(size.bytes/1000000).toFixed(2)} MB of 32 MB for private export. Folder request capacity remaining · {Math.max(0,backupLimit-size.units).toLocaleString()} characters.</p>}
+        <button disabled={reading||!!selected||!!view.conflicts.length} onClick={()=>{
+          const copy=compact(view.merged)
+          const saved=profileSize(view.merged,view.remote.revision).bytes-profileSize(copy,view.remote.revision).bytes
+          setSource('Duplicate cleanup preview · '+saved.toLocaleString()+' bytes saved. Apply only after exporting a private copy.')
+          choose(copy)
+        }}>Preview duplicate run cleanup</button>
+        <p>Keep the ten most recent runs per workspace, all distinct runs, results and timed attempts. Export a private copy first. Applying a preview saves a rollback.</p>
         <p>Changing the budget closes this window and schedules a backup. Older revisions above budget are removed first. At least three verified copies stay available once saved.</p>
         {view.remote.bytes>view.remote.budget&&<p role="alert">Over budget. Protected copies or damaged history can prevent cleanup.</p>}
         {view.remote.damaged>0&&<p role="alert">Skipped {view.remote.damaged} damaged revisions.</p>}
@@ -153,7 +163,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
             } catch {warn('This copy failed verification. Choose another revision.')}
             finally {setReading(false)}
           }}>
-            {source&&<option value="file" disabled>Previewing private file</option>}
+            {selected==='file'&&<option value="file" disabled>Previewing private file</option>}
             <option value="">Merge latest changes</option>
             {view.local.rollback&&<option value="undo">Before last restore</option>}
             {view.remote.history.map((rev,i)=><option key={rev} value={rev}>Revision {Number(rev.slice(0,12))}{!i?' (latest verified)':''}</option>)}

@@ -215,7 +215,7 @@ try{
     } while(Date.now()<until)
     assert.ok(Math.abs(restored-y)<5, 'Expected scroll '+y+', got '+restored)
     assert.equal(await demo.getByPlaceholder('Your prediction').inputValue(),'Compare against the hand calculation')
-    const form=current(page).locator('article .math-fields input')
+    const form=page.locator('[data-step="D15.1"] article .math-fields input')
     for(const [i,value] of ['3','10','8'].entries())await form.nth(i).fill(value)
     await current(page).locator('[data-question] textarea').first().fill('Frozen values give B=10 and then A=max(3,8)=8. These are fixed because B terminates.')
     await click('Submit attempt')

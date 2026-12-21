@@ -22,7 +22,7 @@ async function start(){
     if(url.pathname==='/api/python') runs++
     return url.origin===origin?route.continue():route.abort()
   })
-  await page.goto(origin)
+  await page.goto(origin+'/#/day/05/foundations/D05.1')
   await page.locator('[data-step="D05.2"] .inline-editor > button').click()
   await click('Editor')
 }

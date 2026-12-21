@@ -14,7 +14,7 @@ try{
  page.setDefaultTimeout(12000)
  page.on('dialog',d=>d.accept())
  const click=(name,scope=page)=>scope.getByRole('button',{name,exact:true}).click()
- await page.goto(origin)
+ await page.goto(origin+'/#/day/05/foundations/D05.1')
  const panel=page.locator('details[id="extension-D05.P1"]')
  await panel.waitFor()
  assert.ok(!await panel.evaluate(p=>p.open))

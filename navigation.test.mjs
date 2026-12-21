@@ -20,7 +20,7 @@ try{
     await page.waitForURL('**/D03.2')
     assert.equal(await score.inputValue(),'6/5')
   }
-  await page.goto(origin)
+  await page.goto(origin+'/#/day/05/foundations/D05.1')
   await page.locator('.daily-lesson').waitFor()
   assert.deepEqual(await page.locator('header .tabs button').allTextContents(),['Learn','Notes'])
   assert.deepEqual(await page.locator('[data-step]').evaluateAll(nodes=>nodes.map(n=>n.dataset.step)),
