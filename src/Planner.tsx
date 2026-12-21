@@ -47,6 +47,10 @@ export function routeFor<T extends {id:string;minutes:number;priority:string;day
   return {left,next:left.find(t=>eligible(t,values))}
 }
 
+export function catchUpDay<T extends {day:{id:string};id:string;minutes:number}>(
+ backlog:T[],values:Map<string,string>,todayMinutes:number){
+  return backlog.find(t=>eligible(t,values)&&todayMinutes>=(mockDays.has(t.day.id)?plannedMinutes(t.day.id,values):t.minutes))?.day.id
+}
 export function trade(id:string,values:Map<string,string>){
   const scheduled=lessons.filter(l=>l.problem.id.startsWith(id+'.')&&!isPractice(l.problem.id))
   const required=scheduled.reduce((n,{problem:p})=>n+(p.priority==='Enrichment'?0:p.minutes),0)
@@ -101,7 +105,9 @@ export function Planner({blocks,current,done,values,edit,open}:{
   }
   const limit=start?Math.min(index,days.length-1):days.findIndex(d=>d.id===current)
   const backlog=due.filter(x=>Number(x.day.id.slice(1))<=limit+1)
-  const next=backlog[0]?.day.id
+  const first=backlog[0]?.day.id
+  const feasible=catchUpDay(backlog,values,target?available(target.id,values):Infinity)
+  const next=feasible??first
   const plan=days.find(x=>x.id===next)
   const dayBudget=(id:string)=>available(id,values)
   const budget=plan?Math.min(dayBudget(plan.id),target?dayBudget(target.id):Infinity):0
@@ -128,15 +134,16 @@ export function Planner({blocks,current,done,values,edit,open}:{
       {minimum[chosen]&&<label>Study budget
         <select value={total} onChange={event=>edit('v1/budget/'+chosen,event.target.value)}>
           {(chosen==='D18'?[75,90,270]:Array.from({length:(day.minutes-minimum[chosen])/5+1},(_,i)=>minimum[chosen]+5*i))
-            .map(n=><option value={n} key={n}>{n} minutes</option>)}
+            .map(n=><option value={n} key={n} disabled={n<official}>{n} minutes{n<official?' · below lecture time':''}</option>)}
         </select>
       </label>}
       {minimum[chosen]&&<ol>{studyPlan(chosen,values).map(([n,label])=><li key={label}>{label} · {n} min</li>)}</ol>}
       {chosen==='D18'&&total<=90&&<p>Defer the lab and synthesis. Finish them later for the full checkpoint.</p>}
       <label>Official session minutes within this day
-        <input type="number" min={0} max={day.minutes} value={values.get(minutesKey)??''} placeholder="0"
+        <input type="number" min={0} max={total} value={values.get(minutesKey)??''} placeholder="0"
           onChange={e=>{if(e.target.validity.valid) edit(minutesKey,e.target.value)}}/>
       </label>
+      {official>total&&<p role="alert">Your saved lecture takes {official} minutes. Increase the budget or correct the lecture time. No personal work fits.</p>}
       <p>{Math.max(0,total-official)} of {total} minutes available for personal practice.</p>
       {chosen==='D25'&&total-official<140&&<p>Use the short session for targeted repairs. The three required exercises need 140 minutes in total. Carry unfinished work forward.</p>}
       {mockDays.has(chosen)&&official>0&&<p>Reserve a separate uninterrupted {total}-minute slot for this mock.</p>}
@@ -144,7 +151,8 @@ export function Planner({blocks,current,done,values,edit,open}:{
       <button onClick={()=>go(chosen)}>Open {chosen}</button>
       <h2>Catch-up preview</h2>
       {!plan?<p>No required backlog through this day.</p>:<>
-        <p>{backlog.length} unfinished required blocks. Defer enrichment first. Start with {next} only, with {budget} minutes available.</p>
+        <p>{backlog.length} unfinished required blocks. {feasible?'Start with '+next+' only, with '+budget+' minutes available.':'No remaining block fits. Reserve a separate session.'}</p>
+        {first!==next&&<p>{first} stays on your backlog. Its remaining work does not fit the available time.</p>}
         {plan.id==='D25'||plan.id==='D27'?<ol>{studyPlan(plan.id,values).map(([n,label])=>{
           remaining-=n
           return <li key={label}>{label} · {n} min {remaining<0&&'· defer'}</li>

@@ -1,6 +1,6 @@
 import {mkdtemp,rm} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {review} from './reviewer.mjs'
+import {review,verificationQuestion} from './reviewer.mjs'
 import {runtime} from './runtime.mjs'
 
 const model='qwen2.5-coder:1.5b'
@@ -19,13 +19,13 @@ async function fake(url,options){
   assert.equal(body.options.num_predict,192)
   assert.deepEqual(JSON.parse(body.prompt),{task:work.task,rubric:[[1,work.rubric]],work:[[1,work.work]]})
   assert.deepEqual(body.format.properties.line.enum,[1])
-  return Response.json({response:JSON.stringify({line:1,criterion:1,comment:'Check the batch mean.'})})
+  return Response.json({response:JSON.stringify({line:1,criterion:1,comment:'How did you compute the batch mean?'})})
 }
 await assert.rejects(review(work,()=>false,fake),/pressure/)
 await assert.rejects(review({...work,work:'x'.repeat(2201)},()=>true,fake),/Invalid/)
 assert.equal(calls,0)
 assert.deepEqual(await review(work,()=>true,fake),{
-  criterion:work.rubric,line:1,quote:work.work,comment:'Check the batch mean.'})
+  criterion:work.rubric,line:1,quote:work.work,comment:'How did you compute the batch mean?'})
 for(const [line,criterion] of [[2,1],[3,1],[1,2],[0,1]]){
   await assert.rejects(review({...work,work:'one\n  '},()=>true,async url=>Response.json(
     url.endsWith('/tags')?{models:[{name:model}]}:{response:JSON.stringify({line,criterion,comment:'Bad citation'})}
@@ -61,3 +61,7 @@ if(process.env.CAIO_LABS){
   }
   console.log('Server deadline stops a practical without a browser')
 }
+
+assert.match(verificationQuestion('Compute MAE','', ['errors'],1,'Correct.'),/divide by that count/)
+assert.match(verificationQuestion('','',['for item in xs:', '    if item:', '        return item'],3,'Correct.'),/indentation/)
+assert.doesNotMatch(verificationQuestion('','',['for item in xs:', '    process(item)', 'return total'],3,'Correct.'),/indentation|Correct/)

@@ -21,7 +21,7 @@ IDs follow the [October 2026 CAIO syllabus](https://www.iaiocanada.com/participa
 
 ## Optional rehearsal contracts
 
-The official Question Bank stays first. The local variants are independent alternatives. Select **Alternative practice and seen tasks**. Starting a timer requires confirmation. The same local backup system stores each attempt under its own day and deadline. Reloading an active attempt restores its remaining time. Keep using the same profile and origin. Retakes of a practical use the same variant dataset, so the second score is practice evidence on familiar data. The original five papers and their 26 questions remain intact.
+The official Question Bank stays first. The local variants are independent alternatives. Select **Alternative practice and seen tasks**. Starting a timer requires confirmation. The same local backup system stores each attempt under its own day and deadline. Reloading an active attempt restores its remaining time. Keep using the same profile and origin. A practical retake uses a new dataset edition with the same task contract. Repeated runs of that edition use identical data. Archived attempts without an edition use their original scoring rules. The original five papers and their 26 questions remain intact.
 
 | Day | Time | Alternative |
 | --- | ---: | --- |
@@ -29,7 +29,7 @@ The official Question Bank stays first. The local variants are independent alter
 | D13 | 270 min | Use fresh official questions where available. Record seen identifiers manually. The original local paper remains available. |
 | D19 | 300 min | Train on 96 synthetic grayscale images. Export 24 ordered predictions and two class centroids. The runner reloads the checkpoint and verifies predictions before accepting the CSV. Accuracy uses a separate local scorer. |
 | D23 | 270 min | A second chronological delivery dataset with its own training seed, future rows and targets. The original sensor submission and the untimed teaching example remain separate. |
-| D26 | 300 min | Six original written prompts with changed parameters on retakes. Solutions appear after submission. A retake varies the numbers within the same problem families. Prefer an unseen official set when available. |
+| D26 | 300 min | Each paper has six prompts. Retakes rotate through three sets covering different proof, inference, search, evaluation and synthesis problems. Families repeat after three attempts. Solutions appear after submission. Prefer an unseen official set when available. |
 
 The rehearsal clock is outside the 455 minutes. Use one route per scheduled mock. The site cannot determine whether a learner has previously seen external material. It stores only identifiers the learner chooses to enter. No external grade is inferred.
 

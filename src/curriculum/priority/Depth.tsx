@@ -5,7 +5,7 @@ function Field(){
  const [drop,set]=useState(false)
  const n=drop?30718:32561, positives=drop?7650:7841
  return <details className="stage-one" id="D12-1-field">
- <summary>Field audit · who does cleaning remove?</summary>
+ <summary>Extension · Field audit · who does cleaning remove?</summary>
  <p>Imagine reporting the fraction of records above the income threshold. A blank occupation is easy to drop. First predict whether doing so changes the answer. Use the training file only in Day 12 Full mode. The figures below also work offline without a download.</p>
  <p>In the prepared UCI Adult training split, 191 of 1,843 rows with missing occupation have target 1 (10.36%). Among recorded occupations the count is 7,650 of 30,718 (24.90%). These are unweighted historical sample proportions. They cannot tell us that an occupation caused an income difference.</p>
  <label><input type="checkbox" checked={drop} onChange={e=>set(e.target.checked)}/> Drop missing occupations</label>
@@ -29,7 +29,7 @@ assert set(groups.iloc[tr]).isdisjoint(groups.iloc[va])`}</pre>
 function Sampling(){
  const [rate,set]=useState(1)
  return <details className="stage-one" id="D21-1-sampling">
- <summary>Monte Carlo inference · what if no samples survive?</summary>
+ <summary>Extension · Monte Carlo inference · what if no samples survive?</summary>
  <p>To estimate P(rain | alarm), simulate from the joint model and keep only trials with the alarm on. Divide rainy survivors by all survivors. Before you run a simulation, estimate how many rows the denominator will contain.</p>
  <Slider name="Alarm probability (%)" min={1} max={20} value={rate} set={set}/>
  <button onClick={()=>set(1)}>Reset alarm probability</button>
@@ -45,7 +45,7 @@ export function Depth({anchor}:{anchor:string}){
  if(!example)return null
  const [title,body,question,solution]=example
  return <>{anchor==='D21-1'&&<Sampling/>}<details id={anchor+'-reasoning'} className="stage-one">
-  <summary>{title}</summary><p>{body}</p>
+  <summary>Extension · {title}</summary><p>{body}</p>
   <Check ask={question}>{solution}</Check>
  </details></>
 }

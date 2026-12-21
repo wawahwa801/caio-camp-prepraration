@@ -14,9 +14,13 @@ function memory(){
   const ps=execFileSync('/bin/ps',['-axo','rss=,comm='],{encoding:'utf8'})
   return Math.round(ps.split('\n').filter(row=>/ollama/i.test(row)).reduce((sum,row)=>sum+parseInt(row,10),0)/1024)
 }
-for(const {expect,...sample} of samples){
+const index=Number(process.argv[2]??0)
+assert.ok(Number.isInteger(index)&&index>=0&&index<=samples.length,'Choose sample 1, 2 or 3')
+for(const {expect,...sample} of index?[samples[index-1]]:samples){
+  // Give the previous model process time to unload. Never bypass the memory guard.
+  for(let i=0;i<10&&!normalPressure();i++)await new Promise(resolve=>setTimeout(resolve,1500))
   if(!normalPressure()){
-    await assert.rejects(review(sample),/pressure/)
+    await assert.rejects(review(sample,()=>false),/pressure/)
     console.log('Skipped remaining samples due to elevated memory pressure.')
     break
   }

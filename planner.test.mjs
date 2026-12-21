@@ -3,13 +3,16 @@ import {createServer} from 'vite'
 
 const server=await createServer({server:{middlewareMode:true,hmr:false,watch:null},appType:'custom'})
 try{
-  const {available,eligible,routeFor,reviewMinutes,studyPlan,plannedMinutes}=await server.ssrLoadModule('/src/Planner.tsx')
+  const {catchUpDay,available,eligible,routeFor,reviewMinutes,studyPlan,plannedMinutes}=await server.ssrLoadModule('/src/Planner.tsx')
   const {lessons,days,mockDays,isPractice}=await server.ssrLoadModule('/src/course.ts')
   const values=new Map()
   const tasks=days.flatMap(day=>lessons.filter(({problem:p})=>p.id.startsWith(day.id+'.')&&!isPractice(p.id))
     .map(({problem})=>({...problem,day})))
   const required=tasks.filter(t=>t.priority!=='Enrichment')
   assert.equal(required.length,99)
+  assert.equal(catchUpDay(required,new Map([['v1/session/D01','90']]),90),'D02')
+  assert.equal(catchUpDay(required,values,0),undefined)
+  assert.equal(catchUpDay(required.filter(t=>t.day.id>='D12'),values,260),'D14')
   assert.equal(required.reduce((n,t)=>n+t.minutes,0),4725)
   assert.equal(days.reduce((n,d)=>n+plannedMinutes(d.id,values),0),5610)
   for(const [id,min] of [['D25',120],['D27',90]]){

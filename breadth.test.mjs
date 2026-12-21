@@ -104,7 +104,7 @@ out['label'] = ((test[cols].values[:,None,:]-means)**2).sum(2).argmin(1)`:"\nout
  await p.getByText(/Frozen attempt/).waitFor()
  assert.equal(await p.getByLabel('Attempt report').isEditable(),false)
  await p.getByText('Compare reasoning after submission').click()
- await p.getByText(/Set 4w/).waitFor()
+ await p.getByText(/Substitute y/).waitFor()
  await click('Return to guide')
  await p.evaluate(()=>{Date.now=window.clockBefore})
  let state
@@ -120,7 +120,7 @@ out['label'] = ((test[cols].values[:,None,:]-means)**2).sum(2).argmin(1)`:"\nout
  assert.equal(history.filter(x=>x.finished&&x.rubric.length===4).length,5)
  assert.notDeepEqual(...history.filter(x=>x.day==='D26').map(x=>x.questions))
  for(const record of history.filter(x=>x.csv)){
-  const score=record.day==='D19'?imageScore:text=>evaluateDelivery(text,record.day==='D12'?'warmup':'trip-paper')
+  const score=record.day==='D19'?text=>imageScore(text,record.edition):text=>evaluateDelivery(text,record.day==='D12'?'warmup':'trip-paper',record.edition)
   assert.equal(score(record.csv),record.score)
   const [head,...rows]=record.csv.trim().split('\n')
   for(const invalid of ['bad,header\n'+rows.join('\n'),[head,...rows.slice(1)].join('\n'),[head,...rows.reverse()].join('\n')])assert.throws(()=>score(invalid))

@@ -112,10 +112,10 @@ def execute(request, scope):
                 sync_files(request['files'])
                 if project == 'images':
                     from variants import strips
-                    ids = strips()
+                    ids = strips(request.get('edition', 0))
                 elif project in ('delivery','warmup','trip-paper'):
                     from delivery import trips
-                    ids = trips(project)
+                    ids = trips(project, request.get('edition', 0))
                 else:
                     ids = [] if group.startswith('example-') else prepare(project, request['mode'], Path(data).parent)
             if request['action'] == 'score':

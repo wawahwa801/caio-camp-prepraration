@@ -2,6 +2,12 @@
 
 The initial study build combines all five streams. The core workflows have automated coverage. Full content and device acceptance remain open. The current approved bank has 300 questions.
 
+## Phase A verification
+
+Run `node phase-a.test.mjs` after building for blank mock decisions, late assistance declarations, optional draft recovery, practical readiness and catch-up. Run `CAIO_LABS=1 node retest.test.mjs` for the browser-to-kernel file check and `node isolation.test.mjs` for separate working directories, kernel state, reproducible practical editions and earlier scoring behavior. These tests use disposable profiles.
+
+The first live reviewer trial accepted a sum as an average and missed a return inside a loop. The revised interface asks questions. The final three checks took 3,919 ms, 4,151 ms and 3,454 ms respectively. Peak sampled Ollama RSS was 1,098, 1,136 and 1,070 MiB. The valid proof received a neutral check. Focused rules asked about the denominator and indentation in the two flawed samples. These checks do not establish general model accuracy. Repeat individual trials with `node runner/reviewer.live.mjs 1`, `2` or `3` when memory pressure permits.
+
 ## Current alignment checks
 
 The 116 scheduled exercises contain 48 Priority, 51 Core and 17 Enrichment items. The first two groups account for 99 completion requirements. The 184 extra exercises and the optional simulation variants add no requirements. The 4,725 estimated minutes of required exercises leave at most 885 minutes within a 5,610-minute calendar for lectures, reading and repairs. Treat the Stage 2 and 3 menus as alternatives when time runs short.
@@ -68,7 +74,7 @@ Existing FashionMNIST training files and Adult inputs and labels passed SHA-256 
 | Project files | Invalid module paths were rejected. Notebook and ZIP round trips passed. Interrupted Adam training restored epoch 2, then recovered epoch 1 after deliberate corruption in a temporary project. |
 | Backup growth | One 2-million-character synthetic image payload and 80 repeated 16,281-row CSVs per history produced 14,140,727 bytes at the first revision. Five writes stabilized at 38,422,377 bytes with a 32 MiB budget. The latest three revisions retained their shared image. Both 32-million limits accepted the boundary and rejected one extra unit. |
 | Responsiveness | During D05 CPU training the maximum observed edit took 270 ms, scrolling moved 300 pixels and Stop took 353 ms. Reload restored the exact draft. System pressure stayed at level 2. Swap measured 13,903.62, 14,002.25 and 14,086.25 MiB before, during and after. These are system totals. |
-| Reviewer | Simulated reply limits, unload request, busy-runner exclusion and server deadline without a browser passed. A second deadline opened an independent workspace. The model was installed but pressure was elevated, so live generation and peak memory remain unverified. |
+| Reviewer | Simulated reply limits, unload request, busy-runner exclusion and server deadline without a browser passed. A second deadline opened an independent workspace. The model was installed but pressure was elevated, so that run skipped live generation. See the subsequent Phase A results above. |
 
 Treat observed scores as reproduction references. The practical validators check selected outputs and cannot establish method quality. The synthetic holdouts use deterministic formulas and support repeated local scoring.
 

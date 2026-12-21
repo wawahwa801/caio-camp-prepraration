@@ -18,7 +18,7 @@ export const units=[
 function Unit({unit}:{unit:typeof units[number]}){
  const [opened,open]=useState(false)
  return <details id={unit.anchor} className="stage-one priority-unit" onToggle={e=>{if(e.currentTarget.open)open(true)}}>
- <summary>{unit.title} · optional {unit.minutes} min</summary>
+ <summary>Extension · {unit.title} · optional {unit.minutes} min</summary>
  {opened&&<unit.Body/>}
  </details>
 }

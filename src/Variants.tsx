@@ -17,7 +17,7 @@ assert test.ID.equals(out.ID)
 print(train.shape, test.shape, train.columns)
 # Fit using training rows only. Fill out in template order.
 # out.to_csv('submission.csv', index=False)`
-export type Paper={day:string;deadline:number;finished?:number;questions:string[];rubric:string[];answer:string;source:string;output?:string;csv?:string;checkpoint?:string;score?:number;submittedCode?:string}
+export type Paper={day:string;edition?:number;solutions?:string[];deadline:number;finished?:number;questions:string[];rubric:string[];answer:string;source:string;output?:string;csv?:string;checkpoint?:string;score?:number;submittedCode?:string}
 export function papers(values:Map<string,string>){
  return Array.from(values).filter(([k])=>k.startsWith('v1/variant/')).map(([,v])=>JSON.parse(v) as Paper).sort((a,b)=>b.deadline-a.deadline)
 }
@@ -48,7 +48,9 @@ export function VariantMenu({day,values,edit,open,busy}:Props&{day:string;busy:b
  {brief[day]&&<><p>{brief[day][0]} · {minutes} min · {minutes===300?'full':'shortened'} · separate local attempt. Original grades stay unchanged.</p>
  <button disabled={busy} onClick={()=>{
    if(!confirm('Start '+minutes+' minutes now? Your deadline continues across reloads.'))return
-   const next:Paper={day,deadline:Date.now()+minutes*60000,questions:questions(day,history.length+3),answer:'',source:day==='D26'?'':starter,
+   const edition=history.length+1
+   const written=day==='D26'?writtenPaper(edition):undefined
+   const next:Paper={day,edition,solutions:written?.map(pair=>pair[1]),deadline:Date.now()+minutes*60000,questions:written?.map(pair=>pair[0])??questions(day,history.length+3),answer:'',source:day==='D26'?'':starter,
     rubric:day==='D26'?['Correct derivations','Verified calculations','Justified assumptions','Failure analysis']:['Valid split and baseline','Controlled comparison','Reproducible output','Risk and limitations']}
    edit(key(next),JSON.stringify(next));open(next)
  }}>Start {brief[day][0]}</button>
@@ -80,7 +82,7 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  async function run(){
   set(true)
   try{
-   const r=await request({project,action:p.finished?'variant-score':'run',source:p.finished?p.csv:p.source,mode:'quick',simulation:!p.finished,deadline:p.deadline})
+   const r=await request({project,edition:p.edition,action:p.finished?'variant-score':'run',source:p.finished?p.csv:p.source,mode:'quick',simulation:!p.finished,deadline:p.deadline})
    if(p.finished){if(r.holdout!==undefined)save({score:r.holdout});else report(r.message??'Scoring failed')}
    else if(!ref.current.finished&&Date.now()<p.deadline)save({output:((r.output??'')+' '+(r.message??'')).trim()||r.status,...(r.status==='ok'&&r.csv?{csv:r.csv,checkpoint:r.checkpoint,submittedCode:p.source}:{})})
   }finally{set(false)}
@@ -89,6 +91,7 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  <h1>{p.day} · {title}</h1>
  {!p.finished&&<p role="timer">Seconds remaining · {Math.max(0,Math.ceil((p.deadline-now)/1000))}</p>}
  <ol>{p.questions.map(q=><li key={q}>{q}</li>)}</ol>
+ {p.edition&&<p>Practice edition {p.edition} · {project==='written'?'Three rotating question families. Use an unseen official paper for a fresh benchmark.':'Repeat runs use the same data within this attempt.'}</p>}
  <label>Attempt report<textarea readOnly={!!p.finished} value={p.answer} onChange={e=>{if(Date.now()<p.deadline)save({answer:e.target.value})}}/></label>
  {project!=='written'&&<>
  <PythonEditor className="code" aria-label="Variant Python" value={p.source} readOnly={!!p.finished} onChange={e=>{if(Date.now()<p.deadline)save({source:e.target.value})}}/>
@@ -103,7 +106,7 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  {p.score!==undefined&&<p>{project==='images'?'Accuracy':'MAE in minutes'} · {p.score.toFixed(4)}</p>}{notice}</>}
  {p.finished?<><h3>Frozen attempt · self-review</h3><ol>{p.rubric.map(r=><li key={r}>{r}</li>)}</ol>
  {project==='written'&&<details><summary>Compare reasoning after submission</summary>
- {(() => {
+ {p.solutions?<ol>{p.solutions.map((s,i)=><li key={i}>{s}</li>)}</ol>:(() => {
   const n=Number(p.questions[0].match(/− (\d+)/)?.[1])
   return <ol><li>Set 4w − {2*n} to zero. The minimum is {n/2} because the second derivative is 4.</li>
   <li>Fault given alert is {n}/{n+3}. The false-positive rate among normal readings is 3/{9*n}.</li>
@@ -114,4 +117,39 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  })()}</details>}
  <button disabled={busy} onClick={exit}>Return to guide</button></>:<button onClick={()=>{if(confirm('Freeze this attempt now?'))finish()}}>Submit variant</button>}
  </main>
+}
+
+// Store each new prompt and its matching solution with the paper so that an
+// archived retake remains reviewable even after the authoring rules change.
+function writtenPaper(edition:number):[string,string][]|undefined{
+ const n=edition+2
+ if(edition%3===1)return undefined
+ if(edition%3===2)return [
+  [`Minimize (x − ${n})² + (y − 1)² subject to x + y = ${n}. Derive the optimum, justify uniqueness and interpret the displacement geometrically.`,
+   `Substitute y = ${n} − x. The derivative is 4x − ${4*n-2} and curvature is 4. The optimum is (${n-.5}, 0.5). Both coordinates decrease by 0.5 from the unconstrained minimum, perpendicular to the line.`],
+  ['A fair coin and a double-headed coin are equally likely. Choose once and observe two heads. Predict the third toss. Would independently choosing a coin each toss change your answer?',
+   'The likelihoods are 1/4 and 1. The posterior probability of the double-headed coin is 4/5. The predictive probability is 4/5 + 1/10 = 9/10. Redrawing independently gives 3/4. The shared hidden coin induces dependence.'],
+  ['Can K(x,z) = (x − z)² be a kernel on the real line? Give a finite witness. Explain why the squared distance derived from a valid kernel need not itself be a kernel.',
+   'At 0 and 1 the Gram matrix has zero diagonal and off-diagonal ones. The vector (1,−1) gives quadratic form −2. Distances from the ordinary linear kernel already yield this counterexample.'],
+  ['Three jobs A,B,C have domains {1,2}, {1,2}, {1,2,3}. Slots must differ. Trace pairwise arc consistency and compare it with a global all-different constraint. Count solutions and explain the difference.',
+   'Every value has support on every individual edge. Pairwise propagation deletes nothing. A and B jointly occupy slots 1 and 2, forcing C to 3. Two permutations remain. Local support need not be jointly consistent.'],
+  ['Two validation groups have 9/10 and 45/90 correct predictions. Compare pooled accuracy with equally weighted group accuracy. Estimate deployment accuracy if the smaller group makes up 80% of future rows. State the assumption.',
+   'Pooled accuracy is 54%. The equal-group mean is 70%. With stable within-group accuracies the future mixture gives 0.8 × 0.9 + 0.2 × 0.5 = 82%. Check uncertainty in the group of ten before acting.'],
+  ['A hospital records several visits per patient. A future clinic has different devices and no repeat patients. Design an evaluation for a classifier using imputation and a learned embedding. Include a baseline, two leakage tests, an ablation and a harm measure.',
+   'Hold out a later clinic and exclude training patients from evaluation. Fit both transformations within grouped training folds. Audit duplicate IDs and post-outcome fields. Compare with a simple clinical baseline and a model without embeddings on identical rows. Report false negatives by device with group counts and uncertainty.']
+ ]
+ return [
+  [`For L(w) = ${n}w²/2, derive every constant positive gradient step size that converges from all starting points. Explain the boundary and give a step that reaches zero in one update.`,
+   `Each update multiplies w by 1 − ${n}η. Its absolute value is below one exactly for 0 < η < 2/${n}. At the upper boundary the sign alternates. η = 1/${n} reaches zero immediately.`],
+  ['Two independent binary causes each have probability 1/2. An alarm fires if either occurs. Given the alarm, compute the first cause probability before and after learning the second cause occurred. Draw the graph and explain the change.',
+   'The graph is A → alarm ← B. Three equally probable states survive. Two contain A, giving 2/3. Given B, the alarm adds no information and the probability becomes 1/2. Conditioning on a collider can induce dependence.'],
+  ['Prove that the pointwise product of two kernels with finite feature maps is a valid kernel. Give the feature dimension and illustrate with K₁ = 1 + xz and K₂ = xz.',
+   'Use all pairwise products of feature coordinates, dimension d₁d₂. Their inner product factors into the two kernels. Here (x,x²) works. The resulting Gram quadratic form is a squared norm.'],
+  ['A MAX root has MIN children with leaves [6,4,8] and [3,9,2]. Trace alpha-beta left to right, then swap the two children. Give the value, number of leaves visited in both orders and a worst-case explanation.',
+   'Left first gives 4, so seeing 3 cuts off the other two leaves on the right. Four leaves are visited. Right first gives 2 and every left leaf exceeds 2, so all six are visited. Both yield 4. Poor ordering can eliminate all savings.'],
+  ['Two probabilistic models both classify four true positives correctly at threshold 0.5. One predicts 0.6 on each and one predicts 0.9. Compare Brier scores, then change the last label to zero. Explain why accuracy is incomplete.',
+   'Initial scores are 0.16 and 0.01. After the change they become (3 × 0.16 + 0.36)/4 = 0.21 and (3 × 0.01 + 0.81)/4 = 0.21. Accuracy ignores confidence. Four cases cannot establish calibration.'],
+  ['A robot can stop for 3 or earn 1 and return to the same state with probability 0.8, terminating otherwise. Derive the optimal action at discount 0.9 and the switch point in return probability. Design a simulation to check the result without bootstrapping across termination.',
+   'Continuing forever gives 1/(1 − 0.9p), about 3.57 at p = 0.8. It wins above p = 20/27. Simulate independent episodes with discounted rewards and zero future return after termination. Compare mean returns and uncertainty with the constant stop reward.']
+ ]
 }

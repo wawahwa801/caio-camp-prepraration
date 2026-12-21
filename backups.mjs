@@ -19,6 +19,8 @@ function validate(key,value){
   if(/^v1\/seen\/D(13|26)$/.test(key))return check(value.split('\n').every(id=>id.length<=60))
   if(/^v1\/variant\/D(12|19|23|26)\/\d+$/.test(key)){
     const p=JSON.parse(value)
+    if(p.edition!==undefined)check(Number.isSafeInteger(p.edition)&&p.edition>=1&&p.edition<=1000000)
+    if(p.solutions!==undefined)check(Array.isArray(p.solutions)&&p.solutions.length===p.questions.length&&p.solutions.every(text))
     return check('v1/variant/'+p.day+'/'+p.deadline===key&&Number.isSafeInteger(p.deadline)&&
       (p.finished===undefined||Number.isFinite(p.finished))&&[p.questions,p.rubric].every(list=>Array.isArray(list)&&list.every(text))&&
       text(p.answer)&&text(p.source)&&[p.csv,p.submittedCode,p.output,p.checkpoint].every(optionalText)&&
@@ -85,6 +87,7 @@ function validate(key,value){
     if(a.retest!==undefined){
       const r=a.retest
       check(a.round>0&&isObject(r)&&text(r.answer)&&text(r.source)&&optionalText(r.project)&&optionalText(r.runs))
+      if(r.workspaceId!==undefined)check(typeof r.workspaceId==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(r.workspaceId))
       if(r.project!==undefined)validate(key.replace(/Assessment$/,'Project'),r.project)
       if(r.runs!==undefined)validate(key.replace(/Assessment$/,'Runs'),r.runs)
     }

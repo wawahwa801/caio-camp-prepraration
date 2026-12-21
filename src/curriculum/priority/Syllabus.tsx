@@ -67,6 +67,7 @@ export function Syllabus(props:Props){
  const expanded=useRef(new Set<number>())
  const leaving=useRef(false)
  const {reviews,progress,values,edit}=props
+ useLayoutEffect(()=>{open()},[])
  function open(){
   show(true)
   dialog.current!.showModal()

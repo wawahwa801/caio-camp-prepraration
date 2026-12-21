@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 
-type Place={unit?:string;breadth?:boolean;section:string;kind:number;index:number;top:number}
+type Place={extension?:string;unit?:string;breadth?:boolean;section:string;kind:number;index:number;top:number}
 const key=(day:string)=>'reading/1/'+day
 const parts=['.chapter>h2','.chapter>.topic-intro>p','.chapter>p','.chapter>figure','.step-heading','[data-block]','.inline-editor','.day-finish','.stage-one p','.stage-one .stage-lab']
 const sections='.chapter,[data-step],.day-finish'
@@ -32,7 +32,7 @@ function remember(day:string){
       best=distance
       const kind=parts.findIndex(p=>el.matches(p))
       const name=section(el)||day
-      place={unit:el.closest('.priority-unit')?.id,breadth:!!el.closest(".breadth"),section:name,kind,index:nodes.filter(x=>x.closest(".priority-unit")===el.closest(".priority-unit")&&x.matches(parts[kind])&&(section(x)||day)===name).indexOf(el),top:rect.top}
+      place={extension:el.closest('.lesson-extension')?.id,unit:el.closest('details.stage-one[id]')?.id,breadth:!!el.closest(".breadth"),section:name,kind,index:nodes.filter(x=>x.closest('details.stage-one[id]')===el.closest('details.stage-one[id]')&&x.matches(parts[kind])&&(section(x)||day)===name).indexOf(el),top:rect.top}
     }
     if(!place)return
   }
@@ -85,9 +85,13 @@ export function useReading(day:string,enabled:boolean,route:string,reveal:(day:s
     setArrived(true)
     restored.current=route
     if(place.section.includes('-'))reveal(day)
+    if(place.extension){
+      const panel=document.getElementById(place.extension)
+      if(panel instanceof HTMLDetailsElement&&panel.classList.contains('lesson-extension'))panel.open=true
+    }
     if(place.unit){
       const unit=document.getElementById(place.unit)
-      if(unit instanceof HTMLDetailsElement&&unit.classList.contains('priority-unit'))unit.open=true
+      if(unit instanceof HTMLDetailsElement&&unit.classList.contains('stage-one'))unit.open=true
     }
     if(place.breadth){
       const more=document.getElementById(place.section+'-more')
@@ -98,7 +102,7 @@ export function useReading(day:string,enabled:boolean,route:string,reveal:(day:s
     let frame=0
     function align(){
       const nodes=anchors().filter(x=>(section(x)||day)===place.section)
-      const exact=nodes.filter(x=>x.closest(".priority-unit")?.id===place.unit&&x.matches(parts[place.kind]))[place.index]
+      const exact=nodes.filter(x=>x.closest("details.stage-one[id]")?.id===place.unit&&x.matches(parts[place.kind]))[place.index]
       const node=exact?.offsetHeight?exact:nodes.find(n=>n.offsetHeight)
       if(node)window.scrollBy(0,node.getBoundingClientRect().top-(node===exact?Math.min(place.top,innerHeight/2):80))
     }

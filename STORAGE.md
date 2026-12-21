@@ -86,3 +86,7 @@ For a synthetic restore, begin with `{"v1/session/D18":"15","v1/D18.1/Learn":"sa
 ## Independent retests
 
 Existing assessment records remain valid. A fresh retest stores a round boundary and a separate answer, Python source, project and run history inside the problem’s Assessment record. The boundary is the number of submissions before the fresh attempt. Only later submissions affect assistance for this round. Backup validation checks that boundary and applies the existing project and run checks to the nested workspace. Original editor files and graded review entries stay separate. Confirming a decision and returning to the original workspace ends the temporary workspace. Export any retest project you wish to keep before leaving it.
+
+A code retest has a persistent workspace identifier. The kernel runs under `~/Library/Application Support/CAIO/retests/<identifier>/work/projects/` with separate files and checkpoints. A prior saved retest without an identifier uses a stable problem and round directory. Browser backup restores the retest's draft and recorded history. Export important generated artifacts separately before leaving a retest.
+
+New optional papers record their edition with the attempt. The number selects the data generation and holdout scoring rules. Older records without this field keep the previous rules. Independently authored alternate written sets also retain their matching solutions for post-submission review.

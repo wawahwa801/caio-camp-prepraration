@@ -3,8 +3,8 @@ from pathlib import Path
 from random import Random
 
 
-def trips(project='delivery'):
-    rng = Random({'warmup': 12, 'trip-paper': 123}.get(project, 23))
+def trips(project='delivery', edition=0):
+    rng = Random({'warmup': 12, 'trip-paper': 123}.get(project, 23) + edition)
     practice = project == 'delivery'
     fields = 'ID,day,km,district'
     rows = [fields + (',signed_after_minutes' if practice else '') + ',minutes']
@@ -20,6 +20,10 @@ def trips(project='delivery'):
     distances = {'warmup': [1, 4, 10, 8, '', 6, 9, 2],
                  'trip-paper': [9, 7, 2, 11, '', 5, 6, 4]}
     for i, km in enumerate(distances.get(project, [4, 8, 7, 12, '', 10, 3, 11]), 1):
+        if edition:
+            # Keep one missing distance, a new district and eight chronological IDs.
+            offset = 3 if project == 'warmup' else 9
+            km = '' if i == 5 else 1 + (offset + i * 7 + edition * (i + 2)) % 12
         district = 'port' if i == 4 else ('hill' if i % 2 == 0 else 'flat')
         test.append(f'T{i},{60+i},{km},{district}')
         template.append(f'T{i},')

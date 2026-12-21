@@ -10,7 +10,9 @@ export type Setup={packages:Record<string,string>;free:number;adult:string;fashi
 export type RubricFeedback={criterion:string;line:number;quote:string;comment:string}
 export async function request(body:object):Promise<Result & {feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
   try {
-    const {token}=await (await fetch('/api/session')).json()
+    const {token,isolatedAttempts}=await (await fetch('/api/session')).json()
+    if(!isolatedAttempts&&(('retest' in body&&body.retest)||('edition' in body&&body.edition)))
+      throw Error('Restart the local guide before running a new retest or variant.')
     const response=await fetch('/api/python',{method:'POST',headers:{
       'Content-Type':'application/json','X-CAIO-Token':token
     },body:JSON.stringify(body)})
@@ -30,8 +32,8 @@ function ValidationGrid({grid}:{grid:number[][]}){
   </table>
 }
 export const stopRun=()=>request({action:"stop"})
-export function Runner({deadline,remaining,id,source,history,save,edit,workspace,update,busy,setBusy}:{
-  deadline?:number;remaining?:string;id:string;source:string;history?:string;workspace?:string;busy:boolean
+export function Runner({retest,deadline,remaining,id,source,history,save,edit,workspace,update,busy,setBusy}:{
+  retest?:string;deadline?:number;remaining?:string;id:string;source:string;history?:string;workspace?:string;busy:boolean
   save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
   const simulation=deadline!==undefined
@@ -135,7 +137,7 @@ export function Runner({deadline,remaining,id,source,history,save,edit,workspace
     if(!entry.csv||!confirm('Score this saved CSV on the saved run’s sealed split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
     setBusy(true)
     try {
-      const result=await request({project:id,action:'score',mode:entry.project?.mode??'quick',source:entry.csv,files})
+      const result=await request({retest,project:id,action:'score',mode:entry.project?.mode??'quick',source:entry.csv,files})
       if(result.holdout===undefined){
         setNotice(result.message??result.output?.trim().split('\n').at(-1)??'Submission could not be scored.')
         return
@@ -198,7 +200,7 @@ export function Runner({deadline,remaining,id,source,history,save,edit,workspace
     if(action!=='export') setSetup(undefined)
     if(running) record([draft,...entries])
     try {
-      const result=await request({simulation,deadline,project:id,action,mode,source:code,files,notebook:notebook&&action!=='cell'})
+      const result=await request({simulation,deadline,retest,project:id,action,mode,source:code,files,notebook:notebook&&action!=='cell'})
       if(action==='inspect'){
         setSetup(result.setup)
         if(!result.setup) setNotice(result.message??'Could not check local setup.')

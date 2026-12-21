@@ -59,10 +59,10 @@ export function runtime(base=home){
     worker=undefined
     pending?.({status:'runner-error',message})
   }
-  function start(project,mode,simulation,scoring){
-    const folder=scoring?join(base,'scoring'):simulation?join(base,'simulation',String(simulation)):base
+  function start(project,mode,simulation,scoring,retest){
+    const folder=retest?join(base,'retests',retest,scoring?'scoring':'work'):scoring?join(base,'scoring'):simulation?join(base,'simulation',String(simulation)):base
     const child=launch(project,folder,mode)
-    worker={child,project,mode,simulation,scoring}
+    worker={child,project,mode,simulation,scoring,retest}
     let buffer='',errors=''
     function fail(message){
       if(worker?.child===child) stop(message)
@@ -102,7 +102,10 @@ export function runtime(base=home){
     if(request.simulation&&action==='score') throw Error('Scoring is unavailable during a simulation.')
     const adult=typeof project==='string'&&project.startsWith('D12.')&&mode==='full'
     const variant=['warmup','images','trip-paper'].includes(project)
-    const evaluate=project==='images'?imageScore:text=>evaluateDelivery(text,project)
+    const edition=request.edition??0
+    if(!Number.isSafeInteger(edition)||edition<0||edition>1000000||(!variant&&edition))
+      throw Error('Invalid paper edition.')
+    const evaluate=text=>project==='images'?imageScore(text,edition):evaluateDelivery(text,project,edition)
     if(variant&&action==='variant-score'&&!request.simulation)return {status:'ok',holdout:evaluate(source)}
     if(project==='delivery'&&action==='delivery-score'&&!request.simulation)
       return {status:'ok',holdout:evaluateDelivery(source)}
@@ -118,17 +121,20 @@ export function runtime(base=home){
          /^(main|run|caio_project|caio_data)\.py$/i.test(name)||typeof text!=='string')||
        Object.values(files).reduce((n,v)=>n+v.length,0)>100000||
        typeof source!=='string'||source.length>(adult&&action==='score'?256000:100000)) throw Error('Invalid run request')
-    const group=demo?'example-'+project+(variant&&Number.isSafeInteger(request.deadline)?'-'+request.deadline:''):labs[project].group??project
+    const group=demo?'example-'+project+(variant&&Number.isSafeInteger(request.deadline)?'-'+request.deadline+'-'+edition:''):labs[project].group??project
     const modules=JSON.stringify(files)
     const simulation=request.simulation===true?request.deadline:false
     // The browser may be asleep or closed when a practical expires.
     const remaining=simulation?request.deadline-Date.now():Infinity
     if(request.simulation&&(!Number.isSafeInteger(request.deadline)||remaining<=0)) throw Error('Invalid or expired deadline.')
     const scoring=action==='score'
-    const changed=worker?.scoring!==scoring||worker.simulation!==simulation||worker.project!==group||worker.mode!==mode||worker.modules!==modules
+    const retest=request.retest
+    if(retest!==undefined&&(typeof retest!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(retest)||simulation||demo))
+      throw Error('Invalid retest workspace.')
+    const changed=worker?.retest!==retest||worker?.scoring!==scoring||worker.simulation!==simulation||worker.project!==group||worker.mode!==mode||worker.modules!==modules
     if(action==='run'||action==='test'||changed){
       stop()
-      start(group,mode,simulation,scoring)
+      start(group,mode,simulation,scoring,retest)
       worker.modules=modules
     }
     return new Promise(resolve=>{
@@ -146,7 +152,7 @@ export function runtime(base=home){
         }
         resolve(result)
       }
-      worker.child.stdin.write(JSON.stringify({project,action,source,mode,files:scoring?{}:files,notebook})+'\n')
+      worker.child.stdin.write(JSON.stringify({project,action,source,mode,edition,files:scoring?{}:files,notebook})+'\n')
     })
   }
   return {run,stop}

@@ -22,7 +22,17 @@ export function Simulation({initial,questions,save,exit,grade}:{
   const labsHere=questions.filter(q=>labs[q.id])
   const [task,choose]=useState(labsHere[0]?.id)
   const current=useRef(record)
-  const source=record.source??labsHere.map(q=>'# '+q.id+'\n'+q.lesson.starter).join(divider)
+  const starter=labsHere.map(q=>'# '+q.id+'\n'+q.lesson.starter).join(divider)
+  const source=record.source??starter
+  // A shared project can contain code for another question. Require an explanation
+  // or an attributable run for each question receiving full credit.
+  function submitted(q:Question){
+    if(/[\p{L}\p{N}\p{Sm}]/u.test(record.answers[q.id]??''))return true
+    const program=(s:string)=>s.split('\n').filter(line=>!/^\s*(#|$)/.test(line)).join('\n').trim()
+    return !!labs[q.id]&&runs.some(r=>r.task===q.id&&['run','test','cell'].includes(r.action??'')&&
+      program(r.source)&&program(r.source)!==program(starter)&&r.status==='ok')
+  }
+  function full(q:Question){return q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)}
   function commit(fields:Partial<SimulationRecord>){
     const next={...current.current,...fields}
     current.current=next
@@ -112,8 +122,9 @@ export function Simulation({initial,questions,save,exit,grade}:{
             <option value="" disabled>Choose marks</option>
             {Array.from({length:c.max+1},(_,i)=><option key={i} value={i}>{i} / {c.max}</option>)}
           </select></label>)}
-          <button disabled={!q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)}
-            onClick={()=>grade(q.id,commit({confirmed:{...record.confirmed,[q.id]:true}}),snapshot)}>
+          {!submitted(q)&&<p>No response recorded for this question. Assign missing marks and send it to Review. Full credit requires a written response or a successful run of edited code for this task.</p>}
+          <button disabled={!q.rubric.every(c=>record.credit?.[q.id]?.[c.id]!==undefined)||(full(q)&&!submitted(q))}
+            onClick={()=>{if(!full(q)||submitted(q))grade(q.id,commit({confirmed:{...record.confirmed,[q.id]:true}}),snapshot)}}>
             {q.rubric.every(c=>record.credit?.[q.id]?.[c.id]===c.max)?'Confirm done':'Send to error log'}
           </button>
           {record.confirmed?.[q.id]&&<p role="status">Assessment confirmed</p>}

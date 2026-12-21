@@ -4,8 +4,8 @@ import csv
 import numpy as np
 
 
-def strips():
-    rng = np.random.default_rng(1919)
+def strips(edition=0):
+    rng = np.random.default_rng(1919 + edition)
     header = ['ID'] + [f'p{i}' for i in range(64)]
     for train in (True, False):
         ids = []
@@ -16,7 +16,9 @@ def strips():
                 key = ('R' if train else 'I') + str(index+1)
                 ids.append(key)
                 label = int(rng.integers(2)) if train else (index*7 % 13 < 6)
-                img = rng.integers(0,45,(8,8))
+                if edition and not train:
+                    label = ((index * (5, 7, 11, 13)[edition % 4] + 5 * edition) % 24 < 12)
+                img = rng.integers(0, 45 + (edition % 4) * 8, (8,8))
                 pos = rng.integers(1,6)
                 if label:
                     img[:,pos:pos+2] += 180
