@@ -19,8 +19,8 @@ export function Reasoning({anchor}:{anchor:string}){
   const snippet=snippets[anchor]
   if(!card)return null
   const {title,context,predict,choices,correct,why,method,change,answer}=card
-  return <div className="reasoning">
-    <h3>{title}</h3>
+  return <details className="reasoning prediction">
+    <summary><span>Another example</span>{title}</summary>
     <p><LessonText text={context}/></p>
     <p id={anchor+'-predict'}><strong><LessonText text={predict}/></strong></p>
     <div role="group" aria-labelledby={anchor+'-predict'}>
@@ -44,5 +44,5 @@ export function Reasoning({anchor}:{anchor:string}){
         </details>
       </div>
     </details>
-  </div>
+  </details>
 }

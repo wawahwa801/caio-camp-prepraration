@@ -2,9 +2,26 @@
 
 The baseline tag `v1.0` identifies 0199430. Keep using the original Start CAIO command on port 4173 for real progress. In the teaching worktree use **Preview lessons.command** or run `npm run build && node preview.mjs`. Port 4174 has separate browser storage and uses the CAIO-Teaching folder under Application Support for projects and backups. The runtime can read the existing dataset caches. The original private camp password file is outside this preview folder. Close the preview and return to 4173 to go back. There is no database migration or automatic transfer of grades.
 
+## Reading and teaching the revised lessons
+
+Start at the question that opens the day. **Quick review** collects the prerequisite recap and method for returning learners. For a first pass, use each worked example to predict the next step. Answer **Try it** before opening **Check your approach**. The 58 responses explain what would justify an answer or how to check a practical result. They give no marks. The additional 39 prediction activities sit inside **Another example** so the main explanation can stand on its own.
+
+The [chapter inventory](CHAPTERS.md) includes the main explanations, practice prompts and checks for every day. It also maps 330 topic entries plus 58 section checks and 27 day outcomes. These counts describe the local teaching inventory. They are separate from the national syllabus directory. The printed inventory contains answers. Keep it closed during an independent attempt.
+
+### Examples of substantive corrections
+
+- D02 now gives a counterexample to the claim that squaring any convex function preserves convexity. It derives both loss gradients from a single input.
+- D03 explains why hard-margin multipliers give a lower bound and why slack caps the soft-margin multipliers. D08 shows both visits to a reopened node in the A* trace.
+- D09 gives an explicit threshold and distinguishes stepwise average precision from linearly interpolated area. The delivery exercise explains why it uses the opposite residual sign from the main loss derivation.
+- D10 follows the contribution of one connection before introducing matrix backpropagation. D14 separates estimating component means from learning mixture weights and places the likelihood argument in the extension.
+- D15 distinguishes a genuine terminal state from a time limit on sampling. D18 keeps its 75- and 90-minute plans consistent with the current budget. D20 states when the probability bound applies and distinguishes bounded loss from unbounded squared loss.
+- D21 explains variable elimination as reordering sums and products. D24 contrasts equal selection rates with unequal recovery of relevant books using both group and pooled denominators.
+
+The Timeline fingerprints record the edited text. Separate arithmetic checks exercise selected results and the offline browser test opens every approach check. These tests can catch a broken example, missing text or inaccessible control. They cannot establish how much a particular learner retains. A useful learner trial is to close the explanation, change a condition and justify the next step aloud.
+
 ## Learner walkthrough
 
-Open D10 and locate “Backpropagation as a chain of exchange rates”. Predict the direction before moving the weight. Compare the linear prediction to the true loss and check the PyTorch calculation. Change the starting weight to zero and explain the role of the gate. Then attempt D10.P1 inside its extension. After submitting and viewing the reference, open “Try a different case” to decide whether equal initial values really implement shared weights.
+Open D10, read “Derive one entry before writing the matrix” and expand “Another example” for “Backpropagation as a chain of exchange rates”. Predict the direction before moving the weight. Compare the linear prediction to the true loss and check the PyTorch calculation. Change the starting weight to zero and explain the role of the gate. Then attempt D10.P1 inside its extension. After submitting and viewing the reference, open “Try a different case” to decide whether equal initial values really implement shared weights.
 
 The [day inventory](TEACHING.md) connects all 27 days to 39 predictions. An answer never affects progress. Seven examples include short code traces. Twenty-five existing optional exercises have an additional problem, starting hint and full explanation inside their reference solution. They extend the same skill without new graded IDs or altered prompts for past attempts. All closed-book days keep their original reveal controls.
 

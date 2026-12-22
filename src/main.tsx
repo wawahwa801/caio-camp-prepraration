@@ -487,11 +487,11 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   }
   const [concept,basics,method]=foundations[day.id]
   const foundation=
-    <section className="foundation">
-      <h2>{concept}</h2>
+    <details key={day.id} className="foundation recap">
+      <summary>Quick review · {concept}</summary>
       <h3>What you need</h3>{passage('basics',basics)}
       <h3>How it works</h3>{passage('method',method)}
-    </section>
+    </details>
   const blocks=chapterFor(day.id).blocks
   const flow=blocks.flatMap(section=>[
     {kind:'concept' as const,section},
@@ -815,7 +815,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       <FoundationsIntro dialog={intro} battery={items.find(x=>x.id==='D15.P7')!.url}/>
       <main>
         {notes?<h1>Notes from all days</h1>:<>
-        <h3>{day.id}　/　{day.title}　·　{day.id==='D25'?'120–270':day.id==='D27'?'90–150':day.minutes} min</h3>
+        <h3>{day.id}　/　{day.title}　·　{plannedMinutes(day.id,values)} min</h3>
         {day.id==='D01'&&readingLesson&&<button onClick={()=>intro.current?.showModal()}>Before D01 · Open optional D00 foundations</button>}
         <h1>{day.title}</h1>
         {readingLesson&&<div className="lesson-actions">

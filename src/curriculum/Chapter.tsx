@@ -60,7 +60,6 @@ export function TeachingStep({section,hidden,controls}:{section:Section;hidden:b
   return <section id={anchor} className="chapter" hidden={hidden}>
     <h2 tabIndex={-1}>{title}</h2>
     <small>Builds on {requires}</small>
-    <Stage anchor={anchor} controls={controls}/>
     <div className="topic-intro">
       <h3>{introduction.heading}</h3>
       {introduction.paragraphs.map((text,i)=><p key={i}><LessonText text={text}/></p>)}
@@ -73,8 +72,7 @@ export function TeachingStep({section,hidden,controls}:{section:Section;hidden:b
         </details>
       </div>
     </div>
-    <Reasoning key={anchor} anchor={anchor}/>
-    <h3>How it works</h3>
+    <h3>{section.heading}</h3>
     {lesson.split('\n\n').map((paragraph,index)=><p key={index}><LessonText text={paragraph}/></p>)}
     <p className="worked-step"><b>Worked example</b><LessonText text={example}/></p>
     <Diagram anchor={anchor}/>
@@ -83,8 +81,14 @@ export function TeachingStep({section,hidden,controls}:{section:Section;hidden:b
     {anchor==='D14-3'&&<ClusterPlots/>}
     {traces[anchor]&&<details><summary>Check the trace</summary><pre>{traces[anchor]}</pre></details>}
     {code&&<CodeBlock anchor={anchor} code={code} controls={controls}/>}
+    <p className="practice-step"><b>Try it</b><LessonText text={practice}/></p>
+    <details className="practice-check">
+      <summary>Check your approach</summary>
+      <p><LessonText text={section.check}/></p>
+    </details>
+    <Stage anchor={anchor} controls={controls}/>
+    <Reasoning key={anchor} anchor={anchor}/>
     <Breadth anchor={anchor} controls={controls}/>
     <Priority anchor={anchor}/>
-    <p className="practice-step"><b>Try it</b><LessonText text={practice}/></p>
   </section>
 }

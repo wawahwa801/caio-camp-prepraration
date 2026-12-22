@@ -24,7 +24,7 @@ function trace(method:string,depth:number,blocked:boolean){
   while(queue.length){
    const n=queue.shift()!,id=tail(n)
    const children:Node[]=[]
-   expanded.push(id)
+   if(id!=='G'&&n.path.length-1<limit)expanded.push(id)
    if(n.path.length-1<limit)for(const [next,w] of edges[id]){
     if(blocked&&next==='G')continue
     seen.add(id+'→'+next+'('+w+')')
@@ -36,7 +36,7 @@ function trace(method:string,depth:number,blocked:boolean){
     children.push({path:n.path+next,g})
    }
    queue=stack?[...children,...queue]:[...queue,...children].sort((a,b)=>priority(a)-priority(b))
-   steps.push((limit===Infinity?'':'Limit '+limit+'\n')+'Pop '+describe(n)+'\nGraph '+([...seen].join('  ')||'—')+'\nExpanded '+[...new Set(expanded)].join(', ')+'\nFrontier (next first)\n'+(queue.map(describe).join('\n')||'empty')+(id==='G'?'\nGoal '+n.path+' · cost '+n.g:queue.length?'':'\nNo goal this pass'))
+   steps.push((limit===Infinity?'':'Limit '+limit+'\n')+'Pop '+describe(n)+'\nGraph '+([...seen].join('  ')||'—')+'\nExpanded '+(expanded.join(', ')||'—')+'\nFrontier (next first)\n'+(queue.map(describe).join('\n')||'empty')+(id==='G'?'\nGoal '+n.path+' · cost '+n.g:queue.length?'':'\nNo goal this pass'))
    if(id==='G')return steps
   }
  }
@@ -54,7 +54,8 @@ export function Frontier(){
  <Toggle name="Disconnect goal" value={blocked} set={v=>{block(v);move(0)}}/>
  <Slider name="Expansion index" value={step} set={move} max={steps.length-1}/>
  <pre aria-live="polite">{steps[step]}</pre>
- <p>Here h(B) = 4 is exact but inconsistent because 4 exceeds 1 + h(A). A* first expands A at cost 4, then B improves A to 2. Reopen A to reach G for 5. Permanently closing A would give 7. IDA* cuts off by g + h and raises the bound to the smallest exceeded value. That differs from counting edges.</p>
+ <p>{blocked?'The goal is disconnected. Removing every route to G makes its true cost infinite. The numeric estimates stay fixed so you can see how the search exhausts its options.':'For this trace change the estimates to h(A) = 0 and h(B) = 4. The estimate at B is exact but inconsistent because 4 exceeds 1 + h(A). A* first expands A at cost 4, then B improves A to 2. Look for A twice in the expansion list. Reopening A gives a route costing 5. Permanently closing it would give 7.'}</p>
+ <p>The depth limit counts edges. In contrast, IDA* limits g + h and raises the bound to the smallest value that exceeded it.</p>
  <p>When a road closes during travel, old frontier entries can contain illegal moves. Check the next edge against the current map and replan from your actual state. In local search, draw cost as height. A local minimum is lower than every neighbor but another valley can be better. On a narrow diagonal ridge of reward, axis-aligned moves can stall even though a diagonal move improves. A saddle looks like a minimum along one axis and a maximum along another, as in x² − y² at the origin.</p>
  <Growth/>
  <Check ask="All edges now cost one. You can store a path and its siblings but no wide frontier. Which method finds a shallowest goal? What fails with the original costs?">Iterative deepening with finite branching reaches every finite depth and returns a shallowest goal. With unequal costs the two-edge SAG costs 7 and the three-edge SBAG costs 5. Greedy also takes A because its estimate is zero. Trace the queue after S and after A to verify.</Check></>

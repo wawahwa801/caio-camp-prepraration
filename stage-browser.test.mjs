@@ -48,6 +48,7 @@ try{
   await stage.locator('select').selectOption(method)
   await p.getByRole('slider',{name:/Expansion index/}).press('End')
   assert.ok((await stage.locator('pre').innerText()).endsWith('cost '+cost),method)
+  if(method==='A*')assert.match(await stage.locator('pre').innerText(),/Expanded S, A, B, A\n/)
  }
  await p.getByText(/^Disconnect goal/).click()
  await p.getByRole('slider',{name:/Expansion index/}).press('End')

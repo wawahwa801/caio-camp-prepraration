@@ -35,6 +35,7 @@ try{
   const toggle=p.locator(".day-explanations[aria-expanded=false]")
   if(await toggle.count()) await toggle.click()
   await panel.waitFor()
+  await panel.locator(':scope > summary').press('Enter')
   const buttons=panel.getByRole('button')
   await buttons.nth(1-card.correct).press('Enter')
   await panel.getByText('Reconsider.',{exact:true}).waitFor()

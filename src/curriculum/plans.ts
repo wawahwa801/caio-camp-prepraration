@@ -39,7 +39,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Derive linear and logistic gradients unaided and verify a coordinate numerically.",
     "refresher": "The chain rule multiplies derivatives along a path and adds contributions across paths.",
-    "intro": "A gradient points toward steepest local increase. Gradient descent subtracts it. SGD estimates it from sampled rows. Large steps can oscillate across a minimum, while tiny ones may stall. Use a second manual step and a finite difference to distinguish a sign error from poor step size."
+    "intro": "Your model predicts too little. Should every weight increase? Follow one prediction error back to its inputs, then choose a step that actually reduces the loss."
   },
   "D03": {
     "title": "SVMs and kernels",
@@ -56,7 +56,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Check four kernel or margin calculations and defend a validation-based choice.",
     "refresher": "The dot product u·v=Σuᵢvᵢ measures alignment. The norm is √(u·u).",
-    "intro": "A separating plane has equation w·x+b=0. For labels ±1 the signed margin is y(w·x+b)/‖w‖. Scaling both parameters by a positive constant leaves the boundary fixed. The kernel trick uses similarities instead of building every feature explicitly. See R4 §4.6.4 p. 92."
+    "intro": "Several lines can separate the same two groups. Decide which line leaves the most room for measurement error, then handle a pattern that no single straight cut can separate."
   },
   "D04": {
     "title": "Bayesian reasoning",
@@ -72,7 +72,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Normalize two posteriors and explain why conditioning can create dependence.",
     "refresher": "P(A given B)=P(A and B)/P(B) for positive evidence probability.",
-    "intro": "A joint table allocates total mass one. To find a marginal sum over hidden states. To condition discard inconsistent cells and renormalize. A Bayesian network stores one conditional distribution per node given its parents. Multiply those factors to recover a complete assignment."
+    "intro": "A signal is common among defective parts. Is a part likely to be defective when you see the signal? Start by counting the cases that remain possible, then add a second clue."
   },
   "D07": {
     "title": "Logic and resolution",
@@ -87,7 +87,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Write three resolution arguments and distinguish entailment from satisfiability using countermodels.",
     "refresher": "A literal is an atom or its negation. AND requires both sides, OR at least one.",
-    "intro": "Push negations inward with De Morgan’s rules and distribute OR over AND. Resolution combines A∨B with ¬A∨C to give B∨C because one of the two clauses must be satisfied without A. For a third proof resolve the negation of a valid implication against its premises."
+    "intro": "Can every premise be true while the conclusion is false? Search for a counterexample, then learn how to prove there is none by combining rules."
   },
   "D08": {
     "title": "Search and constraints",
@@ -102,7 +102,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Trace a frontier, justify a pruning decision and propagate domains without notes.",
     "refresher": "A search state describes what matters for future actions. A node also records the path taken to reach it.",
-    "intro": "A queue explores by depth, a stack follows one branch and a priority queue selects the cheapest priority. Graph search must handle repeated states. In a game the other player chooses actions. In a constraint problem the order of assigning variables changes work but preserves the feasible solutions."
+    "intro": "When is it safe to stop exploring a branch? Compare a route that looks cheap, a game an opponent can spoil and a puzzle whose remaining choices may be impossible."
   },
   "D09": {
     "title": "Evaluation and leakage",
@@ -118,7 +118,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Repair three flawed evaluation designs and explain why each estimate was biased.",
     "refresher": "A false positive predicts yes for a negative example. A false negative misses a positive.",
-    "intro": "A threshold trades precision against recall. ROC plots true positive rate against false positive rate. A precision–recall curve makes false positives more visible when positives are rare. Neither curve alone establishes calibration. Match the validation unit, metric and threshold policy to deployment before fitting."
+    "intro": "A spam filter misses every spam message and still gets 90% accuracy. Work out what the score hides, then design a test that represents the messages you expect tomorrow."
   },
   "D10": {
     "title": "Neural network derivatives",
@@ -134,7 +134,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Compute all gradients of a small network and check shapes, signs and scale.",
     "refresher": "For z=ax+b the local derivatives with respect to a, x and b are x, a and 1.",
-    "intro": "A computational graph records intermediate values. Reverse differentiation starts with loss derivative one and visits operations backward. Multiply by each local derivative and sum where paths meet. For Z=XW+b with upstream matrix G, gradients are XᵀG, GWᵀ and column sums of G."
+    "intro": "One prediction is wrong. Which connections helped cause the error? Trace a small network forward, then follow the loss backward to find the effect of each weight."
   },
   "D11": {
     "title": "PyTorch rebuild",
@@ -207,7 +207,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Trace two EM iterations, compare clustering methods and derive an update or PCA projection.",
     "refresher": "A weighted mean divides the weighted sum by total weight. A unit eigenvector changes only by scaling under its matrix.",
-    "intro": "Unsupervised methods need an objective even without labels. K-means minimizes squared distances, mixtures maximize likelihood and PCA minimizes linear reconstruction error. For centered X, right singular vectors of X diagonalize XᵀX. Squared singular values divided by n−1 give sample covariance eigenvalues."
+    "intro": "Given points without labels, you might want to find groups, describe overlap or preserve the variation in fewer coordinates. Fit each method to a small example and decide what its output means."
   },
   "D15": {
     "title": "Decisions and reinforcement learning",
@@ -225,7 +225,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Reconcile hand updates with a planned policy and explain deviations in a learned policy.",
     "refresher": "A Markov state contains the information needed to predict the next reward and state given an action.",
-    "intro": "A policy maps states to action choices. Its value averages current reward plus discounted continuation. Policy iteration evaluates a fixed policy before improving it greedily. Value iteration maximizes at every sweep. Q-learning estimates action values from sampled transitions without a transition table."
+    "intro": "A robot can take a small reward now or move toward a larger one. First solve the choice with a map. Then learn from individual moves when the map is missing."
   },
   "D16": {
     "title": "Networks from scratch",
@@ -244,7 +244,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Demonstrate falling loss on easy data, verify three smooth coordinates and explain a failure mode.",
     "refresher": "Matrix multiplication contracts the shared dimension. An outer product keeps both axes.",
-    "intro": "Use one NumPy workspace for D16.3–5. Choose input, hidden and output widths before touching data. Check one batch with no updates first. Inspect row sums, finite loss and gradient shapes. Verify coordinates numerically before running a controlled sweep."
+    "intro": "Build the D10 network in NumPy without automatic differentiation. Use one workspace for D16.3–5. Check one batch by hand before trusting the training curve."
   },
   "D17": {
     "title": "Computer vision",
@@ -264,7 +264,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Trace image shapes, compare to an MLP and reload a validated CNN.",
     "refresher": "In NCHW order the axes are examples, channels, height and width. Filters combine channels at each spatial location.",
-    "intro": "Convolution reuses a local detector across positions. Pooling reduces spatial detail and expands the region visible to deeper layers. Compare against D05 on identical rows and report accuracy, parameter count and representative confusions. Test transformations separately from architecture."
+    "intro": "Can the same few weights recognize an edge anywhere in an image? Slide a filter by hand, count its parameters and test which changes to an image preserve its label."
   },
   "D18": {
     "title": "Language and attention",
@@ -283,7 +283,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Build a text classifier and compute TF-IDF, cosine similarity and masked attention correctly.",
     "refresher": "Cosine similarity divides a dot product by both vector lengths. It compares directions for nonzero vectors.",
-    "intro": "Tokenization fixes the units a model sees. Counts ignore most order while embeddings put related tokens near one another. Attention mixes information between positions. Without a positional signal, order is hard to distinguish. The 90-minute core and compact 75-minute route cover D18.1–2 only. Defer the lab and synthesis."
+    "intro": "Can a computer tell who chased whom if it only counts words? Build a simple text representation, test what it forgets and see how attention brings context back."
   },
   "D19": {
     "title": "Vision or text mock",
@@ -323,7 +323,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Derive a simultaneous risk bound, prove a VC dimension and repair validation.",
     "refresher": "Empirical risk is average sample loss. Population risk is expected loss on a new draw.",
-    "intro": "A PAC statement bounds how often the sampled data can mislead you beyond a specified tolerance. More flexible classes fit more labelings, so a training winner needs a simultaneous guarantee. Compare this worst-case view with the observed gap in your previous mock."
+    "intro": "The best result on a sample can be a lucky one. Work out how uncertainty changes when you compare more models, then ask what even a perfect ranking leaves unanswered."
   },
   "D21": {
     "title": "Bayesian networks and HMMs",
@@ -341,7 +341,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Compute a posterior by elimination and enumeration and normalize a forward message.",
     "refresher": "A conditional table sums to one across the child values for each fixed parent assignment.",
-    "intro": "Graph structure lets us replace a huge joint table by smaller factors. Exact inference rearranges sums and products to avoid unnecessary work. A hidden Markov model repeats a transition factor and an observation factor over time. Filtering keeps only the current state distribution and the accumulated evidence."
+    "intro": "You can see the alarm but not what triggered it. Use a graph to reason about hidden causes, then update your belief as new observations arrive."
   },
   "D22": {
     "title": "Planning and search",
@@ -357,7 +357,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Verify optimal cost against Dijkstra, solve a constrained grid and justify a minimal plan.",
     "refresher": "A search node stores a state and its path cost. A plan is an ordered list of executable actions.",
-    "intro": "Relaxation removes constraints to give an easier problem. Its optimal cost lower-bounds the original when every original solution remains feasible at equal cost. Use this idea for both movement heuristics and action preconditions. Distinguish a worst-case opponent from a stochastic environment."
+    "intro": "A route planner runs out of memory. Which information can it discard and still find the best route? Then change who controls the next move and reconsider what “best” means."
   },
   "D23": {
     "title": "Unfamiliar practical",
@@ -398,7 +398,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Verify masked attention, reconstruct missing ratings and interpret two fairness gaps.",
     "refresher": "In ABᵀ each entry compares one row of A with one row of B. Missing labels have no observed loss.",
-    "intro": "Representation learning changes the features used for prediction. Matrix factorization learns short vectors for rows and columns. Attention learns which vectors should interact. Aggregate model quality can conceal group differences, so compare conditional rates with explicit denominators and discuss uncertainty."
+    "intro": "Both a text model and a recommender use dot products. In one, a score helps select information. In the other, it predicts a preference. Follow both calculations and ask whose results an average can hide."
   },
   "D25": {
     "title": "Targeted repair",

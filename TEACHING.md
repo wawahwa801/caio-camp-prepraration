@@ -4,37 +4,37 @@ Run `node teaching-audit.mjs` to check this inventory or append `--write` to ref
 
 ## Teaching sequence
 
-Read each prediction after the topic introduction. Choose either answer or open the explanation directly. Before reading the changed case, identify which premise of the explanation it alters. The last column lists ungraded extensions available after solution comparison. The original problem and its marks remain intact.
+Start with the main question, follow the worked example and try the short task before opening **Check your approach**. Use **Quick review** at the top for revision. Expand **Another example** to predict an outcome and examine a changed assumption. Before reading the changed case, identify which premise of the explanation it alters. The last column lists ungraded extensions available after solution comparison. The original problem and its marks remain intact.
 
-| Day | Starting knowledge | Predict and explain | Related exercises with a second case |
-|---|---|---|---|
-| D01 | Basic algebra | Why start with one training example? | D01.P3 |
-| D02 | Dot products / Residual gradients | Why does the transpose appear? / A correct direction can still lose | — |
-| D03 | Dot product and Euclidean length / Constrained minimization and squares | A margin is a distance, not just a score / How a similarity table can be impossible | D03.P1 |
-| D04 | Fractions / Joint probabilities | Turn a conditional probability into a head count / Observing an outcome can connect two independent causes | D04.P7 |
-| D05 | Chain rule / Loss and gradients | A program can run and solve the wrong problem / Why Adam remembers two numbers per weight | D05.P1 |
-| D06 | Feature types | Design the split by describing tomorrow | D06.P5 |
-| D07 | Boolean OR and negation | How to find a counterexample before writing a proof | D07.P2 |
-| D08 | Nonnegative edge costs | Why finding the goal is too early | — |
-| D09 | Counts and fractions | Choose a metric by paying for mistakes | D09.P9 |
-| D10 | Matrix multiplication / Chain rule | Turn raw scores into a loss you can debug / Backpropagation as a chain of exchange rates | D10.P1 |
-| D11 | D05 training / Controlled experiments | Three switches that are easy to confuse / Averaging batches can quietly change the objective | D11.P2 |
-| D12 | Validation folds | A valid file can contain the wrong answers | D12.P5 |
-| D13 | Implication | Find a proof by asking what survives a move | D13.P6 |
-| D14 | Squared distance / Matrix products | A cluster depends on the ruler / PCA as the best shadow | D14.P6, D14.P7 |
-| D15 | Weighted averages | A Bellman sweep is a dynamic programming layer | D15.P7 |
-| D16 | D10 derivatives / Centered differences | How a shared bias collects gradients / Build a second opinion for your gradient | D16.P6, D16.P3 |
-| D17 | Array indices | Why a filter can recognize the same edge twice | D17.P5 |
-| D18 | Counts and logarithms / Dot products | Why an uncommon word may be more useful / Attention as a weighted lookup | D18.P2 |
-| D19 | D17 and D18 | Find the clue that will disappear | D19.P4 |
-| D20 | Expectation and logarithms / Binary labels | Pay for every model you could have chosen / What it takes to prove a capacity claim | D20.P3 |
-| D21 | D04 conditional probability / Total probability | Eliminate a hidden choice without losing its effects / Predict first, then listen to the sensor | — |
-| D22 | D08 frontier | Design a heuristic by removing obstacles | D22.P1 |
-| D23 | Paired predictions | Can you explain the improvement? | D23.P2 |
-| D24 | D18 dot products / Matrix factors and rates | Read each matrix axis as a question / From a score to a generated sequence | D24.P6 |
-| D25 | Error log | Find the earliest wrong assumption | — |
-| D26 | D13 triage | Work backwards from the word unique | D26.P4 |
-| D27 | Review history | Reconstruct a formula when memory fails | D27.P1 |
+| Day | Starting knowledge | Main explanations | Optional predictions | Second cases after Solution |
+|---|---|---|---|---|
+| D01 | Basic algebra / Reading a table | What would settle the claim? / Trace a prediction back to its input | Why start with one training example? | D01.P3 |
+| D02 | Dot products / Residual gradients | Follow a small change through the loss / Separate the landscape from the step size | Why does the transpose appear? / A correct direction can still lose | — |
+| D03 | Dot product and Euclidean length / Constrained minimization and squares / Squared distance | Turn a geometric gap into an optimization problem / Why training can use only pairwise comparisons / Read a grid one comparison at a time | A margin is a distance, not just a score / How a similarity table can be impossible | D03.P1 |
+| D04 | Fractions / Joint probabilities | Use the same table for three different questions / Which probabilities may you multiply? | Turn a conditional probability into a head count / Observing an outcome can connect two independent causes | D04.P7 |
+| D05 | Chain rule / Batch shape / Loss and gradients | Treat each axis as part of the data / Follow one label through the network / What changes during one update? | A program can run and solve the wrong problem / Why Adam remembers two numbers per weight | D05.P1 |
+| D06 | Feature types / Fold predictions | Fit a recipe that can travel to a new row / What would each model have to learn? | Design the split by describing tomorrow | D06.P5 |
+| D07 | Boolean OR and negation / Resolution | Prove a conclusion by ruling out its failure / Carry one substitution through the whole proof | How to find a counterexample before writing a proof | D07.P2 |
+| D08 | Nonnegative edge costs / Min and max | Separate the queue key from the best known cost / When can you safely stop searching? | Why finding the goal is too early | — |
+| D09 | Counts and fractions / Fold-local fitting | Read several metrics from the same four counts / Diagnose what the validation score represents | Choose a metric by paying for mistakes | D09.P9 |
+| D10 | Matrix multiplication / Chain rule | Why stack two layers? / Derive one entry before writing the matrix | Turn raw scores into a loss you can debug / Backpropagation as a chain of exchange rates | D10.P1 |
+| D11 | D05 training / Controlled experiments | What survives between batches? / Turn a training curve into a testable hypothesis | Three switches that are easy to confuse / Averaging batches can quietly change the objective | D11.P2 |
+| D12 | D06 pipelines / Validation folds | Choose the baseline before the model / Decide what earns a place in the final pipeline | A valid file can contain the wrong answers | D12.P5 |
+| D13 | Implication / Proof structure | Discover the invariant by stopping halfway / Separate the missing idea from the marks it affected | Find a proof by asking what survives a move | D13.P6 |
+| D14 | Squared distance / Bayes and weighted sums / Neighborhoods / Matrix products | Why the two updates belong together / Use Bayes to divide one observation between two groups / Can a cluster bend around another one? / Choose an axis by the variation it preserves | A cluster depends on the ruler / PCA as the best shadow | D14.P6, D14.P7 |
+| D15 | Weighted averages / Bellman targets | Write the recurrence in the order decisions happen / Learn action values from one transition at a time | A Bellman sweep is a dynamic programming layer | D15.P7 |
+| D16 | D10 derivatives / Centered differences | Build the forward pass so you can reverse it / Decide whether a mismatch is a bug | How a shared bias collects gradients / Build a second opinion for your gradient | D16.P6, D16.P3 |
+| D17 | Array indices / D05 validation | Count the windows separately from the weights / Distinguish a useful transformation from a changed label | Why a filter can recognize the same edge twice | D17.P5 |
+| D18 | Counts and logarithms / Dot products | Decide whether you need counts or order / Give a word a meaning in its sentence | Why an uncommon word may be more useful / Attention as a weighted lookup | D18.P2 |
+| D19 | D17 and D18 / Held-out evaluation | Decide what the next example will have in common / Can another run reproduce your decision? | Find the clue that will disappear | D19.P4 |
+| D20 | Expectation and logarithms / Binary labels | How much evidence supports a score? / What can a model express, and what does its score mean? | Pay for every model you could have chosen / What it takes to prove a capacity claim | D20.P3 |
+| D21 | D04 conditional probability / Total probability | Read a graph as a recipe for a probability table / Keep the hidden state and the evidence separate | Eliminate a hidden choice without losing its effects / Predict first, then listen to the sensor | — |
+| D22 | D08 frontier / D08 pruning | Which routes does the search keep? / Choose a backup rule that fits the source of uncertainty | Design a heuristic by removing obstacles | D22.P1 |
+| D23 | Prior mock records / Paired predictions | Translate the brief into a test you can run / Which change deserves the credit? | Can you explain the improvement? | D23.P2 |
+| D24 | D18 dot products / Matrix factors and rates | Build one attention row, then stack the rows / What can a recommendation score conceal? | Read each matrix axis as a question / From a score to a generated sequence | D24.P6 |
+| D25 | Error log / Ranked mistakes | Repair causes in the order they cost you marks / Choose a retest that separates two rules | Find the earliest wrong assumption | — |
+| D26 | D13 triage / Submitted argument | Plan for the parts you can still solve / Audit the first implication you cannot defend | Work backwards from the word unique | D26.P4 |
+| D27 | Review history / Saved artifacts | Recall the condition that makes a formula true / Rehearse one complete handoff | Reconstruct a formula when memory fails | D27.P1 |
 
 ## Pairs to inspect for repetition
 

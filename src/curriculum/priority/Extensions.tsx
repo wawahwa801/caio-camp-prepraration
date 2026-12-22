@@ -38,7 +38,7 @@ const worked:Record<string,Worked>={
  'D14-2':[
   'From counts to soft counts in EM',
   'For a coin with heads probability p, independent heads, heads, tails have likelihood p²(1−p). Differentiating its log gives 2/p − 1/(1−p), zero at p = 2/3. Both endpoints give zero likelihood and the log is strictly concave inside. A hidden group replaces exact counts with expected counts.',
-  'Take two Gaussian groups with fixed common positive variance. Let xᵢ be observation i and rᵢ its current probability of belonging to group A. Multiply each group density by its prior weight and divide A’s product by their sum. This expectation step turns products .06 and .02 into .75. Holding these probabilities fixed, the mean m minimizes Σᵢ rᵢ(xᵢ−m)². Set its derivative 2Σᵢ rᵢ(m−xᵢ) to zero. The maximizing update is m = Σᵢ rᵢxᵢ / Σᵢ rᵢ. The new group weight is the average responsibility by the same coin argument.',
+  'Take two Gaussian groups with fixed common positive variance. Let xᵢ be observation i and rᵢ its current probability of belonging to group A. Multiply each group density by its prior weight and divide A’s product by their sum. This expectation step turns products .06 and .02 into .75. Holding these probabilities fixed, the mean m minimizes Σᵢ rᵢ(xᵢ−m)². Set its derivative 2Σᵢ rᵢ(m−xᵢ) to zero. The maximizing update is m = Σᵢ rᵢxᵢ / Σᵢ rᵢ. The main example holds both mixture weights fixed. In this extension we also learn the weights. The same coin argument gives a new group weight equal to its average responsibility.',
   'For observations 2 and 6 with responsibilities .75 and .25, the mean is (1.5 + 1.5)/1 = 3 and the weight is .5. Dividing the numerator by two loses the distinction between sample size and group mass.',
   'Change the second responsibility to .75. Recompute both parameters. What if both responsibilities vanish?',
   'The mass is 1.5, the weighted sum is 6, so the mean is 4 and the weight is .75. Zero mass leaves the mean unidentified. Flag the empty component and restart or reinitialize it explicitly.'
@@ -101,6 +101,12 @@ export function Extensions({anchor}:{anchor:string}){
  return <>
  {lesson&&<details className="stage-one" id={anchor+'-derive'}><summary>Extension · {lesson[0]} · optional 7 min</summary>
  <p>{lesson[1]}</p><p>{lesson[2]}</p><p>{lesson[3]}</p>
+ {anchor==='D14-2'&&<details><summary>Why can an exact EM step improve the fit but miss the best solution?</summary>
+  <p>The likelihood multiplies the mixture densities at the observations. Maximizing its log lets us add instead of multiply. For one observation let a and b be the two positive weighted densities. Its contribution is ln(a+b).</p>
+  <p>Fix the old responsibility r between zero and one. Rewrite a+b as r(a/r) + (1−r)(b/(1−r)). The logarithm is concave, so the log of that weighted average is at least the weighted average of the logs. This is Jensen’s inequality.</p>
+  <p>At the old parameters r = a/(a+b), so both quantities inside the average equal a+b. The lower bound is exact there. Keeping r fixed and improving the bound in the M-step therefore cannot lower the observed log likelihood. Sum this argument over all observations.</p>
+  <p>Each step compares two consecutive fits. A different starting point may lead to a higher peak. If you also estimate variances, guard against a component shrinking around one observation by imposing a positive variance floor.</p>
+ </details>}
  <Check ask={lesson[4]}><p>{lesson[5]}</p></Check></details>}
  {cases[anchor]&&<Case key={anchor} data={cases[anchor]}/>}
  </>
