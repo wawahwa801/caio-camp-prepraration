@@ -97,6 +97,7 @@ try{
   }
   for(const [day,{blocks}] of Object.entries(chapters)){
     await visit(day)
+    if(day==='D18')assert.match(await page.locator('main > h3').first().innerText(),/90 min$/i)
     const rendered=await page.locator('.chapter,[data-step]').evaluateAll(nodes=>nodes.map(el=>el.dataset.step||el.id))
     assert.deepEqual(rendered,blocks.flatMap(b=>[b.anchor,...b.problems]),day)
     for(const b of blocks){
@@ -118,6 +119,11 @@ try{
       await intro.locator('summary').press('Enter')
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
       assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
+      assert.equal(await section.locator(':scope > h3').innerText(),b.heading)
+      const check=section.locator('.practice-check')
+      await check.locator('summary').press('Enter')
+      assert.ok(await check.locator('p').isVisible(),b.anchor)
+      assert.doesNotMatch(await check.innerText(),/\$|undefined|NaN/)
       assert.ok(paragraphs.every(p=>p.trim().length>25),b.anchor)
       assert.equal(await section.locator('.katex-error').count(),0)
       assert.ok(await section.evaluate(node=>node.scrollWidth<=node.clientWidth+1),b.anchor)

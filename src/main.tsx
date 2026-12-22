@@ -1,3 +1,4 @@
+import {Transfer} from './curriculum/Transfer'
 import {validPaper} from './paper.mjs'
 import {Diagnostic} from './Diagnostic'
 import {Variant,VariantMenu,papers,type Paper} from './Variants'
@@ -269,7 +270,7 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
       {solution&&!solutionUnlocked&&<p>Keep working with the question visible in Learn. Surrender to compare early with assistance.</p>}
       {solution&&!solutionUnlocked&&<button disabled={busy} onClick={surrender}>Surrender and reveal reference</button>}
       {solution&&record.solutionViewed&&item.id==='D03.2'&&<p>Alternative check: compute each weighted, signed dot product with the query, sum them and add the bias once.</p>}
-      {solution&&record.solutionViewed&&<section className="reference"><h3>Reference solution</h3><p><LessonText text={item.lesson.solution}/></p><p>Common mistake · <LessonText text={item.lesson.mistake}/></p></section>}
+      {solution&&record.solutionViewed&&<section className="reference"><h3>Reference solution</h3><p><LessonText text={item.lesson.solution}/></p><p>Common mistake · <LessonText text={item.lesson.mistake}/></p><Transfer id={item.id}/></section>}
       {solution&&<p>Automatic checks cover only the listed results. Review written reasoning yourself.</p>}
       {latest.check&&<p>Automatic check · {latest.check}</p>}
       {item.id==='D06.1'&&<p>Workflow order · {latest.answer.startsWith('Workflow · C → B → D → A\n')?'Correct':'Check your sequence'}</p>}
@@ -486,11 +487,11 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   }
   const [concept,basics,method]=foundations[day.id]
   const foundation=
-    <section className="foundation">
-      <h2>{concept}</h2>
+    <details key={day.id} className="foundation recap">
+      <summary>Quick review · {concept}</summary>
       <h3>What you need</h3>{passage('basics',basics)}
       <h3>How it works</h3>{passage('method',method)}
-    </section>
+    </details>
   const blocks=chapterFor(day.id).blocks
   const flow=blocks.flatMap(section=>[
     {kind:'concept' as const,section},
@@ -814,7 +815,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       <FoundationsIntro dialog={intro} battery={items.find(x=>x.id==='D15.P7')!.url}/>
       <main>
         {notes?<h1>Notes from all days</h1>:<>
-        <h3>{day.id}　/　{day.title}　·　{day.id==='D25'?'120–270':day.id==='D27'?'90–150':day.minutes} min</h3>
+        <h3>{day.id}　/　{day.title}　·　{plannedMinutes(day.id,values)} min</h3>
         {day.id==='D01'&&readingLesson&&<button onClick={()=>intro.current?.showModal()}>Before D01 · Open optional D00 foundations</button>}
         <h1>{day.title}</h1>
         {readingLesson&&<div className="lesson-actions">

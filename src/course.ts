@@ -41,8 +41,8 @@ export {problem,attempt,grade,run,backup} from './fixtures'
 export const prompts = lessons.map(l=>l.problem.prompt)
 
 export const objectives:Record<string,string> = {
-  D05:'Build a classifier and evaluate it on held-out examples.',
-  D06:'Choose a model by cross-validation and produce a complete submission.'
+  D05:"Follow a batch of eight images from pixels to class scores. Then train a classifier, check it on unseen images and prove you can reload the version that performed best.",
+  D06:"A better score could come from a better model, an easier split or information that slipped in from the future. Build a comparison that lets you tell these explanations apart."
 }
 export const schedule:Record<string,[number,string][]> = {
   D05:[[45,'Shapes, broadcasting and autograd'],[45,'Data loaders and modules'],

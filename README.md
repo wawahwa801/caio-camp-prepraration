@@ -1,5 +1,7 @@
 # CAIO study guide
 
+The revised lessons use **Start CAIO.command** and your existing progress and backups. See the [lesson walkthrough](TEACHING-REVIEW.md) and [day-by-day teaching map](TEACHING.md).
+
 27 days · 300 exercises · 38 Python labs · contract v1
 
 [Stage 1 review and day budgets](STAGE-1.md) maps the new lessons, ungraded checks and offline test results. On D23 choose **Open alternative delivery rehearsal** for the regression lab. It uses a separate Python project. Your sensor answers and scores stay intact.

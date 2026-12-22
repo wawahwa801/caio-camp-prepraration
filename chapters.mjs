@@ -68,8 +68,8 @@ for(const [day,{lines,blocks,pass}] of Object.entries(inventory)){
       (problems.length?'Practice sequence '+problems.join(', '):'Standalone teaching')+' · '+level+' · Requires '+requires,'',
       '#### '+b.introduction.heading,'',b.introduction.paragraphs.join('\n\n'),'',
       '**Quick check**　'+b.introduction.question,'','**Reasoning**　'+b.introduction.answer,'',
-      '#### How it works','',lesson,'','**Example**　'+example,'',
-      '**Outcome and check**　'+practice,'')
+      '#### '+b.heading,'',lesson,'','**Example**　'+example,'',
+      '**Outcome and check**　'+practice,'','**Check your approach**　'+b.check,'')
     if(demos[anchor]) report.push('Python demonstration in [demos.json](src/curriculum/demos.json) under `'+anchor+'`.','')
     report.push('| Day | Block | Concept or skill | Priority | Practice | Review |','|---|---|---|---|---|---|')
     for(const topic of [...topics,'Apply the section check',...(i===blocks.length-1?['Meet the day pass condition']:[])]){
