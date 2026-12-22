@@ -1,3 +1,4 @@
+import {Mastery} from './Mastery'
 import {Reasoning} from './Reasoning'
 import {Priority,units} from './priority/Priority'
 import {Breadth,modules} from './breadth/Breadth'
@@ -86,6 +87,7 @@ export function TeachingStep({section,hidden,controls}:{section:Section;hidden:b
       <summary>Check your approach</summary>
       <p><LessonText text={section.check}/></p>
     </details>
+    <Mastery key={'mastery-'+anchor} anchor={anchor}/>
     <Stage anchor={anchor} controls={controls}/>
     <Reasoning key={anchor} anchor={anchor}/>
     <Breadth anchor={anchor} controls={controls}/>

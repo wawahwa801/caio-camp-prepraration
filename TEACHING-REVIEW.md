@@ -19,6 +19,50 @@ The [chapter inventory](CHAPTERS.md) includes the main explanations, practice pr
 
 The Timeline fingerprints record the edited text. Separate arithmetic checks exercise selected results and the offline browser test opens every approach check. These tests can catch a broken example, missing text or inaccessible control. They cannot establish how much a particular learner retains. A useful learner trial is to close the explanation, change a condition and justify the next step aloud.
 
+## Independent practice and review
+
+Each day includes a collapsed **Try without hints** problem or, on D27, three **Recall** problems. These 29 checks are optional. Before opening **Hint**, name the evidence you need and try one calculation, counterexample or experiment. **Compare reasoning** is available independently of the hint. If your answer differs, find the first assumption that differs. These checks do not save responses, assign marks or change completion.
+
+Use the following sequence for a short review. Return to the earlier day only if the later decision is hard to justify.
+
+| Start with | Return to | What to listen for |
+| --- | --- | --- |
+| D16, a duplicated batch | D02 and D10 | Explain how doubling both a sum and its divisor leaves a mean gradient unchanged. |
+| D21, a repeated ping | D04 | Distinguish a duplicate packet from a new conditionally independent observation. |
+| D24, two groups | D06 and D09 | Choose who gets equal weight and show how the choice changes the conclusion. |
+| D26, a partial proof | D01 and D13 | Separate a feasible example from a lower bound and name the unproved step. |
+| D27, uncertainty | D15 and D22 | Distinguish the value of a sampled successor from an expectation over all successors. |
+
+### How to audit this version
+
+Run `node site-audit.mjs` from the project root with the project dependencies, lab environment and Chrome installed. The script builds once, then uses disposable test profiles on two consecutive test ports starting at 4729. Set `CAIO_TEST_PORT` to move the pair. It prints a temporary directory with one log per suite. Only exit code zero counts as a pass. The build is mandatory. Each domain contributes two points multiplied by the fraction of its suites that pass. A failed suite also makes the command exit unsuccessfully.
+
+| Domain | Suites | Evidence |
+| --- | ---: | --- |
+| Curriculum and answer checks | 5 | Question inventory, Timeline, example calculations, Python traces, independent cases and D03 editor data |
+| Lesson interactions | 4 | Chapter walkthrough, prediction feedback, integrated exercises, optional practice |
+| Navigation and access | 5 | Planner, navigation, keyboard use, syllabus destinations, offline editor |
+| Practice and assessment | 6 | Submission evidence, expiry, retries, progress rules, mock and release paths |
+| Persistence and integration | 5 | Backup retention, restore and rollback, project isolation, integrated workflows |
+
+The 22 December 2026 local run passed the build and all 25 suites on the working tree, including existing local editor and reviewer changes. The chapter walkthrough opened all 29 independent practice cards and checked the prompt, hint and reasoning on each. An earlier run caught repeated cards after rerendering. Distinct React keys fixed the issue.
+
+This automated score is a regression check. Passing the syllabus suite means the tracker and its links work at the recorded coverage levels. See [current coverage and deferred subjects](STAGE-3.md). Browser tests do not establish screen reader usability or pedagogical effectiveness.
+
+### A separate check for teaching quality
+
+For a first-time learner, choose a topic before showing its worked solution. Ask them to describe the problem in their own words. After the lesson, hide the method and try a fresh case. Repeat later with a different condition. Keep the original explanation, hint and answer out of view during the delayed attempt.
+
+Record each of these observations separately as independent, with a hint, or still unclear.
+
+1. State what is known and what the answer should represent.
+2. Choose a method and explain why a plausible alternative fails.
+3. Carry out the calculation or implementation.
+4. Check a sign, unit, shape, limiting case or counterexample.
+5. Explain how changing one assumption changes the answer.
+
+For example, change the D18 scores so the visible values 2 and 8 receive weights in a 3 to 1 ratio. A third value is hidden. The output should be 3.5 however large the hidden value becomes. If a learner can calculate 3.5 but cannot explain why the hidden value has no effect, revisit the normalization step. A correct numerical answer alone leaves that distinction unresolved.
+
 ## Learner walkthrough
 
 Open D10, read “Derive one entry before writing the matrix” and expand “Another example” for “Backpropagation as a chain of exchange rates”. Predict the direction before moving the weight. Compare the linear prediction to the true loss and check the PyTorch calculation. Change the starting weight to zero and explain the role of the gate. Then attempt D10.P1 inside its extension. After submitting and viewing the reference, open “Try a different case” to decide whether equal initial values really implement shared weights.

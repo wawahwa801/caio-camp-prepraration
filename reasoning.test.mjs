@@ -30,7 +30,7 @@ try{
  for(const [i,[anchor,card]] of Object.entries(cards).entries()){
   assert.equal(card.choices[card.correct],correct[i],anchor)
   await day(anchor.slice(0,3))
-  const panel=p.locator('#'+anchor+' .reasoning')
+  const panel=p.locator('#'+anchor+' > .reasoning')
   await panel.waitFor({state:"attached"})
   const toggle=p.locator(".day-explanations[aria-expanded=false]")
   if(await toggle.count()) await toggle.click()

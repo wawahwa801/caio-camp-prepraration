@@ -6,6 +6,7 @@ import {mkdtemp,rm} from 'node:fs/promises'
 import {origin,serve} from './server.mjs'
 import './chapters.mjs'
 import {readFileSync} from 'node:fs'
+const cases=JSON.parse(readFileSync("src/curriculum/mastery.json"))
 const chapters=JSON.parse(readFileSync('src/curriculum/inventory.json'))
 
 const dir=await mkdtemp('/private/tmp/caio-chapters-')
@@ -117,6 +118,22 @@ try{
       }),b.introduction.answer)
       assert.ok(await answer.isVisible())
       await intro.locator('summary').press('Enter')
+      const independent=section.locator('.independent')
+      const cards=cases[b.anchor]??[]
+      assert.equal(await independent.count(),cards.length)
+      for(const [i,card] of cards.entries()){
+        const panel=independent.nth(i)
+        await panel.locator(':scope > summary').press('Enter')
+        assert.equal(await panel.locator(':scope > p').innerText(),card.prompt)
+        for(const [j,text] of [card.hint,card.answer].entries()){
+          const part=panel.locator('details').nth(j)
+          assert.equal(await part.locator('p').isVisible(),false)
+          await part.locator('summary').press('Enter')
+          assert.equal(await part.locator('p').innerText(),text)
+          assert.ok(await part.locator('p').isVisible())
+        }
+        assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),b.anchor)
+      }
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
       assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
       assert.equal(await section.locator(':scope > h3').innerText(),b.heading)

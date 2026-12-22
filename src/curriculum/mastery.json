@@ -1,0 +1,230 @@
+{
+  "D01-2": [
+    {
+      "title": "The missing parcel",
+      "prompt": "The manifest lists parcels A, B and C. Your file lists B, A and A. A colleague says the delivery is complete because the counts match. How would you test that claim if order were irrelevant?",
+      "hint": "What information would you lose by counting rows alone?",
+      "answer": "Compare counts for each ID. A appears twice and C never appears. Sorting both lists before comparison catches the discrepancy and permits reordered rows. Comparing sets alone can miss a change in multiplicity when both lists contain repeated IDs."
+    }
+  ],
+  "D02-2": [
+    {
+      "title": "Two delivery zones",
+      "prompt": "At the current price, two deliveries at distances 1 and 4 have prediction errors +2 and −1 respectively. Should you increase the per-kilometre charge or the fixed fee to reduce mean squared error locally? Change just one at a time.",
+      "hint": "Work out the effect of a small increase on each residual.",
+      "answer": "The price slope is 2 × 1 − 1 × 4 = −2 after averaging the two squared-error derivatives. The fee slope is 2 − 1 = 1. Raise the price or lower the fee. The longer delivery makes the smaller error more influential for price."
+    }
+  ],
+  "D03-2": [
+    {
+      "title": "An impossible similarity",
+      "prompt": "Two objects each score 1 against themselves and 1.2 against each other. Could these be dot products in some real feature space? Justify your verdict without guessing a map.",
+      "hint": "Think of the squared distance between the two feature vectors.",
+      "answer": "Expanding the squared distance gives 1 + 1 − 2 × 1.2 = −0.4. A squared length cannot be negative. This is the Gram matrix test with coefficients (1,−1). A single failure rules out every real feature map."
+    }
+  ],
+  "D04-2": [
+    {
+      "title": "Two identical alerts",
+      "prompt": "A fault occurs on 1 in 10 runs. An alert fires on 8 in 10 faulty runs and 1 in 10 healthy runs. Two screens display the same sensor alert. What fraction of alerted runs would you expect to be faulty?",
+      "hint": "Sketch 100 runs. Count the alerts before thinking about the second screen.",
+      "answer": "Expect 8 alerts from 10 faulty runs and 9 from 90 healthy ones. The fraction is 8/17. A copied alert gives no second observation. Multiplying by the alert likelihood twice would assume independence given the fault status."
+    }
+  ],
+  "D05-3": [
+    {
+      "title": "A perfect predictor with a loss",
+      "prompt": "Predictions are a column [[2],[5]] and targets are a vector [2,5]. Their mean squared difference comes back as 4.5. What happened? What would a one-row test miss?",
+      "hint": "Write out every subtraction the library performed.",
+      "answer": "Broadcasting produces rows [0,−3] and [3,0]. The four squares average to 4.5. Remove only the final singleton dimension of predictions and check equal shapes before subtracting. A one-row batch has no other target to mix in."
+    }
+  ],
+  "D06-2": [
+    {
+      "title": "A misleading gain",
+      "prompt": "A new recipe scores 9/10 on a small fold and 60/100 on a large fold. The old recipe scores 6/10 and 70/100. A teammate reports an improvement. Would you deploy on that evidence?",
+      "hint": "Compare the two recipes twice. Give each fold equal weight, then give each prediction equal weight.",
+      "answer": "The new fold accuracies average to 75% and the old ones to 65%. Pooling rows reverses the result. The new recipe gets 69/110 correct and the old gets 76/110. If each customer counts equally and these rows represent customers, the old recipe wins. Define the intended population before choosing the average."
+    }
+  ],
+  "D07-2": [
+    {
+      "title": "A misleading alarm",
+      "prompt": "Every fire triggers the alarm. The alarm rang. Is a fire certain? Give the smallest possible justification and say what extra rule would suffice.",
+      "hint": "Try to make the facts true and the conclusion false.",
+      "answer": "Set fire false and alarm true. A drill could trigger the alarm. This satisfies the original implication while refuting the conclusion. The reverse implication, alarm implies fire, would be enough to conclude fire."
+    }
+  ],
+  "D08-1": [
+    {
+      "title": "A tempting shortcut",
+      "prompt": "A route from S to G costs 7. From S to A costs 2 and A to G costs 3. Your queue lists G first because a guide estimates 6 more from A. Is stopping when G leaves the queue safe?",
+      "hint": "Compare the estimate at A with a route you already know.",
+      "answer": "A has key 2 + 6 = 8, so the queue returns G at 7 before discovering cost 5. The estimate exceeds the actual remaining cost 3. Setting all estimates to zero restores cost ordering on this nonnegative graph."
+    }
+  ],
+  "D09-1": [
+    {
+      "title": "One review slot",
+      "prompt": "Five cases have scores .95, .93, .8, .4 and .1. Only the second and third are positive. One case can be reviewed. Would lowering the threshold to .8 solve the problem?",
+      "hint": "List the accepted cases, then enforce the capacity limit.",
+      "answer": "A threshold of .8 admits three cases. Reviewing only the highest still finds zero of two positives. With a one-case budget, measure success at rank one. Changing the threshold cannot repair the ordering."
+    }
+  ],
+  "D10-2": [
+    {
+      "title": "A motionless connection",
+      "prompt": "A hidden ReLU receives −2 and sends its output through a weight of 3. The loss slope at the final score is 4. Would doubling the outgoing weight wake the hidden unit on this example?",
+      "hint": "Trace the forward value and the slope separately.",
+      "answer": "The hidden value is zero, so either outgoing weight contributes zero. The incoming slope is 4 times the outgoing weight times the closed gate, still zero. A different input or a bias change could open the gate. A learning-rate increase alone cannot amplify zero."
+    }
+  ],
+  "D11-2": [
+    {
+      "title": "An unreliable checkpoint",
+      "prompt": "Running the same saved network twice on one fixed tensor gives different logits. No optimizer is running. What two changes would you test separately?",
+      "hint": "Which parts of the experiment are still allowed to vary?",
+      "answer": "First switch to evaluation mode and repeat with the identical tensor to isolate training behaviour such as dropout. Then keep evaluation mode and reload the image twice. If only the latter differs, compare the transformed pixels for random augmentation. Disabling gradients alone leaves dropout active in training mode."
+    }
+  ],
+  "D12-2": [
+    {
+      "title": "Two convincing exports",
+      "prompt": "Two files have the same IDs and the same multiset of predictions. Are the submissions equivalent? Give the smallest counterexample and design a check.",
+      "hint": "What link between columns disappears when you sort them separately?",
+      "answer": "Rows (A,2),(B,7) and (A,7),(B,2) disagree on both items. With unique IDs, join on ID and compare the paired predictions. Check uniqueness first. Also verify template order when the scorer requires it."
+    }
+  ],
+  "D13-1": [
+    {
+      "title": "A persuasive pattern",
+      "prompt": "A student claims that n²+n+41 is prime for every nonnegative integer n after trying n from 0 to 9. Find a failure without testing every larger number.",
+      "hint": "Choose n so every term shares the constant factor.",
+      "answer": "At n = 41 the expression equals 41 × 43. Both factors exceed one. One counterexample settles a universal claim. The ten successful tests could never establish it."
+    }
+  ],
+  "D14-2": [
+    {
+      "title": "An uncertain customer",
+      "prompt": "Two equally common groups have centres 0 and 10 with equal spread. One customer sits exactly at 5. A program assigns the customer entirely to group one. Is that necessarily a bug?",
+      "hint": "Ask whether the output is a single label or a probability.",
+      "answer": "A nearest-centre method needs a tie rule and can choose group one. With equal priors and equal Gaussian variances, both densities at 5 are equal, so the responsibilities are 1/2 and 1/2. Reporting probability one would be wrong even if the final label is acceptable."
+    }
+  ],
+  "D15-2": [
+    {
+      "title": "A recording ends",
+      "prompt": "Two logs end with reward 2. The first agent reached the exit. The second camera stopped recording mid-game, but the next state is known and its best estimate is 8. With discount 0.5 should both targets match?",
+      "hint": "Does the underlying task allow another reward?",
+      "answer": "The exit gives 2. The cutoff gives 2 + 0.5 × 8 = 6 if the task continues. Treating a recording limit as an exit silently removes future reward. A deadline that actually ends the task would change the answer."
+    }
+  ],
+  "D16-2": [
+    {
+      "title": "Twice as much data",
+      "prompt": "A batch of four rows is duplicated exactly. Your code reports the same average loss but doubles every weight gradient. Is that plausible for a deterministic row-wise model?",
+      "hint": "Differentiate an average before and after duplication.",
+      "answer": "The eight-row sum doubles and the denominator doubles too. Every mean gradient should stay the same. Check whether the backward pass sums rows without dividing by the batch size. A summed objective would legitimately give double."
+    }
+  ],
+  "D17-2": [
+    {
+      "title": "When more data hurts",
+      "prompt": "A model labels arrows as left or right. Training images are randomly mirrored while keeping their original labels. Why might the score fall? Design a fair comparison.",
+      "hint": "Decide whether the label survives the transformation.",
+      "answer": "A mirrored left arrow points right. Keeping the label creates contradictory supervision. Compare no mirroring with mirroring plus a label swap, holding the split, initialization and training budget fixed. Evaluate both on the same untouched images."
+    }
+  ],
+  "D18-2": [
+    {
+      "title": "A forbidden word",
+      "prompt": "A decoder should see only the first two tokens. Their scores are equal and their values are 2 and 8. A future token has value 50. Someone replaces its score with zero. Can the result change?",
+      "hint": "Try zero scores for all three tokens.",
+      "answer": "The two allowed tokens average to 5. Three zero scores give equal weights, producing (2+8+50)/3 = 20. Exclude the future score before normalization. The output must then stay at 5 even if the future value changes."
+    }
+  ],
+  "D19-2": [
+    {
+      "title": "An accidental test set",
+      "prompt": "You try five image crops, pick the best on a stress set and announce that score as evidence of robustness. What can you still claim?",
+      "hint": "Which examples influenced your choice?",
+      "answer": "The score describes performance on the selection set. The crop choice used those outcomes. Freeze the crop, evaluate once on new independent stressed examples and report the clean score on the same subjects for comparison."
+    }
+  ],
+  "D20-1": [
+    {
+      "title": "Changing the shortlist",
+      "prompt": "A guarantee for ten fixed candidates uses a failure budget of 0.05 split equally across candidates. A teammate tests 90 more. Can the same per-candidate budget still certify the same overall limit?",
+      "hint": "Add the individual failure bounds.",
+      "answer": "The original allocation is 0.005 each. Across 100 it gives an upper bound of 0.5. For 100 candidates fixed in advance, allocate 0.0005 each instead. If the extra rules were invented using the held-out labels, use fresh independent data for a frozen choice."
+    }
+  ],
+  "D21-2": [
+    {
+      "title": "A duplicated observation",
+      "prompt": "A tracker gives two possible locations equal prior weight. A ping is three times as likely on the left. A server resends the same packet. Is the left probability 75% or 90%?",
+      "hint": "Compare one ping with two independent pings while the location stays fixed.",
+      "answer": "One likelihood ratio of 3 turns equal odds into 3 to 1, hence 75%. The copy adds no evidence. Two conditionally independent pings of this kind would yield odds 9 to 1 and a probability of 90%. This is the copied alert from D04 in a tracking system."
+    }
+  ],
+  "D22-2": [
+    {
+      "title": "An unreliable door",
+      "prompt": "The safe route always takes 6 steps. A second route takes 2 steps with probability 0.8 and 30 otherwise. Which route minimizes the average? Which maximizes the chance of arriving within 4 steps?",
+      "hint": "Compute a cost and a deadline probability for each route.",
+      "answer": "The risky route averages 0.8 × 2 + 0.2 × 30 = 7.6 steps. Choose the safe route for mean cost. It never meets the deadline, while the risky one meets it 80% of the time. The objective changes the optimal policy."
+    }
+  ],
+  "D23-2": [
+    {
+      "title": "A suspicious improvement",
+      "prompt": "Your old model scores 72 on split A and a new one scores 80 on split B. You have time to run one more comparison. What would make it informative?",
+      "hint": "Hold one source of variation fixed.",
+      "answer": "Run the old recipe on B with the same preprocessing rules and evaluation metric as the new run. If it scores 81, the new recipe loses by one on B despite the apparent eight-point gain. A single split cannot establish the typical effect."
+    }
+  ],
+  "D24-2": [
+    {
+      "title": "The average conceals a loss",
+      "prompt": "A system recovers 90 of 100 relevant items in one group and 1 of 10 in another. A replacement recovers 94 and 0. Has retrieval improved?",
+      "hint": "Give each item equal weight, then give each group equal weight.",
+      "answer": "Pooled recall increases from 91/110 to 94/110. Equal-group recall falls from (0.90+0.10)/2 = 0.50 to (0.94+0)/2 = 0.47. Report both and identify the group that lost its only successful result."
+    }
+  ],
+  "D25-2": [
+    {
+      "title": "A repaired spreadsheet",
+      "prompt": "A fix for averaging batches passes when both batches have size 3. Give a smaller test that distinguishes a correct implementation from averaging the means.",
+      "hint": "Make both the counts and the means different.",
+      "answer": "Use [0] and [3,3]. The mean over three rows is 2. Averaging the two means gives 1.5. Equal counts would hide the error. Keep this input as a regression test."
+    }
+  ],
+  "D26-2": [
+    {
+      "title": "Recovering a proof",
+      "prompt": "Part B needs a lower bound from part A. You found a feasible example of cost 12 but could not prove 12 is minimal. What can you write honestly in B?",
+      "hint": "Separate what the example establishes from what you still need.",
+      "answer": "The example proves the minimum is at most 12. State explicitly that B assumes every feasible cost is at least 12, then derive the conditional result. After the paper, look for a cheaper example or prove the missing lower bound. This revisits the bridge argument from D01."
+    }
+  ],
+  "D27-1": [
+    {
+      "title": "Learning from errors",
+      "prompt": "For one row with x = 2, target 1 and prediction wx at w = 0, recover the squared-loss slope and one descent step of size 0.1. How would the slope differ for binary cross-entropy with logit wx?",
+      "hint": "Trace the derivative from loss to score to weight. Check the sign.",
+      "answer": "Squared loss gives 2 × (0−1) × 2 = −4, so the next weight is 0.4. Binary cross-entropy gives (0.5−1) × 2 = −1. Both steps increase the score. For multiclass softmax with cross-entropy the score gradient is the probability vector minus the one-hot label."
+    },
+    {
+      "title": "Comparing evidence",
+      "prompt": "Two unnormalized weights are 2 and 6. Recover the probabilities. What would their indices mean for attention and for EM? How does an RBF similarity of a point with itself differ?",
+      "hint": "Identify what belongs in each denominator.",
+      "answer": "Divide by 8 to get 1/4 and 3/4. Attention normalizes over allowed source positions for one query. EM normalizes over components for one observation. An RBF kernel exp(−γ times squared distance) gives 1 at distance zero without normalizing across examples."
+    },
+    {
+      "title": "Uncertain futures",
+      "prompt": "An action pays 1 now. The next state has value 2 with probability 1/4 and 6 otherwise. With discount 0.5 compare the full backup to a single sample reaching the low state. How do you recover the joint probability of a path?",
+      "hint": "Separate the average over outcomes from the observed outcome. Multiply conditional probabilities along the path.",
+      "answer": "The expected next value is 5, so the Bellman target for this action is 3.5. The sampled Q-learning target is 2 if the best next estimate there is 2. To compare actions, maximize their expected targets. For a fixed action sequence, multiply the starting probability by each transition probability conditioned on the current state and action."
+    }
+  ]
+}

@@ -28,7 +28,7 @@ Suppose every route has to cross a bridge costing at least 5 and take a ferry co
 
 Read the parts of a paper as a chain of smaller requests. “Construct” asks for the route. “Show that no cheaper route exists” asks for the argument about all routes. If you get stuck constructing one, you can still explain the lower bound. Mark which facts you have proved and which you are assuming.
 
-**Quick check**　Would a route costing 14 settle the question?
+**Quick check**　Suppose the only route found had cost 14 instead of 12. Would the bridge and ferry argument settle the minimum?
 
 **Reasoning**　It would put the minimum somewhere from 12 to 14. A cheaper route might still exist.
 
@@ -127,17 +127,23 @@ Raise w by 0.1 and leave b alone. The prediction rises by 0.3, the residual beco
 
 A partial derivative asks how fast one quantity changes as you vary one parameter and leave the others fixed. For the delivery example let $r=wx+b-y$ be the residual. At x = 3, adding h to w adds 3h to r. The squared error changes by $(r+3h)^2-r^2=6rh+9h^2$. Divide by h and let h approach zero. The slope is 6r.
 
-You can recover the same result by following the two links in the calculation. Squaring has slope 2r, and the residual changes at rate x with respect to w. Multiply to get 2rx. Changing b moves the residual at rate one, so the bias slope is 2r.
+You can recover the same result by following the two links in the calculation. Squaring has slope 2r, and the residual changes at rate x with respect to w. Multiply to get 2rx. Changing b moves the residual at rate one, so the bias slope is 2r. For the trip above, r = −2, so the slope is −12. For a small rise of 0.1 we predict a loss change near −1.2. The exact change is −1.11. The missing 0.09 is the quadratic term. A derivative describes the tangent, so a finite step can differ.
 
-For n rows and d features, store one example per row of X. The mean squared error (MSE) averages all n squares. Column j of X tells you how strongly weight j affects each error. Multiply that column by the errors term by term and add. Doing this for all d columns gives $2X^\top r/n$. A loss defined as half the mean square drops the factor two.
+For n rows and d features, store one example per row of X. The mean squared error (MSE) averages all n squares. Column j of X tells you how strongly weight j affects each error. Multiply that column by the errors term by term and add. Doing this for all d columns gives $2X^\top r/n$. A loss defined as half the mean square drops the factor two. For example, two trips with distances 1 and 3 and residuals 2 and −1 contribute 2 and −3. Multiply the sum by 2/2 to get −1. The longer trip has more influence on the price per kilometre even though its error is smaller.
 
-For a binary label y, a linear score z becomes a probability $p=1/(1+e^{-z})$. Cross-entropy charges $-\ln p$ for label one and $-\ln(1-p)$ for label zero. Its derivative with respect to p is $-y/p+(1-y)/(1-p)$. Combining fractions gives $(p-y)/(p(1-p))$. Differentiating the reciprocal in the sigmoid gives $e^{-z}/(1+e^{-z})^2=p(1-p)$. The chain rule cancels the denominator, giving p−y for the score derivative. Multiply by the input once more to get the weight derivative.
+Now change the question. Will the delivery be late? Let y be 1 for late and 0 for on time. A score z can be any real number. The sigmoid $p=1/(1+e^{-z})$ converts it to a probability between zero and one. At z = 0 both outcomes are equally likely. Raising z makes the denominator smaller and p larger.
 
-**Example**　With x=3, y=1, w=0 and zero bias, the MSE slope is −6 and logistic slope is −1.5. For d inputs and k outputs, Xᵀ times n×k errors returns d×k.
+Cross-entropy charges the negative natural logarithm of the probability assigned to the observed outcome. The natural log asks which power of e gives that probability. If y = 1, moving p from 1/2 to 1/4 raises the charge from ln 2 to ln 4. If y = 0, use the probability 1−p instead.
 
-**Outcome and check**　Redo both slopes for x=2. Explain why the bias gradient omits x.
+Follow just one path first. The slope of ln u is 1/u. For y = 1 the loss is $-\ln p$ with slope −1/p. How fast does p move? Write $u=1+e^{-z}$. Its slope is $-e^{-z}$ and the slope of 1/u with respect to u is $-1/u^2$. Multiplying gives $e^{-z}/u^2=p(1-p)$ because $1-p=e^{-z}/u$.
 
-**Check your approach**　At x = 2, w = b = 0 and y = 1, the linear prediction is 0. Its squared-error gradient is −4 for w and −2 for b. The logistic probability is 0.5, so the corresponding gradients are −1 and −0.5. Increasing b by h shifts every score by exactly h.
+Multiply the two links. For a late delivery the score slope is $(-1/p)p(1-p)=p-1$. For an on-time delivery the loss is $-\ln(1-p)$ with slope $1/(1-p)$, so the score slope is p. Both cases give p−y. A final link takes us from z back to w. Since z = wx + b, multiply by x.
+
+**Example**　At x = 3, y = 1 and w = b = 0 the linear residual is −1. The squared-error slope is 2 × (−1) × 3 = −6. For classification, p = 0.5, so the slope is (0.5−1) × 3 = −1.5. Both slopes tell us to increase the weight to lower the loss locally.
+
+**Outcome and check**　Keep y = 1 and w = b = 0. Change x to 2. Find both weight slopes and both bias slopes. Which of the four change if the distance doubles again?
+
+**Check your approach**　At x = 2, w = b = 0 and y = 1, the linear prediction is 0. Its squared-error gradient is −4 for w and −2 for b. The logistic probability is 0.5, so the corresponding gradients are −1 and −0.5. Increasing b by h shifts every score by exactly h. Doubling x doubles the two weight slopes here. The bias slopes stay fixed because w = 0 keeps the score unchanged.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -271,7 +277,11 @@ For $(1+xz)^2$, expand to $1+2xz+x^2z^2$. The three terms come from matching coo
 
 Collect the pairwise values into a Gram matrix. It must be symmetric. More strongly, for any real coefficients c, the quadratic form $c^\top Kc$ is the squared length of $\sum_i c_i\phi(x_i)$. This is why a single negative quadratic form rules out a proposed kernel.
 
-To see why the classifier can use this table, write the margin surplus of row i as $s_i=y_i(w\cdot\phi_i+b)-1$. Subtract $\sum_i\alpha_i s_i$ from the hard-margin objective, with every multiplier nonnegative. For feasible weights every surplus is nonnegative, so this expression gives a lower bound after minimizing over w and b. We want the strongest such bound.
+Why switch from weights to constraints? First minimize t²/2 subject to t ≥ 2. The unconstrained minimum at zero is forbidden. On the allowed side the smallest cost is 2, attained at t = 2. We can use this known answer to test a new method.
+
+Subtract a nonnegative multiple of the surplus t−2 from the cost. For any allowed t this can only lower the cost. With multiplier 1 the new expression is (t−1)²/2 + 1.5. Even allowing every real t, it never falls below 1.5. That gives a valid lower bound on the original cost. With multiplier 2 it becomes (t−2)²/2 + 2. This bound reaches 2, exactly the feasible cost. The goal is to choose multipliers that make the lower bound as high as possible.
+
+In the classifier each training row has its own constraint. Write the margin surplus of row i as $s_i=y_i(w\cdot\phi_i+b)-1$. Subtract $\sum_i\alpha_i s_i$ from the hard-margin objective, with every multiplier nonnegative. For feasible weights every surplus is nonnegative, so this expression gives a lower bound after minimizing over w and b. We want the strongest such bound.
 
 Stationarity means setting the derivatives with respect to w and b to zero. The weight derivative gives $w=\sum_i\alpha_i y_i\phi_i$. The coefficient of b must vanish, so $\sum_i\alpha_i y_i=0$. Substitution leaves $\sum_i\alpha_i-\|w\|^2/2$. Expand the squared length using the Gram matrix. The resulting dual objective is $\sum_i\alpha_i-\frac12\sum_{i,j}\alpha_i\alpha_j y_i y_j K_{ij}$.
 
@@ -279,9 +289,9 @@ For the soft margin, each slack variable enters with coefficient $C-\alpha_i$. A
 
 **Example**　For (1+xz)² use φ(x)=(1,√2x,x²). Swapping arguments preserves the dot product. For any finite sample cᵀKc=‖Σcᵢφᵢ‖²≥0. Symmetry alone fails for [[1,2],[2,1]] because c=(1,−1) gives −2.
 
-**Outcome and check**　For x = −1, 0 and 1, construct the polynomial Gram matrix in the D03.1 editor. Then switch to a linear kernel with inputs −1 and +1, matching labels and both multipliers 0.5. Recover w.
+**Outcome and check**　On paper, use K(x,z) = (1+xz)² for the numbers −1, 0 and 1. Build the first row and predict the other two. Then open D03.1 for a different task. Its three vectors are (1,0), (0,1) and (1,1). What replaces xz?
 
-**Check your approach**　For the linear case each example contributes 0.5 because its sign and coordinate agree. Check your matrix by computing its diagonal directly, then verify that swapping the inputs leaves every off-diagonal pair unchanged.
+**Check your approach**　Pair −1 with each number to get products 1, 0, −1. Add one before squaring. The rows are [4,1,0], [1,1,1] and [0,1,4]. In D03.1 replace the scalar product xz by the dot product of the two vectors. For instance, the last vector has squared length 2, so its diagonal entry is (1+2)² = 9. A symmetric answer still needs a proof that its quadratic form cannot be negative.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -322,9 +332,9 @@ Make one row of the grid for each value of C and one column for each gamma. Move
 
 **Example**　At distance 2, γ=.25 gives .368 while γ=1 gives .018. A model with near-perfect training and weak validation may be fitting isolated points.
 
-**Outcome and check**　Use D03.3 to cross three C values with three gamma values. Record both scores per cell, justify one validation choice and repeat four hand calculations unaided.
+**Outcome and check**　Use the D03.3 grid of three C values and three gamma values. Record training and validation accuracy for each pair on the same split. Pick a setting and explain how the gap between its two scores influenced your choice.
 
-**Check your approach**　A defensible choice names the metric, compares nearby settings on the same validation folds and explains any training gap. A small, unstable gain is a reason to inspect fold differences. Leave the final test set untouched during this comparison.
+**Check your approach**　For example, training and validation scores of 100% and 81% leave a gap of 19 percentage points. A second setting at 92% and 87% validates better and has a smaller gap. Prefer the second on this split. Check stability on matched folds before treating a small gain as reliable. Leave the test set untouched.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -410,7 +420,7 @@ Where did those rates come from? A category absent in a small sample would make 
 
 In the fork S ← H → T, the hidden class H is shared by both features. Sum the weighted contributions over classes to remove H. Here the model predicts $P(S,T)=(4.5+2.25)/40$. Pooling can make the features dependent even if they were independent within each class. In a collider A → C ← B the arrows meet instead. Learning that a lamp C is on can make knowing one switch informative about the other.
 
-**Example**　If T occurs in 8 of the 10 A cards and 7 of the 30 B cards, smoothing gives 9/12 and 8/32. The likelihood ratio is 3. This multiplies the signal odds of 6 to 9, giving odds of 2 to 1.
+**Example**　For a binary feature T, suppose 8 of 10 A cards and 7 of 30 B cards show it. Add one to each of the two outcomes, present and absent. The smoothed probabilities of T are 9/12 for A and 8/32 for B. Their ratio is 3. Assuming the features are independent given the class, multiply the signal odds 6/9 by 3 to get 2. Odds of 2 to 1 mean A now has probability 2/3.
 
 **Outcome and check**　Remove the T evidence and explain the difference. Draw a fork and a collider. For each, decide what observing the middle node changes.
 
@@ -467,7 +477,7 @@ Try two tiny images of shape [1,2,2]. Stacking gives [2,1,2,2], flattening gives
 
 The computation graph records which operations connect a parameter to the loss. Autograd follows the links backwards. For a shared bias, each row sends a contribution to the same parameter. The contributions add. If you already took the mean loss, the factor of 1/B has already entered each contribution.
 
-**Example**　For z = wx+b and L = z², take x = 3, w = 2 and b = −1. The forward pass gives z = 5. The slope into z is 10. The w path multiplies this by x to get 30. The b path multiplies it by one to get 10.
+**Example**　For z = wx+b and L = z², take x = 3, w = 2 and b = −1. The forward pass gives z = 5. From D02, squaring gives the slope 2z = 10. A change to w is magnified by x, giving 10 × 3 = 30. A change to b passes straight through, giving 10. These are the two numbers you should find in the gradient fields after backward.
 
 **Outcome and check**　Predict the shape for B=1 and B=17. Find the bug if flattening yields one vector of length 13328.
 
@@ -657,9 +667,9 @@ Subtract baseline scores from candidate scores one fold at a time. Gains of +0.1
 
 **Example**　F1 pairs (.7,.8) and (.8,.76) give changes +.10 and −.04. The mean gain .03 hides a regression. Inspect per-class misses and subgroup denominators.
 
-**Outcome and check**　Add a missingness indicator alone. Log hypothesis, seed, runtime, folds and outcome. Refit and compare exported IDs with the template in order, including duplicates.
+**Outcome and check**　A validation amount is missing. Another amount equals the training median. How could you let a model distinguish these rows? Compare your change on matched folds and verify the exported IDs against the template in order.
 
-**Check your approach**　Record whether the indicator was the only changed feature. Verify that a missing amount and a genuine value equal to the median can now be distinguished. After refitting, compare the exported IDs with the template row by row. A set comparison can hide duplicates.
+**Check your approach**　If the median is 20, ordinary imputation gives 20 for both rows. Before filling, record 1 for missing and 0 for present. Now the rows contain (20,1) and (20,0). Keep the split and baseline fixed, refit each fold and report the paired score changes. Compare exported IDs row by row because a set comparison can hide duplicates.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -752,7 +762,7 @@ To match P(x,x) with P(a,b), the first slot commits x to a. The second now deman
 
 Consider the clauses ¬Bird(x) ∨ Animal(x) and ¬Animal(y) ∨ NeedsFood(y). Resolve the matching Animal literals by setting y to x. Carry that substitution through the surviving literals to get ¬Bird(x) ∨ NeedsFood(x). Omitting the substitution would let an unrelated object appear in the conclusion.
 
-**Example**　From ¬Bird(x)∨Animal(x) and Bird(t), substitute x=t and resolve to Animal(t). Add ¬Animal(t) to derive the empty clause, impossible under any assignment.
+**Example**　To prove Animal(Pip), add its negation ¬Animal(Pip). The rule ¬Bird(x) ∨ Animal(x) and the fact Bird(Pip) agree on x = Pip. Substitute throughout the rule and cancel the opposite bird literals to obtain Animal(Pip). Resolving it with the negated goal leaves no literal at all. This empty clause is false under every assignment, so the premises cannot coexist with the negated goal.
 
 **Outcome and check**　Using the two rules above and Bird(kiwi), write a direct inference, a two-rule chain and a refutation. Label the parent clauses and substitution on each line.
 
@@ -946,7 +956,7 @@ Finally check time. In forward chaining, train on weeks 1–2 to predict week 3,
 
 **Outcome and check**　For repeated patients, feature selection using all labels and a random split across time, trace the information leak. Predict the likely effect and redraw each evaluation.
 
-**Check your approach**　Trace one held-out row back to anything the model was allowed to learn. Shared identity, label-informed feature selection and future observations are three different routes for leakage. All can make scores optimistic. The size and direction of a particular score change must be measured.
+**Check your approach**　For new patients, hold out entire patients so the model cannot recognize a familiar person. Select features inside each training fold so held-out labels cannot guide the choice. For forecasting, train on earlier rows and validate on later ones. Each leak can inflate the score. Repeating the comparison measures how much it mattered.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -996,7 +1006,7 @@ For one binary decision the sigmoid maps a single score to $1/(1+e^{-z})$. For K
 
 Cross-entropy for a single true class is the negative natural logarithm of its predicted probability. A probability near one costs little. Halving that probability adds ln 2 to the loss each time. This is why an extremely confident error can dominate a batch.
 
-**Example**　With x=2, w₁=.5, b₁=0, hidden output is 1. Output weights [0,ln 3] and zero biases give probabilities [.25,.75]. Class two costs −ln(.75)≈.288.
+**Example**　Use x = 2, first weight 0.5 and zero biases. The hidden value is ReLU(2 × 0.5) = 1. Output weights [0, ln 3] therefore give scores [0, ln 3]. Exponentiate to get [1,3] and divide both by their sum, 4. The probabilities are [0.25,0.75]. If class two is correct, the loss is −ln(0.75) ≈ 0.288. Keep these numbers for the backward pass.
 
 **Outcome and check**　Draw X → affine → ReLU → affine → loss. Replace x with −2 and predict which gradient path closes.
 
@@ -1136,7 +1146,7 @@ At the phase checkpoint, name the first missing skill. A correct derivation with
 
 **Example**　If validation loss rises from .4 to .7 while training loss falls, investigate overfitting. If both explode immediately, try a smaller step first.
 
-**Outcome and check**　Without notes trace search, Gram PSD, Bayes, gradients and a short proof. Rebuild a pipeline, detect leakage and train a model. Route coding and validation gaps to D12 review and written gaps to D13 review outside the clocks.
+**Outcome and check**　Choose one written skill and one practical skill that you are least certain of. For example, prove a kernel is valid and rebuild a preprocessing pipeline. Identify the first step you cannot justify without notes. Schedule its repair outside the mock clock.
 
 **Check your approach**　Use one fresh example for each weak skill. A valid repair explains the decision, works on the new input and includes a check that would have failed on the original mistake. Route implementation gaps to D12 and proof gaps to D13.
 
@@ -1285,9 +1295,9 @@ Prove initialization at k = 0 using the empty sum. For the update, assume the as
 
 **Example**　A running minimum starts at the first element. Taking min(previous,next) preserves the minimum of the processed prefix, proving correctness when the prefix is full.
 
-**Outcome and check**　Give the empty-input assumption. If a lemma stalls, label it unproved, use it conditionally and move on.
+**Outcome and check**　A programmer starts the running minimum at 0 so the loop can accept an empty list. Find the shortest nonempty input that exposes the bug. Repair the algorithm and state what it should do on an empty list.
 
-**Check your approach**　A running minimum initialized from the first element requires a nonempty input. Alternatively define a separate empty-case return or document a sentinel. A proof about the first k elements cannot justify indexing element zero before checking that it exists.
+**Check your approach**　Try [5]. The loop keeps 0, which never appeared in the input. The false step is the initial claim that the stored value came from the processed prefix. Return a separate “no result” for empty input. Otherwise start with the first element and process the rest. This restores the base case of the proof.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -1503,7 +1513,7 @@ For a tilted cloud, find axes that make the cross terms vanish. An eigenvector u
 
 Singular value decomposition (SVD) writes $X=U\Sigma V^\top$. The columns of U are orthonormal in the reduced decomposition. Therefore $X^\top X=V\Sigma^2V^\top$. The columns of V give the principal directions. Square each singular value and divide by n−1 to recover the corresponding sample variance.
 
-**Example**　Centered rows (±2,0),(0,±1) give XᵀX=diag(8,2). Singular values √8 and √2 imply 80% retained. Projecting onto horizontal and multiplying back yields (±2,0) and two origins. Squared error totals 2, or .5 per row.
+**Example**　For the four centred points, the two horizontal coordinates −2 and 2 contribute 4 + 4 = 8 units of squared length. The vertical coordinates contribute 1 + 1 = 2. Keeping the horizontal axis retains 8/(8+2) = 80% of the variance because both sums share the same divisor. Project back onto that axis. The two horizontal points stay put and the two vertical points collapse to the origin. The mean squared reconstruction error is (0+0+1+1)/4 = 0.5 per row.
 
 **Outcome and check**　Add back a mean of (3,1). For a new curved dataset choose a method and name the plot or stability evidence that would change your choice.
 
@@ -1609,7 +1619,7 @@ The update estimates the best continuation even when the next action you actuall
 
 **Outcome and check**　Compare the learned greedy action with the grid calculation. Plot rolling returns across seeds and evaluate separately with exploration off.
 
-**Check your approach**　Plot episode returns as well as a rolling mean. Returns 0, 4, 4, 4 give consecutive pair means 2 and 4. One extra success explains the rise. To test the learned policy, turn off exploration, compare actions with the solved grid and repeat from several seeds.
+**Check your approach**　Plot episode returns as well as a rolling mean. Returns 0, 4, 4, 4 give three overlapping pairs (0,4), (4,4) and (4,4). Their means are 2, 4 and 4. Only the first return dropped out when the curve rose. The two windows share a result, so they are dependent even if the episodes are independent. To test the learned policy, turn off exploration, compare actions with the solved grid and repeat from several seeds.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -1665,7 +1675,7 @@ Call the shifted row u. Its loss is $\ln(\sum_j e^{u_j})-u_c$ for correct column
 
 Copy the probability matrix, subtract one in each true column and divide by B to obtain G. The output gradients are $H^\top G$ and the column sums of G. Compute $D=GW_2^\top$ and zero the entries whose cached mask is false. The input-layer gradients are $X^\top D$ and the column sums of D. Only now may you change the weights.
 
-**Example**　Scores [1000,1000,1000] become zeros and cost ln 3. Backpropagate (P−Y)/B, sum bias gradients by column and multiply by transposed activations for weights. Use the original output weights for hidden gradients.
+**Example**　Subtract the largest score from [1000,1000,1000]. The three zeros exponentiate to three ones, so every class has probability 1/3 and the loss is ln 3. With one row and the first class correct, subtract [1,0,0] to obtain [−2/3,1/3,1/3]. These entries sum to zero. Increasing every score by the same amount cannot change the loss, so that shared direction must have zero slope.
 
 **Outcome and check**　Implement the NumPy example without autograd. Check every bias as well as both weight matrices.
 
@@ -1867,6 +1877,8 @@ For document comparison, multiply a term’s raw count by $\ln(N/df)$, where N i
 
 A bigram language model asks a different question. Given the previous token, what comes next? If “very” precedes red three times and blue once, their estimated probabilities are 3/4 and 1/4. With three possible successors including green, add one to every count. Now the probabilities are 4/7, 2/7 and 1/7. The added mass lets the model handle an unseen transition.
 
+Try counting “helpful” and “not helpful” after removing “not”. Both rows now look identical. Neither logistic regression nor Naive Bayes can recover the missing distinction. Keeping the negation and adding a “not helpful” bigram gives the model a way to recognize the phrase.
+
 **Example**　A document with two copies of a term found on just one of three training pages gets weight 2 ln 3. In a language model with four possible successors and two occurrences of this prefix, an unseen successor gets probability 1/(2+4) after add-one smoothing.
 
 **Outcome and check**　In “red fish” and “blue fish”, calculate the unsmoothed TF-IDF weights for “red” and “fish”. What changes if “red” occurs twice on the same page?
@@ -1909,9 +1921,9 @@ A sum of d independent terms of variance one has standard deviation √d. Scalin
 
 **Example**　For scaled scores 0 and ln 3, the weights are 0.25 and 0.75. With values 2 and 6 the output is 5. Mask the second score before normalization and the output is 2. Zeroing the second value after normalization instead gives 0.5 because the allowed weight is still 0.25.
 
-**Outcome and check**　Fit a vocabulary on training rows only. Compare a sparse logistic classifier with multinomial Naive Bayes. What happens to “helpful” and “not helpful” if “not” is outside the vocabulary?
+**Outcome and check**　Keep the scaled scores 0 and ln 3 but swap the values to 6 and 2. Predict the output. If the second token is in the future, what should the output become? Would setting its score to zero work?
 
-**Check your approach**　With unigram counts and “not” removed, the two inputs become identical. Neither classifier can recover the lost distinction. Logistic regression learns feature weights directly. Naive Bayes adds a class log prior and counts times class-conditional log probabilities. Both need a representation that keeps the negation.
+**Check your approach**　The scores still give weights 1/4 and 3/4, so the output is 6/4 + 6/4 = 3. Masking the second score with negative infinity leaves weights 1 and 0, giving 6. Replacing it with zero would give equal scores, hence an output of 4. A zero score still contributes exp(0) = 1.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -2212,7 +2224,7 @@ Next use the observation. Multiply each predicted probability by the likelihood 
 
 The probability of the entire observation sequence is the product of the successive totals. Many small factors can round to zero in floating point. Normalize each forward row and add the logarithms of its totals to compute the log likelihood without forming that tiny product.
 
-**Example**　Start with [0.5,0.5]. The observation likelihoods [0.8,0.2] give weights [0.4,0.1], total 0.5 and posterior [0.8,0.2]. With probability 0.75 of staying in either state, the next prediction is [0.65,0.35]. Seeing the same symbol again gives [0.52,0.07], total 0.59.
+**Example**　Start with [0.5,0.5]. Likelihoods [0.8,0.2] give weights [0.4,0.1]. Divide by their sum, 0.5, for the posterior [0.8,0.2]. Each state has a 0.75 chance of staying. Tomorrow’s first state can come from staying or switching, so its probability is 0.8 × 0.75 + 0.2 × 0.25 = 0.65. The other gets 0.35. A fresh observation of the same symbol gives weights [0.52,0.07], total 0.59.
 
 **Outcome and check**　Normalize the second row. Verify joint observation probability .5×.59 and explain the difference from the final posterior.
 
@@ -2267,7 +2279,7 @@ If the queue grows too large, iterative deepening A* (IDA*) performs depth-first
 
 Beam search keeps only a fixed number of candidates at each depth. A width-one beam can throw away the only useful detour. Weighted A* instead changes priority. At weight 1.5 a queued state with g = 1 and exact remaining cost 3 has priority 5.5. A goal costing 5 can be chosen before the optimal route costing 4. The weighted priority has lost the lower-bound property.
 
-**Example**　A width-one beam follows a promising cul-de-sac and loses the detour. IDA* raises its threshold to the smallest exceeded value so it can revisit that detour.
+**Example**　S has two neighbours A and B, each one step away. A looks closer to the goal, with estimate 1, but is a dead end. B has estimate 2 and reaches the goal in two further steps. A width-one beam keeps only A and fails. IDA* with a limit of 2 explores A and records B’s cost plus estimate, 1 + 2 = 3. With limit 3 it can follow B to the goal if the remaining estimates are admissible.
 
 **Outcome and check**　Generate seeded mazes once. Run both priority searches on each with identical ties. Compare path costs, expansions and unreachable cases.
 
@@ -2410,7 +2422,7 @@ Trace one unexpected answer from raw row to export. A wrong unit calls for a con
 
 Reserve the final 35 minutes for delivery. Reload the selected artifact and reproduce the output. Prefer the saved valid baseline if the stronger candidate cannot be reproduced. Include the limitation when explaining your choice.
 
-**Example**　Residuals +3,+3,−3,−3 average zero but two sites with opposite errors each have absolute mean bias 3. Check counts before attributing a pattern to the model.
+**Example**　At site A two prediction-minus-target errors are +3 and +3. At site B they are −3 and −3. The pooled signed mean is zero, but the model consistently overpredicts at A and underpredicts at B in this sample. RMSE is 3. Report both the direction by site and the overall size. Two examples per site are too few to conclude the pattern will persist.
 
 **Outcome and check**　Reload the chosen model, reproduce the file and explain each changed score. Compare recurring errors with D12 and D19.
 
@@ -2455,9 +2467,9 @@ Practice sequence D24.1, D24.P3, D24.P7, D24.P8 · Advanced · Requires D18 dot 
 
 Read “The mug fell from the shelf and it broke.” To interpret it, you might look back at mug and shelf and decide which is more relevant. Attention gives a model a way to gather different amounts of information from several words at once.
 
-For a single attention head, each token produces three vectors. A query describes what information the current position seeks. A key describes what another position can match. A value carries the information that position can contribute. Comparing one query with each key gives a row of scores.
+On D18 you mixed values for one query. Imagine that “it” and “shelf” now ask separate questions about the same two words. Each gets its own budget of one unit of attention. Spending more on “mug” in the first row leaves the second row free to make its own choice.
 
-Large scores can make softmax concentrate almost all the weight on a single position. Scaling by the square root of the key width helps control the typical size of the scores. After softmax the weights sum to one. Multiply each value by its weight and add to obtain the output for this query. Repeat with another query to get another row.
+Sketch a table with the two requests down the left and the two possible sources across the top. Normalize across each row. If instead you normalized the entire table, adding an unrelated request could shrink the first answer even though its evidence had not changed.
 
 **Quick check**　If two keys match equally well and their scalar values are 2 and 8, what is the output?
 
@@ -2465,7 +2477,7 @@ Large scores can make softmax concentrate almost all the weight on a single posi
 
 #### Build one attention row, then stack the rows
 
-A query describes what one position needs. A key describes a source position. Their dot product gives one compatibility score. A value supplies the content to mix. With m queries and n keys of width d, $QK^\top$ is m by n. There must be one value per key, but each value can have a different width from the key.
+With m queries and n keys of width d, $QK^\top$ has m rows and n columns. Each key needs a matching value. All values share one width, which can differ from d. Two queries looking at three keys with four numbers in each value produce a 2 × 3 weight table and a 2 × 4 output.
 
 Why divide by √d? In a simple model, suppose the d coordinate products are independent with mean zero and variance one. Their sum has variance d and standard deviation √d. Dividing by that standard deviation keeps the typical score scale comparable as the width changes. Otherwise a few large scores can dominate the softmax early in training.
 
@@ -2473,11 +2485,11 @@ Apply softmax across the n keys separately for each query. The output $\mathrm{s
 
 For self-supervision, hide a token and ask an encoder to recover it from context. The target comes from the original sequence. Keep the original token out of the visible inputs. For transfer, reuse that encoder on a labelled task. First freeze it and train only a prediction head. Then try updating part of the encoder. Compare both with a local baseline on identical splits to see whether the earlier training helped.
 
-**Example**　Take one query of width 4 and two keys. Raw scores [0, 2 ln 3] become [0, ln 3] after division by 2. Softmax gives weights [0.25,0.75]. For scalar values [1,5], the weighted output is 4.
+**Example**　In the code below, both queries have width 4. Divide their raw scores by 2. The first row [0, 2 ln 3] becomes [0, ln 3]. Its exponentials 1 and 3 give weights 1/4 and 3/4. With values 1 and 5 the result is 4. The second query is all zeros. Its scores tie, so it returns the average, 3.
 
-**Outcome and check**　Implement the example. Hide a token to create a self-supervised target from the data itself. Explain how transferring the encoder can help a smaller labeled task.
+**Outcome and check**　Replace the two scalar values by vectors (1,0) and (5,8). Keep the same queries and keys. Predict both rows of the output before changing V in the code. Then describe a fair test of whether a pretrained encoder helps with few labels.
 
-**Check your approach**　Check the score shape before multiplying by V. In the two-key example the weights are 1/4 and 3/4, summing to one. The answer must lie between 1 and 5. A different output width changes the number of returned coordinates, never the number of keys.
+**Check your approach**　Mix each coordinate with the same weights. Row one is (4,6) because 3/4 of 8 is 6. Row two averages the vectors to give (3,4). The two outputs each have two coordinates. For the transfer test, compare a frozen pretrained encoder and a frozen randomly initialized copy with identical head training, labelled rows and evaluation splits. Use several seeds. An advantage suggests the learned features help on this task.
 
 Python demonstration in [demos.json](src/curriculum/demos.json) under `D24-1`.
 
@@ -2760,9 +2772,9 @@ Use 35 minutes on one unresolved proof. State the claim with its quantifiers, tr
 
 **Example**　For a nonterminal Q-learning step let the immediate reward be 2, the discount 0.5 and the best next value 6. The target is 5. Starting at 4 and moving halfway gives 4.5. If the same reward ends the task the target drops to 2 and the update gives 3.
 
-**Outcome and check**　Recall descent, MSE, softmax gradient, RBF, joint factorization, Bellman, Q-learning, EM weights, attention and cross-entropy. Mark uncertain steps beside the theory list.
+**Outcome and check**　Cover the example. If the best next value doubles, predict what changes in the terminal and continuing updates. Then use the three independent recall checks below to choose a topic to revisit.
 
-**Check your approach**　Try sorting softmax, EM responsibilities and attention together. Each normalizes weights, but the denominator runs over classes, components or source positions respectively. Then contrast the maximum over actions in a Bellman update with the average over possible outcomes.
+**Check your approach**　With a successor value of 12 the continuing target is 2 + 0.5 × 12 = 8. Moving halfway from 4 gives 6. The terminal target stays at 2 and the update stays at 3, because no future rewards can follow the terminal state.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
