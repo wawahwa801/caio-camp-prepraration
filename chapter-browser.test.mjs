@@ -6,6 +6,7 @@ import {mkdtemp,rm} from 'node:fs/promises'
 import {origin,serve} from './server.mjs'
 import './chapters.mjs'
 import {readFileSync} from 'node:fs'
+const readiness=JSON.parse(readFileSync('src/curriculum/readiness.json'))
 const cases=JSON.parse(readFileSync("src/curriculum/mastery.json"))
 const chapters=JSON.parse(readFileSync('src/curriculum/inventory.json'))
 
@@ -72,10 +73,15 @@ try{
   await page.setViewportSize({width:1280,height:900})
   await page.evaluate(()=>document.documentElement.style.zoom='2')
   const outputs={
-    'D05-3':/torch.Size.*2, 10/,'D10-2':/-0.5493/,'D14-3':/DBSCAN.*80.*80/,
+    'D02-2':/Slope -2\.0[\s\S]*New weight 1\.5[\s\S]*Loss before and after 1\.0 0\.25/,
+    'D06-1':/route__x1_bus[\s\S]*3\.\s+0\.\s+0\.[\s\S]*100\.\s+0\.\s+1\./,
+    'D17-1':/Parameters 224[\s\S]*After filter \[2, 8, 8, 8\][\s\S]*After pooling \[2, 8, 4, 4\]/,
+    'D18-1':/P\(positive\) \[0\.5 0\.5\][\s\S]*P\(positive\) \[0\.599 0\.401\]/,
+    'D05-3':/torch.Size.*2, 10.*reloaded logits match/,'D10-2':/By hand -0.5493[\s\S]*Finite difference -0.5493[\s\S]*Autograd -0.5493/,'D14-3':/DBSCAN.*80.*80/,
     'D15-1':/4.0, 5/,'D16-2':/0.01418/,'D21-1':/0.72727/,
     'D22-1':/None/,'D24-1':/4\.\][\s\S]*3\./
   }
+  assert.deepEqual(Object.keys(outputs).sort(),Object.keys(JSON.parse(readFileSync('src/curriculum/demos.json'))).sort())
   const controls={
     'D02-1':['Add 0.10 per km','2.89'],'D03-2':['Add x²','height 4'],
     'D05-3':['Epoch 3','risen by 0.05'],'D06-2':['Round 2','A and C'],
@@ -87,6 +93,10 @@ try{
   }
   let diagrams=0
   const explorers={
+    'D03-2':['Multiplier α','End','Lower bound = 0'],
+    'D05-1':['Remove the singleton axis',null,'mean square = 0'],
+    'D18-2':['Mask future token',null,'Output = 2'],
+    'D21-2':['Signal probability p','Home','First posterior = 0'],
     'D10-1':['Use both hidden units',null,'All four corners'],
     'D14-1':['Update','End','distances = 40'],
     'D10-2':['Input weight w₁','Home','closes the ReLU'],
@@ -105,6 +115,16 @@ try{
       const section=page.locator('#'+b.anchor)
       assert.equal(await section.evaluate(el=>el.tagName),'SECTION')
       await section.locator(':scope > p').first().waitFor()
+      const entry=section.locator('.prerequisite')
+      const start=entry.locator(':scope > summary')
+      await start.press('Enter')
+      assert.equal(await entry.locator(':scope > p').innerText(),readiness[b.anchor].question)
+      assert.ok(!await entry.locator('details p').isVisible())
+      await entry.locator('details summary').press('Enter')
+      assert.equal(await entry.locator('details p').innerText(),readiness[b.anchor].reason)
+      assert.ok(await entry.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await start.press('Enter')
+      if(b.anchor==='D03-2')assert.equal(await section.locator('figure math mtd').first().isVisible(),false)
       const intro=section.locator('.topic-intro')
       assert.equal(await intro.locator('h3').innerText(),b.introduction.heading)
       assert.equal(await intro.locator(':scope > p').count(),3)
@@ -134,6 +154,22 @@ try{
         }
         assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),b.anchor)
       }
+      if(['D11-2','D25-2','D27-2'].includes(b.anchor)){
+        const panel=section.locator('.mixed-review')
+        await panel.locator(':scope > summary').press('Enter')
+        const answers=new Set()
+        for(let i=1;i<=3;i++){
+          assert.equal(await panel.locator('strong').innerText(),'Case '+i+' of 3')
+          const check=panel.locator('details')
+          assert.equal(await check.locator('p').isVisible(),false)
+          await check.locator('summary').press('Enter')
+          answers.add(await check.locator('p').innerText())
+          await panel.getByRole('button',{name:i===3?'Start again':'Next case',exact:true}).press('Enter')
+        }
+        assert.equal(answers.size,3)
+        assert.equal(await panel.locator('strong').innerText(),'Case 1 of 3')
+        assert.ok(!await panel.locator('details p').isVisible())
+      }
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
       assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
       assert.equal(await section.locator(':scope > h3').innerText(),b.heading)
@@ -147,6 +183,13 @@ try{
       if(explorers[b.anchor]){
         const [name,key,expected]=explorers[b.anchor]
         const panel=section.locator('.explorer')
+        assert.ok(await panel.locator('svg').evaluate(svg=>{
+          const box=svg.getBoundingClientRect()
+          return Array.from(svg.querySelectorAll('text')).every(item=>{
+            const rect=item.getBoundingClientRect()
+            return rect.left>=box.left-1&&rect.right<=box.right+1&&rect.top>=box.top-1&&rect.bottom<=box.bottom+1
+          })
+        }),b.anchor+' explorer bounds')
         const original=await panel.locator('figcaption').innerText()
         if(key)await panel.getByRole('slider',{name,exact:true}).press(key)
         else await panel.getByRole('button',{name,exact:true}).click()
@@ -185,6 +228,14 @@ try{
       if(b.anchor==='D03-2'){
         assert.equal(await section.locator('figure math mtd').count(),9)
         assert.equal(await section.locator('figure math mtd').nth(4).textContent(),'1')
+      }
+      const traceChecks={
+        'D03-3':['0.3679','0.0183'],'D04-2':['6.75','2/3'],'D07-2':['Animal(Pip)','Empty clause □'],
+        'D15-2':['2.5','1.75'],'D22-1':['Defer to limit 3']
+      }
+      for(const expected of traceChecks[b.anchor]??[]){
+        const cells=await section.locator('.table-scroll td').allTextContents()
+        assert.ok(cells.includes(expected),b.anchor+' '+expected)
       }
       if(b.anchor==='D08-1')assert.equal(await section.locator('tbody tr').count(),3)
       if(b.anchor==='D10-1')assert.match(await section.locator('.lesson-diagram figcaption').innerText(),/shared/)

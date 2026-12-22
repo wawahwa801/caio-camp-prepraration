@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
 const load=name=>JSON.parse(readFileSync('src/curriculum/'+name+'.json','utf8'))
-const inventory=load('inventory'), demos=load('demos')
+const inventory=load('inventory'), demos=load('demos'), readiness=load('readiness')
 const anchors=new Set(), placed=[]
 const ids=new Set([...readFileSync('COVERAGE.md','utf8').matchAll(/^\| D\d+ \| (D\d+\.P?\d+) /gm)].map(m=>m[1]))
 const report=['# Timeline teaching inventory','',
@@ -66,6 +66,7 @@ for(const [day,{lines,blocks,pass}] of Object.entries(inventory)){
     const level=advanced.has(anchor)?'Advanced':introductory.has(anchor)?'Introductory':'Intermediate'
     report.push('### '+anchor+' · '+title,'',
       (problems.length?'Practice sequence '+problems.join(', '):'Standalone teaching')+' · '+level+' · Requires '+requires,'',
+      '**Quick refresher**　'+readiness[anchor].question,'','**Reasoning**　'+readiness[anchor].reason,'',
       '#### '+b.introduction.heading,'',b.introduction.paragraphs.join('\n\n'),'',
       '**Quick check**　'+b.introduction.question,'','**Reasoning**　'+b.introduction.answer,'',
       '#### '+b.heading,'',lesson,'','**Example**　'+example,'',
@@ -83,6 +84,8 @@ for(const [day,{lines,blocks,pass}] of Object.entries(inventory)){
     report.push('')
   }
 }
+assert.deepEqual(new Set(Object.keys(readiness)),anchors)
+assert.equal(new Set(Object.values(readiness).map(x=>x.question)).size,anchors.size)
 assert.equal(ids.size,300)
 assert.equal(placed.length,300)
 assert.deepEqual(new Set(placed),ids)

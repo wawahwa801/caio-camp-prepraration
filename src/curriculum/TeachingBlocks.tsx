@@ -46,6 +46,16 @@ export function Illustration({anchor}:{anchor:string}){
       <Equation tex="K_{ij}=(1+x_i x_j)^2"/>
       <Matrix values={[-1,0,1].map(x=>[-1,0,1].map(z=>(1+x*z)**2))}/>
     </Figure>
+    case 'D03-3':return <TraceTable heat caption="RBF similarity at the same distances" columns={['Distance','γ = 0.25','γ = 1']}
+      rows={[0,1,2,3].map(distance=>[distance,...[.25,1].map(gamma=>Math.exp(-gamma*distance**2).toFixed(4))])}/>
+    case 'D04-2':return <TraceTable caption="Normalize only after combining the evidence" columns={['Class','Signal count','Rate of T','Weight','Share']}
+      rows={[['A',6,'3/4','4.5','2/3'],['B',9,'1/4','2.25','1/3'],['Total',15,'—','6.75','1']]}/>
+    case 'D07-2':return <TraceTable caption="A refutation in two steps" columns={['Step','Parents','Result']}
+      rows={[['Set x = Pip','¬Bird(x) ∨ Animal(x) and Bird(Pip)','Animal(Pip)'],['Deny the goal','Animal(Pip) and ¬Animal(Pip)','Empty clause □']]}/>
+    case 'D15-2':return <TraceTable caption="The update starts at 2 in both cases" columns={['Transition','Target','Correction','New Q']}
+      rows={[['Continues','1 + 0.5 × 6 = 4','0.25 × (4−2)','2.5'],['Ends','1','0.25 × (1−2)','1.75']]}/>
+    case 'D22-1':return <TraceTable caption="A cut by cost can be revisited on a later pass" columns={['Node','Paid','Estimate','Sum','At limit 2']}
+      rows={[['A',1,1,2,'Explore, dead end'],['B',1,2,3,'Defer to limit 3']]}/>
     case 'D08-1':return <TraceTable caption="A* frontier after each expansion, in order of f = g + h" columns={['Expanded','Next (g, f)','Other (g, f)']}
         rows={[['S','B (1, 4)','A (4, 6)'],['B','A (2, 4)','—'],['A','G (5, 5)','—']]}/>
     case 'D10-1':return <Equation tex="L=-\log p_2"/>
@@ -59,14 +69,18 @@ export function Illustration({anchor}:{anchor:string}){
 }
 
 const prompts:Record<string,[string,string]>={
-  'D05-3':['How many logits will two images produce?', 'Expect a finite best loss and a 2 by 10 tensor after reload. Random images test the loop only. Change the batch size and inspect the final shape.'],
-  'D10-2':['Will increasing the first weight raise or lower loss?', 'Both slopes should be close to −0.5493. Reduce h and watch for cancellation.'],
+  'D02-2':['Will the loss fall if the step size rises from 0.25 to 1.5?', 'At 0.25 the slope −2 takes w from 1 to 1.5. Loss falls from 1 to 0.25. Set rate to 1.5. The same slope takes w past 2 to 4 and loss rises to 4.'],
+  'D06-1':['Will the value 100 or the new route change the fitted columns?', 'The training median is 3. The first validation row becomes [3,0,0] because bike has no column. The second becomes [100,0,1]. Change 100 to 1000. A change in the first row would be evidence that validation rows can influence one another.'],
+  'D17-1':['What changes when you remove the padding?', 'With padding one, two images yield eight maps each, first 8 by 8 and then 4 by 4. Set padding to zero. They shrink to 6 by 6 and then 3 by 3. Both layers have 224 trainable parameters because the filters are reused. No training is needed to check these shapes.'],
+  'D18-1':['Can the first classifier give the two reviews different probabilities?', 'The word guide is unseen in training and disappears in both runs. Dropping not also makes the two rows identical, so the probabilities must match. Keeping not separates them. The four toy sentences illustrate a mechanism and give no estimate of accuracy on real reviews.'],
+  'D05-3':['How many logits will two images produce?', 'Two rows of ten logits give twenty scores. The assertion compares all twenty with the scores saved at the best epoch. Equal shapes alone could hide the wrong checkpoint. Random images test the loop only.'],
+  'D10-2':['Will increasing the first weight raise or lower loss?', 'All three slopes should be close to −0.5493. The loss is ln(1 + exp(−z)), called softplus at −z. Set w0 to 0. The numerical probe now crosses the ReLU corner and averages two different slopes. Autograd uses the slope zero at the corner.'],
   'D14-3':['Which model will leave the isolated sample unassigned?', 'Look for DBSCAN label −1 once and two groups of 80. Increase the radius and inspect the groups again.'],
-  'D15-1':['Which state receives reward on the first sweep?', 'The first update gives [0, 5], then [4, 5]. Change both discounts to 0.6 and compare.'],
-  'D16-2':['How small should the largest gradient discrepancy be?', 'Expect a maximum error below 0.000001 and a lower final loss. Try a larger finite difference.'],
-  'D21-1':['Which cause should be more likely after D?', 'Enumeration gives 8/11. Change the success rate for the first cause and recompute the normalization.'],
+  'D15-1':['Which state gets a positive value on the first sweep?', 'The first update gives [0, 5], then [4, 5]. Set exit_reward to 3. Compare discounts 0.5 and 0.8. Watch A switch from the exit to the route through B on the second sweep at 0.8.'],
+  'D16-2':['How small should the largest gradient discrepancy be?', 'Look for an error below 0.000001, the coordinate responsible and a lower final loss. Increase h to 0.1. A probe can now cross a ReLU corner. Correct training classifications alone cannot verify derivatives or generalization.'],
+  'D21-1':['Does seeing D = 1 favour A = 1 or A = 0?', 'The two buckets hold P(A = 0, D = 1) = 0.18 and P(A = 1, D = 1) = 0.48. Divide 0.48 by their sum, 0.66, to get 8/11. Set both child rates to 0.5 and the evidence tells you nothing about A.'],
   'D22-1':['Can the expansion counts differ on equal-cost paths?', 'Costs match on every seed, including unreachable cases. Compare the second entries, then vary wall density.'],
-  'D24-1':['Which query will give the larger output?', 'Expect 4 and 3. Double the first query and check which output changes.']
+  'D24-1':['Which query will give the larger output?', 'Expect 4 and 3. Double the first query. Its weight ratio changes from 3 to 9, giving (1 + 9 × 5)/10 = 4.6. The second row still gives 3.']
 }
 export type DemoState={source:string;prediction:string;observation:string;result?:Result;running?:boolean}
 export type DemoControls={busy:boolean;setBusy:(running:boolean)=>void;states:Map<string,DemoState>}
@@ -91,6 +105,11 @@ export function CodeBlock({anchor,code,controls}:{anchor:string;code:string;cont
   const {result}=state
   return <details className="chapter-demo"><summary>Python demonstration</summary>
     <p>Ungraded. Each run starts a fresh Python process. This scratch code lasts until reload. Your graded files stay separate.</p>
+    {anchor==='D02-2'&&<details>
+      <summary>Reading Python for the first time</summary>
+      <p><code>def loss(w)</code> names a calculation with input w. The indented line returns the result each time you call it. Two stars mean a power, so <code>(w - 2)**2</code> squares a difference.</p>
+      <p>Read an assignment from right to left. Python computes the expression and stores it under the name on the left. Change only <code>rate</code> for your second run. The original w stays available because the result has its own name, <code>new_w</code>.</p>
+    </details>}
     <label>{predict}<input placeholder="Your prediction" value={state.prediction} onChange={e=>update({prediction:e.target.value})}/></label>
     <PythonEditor aria-label="Example Python" rows={10} spellCheck={false} disabled={state.running} value={state.source}
       onChange={e=>update({source:e.target.value,result:undefined})}/>

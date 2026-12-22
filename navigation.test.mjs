@@ -113,7 +113,7 @@ try{
     const work=page.getByLabel('Working for D03.2')
     await work.fill('Typed calculation')
     if(width>1100){
-      const slider=page.getByRole('slider')
+      const slider=page.getByRole('slider',{name:'Panel width',exact:true})
       const initial=(await work.boundingBox()).width
       await slider.press('End')
       assert.ok((await work.boundingBox()).width>initial)

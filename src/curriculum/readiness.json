@@ -1,0 +1,234 @@
+{
+  "D01-1": {
+    "question": "A pencil costs 2 and delivery costs 3 per order. What does 2x + 3 mean for x = 4?",
+    "reason": "The variable x counts pencils. Replace it by 4 to get 2 × 4 + 3 = 11. Delivery applies once. Try zero pencils to see which term is fixed if an order is placed."
+  },
+  "D01-2": {
+    "question": "A table has columns ID and price. The rows are (17,4) and (23,4). Is this a duplicate?",
+    "reason": "The two prices match but the identifiers differ. A row describes one observation. A column records the same kind of information about each observation. Choose the column that identifies a row before deciding what counts as repeated."
+  },
+  "D02-1": {
+    "question": "A quote uses 2 per kilometre and a fixed fee of 5. How does the dot product (3,1) · (2,5) encode a three-kilometre trip?",
+    "reason": "Pair matching entries, multiply, then add. The result is 3 × 2 + 1 × 5 = 11. The constant input 1 makes the fixed fee count once. The same operation works with hundreds of features."
+  },
+  "D02-2": {
+    "question": "For loss r² the slope with respect to r is 2r. At r = −3 should r rise or fall?",
+    "reason": "The slope is −6, so a small increase reduces loss. Moving to −2.9 takes the loss from 9 to 8.41. The slope tells you the direction near −3, while the size of the move still matters."
+  },
+  "D03-1": {
+    "question": "A vector points 3 units right and 4 up. How far does it reach, and how do you take a single step in its direction?",
+    "reason": "Pythagoras gives length √(9+16) = 5. Divide each coordinate by 5. The vector (3/5,4/5) has length one. Its dot product with the original is 5. This is how a change in score can be translated into distance."
+  },
+  "D03-2": {
+    "question": "Can a square be minimized at a point other than zero?",
+    "reason": "For t² the unconstrained answer is zero. Restrict t to values at least 3 and the smallest permitted square is 9. For (t−4)² on the same interval the answer is zero again. A constraint matters only when it rules out an otherwise useful choice."
+  },
+  "D03-3": {
+    "question": "How far apart are (1,2) and (4,6)? Which number would you use for squared distance?",
+    "reason": "Subtract coordinate by coordinate to get 3 and 4. The sum of squares is 9 + 16 = 25. The distance is 5. If a formula already asks for squared distance, use 25 directly."
+  },
+  "D04-1": {
+    "question": "A club has 12 members, 5 of whom play piano. Two pianists also sing. What fraction of the pianists sing?",
+    "reason": "Restrict attention to the five pianists first. Two qualify, so the answer is 2/5. The answer to “what fraction of the club do both?” would be 2/12. The words after “of” select a different denominator."
+  },
+  "D04-2": {
+    "question": "Three in five parcels are local. Half of local parcels arrive early. What share are both local and early?",
+    "reason": "Imagine ten parcels. Six are local and three of those six are early. The joint share is (3/5) × (1/2) = 3/10. Using the rate within the local group makes this valid without any independence assumption."
+  },
+  "D05-1": {
+    "question": "If z = 4w and L = z², what does a small increase in w do at w = 1?",
+    "reason": "At z = 4 the slope of the square is 8. A change in w is multiplied by 4 on the way to z. Multiply the two slopes to get 32. A computation graph stores those links so a program can follow them backwards."
+  },
+  "D05-2": {
+    "question": "What does the first 8 mean in a tensor of shape [8,1,28,28]? What is left after selecting image zero?",
+    "reason": "It counts examples in the batch. Indexing the first example removes that axis and leaves [1,28,28]. There is one colour channel and a 28 by 28 image. Selecting the corresponding label must pick the same example."
+  },
+  "D05-3": {
+    "question": "What does a weight gradient of 3 tell an optimizer if the learning rate is 0.1?",
+    "reason": "The gradient is the local slope of the loss with respect to that weight. Ordinary gradient descent subtracts 0.1 × 3 = 0.3. Computing the gradient and applying the change are separate operations."
+  },
+  "D06-1": {
+    "question": "A row has postcode 02110 and income 50000. Should a model average both columns?",
+    "reason": "Income has meaningful numerical gaps. Postcodes are labels even when made of digits. Adding two postcodes says little about geography. Decide what a difference of one unit would mean before treating a feature as a quantity."
+  },
+  "D06-2": {
+    "question": "Two held-out groups score 3/4 and 4/5 correct. What do you compare across models?",
+    "reason": "Keep the same rows in each group, called a fold. Compare model A with model B inside the first fold and repeat inside the second. Otherwise a score change could reflect easier examples."
+  },
+  "D07-1": {
+    "question": "If A is true and B is false, is “not A or B” true?",
+    "reason": "Negation flips A to false. The inclusive OR needs at least one true input, so false OR false is false. Try A false instead. The first literal alone then makes the expression true."
+  },
+  "D07-2": {
+    "question": "If one clause says “P or R” and another says “not P”, what must be true?",
+    "reason": "The second clause rules out P. The first can now hold only through R. This is a resolution step. With predicates you must first check that both occurrences of P refer to the same object."
+  },
+  "D08-1": {
+    "question": "A route has costs 2, 0 and 5. Could extending it reduce the amount already paid?",
+    "reason": "Its cost is 7. Every permitted next cost is at least zero, so extending the route cannot make it cheaper. A different route to the same place could still cost less. Keep those two claims separate."
+  },
+  "D08-2": {
+    "question": "You pick a box, then an opponent gives you its smaller prize. Which is safer, [1,9] or [4,5]?",
+    "reason": "Take the minimum inside each box, then the maximum across boxes. The guarantees are 1 and 4. You choose [4,5] even though the largest individual prize is elsewhere."
+  },
+  "D09-1": {
+    "question": "A detector flags 5 of 20 rows. Three flags are correct. What else do you need to know to measure how many real cases it missed?",
+    "reason": "Among the flags it is correct 3/5 of the time. To count misses you also need the number of actual cases. With eight actual cases it missed five. A prediction count and a truth count play different roles."
+  },
+  "D09-2": {
+    "question": "One fold trains on values 2 and 4 and validates on 30. Which mean should be subtracted from 30?",
+    "reason": "Use 3, the training mean. The centred validation value is 27. Using 12, the mean of all three rows, lets the held-out value influence how training rows are transformed."
+  },
+  "D10-1": {
+    "question": "One row [2,3] meets a matrix whose columns are [1,4] and [0,5]. How many outputs are there?",
+    "reason": "Each output is a row paired with one column. The results are 2 × 1 + 3 × 4 = 14 and 2 × 0 + 3 × 5 = 15. The inner lengths must match. The number of columns sets the output width."
+  },
+  "D10-2": {
+    "question": "If a weight feeds two paths with slope contributions +6 and −4, which one reaches the weight?",
+    "reason": "Both. A small weight change affects both paths, so the total slope is 6 − 4 = 2. Multiply local slopes along one path, then add contributions where paths meet."
+  },
+  "D11-1": {
+    "question": "Does computing a loss update the parameters?",
+    "reason": "The forward pass computes predictions and loss. backward() accumulates slopes. In an ordinary training step, optimizer.step() uses those slopes to update the parameters. Clear old gradients before the next independent step."
+  },
+  "D11-2": {
+    "question": "A run uses a new optimizer and twice as many training steps. Which change earned the improvement?",
+    "reason": "The two changes are confounded. Repeat with the same initialization, batches and step budget, changing only the optimizer. Then vary the step budget while holding the optimizer fixed."
+  },
+  "D12-1": {
+    "question": "A pipeline learns a median and then fits a model. When do you split the data?",
+    "reason": "Split before computing the median. A pipeline preserves the order of operations and the values learned at each step. Fit it on development rows and reuse the stored transformations on held-out rows."
+  },
+  "D12-2": {
+    "question": "Why save the row IDs used in each validation fold?",
+    "reason": "A fold is the part held out while the other parts train the model. Keeping those IDs lets you compare two models on exactly the same held-out examples. A row number can change when a file is sorted."
+  },
+  "D13-1": {
+    "question": "A proof says “if the list is nonempty, it has a first element”. What does it say about an empty list?",
+    "reason": "The claim only promises an element when the condition holds. It gives no permission to read an empty list. Write the condition next to the first line that relies on it."
+  },
+  "D13-2": {
+    "question": "If part B relies on part A and your proof of A is incomplete, what can you still justify?",
+    "reason": "Write “assuming A” and show each step from A to B. You have established the implication. Keep the missing proof of A visible so that a later correction can be checked separately."
+  },
+  "D14-1": {
+    "question": "The points 1 and 5 share a centre at 2. What cost does this centre incur?",
+    "reason": "Square each distance before summing. The cost is (1−2)² + (5−2)² = 10. Moving the centre to 3 gives 4 + 4 = 8. The larger original miss is worth reducing even if the nearer point moves farther away."
+  },
+  "D14-2": {
+    "question": "Two machines explain one item with unnormalized weights 3 and 1. How much credit does each get?",
+    "reason": "Divide each weight by the total, 4. The item contributes 0.75 to the first machine’s count and 0.25 to the second. For a measurement of 8 it contributes 6 and 2 to their weighted sums. The credits add to one observation."
+  },
+  "D14-3": {
+    "question": "With points 0, 1 and 3, who is within radius 1 of point 1?",
+    "reason": "Both 0 and 1 are within distance one, counting the point itself. The point 3 is two units away. A radius includes points exactly on its boundary. Confirm whether the counting convention includes the centre."
+  },
+  "D14-4": {
+    "question": "A cloud has rows (1,2) and (−1,−2). What does the dot product of its two columns tell you?",
+    "reason": "The columns are [1,−1] and [2,−2]. Their dot product is 4. Both columns already have mean zero. The positive sum means these coordinates tend to move together. This is one entry of the matrix of column comparisons."
+  },
+  "D15-1": {
+    "question": "A move pays 4 with probability 1/4 and zero otherwise. What would you expect per move over many repeats?",
+    "reason": "Weight each outcome by its probability. The result is 1, although a single move never pays 1. Later the quantity being averaged will include both immediate reward and the value of what happens next."
+  },
+  "D15-2": {
+    "question": "You receive 2 now and the best continuation is worth 10. How much is the target if future rewards count half as much?",
+    "reason": "The target is 2 + 0.5 × 10 = 7. Only the continuation is discounted. If the task has ended there is no continuation, and the target is 2."
+  },
+  "D16-1": {
+    "question": "The predicted probabilities are [0.2,0.8] and class one is correct. Which way should each logit move?",
+    "reason": "For softmax followed by cross-entropy, subtract the target row [1,0] from the probabilities. The slopes [−0.8,0.8] sum to zero. A descent step on the logits raises the first and lowers the second."
+  },
+  "D16-2": {
+    "question": "A loss is 3.02 just above a weight and 2.98 just below. Each probe is 0.01 away. What is the slope estimate?",
+    "reason": "The two probes are 0.02 apart. The change in loss is 0.04, so the slope estimate is 2. Dividing by 0.01 would double it. Restore the weight before probing a different coordinate."
+  },
+  "D17-1": {
+    "question": "In a row indexed 0 through 5, which starting positions fit a window of width three without padding?",
+    "reason": "Starts 0, 1, 2 and 3 fit. Start 3 uses indices 3, 4 and 5. Starting at 4 would require index 6. This last legal start is the key to counting outputs."
+  },
+  "D17-2": {
+    "question": "What should happen if you pass the identical transformed image through the same evaluation model twice?",
+    "reason": "For a deterministic pipeline the logits should agree within numerical tolerance. Switch off random training transformations and use evaluation mode. Repeating the test on identical pixels helps isolate the network from data processing."
+  },
+  "D18-1": {
+    "question": "If a term appears in two of eight documents, what number goes inside its inverse-frequency logarithm?",
+    "reason": "The ratio is 8/2 = 4. The natural logarithm of 4 asks what power of e gives 4. It is about 1.386. A term on every page instead gives ln 1 = 0. Rarer terms get greater weight."
+  },
+  "D18-2": {
+    "question": "What is the dot product of (2,0) and (3,4)? What if the first vector doubles?",
+    "reason": "Multiply matching coordinates and add to get 6. Doubling the first vector gives 12 even though its direction is unchanged. Dividing by both lengths removes this scale effect."
+  },
+  "D19-1": {
+    "question": "What counts as one independent example when a photograph produces five crops or one sentence produces five paraphrases?",
+    "reason": "The original source is the unit you should keep together. Assign the source to a split first and let its variants inherit the same split. Otherwise a familiar detail may make validation look unusually easy."
+  },
+  "D19-2": {
+    "question": "You choose one of eight settings using the same validation set. Can it also provide an untouched estimate for your final report?",
+    "reason": "Its labels influenced the choice. Keep it as selection evidence and use an independent test set for the final estimate. State the selection rule before opening the test results."
+  },
+  "D20-1": {
+    "question": "A binary classifier makes 3 errors in 20 examples. What is its average zero-one loss? What is ln 1?",
+    "reason": "Count a mistake as 1 and a correct prediction as 0. The sample average is 3/20. The population average is the chance of error on a fresh draw. The natural logarithm reverses exponentiation, so ln 1 = 0 because e to the power 0 is 1."
+  },
+  "D20-2": {
+    "question": "Two points can each receive label 0 or 1. How many ways can you label the pair?",
+    "reason": "Choose twice, independently. The four possibilities are 00, 01, 10 and 11. To realize all of them a model family can use a different member for each pattern."
+  },
+  "D21-1": {
+    "question": "How do you turn a conditional probability into a joint probability?",
+    "reason": "Multiply by the probability of the condition. If P(A) = 0.4 and P(B given A) = 0.75, both happen with probability 0.3. Thinking of 40 A rows out of 100 gives 30 rows where both happen."
+  },
+  "D21-2": {
+    "question": "A hidden state is equally likely to be rainy or dry. A coat appears with probability 0.8 in rain and 0.2 when dry. How often does a coat appear?",
+    "reason": "Add the two disjoint ways to see one. Rain contributes 0.5 × 0.8 and dry contributes 0.5 × 0.2. The sum is 0.5. This total also normalizes the two possibilities after a coat is observed."
+  },
+  "D22-1": {
+    "question": "One frontier entry has paid 5 and estimates 2 left. Another has paid 2 and estimates 6 left. Which comes first?",
+    "reason": "Dijkstra compares the amounts already paid and chooses the second. A* adds each estimate and compares 7 with 8, choosing the first. A queue priority is a scheduling decision, not the cost actually paid."
+  },
+  "D22-2": {
+    "question": "In a game, two branches can pay 3 or 7. What would justify using 3 rather than an average?",
+    "reason": "A minimizing opponent who can choose freely can force 3. A random event with equal chances gives expected value 5. First identify who or what controls the branch."
+  },
+  "D23-1": {
+    "question": "Your last two mocks failed in different domains. What evidence would identify one underlying weakness?",
+    "reason": "Compare the first failing operation. If predictions were right before export in both attempts, inspect row alignment and class decoding. With no prior attempts, try a two-row export and a held-out split before choosing a domain."
+  },
+  "D23-2": {
+    "question": "Two models score 80% on the same ten rows. Could the second still have fixed two errors?",
+    "reason": "Yes. If it fixes both old mistakes and breaks two previously correct predictions, the average stays fixed. Join the predictions by row ID and count changes in both directions."
+  },
+  "D24-1": {
+    "question": "A query has four coordinates and there are three matching keys. How many scores do you get?",
+    "reason": "Pair the query with each key separately. Four multiply-and-add terms give one dot product. Three keys give three scores. The width controls the work per comparison and the number of keys controls the number of comparisons."
+  },
+  "D24-2": {
+    "question": "A reader likes two of five suggested books. There are eight relevant books in all. Which denominator measures coverage of the relevant books?",
+    "reason": "Recall divides by all eight relevant books, giving 2/8. Precision asks about the five suggestions, giving 2/5. A model’s internal dot product ranks books, while these rates evaluate the resulting choices."
+  },
+  "D25-1": {
+    "question": "Your log lists a wrong gradient, a wrong step and a wrong final prediction. Is that necessarily three weaknesses?",
+    "reason": "Look for the first invalid line. If fixing the derivative repairs the later lines, start with one cause. Try a second calculation with a correct derivative supplied to see whether the update rule is independently fragile."
+  },
+  "D25-2": {
+    "question": "How can a second attempt reveal whether a repair worked?",
+    "reason": "Choose a new input on which the old rule and the corrected rule give different predictions. Write both predictions before calculating. A case where they agree cannot distinguish understanding from a lucky answer."
+  },
+  "D26-1": {
+    "question": "A paper has three parts. B requires A, while C is independent. What should you mark on the first read?",
+    "reason": "Draw A → B and circle C as a separate entry point. If A stalls, move to C or state the result of A as an explicit assumption before attempting B. Keep track of the unproved step."
+  },
+  "D26-2": {
+    "question": "A submitted inequality is true at equality. What should you check next?",
+    "reason": "Choose one point on either side of the boundary. For x ≥ 2, both the correct and reversed inequalities accept 2. Values 1 and 3 distinguish them. Then inspect the algebra for a negative multiplier."
+  },
+  "D27-1": {
+    "question": "What should you do if your error log is empty?",
+    "reason": "Try one classification gradient, one conditional probability and one value update from memory. Identify the first step that needs a hint. Use that specific step as the review target."
+  },
+  "D27-2": {
+    "question": "You saved a model and a CSV. What else would make a rerun checkable?",
+    "reason": "Keep the preprocessing and class order, a known input, its expected output and the command that produced it. On another run, check this small pair before trusting a large file."
+  }
+}

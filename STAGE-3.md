@@ -28,8 +28,8 @@ The 12 chapter starts are 1, 26, 68, 84, 193, 216, 232, 244, 257, 283, 309 and 3
 
 | Instruction | Count | Remaining work |
 | --- | ---: | --- |
-| Covered at the assigned depth | 287 | Use the row's worked example and fresh prompt. A grouped exercise provides related evidence and can cover only some of the listed subskills. |
-| Partial | 3 | D12-1-field covers 133 and 211 using public UCI Adult observations alongside the seven fictional cases. 339 needs an audio recognition trace, 340 a measured touch versus joint-state comparison, and 341 a synchronized multimodal evaluation. These last three are deferred. |
+| Covered at the assigned depth | 290 | Use the row's worked example and fresh prompt. A grouped exercise provides related evidence and can cover only some of the listed subskills. |
+| Partial | 0 | D17-1-more now addresses 339–341 at recognition depth with a spoken-command template comparison, contact and joint readings, and a four-frame sensor experiment. These are teaching fixtures. They do not measure real speech or sensor performance. |
 | Missing and deferred | 56 | 190 and 309–333 cover robotics. 220–228 and 230–231 cover specialist reasoning and knowledge representation. 263–266 and 268–282 cover agent specializations. Keep these visible without adding requirements. |
 
 The audit describes instructional availability. The guide does not verify unaided work outside the app. Hints, reading, links, scratch checks and component retries cannot create an independent grade. A confirmed unassisted full exercise with no outstanding retry counts toward the existing 99 required exercises when designated Priority or Core. Numerical feedback checks submitted fields. The rubric and final Solution decision still determine the learner's record.

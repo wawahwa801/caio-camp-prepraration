@@ -47,7 +47,12 @@ try{
  assert.equal(all.length,346)
  assert.equal(all[191].meta.split(' · ')[0],'Machine Learning')
  assert.equal(all[192].meta.split(' · ')[0],'Society, Ethics and Professionalism')
- assert.deepEqual(all.filter(t=>t.meta.endsWith('Partial')).map(t=>t.id),[339,340,341])
+ assert.equal(all.filter(t=>t.meta.endsWith('Partial')).length,0)
+ assert.equal(all.filter(t=>t.meta.endsWith('Covered')).length,290)
+ for(const id of [339,340,341]){
+   assert.ok(all[id-1].meta.endsWith('Covered'))
+   assert.ok(all[id-1].links.includes('D17-1-more'))
+ }
  for(const id of [68,71,83,90,91,118,124,133,143,144,184,218,219])assert.match(all[id-1].meta,/\bA\b/,String(id))
  assert.equal(new Set(all.map(t=>t.meta.split(' · ')[0])).size,12)
  for(const t of all){

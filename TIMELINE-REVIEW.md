@@ -4,6 +4,8 @@ The [current teaching review](TEACHING-REVIEW.md) covers the revision of all 58 
 
 ## Earlier review
 
+For the current review, including all 12 runnable examples and the section refreshers, see [Lesson quality review](LESSON-AUDIT.md).
+
 Reviewed local revision `a8752cd`. The 27 chapters contain 58 teaching sections, 415 inventory rows and eight local Python examples. The original bank had 150 distinct IDs. The first expansion added 25 optional exercises across 16 days. The second added 50 across 22 days. The third added 75 across all 27 days, bringing the total to 300. The curriculum comparison uses the Timeline paragraphs and shared checklists as its reference. The section fingerprints are a regression check for changes to the reviewed material.
 
 The initial comparison found gaps in two-step descent, nonlinear separation, device placement, AC-3, saturation, fold dispersion, minibatch SGD, causal masking, HMM scaling, weighted A* and delete relaxation. The chapter text now addresses those topics. The EM example now states all four observations before asking for a prediction. The browser review also caught and verified fixes for next-section navigation after confirmation and layout overflow in the convolution illustration.

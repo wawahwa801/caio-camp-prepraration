@@ -94,7 +94,7 @@ try{
   await page.keyboard.press('Escape')
   console.log('Reading position, resize, reload and notation checked')
   let count=0
-  for(const d of ['D10','D14','D16','D20','D24']){
+  for(const d of ['D03','D05','D10','D14','D16','D18','D20','D21','D24']){
     await go(d)
     for(const figure of await page.locator('figure.explorer').all()){
       const prior=await figure.locator('figcaption').innerText()
@@ -108,8 +108,8 @@ try{
       count++
     }
   }
-  assert.equal(count,8)
-  console.log('Eight ungraded predictions and resets passed')
+  assert.equal(count,12)
+  console.log('Twelve ungraded predictions and resets passed')
   await go('D05')
   await page.setViewportSize({width:375,height:730})
   const runner=page.locator('[data-step="D05.2"] .runner')

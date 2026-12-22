@@ -23,7 +23,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Identify five weaknesses and save a justified partial solution with a verification plan.",
     "refresher": "A derivative measures local change. A path cost adds edge weights. A proof must cover every allowed input.",
-    "intro": "Attempt the diagnostic before reading the walkthroughs. For a paper route choose two unseen R12 parts in place of the local attempts. Keep your work and name the five gaps that cost the most credit."
+    "intro": "Try the two diagnostics before opening the walkthroughs. If a derivative or queue is new, describe the task in your own words and mark the first unfamiliar step. D02 and D08 teach those skills. For a paper route choose two unseen R12 parts in place of the local attempts. Keep your work and name the five gaps that cost the most credit."
   },
   "D02": {
     "title": "Calculus and optimization",

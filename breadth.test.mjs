@@ -39,6 +39,18 @@ try{
    }
    if(id==='D17-1-more'){
     assert.match(await panel.innerText(),/6\/10 → 0.6/)
+    const signals=panel.locator('.signals')
+    const fusion=signals.locator('[aria-live]')
+    await signals.getByText(/Delay thermal readings/).press('Enter')
+    assert.match(await fusion.innerText(),/Camera 3\/4 · Thermal 1\/4 · Combined 2\/4/)
+    await signals.getByText(/Delay thermal readings/).press('Enter')
+    assert.match(await fusion.innerText(),/Camera 3\/4 · Thermal 4\/4 · Combined 4\/4/)
+    for(const [i,result] of ['7 and 1','2°','3/4'].entries()){
+      const check=signals.locator('.transfer details').nth(i)
+      await check.locator('summary').press('Enter')
+      assert.ok((await check.innerText()).includes(result))
+    }
+    assert.ok(await signals.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     await panel.getByText('Both empty').click()
     assert.match(await panel.innerText(),/0\/0 → 1/)
    }

@@ -6,7 +6,7 @@ The source is [inventory.json](src/curriculum/inventory.json). Run `node chapter
 
 ## D01 · Timeline 56–60
 
-**Pass evidence**　A baseline mathematical diagnostic and five highest-impact weak areas. Pass criterion: you know exactly what stopped you on each attempted question.
+**Pass evidence**　Save one partial solution, mark its first unsupported step and describe a test for that step. Rank five diagnostic gaps by recoverable marks. If fewer emerged, test the remaining skills on fresh inputs. Revisit derivatives on D02 and queues on D08.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -19,6 +19,10 @@ The source is [inventory.json](src/curriculum/inventory.json). Run `node chapter
 ### D01-1 · Read a multipart paper
 
 Practice sequence D01.1, D01.2, D01.P1, D01.P2, D01.P4 · Introductory · Requires Basic algebra
+
+**Quick refresher**　A pencil costs 2 and delivery costs 3 per order. What does 2x + 3 mean for x = 4?
+
+**Reasoning**　The variable x counts pencils. Replace it by 4 to get 2 × 4 + 3 = 11. Delivery applies once. Try zero pencils to see which term is fixed if an order is placed.
 
 #### What does a complete answer look like?
 
@@ -57,6 +61,10 @@ During a diagnostic, sketch dependencies between parts. If you cannot finish a l
 ### D01-2 · Audit a practical result
 
 Practice sequence D01.3, D01.P3, D01.P5 · Introductory · Requires Reading a table
+
+**Quick refresher**　A table has columns ID and price. The rows are (17,4) and (23,4). Is this a duplicate?
+
+**Reasoning**　The two prices match but the identifiers differ. A row describes one observation. A column records the same kind of information about each observation. Choose the column that identifies a row before deciding what counts as repeated.
 
 #### How could a good prediction end up on the wrong row?
 
@@ -98,7 +106,7 @@ Use the error log for a different question. “What should I do differently next
 
 ## D02 · Timeline 63–66
 
-**Pass evidence**　Derive the gradient without peeking and independently check it numerically.
+**Pass evidence**　Derive the weight and bias slopes for both a linear prediction with squared loss and a logistic prediction with cross-entropy. Perturb one weight in both directions to check the sign and scale of your derivative.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -110,6 +118,10 @@ Use the error log for a different question. “What should I do differently next
 ### D02-1 · Follow a residual
 
 Practice sequence D02.1, D02.2, D02.P3, D02.P7 · Intermediate · Requires Dot products
+
+**Quick refresher**　A quote uses 2 per kilometre and a fixed fee of 5. How does the dot product (3,1) · (2,5) encode a three-kilometre trip?
+
+**Reasoning**　Pair matching entries, multiply, then add. The result is 3 × 2 + 1 × 5 = 11. The constant input 1 makes the fixed fee count once. The same operation works with hundreds of features.
 
 #### How does changing one weight change a mistake?
 
@@ -127,9 +139,11 @@ Raise w by 0.1 and leave b alone. The prediction rises by 0.3, the residual beco
 
 A partial derivative asks how fast one quantity changes as you vary one parameter and leave the others fixed. For the delivery example let $r=wx+b-y$ be the residual. At x = 3, adding h to w adds 3h to r. The squared error changes by $(r+3h)^2-r^2=6rh+9h^2$. Divide by h and let h approach zero. The slope is 6r.
 
-You can recover the same result by following the two links in the calculation. Squaring has slope 2r, and the residual changes at rate x with respect to w. Multiply to get 2rx. Changing b moves the residual at rate one, so the bias slope is 2r. For the trip above, r = −2, so the slope is −12. For a small rise of 0.1 we predict a loss change near −1.2. The exact change is −1.11. The missing 0.09 is the quadratic term. A derivative describes the tangent, so a finite step can differ.
+Follow the two links separately. Squaring has slope 2r. Changing w changes the residual at rate x, so the weight slope is 2rx. Changing b changes it at rate one, so the bias slope is 2r. At x = 3 and r = −2 these are −12 and −4 respectively. That explains why increasing the two prices by the same amount had different effects.
 
-For n rows and d features, store one example per row of X. The mean squared error (MSE) averages all n squares. Column j of X tells you how strongly weight j affects each error. Multiply that column by the errors term by term and add. Doing this for all d columns gives $2X^\top r/n$. A loss defined as half the mean square drops the factor two. For example, two trips with distances 1 and 3 and residuals 2 and −1 contribute 2 and −3. Multiply the sum by 2/2 to get −1. The longer trip has more influence on the price per kilometre even though its error is smaller.
+A gradient collects one slope for each parameter. To combine trips, first look at two distances, 1 and 3, with residuals 2 and −1. Multiply each distance by its residual and add to get 2−3 = −1. For mean squared error we also multiply by 2 for the square and divide by 2 for the two trips. The price slope is −1. The longer trip outweighs the larger error.
+
+For n rows and d features, put one trip per row of X. Each feature column plays the role of the two distances. Transposing X turns the columns into rows ready to take dot products with the residual vector r. The mean squared error (MSE) gradient for the weights is $2X^\top r/n$. If the loss is half the mean square, drop the factor two.
 
 Now change the question. Will the delivery be late? Let y be 1 for late and 0 for on time. A score z can be any real number. The sigmoid $p=1/(1+e^{-z})$ converts it to a probability between zero and one. At z = 0 both outcomes are equally likely. Raising z makes the denominator smaller and p larger.
 
@@ -158,6 +172,10 @@ Multiply the two links. For a late delivery the score slope is $(-1/p)p(1-p)=p-1
 
 Practice sequence D02.3, D02.P1, D02.P2, D02.P4, D02.P5, D02.P6, D02.P8 · Intermediate · Requires Residual gradients
 
+**Quick refresher**　For loss r² the slope with respect to r is 2r. At r = −3 should r rise or fall?
+
+**Reasoning**　The slope is −6, so a small increase reduces loss. Moving to −2.9 takes the loss from 9 to 8.41. The slope tells you the direction near −3, while the size of the move still matters.
+
 #### How far should an adjustment take us?
 
 Picture a graph with one adjustable weight along the bottom and the penalty for mistakes up the side. Training means looking for a low point on this graph. At your current position the slope tells you which way the curve rises and how steeply. A negative slope means that moving a little to the right reduces the penalty.
@@ -176,7 +194,9 @@ The gradient points toward steepest local increase in ordinary Euclidean distanc
 
 With a whole dataset, full gradient descent computes the mean slope across all rows. Stochastic gradient descent (SGD) estimates it from a randomly chosen row or minibatch. A uniformly sampled batch gives the right average direction in expectation. A particular batch can still push the full loss uphill. Compare the trend over multiple updates.
 
-A convex function lies on or below each chord between two points on its graph. If a lower point existed elsewhere, moving even a short way toward it would improve a local minimum. Hence any local minimum of a convex function is global. A residual that is linear in the parameters plus a constant is called affine. Its square is convex, and averaging convex losses preserves convexity. Squaring an arbitrary convex function can fail this test. For example, $(w^2-1)^2$ has a peak between its two minima.
+Connect two points on a loss graph with a straight segment. If the graph never rises above the segment for any pair, the loss is convex. A local minimum must then be global. Otherwise even a short move from that minimum toward a lower point would reduce the loss.
+
+A residual that is linear in the parameters plus a constant is called affine. Its square is convex, and averaging convex losses preserves convexity. Squaring an arbitrary convex function can fail. For $(w^2-1)^2$ the loss at −1 and 1 is zero, but at their midpoint it rises to one.
 
 Regularization changes the landscape. Add an L2 penalty $2w^2$ to $(w-3)^2$. The derivative becomes 6w−6, so the optimum moves from 3 to 1. An L1 penalty $2|w|$ instead adds 2 to the slope on the right of zero and subtracts 2 on the left. The new optimum is 2. With data loss $(w-0.5)^2$, the total slopes just left and right of zero are −3 and 1. Both sides rise away from zero, so this weight vanishes exactly.
 
@@ -187,6 +207,8 @@ To check a derivative numerically, evaluate the loss a distance h to either side
 **Outcome and check**　Sketch the second coordinate by adding b². Draw level sets and verify one slope without notes.
 
 **Check your approach**　For the loss $(w-2)^2+b^2$, a contour at height c is a circle of radius $\sqrt c$ about (2,0) when c is positive. At (1,1) the gradient is (−2,2). A step of size 0.5 reaches the centre. Check the b slope using b = 0.9 and 1.1.
+
+Python demonstration in [demos.json](src/curriculum/demos.json) under `D02-2`.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -203,7 +225,7 @@ To check a derivative numerically, evaluate the loss a distance h to either side
 
 ## D03 · Timeline 69–72
 
-**Pass evidence**　Complete four kernel/SVM calculations accurately.
+**Pass evidence**　Calculate a signed distance, a slack value, a kernel entry and a prediction from support vectors. Justify the kernel and defend one choice of C and gamma with validation results.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -215,6 +237,10 @@ To check a derivative numerically, evaluate the loss a distance h to either side
 ### D03-1 · Separate two classes
 
 Practice sequence D03.P3 · Intermediate · Requires Dot product and Euclidean length
+
+**Quick refresher**　A vector points 3 units right and 4 up. How far does it reach, and how do you take a single step in its direction?
+
+**Reasoning**　Pythagoras gives length √(9+16) = 5. Divide each coordinate by 5. The vector (3/5,4/5) has length one. Its dot product with the original is 5. This is how a change in score can be translated into distance.
 
 #### Why leave space between two classes?
 
@@ -230,7 +256,7 @@ To describe the line with numbers, multiply each measurement by its weight, add 
 
 #### Turn a geometric gap into an optimization problem
 
-The vector w points perpendicular to the boundary $w\cdot x+b=0$. When w is nonzero, moving t units along its unit direction changes the score by $t\|w\|$. The two parallel planes with scores −1 and +1 are therefore $2/\|w\|$ apart.
+A support vector machine (SVM) assigns a score by taking a dot product with a weight vector w and adding an offset b. Moving along the boundary leaves that score unchanged. The movement therefore has zero dot product with w. This is why w points perpendicular to the boundary $w\cdot x+b=0$. When w is nonzero, moving t units along its unit direction changes the score by $t\|w\|$. The two parallel planes with scores −1 and +1 are therefore $2/\|w\|$ apart.
 
 Code the labels as −1 and +1. Multiplying each score by its label makes correct predictions positive on both sides. On separable data, require every signed score to be at least one. These are the hard-margin constraints. Minimizing $\|w\|^2/2$ now gives the widest allowed gap. The closest points can pin the boundary in place.
 
@@ -257,6 +283,10 @@ Each constraint has a nonnegative multiplier measuring its influence at the opti
 
 Practice sequence D03.1, D03.2, D03.P4, D03.P5, D03.P6 · Advanced · Requires Constrained minimization and squares
 
+**Quick refresher**　Can a square be minimized at a point other than zero?
+
+**Reasoning**　For t² the unconstrained answer is zero. Restrict t to values at least 3 and the smallest permitted square is 9. For (t−4)² on the same interval the answer is zero again. A constraint matters only when it rules out an otherwise useful choice.
+
 #### How can a straight boundary separate a curved pattern?
 
 Place three observations on a number line. The points −2 and 2 belong to one class, and 0 belongs to another. A single cut cannot put both ends on one side while leaving the middle on the other. The useful information here is how far a point is from zero.
@@ -275,17 +305,25 @@ The extra coordinate lets a straight boundary in feature space make a nonlinear 
 
 For $(1+xz)^2$, expand to $1+2xz+x^2z^2$. The three terms come from matching coordinates of $(1,\sqrt{2}x,x^2)$. More generally, a nonnegative offset and positive integer degree make the polynomial kernel a sum of feature products with nonnegative weights.
 
-Collect the pairwise values into a Gram matrix. It must be symmetric. More strongly, for any real coefficients c, the quadratic form $c^\top Kc$ is the squared length of $\sum_i c_i\phi(x_i)$. This is why a single negative quadratic form rules out a proposed kernel.
+Collect the pairwise values into a Gram matrix. Swapping two arguments leaves a dot product unchanged, so the table must be symmetric. More strongly, for any real coefficients c, the quadratic form $c^\top Kc$ is the squared length of $\sum_i c_i\phi(x_i)$. This property is called positive semidefiniteness (PSD).
+
+To see the equality, expand the squared length as a dot product of the weighted sum with itself. Pair i with j to get one term $c_i c_j K_{ij}$. A single negative result rules out the proposed kernel.
 
 Why switch from weights to constraints? First minimize t²/2 subject to t ≥ 2. The unconstrained minimum at zero is forbidden. On the allowed side the smallest cost is 2, attained at t = 2. We can use this known answer to test a new method.
 
-Subtract a nonnegative multiple of the surplus t−2 from the cost. For any allowed t this can only lower the cost. With multiplier 1 the new expression is (t−1)²/2 + 1.5. Even allowing every real t, it never falls below 1.5. That gives a valid lower bound on the original cost. With multiplier 2 it becomes (t−2)²/2 + 2. This bound reaches 2, exactly the feasible cost. The goal is to choose multipliers that make the lower bound as high as possible.
+Subtract a nonnegative multiple of the surplus t−2 from the cost. For any allowed t this can only lower the cost. With multiplier 1 the new expression is (t−1)²/2 + 1.5. Even allowing every real t, it never falls below 1.5. That gives a valid lower bound on the original cost.
+
+With multiplier 2 it becomes (t−2)²/2 + 2. This bound reaches 2, exactly the feasible cost. The goal is to choose multipliers that make the lower bound as high as possible.
 
 In the classifier each training row has its own constraint. Write the margin surplus of row i as $s_i=y_i(w\cdot\phi_i+b)-1$. Subtract $\sum_i\alpha_i s_i$ from the hard-margin objective, with every multiplier nonnegative. For feasible weights every surplus is nonnegative, so this expression gives a lower bound after minimizing over w and b. We want the strongest such bound.
 
-Stationarity means setting the derivatives with respect to w and b to zero. The weight derivative gives $w=\sum_i\alpha_i y_i\phi_i$. The coefficient of b must vanish, so $\sum_i\alpha_i y_i=0$. Substitution leaves $\sum_i\alpha_i-\|w\|^2/2$. Expand the squared length using the Gram matrix. The resulting dual objective is $\sum_i\alpha_i-\frac12\sum_{i,j}\alpha_i\alpha_j y_i y_j K_{ij}$.
+Stationarity means setting the derivatives with respect to w and b to zero. The weight derivative gives $w=\sum_i\alpha_i y_i\phi_i$. If the coefficient of b were nonzero, sending b far enough in one direction would drive the expression down without limit. A finite bound therefore requires $\sum_i\alpha_i y_i=0$.
 
-For the soft margin, each slack variable enters with coefficient $C-\alpha_i$. A negative coefficient would allow arbitrarily large slack to drive the expression down without limit, so require $\alpha_i\le C$. After training, substitute w into the prediction rule. The score is $\sum_i\alpha_i y_i K(x_i,x)+b$. Its sign predicts the class. Its magnitude is not a calibrated probability.
+To see the cancellation, collect the terms involving w. They are half its squared length minus its dot product with the weighted sum. That sum now equals w itself. Substitution leaves $\sum_i\alpha_i-\|w\|^2/2$. Expand the squared length using the Gram matrix. The resulting dual objective is $\sum_i\alpha_i-\frac12\sum_{i,j}\alpha_i\alpha_j y_i y_j K_{ij}$.
+
+For the soft margin, each slack variable enters with coefficient $C-\alpha_i$. The surplus constraint has already been absorbed into the expression, but slack must still be nonnegative. A negative coefficient would allow arbitrarily large slack to drive the expression down without limit, so require $\alpha_i\le C$.
+
+After training, substitute w into the prediction rule. The score is $\sum_i\alpha_i y_i K(x_i,x)+b$. Its sign predicts the class. Its magnitude is not a calibrated probability.
 
 **Example**　For (1+xz)² use φ(x)=(1,√2x,x²). Swapping arguments preserves the dot product. For any finite sample cᵀKc=‖Σcᵢφᵢ‖²≥0. Symmetry alone fails for [[1,2],[2,1]] because c=(1,−1) gives −2.
 
@@ -310,6 +348,10 @@ For the soft margin, each slack variable enters with coefficient $C-\alpha_i$. A
 
 Practice sequence D03.3, D03.P1, D03.P2, D03.P7 · Intermediate · Requires Squared distance
 
+**Quick refresher**　How far apart are (1,2) and (4,6)? Which number would you use for squared distance?
+
+**Reasoning**　Subtract coordinate by coordinate to get 3 and 4. The sum of squares is 9 + 16 = 25. The distance is 5. If a formula already asks for squared distance, use 25 directly.
+
 #### How local should an example’s influence be?
 
 Suppose you want to estimate the temperature at a park using nearby weather stations. A station across the road should probably count more than one far away. The choice that matters is how rapidly influence fades with distance.
@@ -328,9 +370,9 @@ The radial basis function (RBF) kernel assigns similarity $K(x,z)=\exp(-\gamma\|
 
 The classifier sums positive and negative contributions from support vectors. Several nearby positives can create a small positive region even when negative examples surround them. Before interpreting that shape, check the units. A feature measured in thousands can dominate a feature measured in tenths. Learn the scaling from the training rows of each fold.
 
-Make one row of the grid for each value of C and one column for each gamma. Move along a row to vary the neighbourhood size while holding the price of a margin violation fixed. Then move down a column to test that price alone. Use identical folds and record both training and validation scores. A high training score alongside a widening validation gap suggests a boundary too tailored to individual points.
+Make one row per C and one column per gamma. Along a row, vary the neighbourhood size at a fixed price for a margin violation. Down a column, vary the price alone. Use identical validation folds, the rows set aside for scoring, and record training scores too. If training improves while validation worsens, check whether the boundary is wrapping around individual points.
 
-**Example**　At distance 2, γ=.25 gives .368 while γ=1 gives .018. A model with near-perfect training and weak validation may be fitting isolated points.
+**Example**　For γ = 0.25 and distance 2, the exponent is −0.25 × 2² = −1. Read across that row below. Raising γ to 1 cuts the similarity to about one twentieth of its previous value. Now compare the two columns at distance zero.
 
 **Outcome and check**　Use the D03.3 grid of three C values and three gamma values. Record training and validation accuracy for each pair on the same split. Pick a setting and explain how the gap between its two scores influenced your choice.
 
@@ -346,7 +388,7 @@ Make one row of the grid for each value of C and one column for each gamma. Move
 
 ## D04 · Timeline 75–77
 
-**Pass evidence**　Calculate a posterior and explain precisely why P(A|B,C) need not equal P(A|B).
+**Pass evidence**　Normalize the class probabilities after one observation and again after two. Explain why a duplicate signal gives no extra evidence. Use the switch example to show how observing a common effect can make independent causes dependent.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -357,6 +399,10 @@ Make one row of the grid for each value of C and one column for each gamma. Move
 ### D04-1 · Restrict a joint table
 
 Practice sequence D04.1, D04.P3, D04.P4, D04.P6 · Introductory · Requires Fractions
+
+**Quick refresher**　A club has 12 members, 5 of whom play piano. Two pianists also sing. What fraction of the pianists sing?
+
+**Reasoning**　Restrict attention to the five pianists first. Two qualify, so the answer is 2/5. The answer to “what fraction of the club do both?” would be 2/12. The words after “of” select a different denominator.
 
 #### Which cases belong in the denominator?
 
@@ -397,6 +443,10 @@ Expectation is a probability-weighted average. If X is 0 with probability 0.75 a
 ### D04-2 · Update with a second feature
 
 Practice sequence D04.2, D04.3, D04.P1, D04.P2, D04.P5, D04.P7 · Intermediate · Requires Joint probabilities
+
+**Quick refresher**　Three in five parcels are local. Half of local parcels arrive early. What share are both local and early?
+
+**Reasoning**　Imagine ten parcels. Six are local and three of those six are early. The joint share is (3/5) × (1/2) = 3/10. Using the rate within the local group makes this valid without any independence assumption.
 
 #### How should a second clue change our belief?
 
@@ -439,7 +489,7 @@ In the fork S ← H → T, the hidden class H is shared by both features. Sum th
 
 ## D05 · Timeline 80–88
 
-**Pass evidence**　Run a standalone notebook and rebuild the training loop unaided in a fresh copy. Train, evaluate and save a model.
+**Pass evidence**　Rebuild the training loop in a fresh notebook. Train, select a checkpoint using validation loss and reload it. Compare all ten scores on one unchanged image before checking its predicted label.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -456,6 +506,10 @@ In the fork S ← H → T, the hidden class H is shared by both features. Sum th
 ### D05-1 · Trace a batch
 
 Practice sequence D05.1, D05.P1, D05.P5 · Introductory · Requires Chain rule
+
+**Quick refresher**　If z = 4w and L = z², what does a small increase in w do at w = 1?
+
+**Reasoning**　At z = 4 the slope of the square is 8. A change in w is multiplied by 4 on the way to z. Multiply the two slopes to get 32. A computation graph stores those links so a program can follow them backwards.
 
 #### How do you read a tensor’s shape?
 
@@ -475,7 +529,7 @@ A tensor is a rectangular array with any number of axes. Give each axis a name b
 
 Try two tiny images of shape [1,2,2]. Stacking gives [2,1,2,2], flattening gives [2,4], and three output units produce [2,3]. A bias of shape [3] is added to both rows by broadcasting. PyTorch lines up axes from the right and lets a length-one axis expand. Check those alignments before subtracting a target vector.
 
-The computation graph records which operations connect a parameter to the loss. Autograd follows the links backwards. For a shared bias, each row sends a contribution to the same parameter. The contributions add. If you already took the mean loss, the factor of 1/B has already entered each contribution.
+Follow one scalar through the tensor. A computation graph records which operations connect a parameter to the loss. Autograd follows the links backwards. For a shared bias, each row sends a contribution to the same parameter. The contributions add. If you already took the mean loss, the factor of 1/B has already entered each contribution.
 
 **Example**　For z = wx+b and L = z², take x = 3, w = 2 and b = −1. The forward pass gives z = 5. From D02, squaring gives the slope 2z = 10. A change to w is magnified by x, giving 10 × 3 = 30. A change to b passes straight through, giving 10. These are the two numbers you should find in the gradient fields after backward.
 
@@ -496,6 +550,10 @@ The computation graph records which operations connect a parameter to the loss. 
 
 Practice sequence D05.2, D05.P2, D05.P3, D05.P6 · Intermediate · Requires Batch shape
 
+**Quick refresher**　What does the first 8 mean in a tensor of shape [8,1,28,28]? What is left after selecting image zero?
+
+**Reasoning**　It counts examples in the batch. Indexing the first example removes that axis and leaves [1,28,28]. There is one colour channel and a 28 by 28 image. Selecting the corresponding label must pick the same example.
+
 #### Where do the ten class scores come from?
 
 Imagine sorting small photographs of clothing into ten categories. A human might look for sleeves or a heel. A neural network starts with brightness values and learns combinations of them that help distinguish the categories.
@@ -512,7 +570,7 @@ The last layer combines those responses into ten scores called logits. Each posi
 
 A Dataset answers an indexing question. Ask for item i and it returns one image and its label, perhaps the integer 7. A DataLoader chooses indices, retrieves pairs and stacks them. A batch of eight gives an image tensor [8,1,28,28] and a target vector [8]. Split the indices first. Shuffle the training indices without breaking the image–label pairs.
 
-Place learnable layers on an nn.Module in its constructor. This registers them so the optimizer can find their parameters. Define the route through the layers in forward. Calling model(x) runs that route. Constructing a fresh layer inside forward would lose the weights learned on previous calls.
+PyTorch calls a reusable part of a model a module. Create learnable layers once, in the constructor of an nn.Module. This registers them so the optimizer can find their parameters. Define the route through the layers in forward. Calling model(x) runs that route. Constructing a fresh layer inside forward would lose the weights learned on previous calls.
 
 Flatten to 784 coordinates. Linear(784,64) computes 64 weighted sums plus biases for each image. ReLU replaces negative responses by zero. Linear(64,10) converts the remaining responses into ten raw scores called logits. Reusing both layers across all rows is what lets an update from one example affect the next.
 
@@ -540,6 +598,10 @@ For label 7, CrossEntropyLoss reads column 7, the eighth column when counting fr
 
 Practice sequence D05.3, D05.4, D05.5, D05.P4 · Intermediate · Requires Loss and gradients
 
+**Quick refresher**　What does a weight gradient of 3 tell an optimizer if the learning rate is 0.1?
+
+**Reasoning**　The gradient is the local slope of the loss with respect to that weight. Ordinary gradient descent subtracts 0.1 × 3 = 0.3. Computing the gradient and applying the change are separate operations.
+
 #### Why might an earlier version of a model be better?
 
 Think of someone practising with a set of flashcards. Eventually they may recognize each card by a mark in the corner. Their practice score improves even though they struggle with fresh cards. We need a way to notice this during training.
@@ -554,7 +616,7 @@ Suppose validation loss falls for two epochs and rises at the third. If lower lo
 
 #### What changes during one update?
 
-Begin with model.train(). For an ordinary minibatch, clear old gradients with optimizer.zero_grad(), run the model, calculate the mean loss and call loss.backward(). At this point the gradients exist but the optimizer has not moved the weights. optimizer.step() applies the update. Inspect one nonzero gradient and the corresponding weight before and after that call.
+One epoch is a pass through the training examples. Begin each epoch with model.train(). For an ordinary minibatch, clear old gradients with optimizer.zero_grad(), run the model, calculate the mean loss and call loss.backward(). At this point the gradients exist but the optimizer has not moved the weights. optimizer.step() applies the update. Inspect one nonzero gradient and the corresponding weight before and after that call.
 
 SGD subtracts the learning rate times the gradient. Adam also remembers a smoothed direction and squared magnitude for each coordinate. Compare learning rates with the starting weights and batches fixed. Then try weight decay, which discourages large parameters. Keeping these changes separate makes a failed run easier to interpret.
 
@@ -585,7 +647,7 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D05-3`.
 
 ## D06 · Timeline 91–99
 
-**Pass evidence**　Valid full-length output, no target leakage, reproducible CV estimates and documented comparisons.
+**Pass evidence**　Fit preprocessing inside each training fold. Report paired validation scores and export one prediction per required row. Verify the IDs and explain one way information from validation could have leaked.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -602,6 +664,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D05-3`.
 ### D06-1 · Split before fitting
 
 Practice sequence D06.1, D06.2, D06.P1, D06.P5 · Introductory · Requires Feature types
+
+**Quick refresher**　A row has postcode 02110 and income 50000. Should a model average both columns?
+
+**Reasoning**　Income has meaningful numerical gaps. Postcodes are labels even when made of digits. Adding two postcodes says little about geography. Decide what a difference of one unit would mean before treating a feature as a quantity.
 
 #### What will the model know when it makes a prediction?
 
@@ -629,6 +695,8 @@ A ColumnTransformer routes different columns through different recipes. Replace 
 
 **Check your approach**　Use the saved median and scaling parameters for a missing validation amount. With one-hot encoding and handle_unknown set to ignore, a new category produces zeros in that feature’s category block. It must not create a new column or move the others.
 
+Python demonstration in [demos.json](src/curriculum/demos.json) under `D06-1`.
+
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
 | D06 | D06-1 | Identifiers | Required | D06.1 | Reviewed |
@@ -642,6 +710,10 @@ A ColumnTransformer routes different columns through different recipes. Replace 
 ### D06-2 · Compare on matched folds
 
 Practice sequence D06.3, D06.4, D06.5, D06.P2, D06.P3, D06.P4, D06.P6 · Intermediate · Requires Fold predictions
+
+**Quick refresher**　Two held-out groups score 3/4 and 4/5 correct. What do you compare across models?
+
+**Reasoning**　Keep the same rows in each group, called a fold. Compare model A with model B inside the first fold and repeat inside the second. Otherwise a score change could reflect easier examples.
 
 #### How can you tell whether a new model actually helped?
 
@@ -657,7 +729,7 @@ Start with a simple reference model, called a baseline. For a score where higher
 
 #### What would each model have to learn?
 
-Suppose a delay occurs only when rain coincides with rush hour. A linear model adds separate contributions. Give it a product of the two indicators to represent this interaction directly. Regularization discourages large coefficients, which can help when many candidate features overlap.
+Suppose a delay occurs only when rain coincides with rush hour. Write rain and rush hour as 0 or 1. If neither alone adds a delay, an additive model has to give each a zero effect. It then predicts no extra delay even when both occur. Their product is 1 only when both occur. A weight of 5 on that product adds five minutes for precisely those rows. Regularization discourages large coefficients, which can help when many candidate features overlap.
 
 A tree can first split on rain, then ask about rush hour only on the rainy branch. A forest trains many randomized trees and averages predictions or class probabilities. Averaging helps most when the trees make different errors. Boosting builds models in sequence. For squared loss each new tree can learn a correction to the current residuals.
 
@@ -665,7 +737,7 @@ For a distance baseline, k-nearest neighbours takes a vote among nearby training
 
 Subtract baseline scores from candidate scores one fold at a time. Gains of +0.12, −0.02 and −0.01 average to +0.03. One split supplies the whole advantage. Check class counts and subgroup errors there. Choosing the winner uses those validation scores, so reserve fresh data to estimate the performance of the selected recipe.
 
-**Example**　F1 pairs (.7,.8) and (.8,.76) give changes +.10 and −.04. The mean gain .03 hides a regression. Inspect per-class misses and subgroup denominators.
+**Example**　On one fold, correct classifications rise from 70 to 80 out of 100. On another they fall from 80 to 76 out of 100. The average accuracy gain is (0.10−0.04)/2 = 0.03. Inspect the four net losses in the second fold before assuming every group benefited.
 
 **Outcome and check**　A validation amount is missing. Another amount equals the training median. How could you let a model distinguish these rows? Compare your change on matched folds and verify the exported IDs against the template in order.
 
@@ -688,7 +760,7 @@ Subtract baseline scores from candidate scores one fold at a time. Gains of +0.1
 
 ## D07 · Timeline 105–108
 
-**Pass evidence**　Three complete resolution proofs, including one by contradiction. Explain how to negate a query when showing KB entails Q: add ¬Q to KB and derive contradiction.
+**Pass evidence**　Write three resolution arguments. For a refutation, add the negated goal, name the parents of each new clause and explain the empty clause. Give a model that satisfies the premises but refutes a proposed conclusion.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -700,6 +772,10 @@ Subtract baseline scores from candidate scores one fold at a time. Gains of +0.1
 ### D07-1 · Prove entailment
 
 Practice sequence D07.1, D07.2, D07.P3, D07.P5 · Intermediate · Requires Boolean OR and negation
+
+**Quick refresher**　If A is true and B is false, is “not A or B” true?
+
+**Reasoning**　Negation flips A to false. The inclusive OR needs at least one true input, so false OR false is false. Try A false instead. The first literal alone then makes the expression true.
 
 #### When does a conclusion have to be true?
 
@@ -742,6 +818,10 @@ Resolution combines two clauses with opposite occurrences of a variable. Given A
 
 Practice sequence D07.3, D07.P1, D07.P2, D07.P4, D07.P6 · Intermediate · Requires Resolution
 
+**Quick refresher**　If one clause says “P or R” and another says “not P”, what must be true?
+
+**Reasoning**　The second clause rules out P. The first can now hold only through R. This is a resolution step. With predicates you must first check that both occurrences of P refer to the same object.
+
 #### How does a general rule apply to one object?
 
 “Every bird is an animal” applies to many possible objects. “Pip is a bird” is about one particular object. To connect them, we need to see how the name Pip fits into the general rule.
@@ -762,7 +842,7 @@ To match P(x,x) with P(a,b), the first slot commits x to a. The second now deman
 
 Consider the clauses ¬Bird(x) ∨ Animal(x) and ¬Animal(y) ∨ NeedsFood(y). Resolve the matching Animal literals by setting y to x. Carry that substitution through the surviving literals to get ¬Bird(x) ∨ NeedsFood(x). Omitting the substitution would let an unrelated object appear in the conclusion.
 
-**Example**　To prove Animal(Pip), add its negation ¬Animal(Pip). The rule ¬Bird(x) ∨ Animal(x) and the fact Bird(Pip) agree on x = Pip. Substitute throughout the rule and cancel the opposite bird literals to obtain Animal(Pip). Resolving it with the negated goal leaves no literal at all. This empty clause is false under every assignment, so the premises cannot coexist with the negated goal.
+**Example**　Suppose every bird is an animal and Pip is a bird. Could Pip fail to be an animal? Read the two parent clauses on each line below. The substitution must refer to the same individual throughout. The final empty clause means that taking the premises and denying the conclusion led to an impossibility.
 
 **Outcome and check**　Using the two rules above and Bird(kiwi), write a direct inference, a two-rule chain and a refutation. Label the parent clauses and substitution on each line.
 
@@ -779,7 +859,7 @@ Consider the clauses ¬Bird(x) ∨ Animal(x) and ¬Animal(y) ∨ NeedsFood(y). R
 
 ## D08 · Timeline 111–114
 
-**Pass evidence**　Manually trace A* and g/f values. work one alpha-beta pruning tree. prune CSP domains using arc consistency.
+**Pass evidence**　Trace the paid cost and priority at each A* removal. Mark the leaves you can skip in a game tree. For each value removed from a constraint domain, name the neighbour that can no longer support it.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -791,6 +871,10 @@ Consider the clauses ¬Bird(x) ∨ Animal(x) and ¬Animal(y) ∨ NeedsFood(y). R
 ### D08-1 · Order a frontier
 
 Practice sequence D08.1, D08.P5, D08.P7 · Intermediate · Requires Nonnegative edge costs
+
+**Quick refresher**　A route has costs 2, 0 and 5. Could extending it reduce the amount already paid?
+
+**Reasoning**　Its cost is 7. Every permitted next cost is at least zero, so extending the route cannot make it cheaper. A different route to the same place could still cost less. Keep those two claims separate.
 
 #### Which unfinished route deserves attention next?
 
@@ -810,7 +894,9 @@ Keep a table g of the cheapest route found so far to each state. Relaxing an edg
 
 Dijkstra orders the queue by g for nonnegative edge costs. A* orders it by $f=g+h$, where h estimates the remaining cost. A heuristic is admissible when it never exceeds the true remaining cost. Assume h is zero at the goal. A generated goal supplies a candidate. Stop when a current goal entry is removed at minimum priority.
 
-Consistency requires $h(u)\le c(u,v)+h(v)$ on every edge. Add g(u) to both sides. The priority computed along this path cannot fall on the next step. This explains why expanding a state settles its cheapest cost with a consistent estimate. With an admissible but inconsistent estimate, reopen a previously expanded state when a strictly cheaper route arrives.
+Consistency requires $h(u)\le c(u,v)+h(v)$ on every edge. Add g(u) to both sides. The priority computed along this path cannot fall on the next step.
+
+Suppose a cheaper path to the popped state existed. Its first unexpanded point would already be in the queue, and its priority could be no greater than the priority at the end of that cheaper path. That contradicts popping the more expensive entry first. This is the reason a consistent estimate lets us settle a state once. With an admissible but inconsistent estimate, reopen a previously expanded state when a strictly cheaper route arrives.
 
 Use a fixed tie rule, such as alphabetical order after equal priority. This makes traces reproducible. A different tie rule can change how many states you expand even if the optimal cost stays the same.
 
@@ -834,6 +920,10 @@ Use a fixed tie rule, such as alphabetical order after equal priority. This make
 
 Practice sequence D08.2, D08.3, D08.P1, D08.P2, D08.P3, D08.P4, D08.P6, D08.P8 · Intermediate · Requires Min and max
 
+**Quick refresher**　You pick a box, then an opponent gives you its smaller prize. Which is safer, [1,9] or [4,5]?
+
+**Reasoning**　Take the minimum inside each box, then the maximum across boxes. The guarantees are 1 and 4. You choose [4,5] even though the largest individual prize is elsewhere.
+
 #### How can we safely skip part of a search?
 
 Imagine choosing one of two envelopes. Each contains two numbered cards. After you choose an envelope, an opponent picks the card you receive and wants your number to be as small as possible. You want the largest number you can guarantee.
@@ -850,7 +940,7 @@ A game tree draws each choice as a branch. At your turn take the larger guarante
 
 In minimax, terminal numbers measure the outcome for MAX. MAX chooses the largest child value and MIN the smallest. Work upward from the leaves. A completed alternative gives MAX a guaranteed lower bound α. MIN can establish an upper bound β. When β ≤ α, exploring the remaining children cannot improve the choice above this branch. This is alpha–beta pruning.
 
-Constraint problems ask which choices remain possible. A variable’s domain is its set of remaining values. Minimum remaining values (MRV) chooses a variable with the smallest domain among unassigned variables. A bad guess there is likely to become visible quickly. Forward checking removes incompatible neighbour values immediately after a guess.
+The game lets us discard a choice because it cannot improve the score. In a constraint satisfaction problem (CSP), the reason changes. We discard a choice only when it cannot participate in a solution under the current assumptions. A variable’s domain is its set of remaining values. Minimum remaining values (MRV) chooses a variable with the smallest domain among unassigned variables. A bad guess there is likely to become visible quickly. Forward checking removes incompatible neighbour values immediately after a guess.
 
 Arc consistency also prunes before guessing. A value in X needs at least one compatible value in Y to survive the directed check X against Y. AC-3 maintains a queue of these checks. If Y loses a value, other variables may have lost their only support in Y. Revisit those incoming arcs.
 
@@ -860,7 +950,7 @@ Take A ≠ B and B ≠ C, with A and B initially allowed 1 or 2 and C fixed at 2
 
 **Outcome and check**　Visit the two MIN branches in reverse order, still reading each branch left to right. Count the leaves you inspect. Then justify every deletion for X < Y < Z.
 
-**Check your approach**　In the displayed tree, visiting the branch with 6 and 8 first reads three leaves. Visit the other branch first and both its leaves must be read. Its value is at most 4, so seeing 6 cannot prune the 8. You read all four. For X < Y < Z, Y must have a smaller and a larger neighbour. Only 2 does.
+**Check your approach**　Starting with MIN(4,?) forces you to read both leaves because there is no earlier guarantee. Its value is at most 4. In MIN(6,8), seeing 6 still leaves open a better guarantee, so you must also read 8. That makes four leaves rather than three. For X < Y < Z, first drop 1 from Y and Z because neither could have a smaller neighbour. Drop 3 from X and Y because neither could have a larger neighbour. Now Y can only be 2, so remove 2 from X and Z. The unique assignment is (1,2,3).
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -875,7 +965,7 @@ Take A ≠ B and B ≠ C, with A and B initially allowed 1 or 2 and C fixed at 2
 
 ## D09 · Timeline 117–120
 
-**Pass evidence**　Diagnose three deliberately flawed experiment designs. For every flaw state (i) what leaks or shifts, (ii) why a score would be biased, and (iii) an appropriate corrected split and fitting process.
+**Pass evidence**　Calculate precision, recall and F1 from one threshold. Diagnose three flawed experiments. Identify what leaked or shifted, how that could distort the result and how to redesign the split and fitting steps.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -887,6 +977,10 @@ Take A ≠ B and B ≠ C, with A and B initially allowed 1 or 2 and C fixed at 2
 ### D09-1 · Sweep the threshold
 
 Practice sequence D09.1, D09.P3, D09.P4, D09.P5, D09.P8 · Intermediate · Requires Counts and fractions
+
+**Quick refresher**　A detector flags 5 of 20 rows. Three flags are correct. What else do you need to know to measure how many real cases it missed?
+
+**Reasoning**　Among the flags it is correct 3/5 of the time. To count misses you also need the number of actual cases. With eight actual cases it missed five. A prediction count and a truth count play different roles.
 
 #### What counts as a good prediction?
 
@@ -904,9 +998,13 @@ Precision asks how many flagged messages really were spam, or 8 out of 12. Recal
 
 Put the true class on each row of a confusion matrix and the predicted class on each column. Correct predictions lie on the diagonal. Accuracy divides that diagonal total by the number of examples. For the positive class, precision divides true positives by all predicted positives. Recall divides them by all actual positives.
 
-F1 is the harmonic mean of precision and recall. In counts it is $2TP/(2TP+FP+FN)$. Treat each class in turn as positive. Macro F1 gives every class equal weight. Weighted F1 weights by the actual number of examples in that class. If a denominator is zero, disclose the convention used by your evaluation code.
+Call a correctly flagged case a true positive (TP), a false alarm a false positive (FP) and a missed case a false negative (FN). F1 is the harmonic mean of precision and recall. Its denominator counts both the flagged cases and the actual positives. True positives occur in both counts, giving $2TP/(2TP+FP+FN)$.
 
-Lower a classification threshold gradually. Each new positive prediction either catches a real positive or creates a false alarm. Recall cannot fall. Precision can move either way. The ROC curve plots recall against the false-positive rate, the fraction of actual negatives flagged. A precision–recall curve instead plots precision against recall.
+Treat each class in turn as positive. Macro F1 gives each class equal weight. Weighted F1 uses the number of true examples in each class. If a denominator is zero, disclose the convention used by your code.
+
+Lower a classification threshold gradually. Each new positive prediction either catches a real positive or creates a false alarm. Recall cannot fall. Precision can move either way. The receiver operating characteristic (ROC) curve plots recall against the false-positive rate, the fraction of actual negatives flagged. A precision–recall curve instead plots precision against recall.
+
+Area under the ROC curve (AUC) has a useful interpretation. Choose a positive and a negative uniformly. A correct ranking earns one, a tie earns half and a reversal earns zero. The average across all such pairs equals the area.
 
 With ten positives and 990 negatives, catching all ten positives alongside ten false alarms gives recall one and a false-positive rate near 0.01. But only half the alerts are useful. A ranking score such as ROC AUC can obscure this workload. Calibration asks another question. Among comparable cases assigned 0.8, do roughly eight in ten turn out positive?
 
@@ -929,6 +1027,10 @@ With ten positives and 990 negatives, catching all ten positives alongside ten f
 ### D09-2 · Audit three designs
 
 Practice sequence D09.2, D09.3, D09.P1, D09.P2, D09.P6, D09.P7, D09.P9 · Intermediate · Requires Fold-local fitting
+
+**Quick refresher**　One fold trains on values 2 and 4 and validates on 30. Which mean should be subtracted from 30?
+
+**Reasoning**　Use 3, the training mean. The centred validation value is 27. Using 12, the mean of all three rows, lets the held-out value influence how training rows are transformed.
 
 #### Why might a good validation score disappear next month?
 
@@ -971,7 +1073,7 @@ Finally check time. In forward chaining, train on weeks 1–2 to predict week 3,
 
 ## D10 · Timeline 123–126
 
-**Pass evidence**　Compute a tiny MLP's activations, logits and loss. then derive derivatives of every parameter by hand. Check matrix dimensions and sign.
+**Pass evidence**　Compute a tiny network’s hidden activations, class scores and loss. Derive all weight and bias gradients and match each shape to its parameter. Verify one sign from the prediction and one magnitude by perturbing a weight.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -983,6 +1085,10 @@ Finally check time. In forward chaining, train on weeks 1–2 to predict week 3,
 ### D10-1 · Compute two layers
 
 Practice sequence D10.1, D10.P4, D10.P6 · Intermediate · Requires Matrix multiplication
+
+**Quick refresher**　One row [2,3] meets a matrix whose columns are [1,4] and [0,5]. How many outputs are there?
+
+**Reasoning**　Each output is a row paired with one column. The results are 2 × 1 + 3 × 4 = 14 and 2 × 0 + 3 × 5 = 15. The inner lengths must match. The number of columns sets the output width.
 
 #### How does a network turn measurements into probabilities?
 
@@ -998,7 +1104,7 @@ Now imagine the two output scores are 0 and ln 3. Softmax turns each score into 
 
 #### Why stack two layers?
 
-An affine layer multiplies by weights and adds a bias. If you stack two affine layers without an activation, expansion gives $X(W_1W_2)+(b_1W_2+b_2)$. That is still one affine map. Adding hidden units alone would not let this network bend its decision boundary.
+A multilayer perceptron (MLP) is a network of successive layers. An affine layer multiplies by weights and adds a bias. If you stack two affine layers without an activation, expansion gives $X(W_1W_2)+(b_1W_2+b_2)$. That is still one affine map. Adding hidden units alone would not let this network bend its decision boundary.
 
 ReLU supplies a bend. It passes a positive input through and replaces a negative one with zero. Different inputs can now activate different sets of hidden units. For a batch with B rows, d input features and h hidden units, $XW_1+b_1$ has B rows and h columns. Call the values before ReLU A and those after it H.
 
@@ -1024,6 +1130,10 @@ Cross-entropy for a single true class is the negative natural logarithm of its p
 ### D10-2 · Return the gradient
 
 Practice sequence D10.2, D10.3, D10.P1, D10.P2, D10.P3, D10.P5, D10.P7 · Intermediate · Requires Chain rule
+
+**Quick refresher**　If a weight feeds two paths with slope contributions +6 and −4, which one reaches the weight?
+
+**Reasoning**　Both. A small weight change affects both paths, so the total slope is 6 − 4 = 2. Multiply local slopes along one path, then add contributions where paths meet.
 
 #### Which earlier weights contributed to the error?
 
@@ -1069,7 +1179,7 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D10-2`.
 
 ## D11 · Timeline 129–132
 
-**Pass evidence**　One clean working notebook and your own explanation of the loop.
+**Pass evidence**　Rebuild the loop unaided. Explain what clears a gradient, changes a parameter or changes evaluation behaviour. Verify that validation preserves the model state. Name the first written and practical steps you still need to repair.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1081,6 +1191,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D10-2`.
 ### D11-1 · Rebuild from invariants
 
 Practice sequence D11.1, D11.2, D11.P2, D11.P3, D11.P5 · Intermediate · Requires D05 training
+
+**Quick refresher**　Does computing a loss update the parameters?
+
+**Reasoning**　The forward pass computes predictions and loss. backward() accumulates slopes. In an ordinary training step, optimizer.step() uses those slopes to update the parameters. Clear old gradients before the next independent step.
 
 #### What must happen between two training batches?
 
@@ -1122,6 +1236,10 @@ For validation, switch to evaluation mode and disable gradient recording. Keep t
 
 Practice sequence D11.3, D11.P1, D11.P4, D11.P6 · Intermediate · Requires Controlled experiments
 
+**Quick refresher**　A run uses a new optimizer and twice as many training steps. Which change earned the improvement?
+
+**Reasoning**　The two changes are confounded. Repeat with the same initialization, batches and step budget, changing only the optimizer. Then vary the step budget while holding the optimizer fixed.
+
 #### What does a training curve tell you to try next?
 
 A training curve records how the loss changes as a model learns. Draw epochs along the horizontal axis and loss up the vertical axis. Put training and validation loss on the same scale so you can compare their directions.
@@ -1146,7 +1264,7 @@ At the phase checkpoint, name the first missing skill. A correct derivation with
 
 **Example**　If validation loss rises from .4 to .7 while training loss falls, investigate overfitting. If both explode immediately, try a smaller step first.
 
-**Outcome and check**　Choose one written skill and one practical skill that you are least certain of. For example, prove a kernel is valid and rebuild a preprocessing pipeline. Identify the first step you cannot justify without notes. Schedule its repair outside the mock clock.
+**Outcome and check**　From memory, try one step each of search, kernel validation, Bayes, differentiation and a short proof. Rebuild the D05 update and D06 preprocessing. Pick the first failed step from each route to repair outside the mock clock.
 
 **Check your approach**　Use one fresh example for each weak skill. A valid repair explains the decision, works on the new input and includes a check that would have failed on the original mistake. Route implementation gaps to D12 and proof gaps to D13.
 
@@ -1161,7 +1279,7 @@ At the phase checkpoint, name the first missing skill. A correct derivation with
 
 ## D12 · Timeline 141–149
 
-**Pass evidence**　A correct, reproducible pipeline and a final output that can actually be graded.
+**Pass evidence**　Compare two changes separately against the same baseline. Deliver a full-length file with the required columns and ID order. Rebuild from your saved recipe and reproduce a known prediction.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1178,6 +1296,10 @@ At the phase checkpoint, name the first missing skill. A correct derivation with
 ### D12-1 · Define success first
 
 Practice sequence D12.1, D12.2, D12.P1, D12.P2, D12.P3 · Intermediate · Requires D06 pipelines
+
+**Quick refresher**　A pipeline learns a median and then fits a model. When do you split the data?
+
+**Reasoning**　Split before computing the median. A pipeline preserves the order of operations and the values learned at each step. Fit it on development rows and reuse the stored transformations on held-out rows.
 
 #### What would a useful first attempt look like?
 
@@ -1220,6 +1342,10 @@ Freeze the split unit, feature rules and metric before tuning. Record class freq
 
 Practice sequence D12.3, D12.4, D12.5, D12.P4, D12.P5, D12.P6 · Intermediate · Requires Validation folds
 
+**Quick refresher**　Why save the row IDs used in each validation fold?
+
+**Reasoning**　A fold is the part held out while the other parts train the model. Keeping those IDs lets you compare two models on exactly the same held-out examples. A row number can change when a file is sorted.
+
 #### How do you get from one useful score to a reliable submission?
 
 Suppose your first model predicts a trip duration from distance. You suspect the hour of departure will help because of rush hour. Make a second version using that one extra feature. Save each version’s predictions on the same unseen trips.
@@ -1234,7 +1360,9 @@ Once you choose a recipe, refitting means learning its settings again from the d
 
 #### Decide what earns a place in the final pipeline
 
-Start with the same development folds for a regularized linear model, a forest and a boosting model. Record the seed, runtime, per-class errors and scores on each fold. A mean summarizes the typical result. The standard deviation tells you how spread out those fold scores were. For scores 3 and 5, the mean is 4 and the population standard deviation is 1.
+Start with the same development folds for a regularized linear model, a forest and a boosting model. Record the seed, runtime, per-class errors and scores on each fold. A mean summarizes the typical result. The standard deviation tells you how spread out those fold scores were.
+
+For scores 3 and 5, the mean is 4. The deviations are −1 and 1. Square them, average the squares and take the square root to get a population standard deviation of 1. Folds share training rows, so this spread alone cannot give you an independent-sample confidence interval.
 
 Ask a narrow question about the strongest workable baseline. Does a missingness indicator help? Hold depth fixed while testing it. Then restore the reference configuration and change only the depth limit. Compare paired differences. An improvement concentrated in one unusual fold deserves a closer look at its groups and missing values.
 
@@ -1259,7 +1387,7 @@ After selection, refit the complete recipe on the rows the task allows. Freeze t
 
 ## D13 · Timeline 152–156
 
-**Pass evidence**　A self-contained written solution or meaningful partial derivation for every attempted question.
+**Pass evidence**　Make an attempt on every part. If a step remains open, label the assumption and show which conclusions depend on it. After the paper, rewrite two weak arguments from premises to conclusion.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1272,6 +1400,10 @@ After selection, refit the complete recipe on the rows the task allows. Freeze t
 ### D13-1 · Build a partial proof
 
 Practice sequence D13.1, D13.2, D13.3, D13.4, D13.P1, D13.P2, D13.P3 · Intermediate · Requires Implication
+
+**Quick refresher**　A proof says “if the list is nonempty, it has a first element”. What does it say about an empty list?
+
+**Reasoning**　The claim only promises an element when the condition holds. It gives no permission to read an empty list. Write the condition next to the first line that relies on it.
 
 #### How do you prove a loop works for any input length?
 
@@ -1311,6 +1443,10 @@ Prove initialization at k = 0 using the empty sum. For the update, assume the as
 
 Practice sequence D13.5, D13.P4, D13.P5, D13.P6 · Intermediate · Requires Proof structure
 
+**Quick refresher**　If part B relies on part A and your proof of A is incomplete, what can you still justify?
+
+**Reasoning**　Write “assuming A” and show each step from A to B. You have established the implication. Keep the missing proof of A visible so that a later correction can be checked separately.
+
 #### How can a marked paper tell you what to practise?
 
 Suppose two students lose the same number of marks on a question about the shortest route. One never finds a route. The other finds the correct route but gives no reason that every alternative is at least as long. Their next practice tasks should differ.
@@ -1348,7 +1484,7 @@ During review mark each claim as given, proved or assumed. Suppose a later calcu
 
 ## D14 · Timeline 159–167
 
-**Pass evidence**　Two manual update iterations, a working clustering comparison, and a coherent derivation of one update.
+**Pass evidence**　Carry out two EM iterations by hand. Derive the weighted mean update or a principal projection. Compare three partitions on the same coordinates and calculate the variation retained by one axis.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1365,6 +1501,10 @@ During review mark each claim as given, proved or assumed. Suppose a later calcu
 ### D14-1 · Move the boundary
 
 Practice sequence D14.1, D14.P4, D14.P8 · Intermediate · Requires Squared distance
+
+**Quick refresher**　The points 1 and 5 share a centre at 2. What cost does this centre incur?
+
+**Reasoning**　Square each distance before summing. The cost is (1−2)² + (5−2)² = 10. Moving the centre to 3 gives 4 + 4 = 8. The larger original miss is worth reducing even if the nearer point moves farther away.
 
 #### How can a model find groups without an answer key?
 
@@ -1406,6 +1546,10 @@ For points 0, 2 and 8 with centres 0 and 8, the first group contains 0 and 2. Mo
 
 Practice sequence D14.2, D14.P3, D14.P9 · Advanced · Requires Bayes and weighted sums
 
+**Quick refresher**　Two machines explain one item with unnormalized weights 3 and 1. How much credit does each get?
+
+**Reasoning**　Divide each weight by the total, 4. The item contributes 0.75 to the first machine’s count and 0.25 to the second. For a measurement of 8 it contributes 6 and 2 to their weighted sums. The credits add to one observation.
+
 #### What if a point could plausibly belong to either group?
 
 Suppose two machines fill bags of flour. One tends to fill a little less than the other, and both vary from bag to bag. Someone mixes the bags and loses the machine labels. A weight near the middle could easily have come from either machine.
@@ -1422,7 +1566,7 @@ A responsibility of 0.8 gives the bag a weight of 0.8 when estimating the first 
 
 The machine that filled a bag is its hidden label. Before weighing it, the chance of machine k is its mixture weight $\pi_k$. At the measured weight x, the machine’s density $f_k(x)$ tells us how tightly its probability is concentrated nearby. A density is probability per unit of measurement. For a narrow interval of width h the probability is approximately $f_k(x)h$.
 
-In the expectation step, use Bayes’ rule. The common width cancels. Divide each contribution $\pi_k f_k(x)$ by their sum. These fractions are responsibilities. Contributions 0.06 and 0.02 give 0.75 and 0.25. A row must sum to one because each bag came from exactly one machine.
+The method is called expectation–maximization (EM). It alternates between estimating each bag’s membership and updating the machines from those estimates. In the expectation step, use Bayes’ rule. The common width cancels. Divide each contribution $\pi_k f_k(x)$ by their sum. These fractions are responsibilities. Contributions 0.06 and 0.02 give 0.75 and 0.25. A row must sum to one because each bag came from exactly one machine.
 
 In the maximization step, read down a column. For fixed Gaussian variance the new mean minimizes $\sum_i r_i(x_i-\mu)^2$. Setting its derivative to zero gives $\mu=\sum_i r_i x_i/\sum_i r_i$. A bag with responsibility 0.75 supplies three quarters of its value to the numerator and three quarters of a count to the denominator. Update both means from the same table.
 
@@ -1451,6 +1595,10 @@ The likelihood multiplies the densities assigned to all the observed bags. Each 
 ### D14-3 · Compare partitions
 
 Practice sequence D14.3, D14.P6 · Intermediate · Requires Neighborhoods
+
+**Quick refresher**　With points 0, 1 and 3, who is within radius 1 of point 1?
+
+**Reasoning**　Both 0 and 1 are within distance one, counting the point itself. The point 3 is two units away. A radius includes points exactly on its boundary. Confirm whether the counting convention includes the centre.
 
 #### What makes two observations part of the same group?
 
@@ -1491,6 +1639,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D14-3`.
 
 Practice sequence D14.4, D14.5, D14.P1, D14.P2, D14.P5, D14.P7 · Intermediate · Requires Matrix products
 
+**Quick refresher**　A cloud has rows (1,2) and (−1,−2). What does the dot product of its two columns tell you?
+
+**Reasoning**　The columns are [1,−1] and [2,−2]. Their dot product is 4. Both columns already have mean zero. The positive sum means these coordinates tend to move together. This is one entry of the matrix of column comparisons.
+
 #### How much of a picture can one number preserve?
 
 Imagine a long thin cloud of points tilted diagonally across a page. You want to describe each point using just one number. Lay a ruler through the middle of the cloud and record where each point falls when projected straight onto the ruler.
@@ -1505,13 +1657,13 @@ First subtract the average of each feature so the centre is at the origin. For a
 
 #### Choose an axis by the variation it preserves
 
-Subtract the training mean of each column to form X. A unit vector v defines an axis. The coordinates of all projected points are Xv. They already have mean zero, so their sample variance is their squared length divided by n−1. Rearranging gives $v^\top C v$ with covariance matrix $C=X^\top X/(n-1)$.
+Principal component analysis (PCA) asks which direction keeps the most variation when we replace a point by a single coordinate. Subtract the training mean of each column to form X. A unit vector v defines an axis. The coordinates of all projected points are Xv. They already have mean zero, so their sample variance is their squared length divided by n−1. Rearranging gives $v^\top C v$ with covariance matrix $C=X^\top X/(n-1)$.
 
 Start in two dimensions with centred points (±2,0) and (0,±1). For a unit direction (a,b), the projected squared lengths sum to $8a^2+2b^2=2+6a^2$. This is largest when the ruler lies horizontally. The cross term vanishes because the two coordinate columns have dot product zero.
 
 For a tilted cloud, find axes that make the cross terms vanish. An eigenvector u of C satisfies $Cu=\lambda u$. Its direction stays fixed and its eigenvalue λ is the variance on that unit axis. A real symmetric covariance matrix has a perpendicular unit eigenbasis. Express v in that basis. Its squared coordinates add to one, so the projected variance is a weighted average of the eigenvalues. It cannot beat the largest.
 
-Singular value decomposition (SVD) writes $X=U\Sigma V^\top$. The columns of U are orthonormal in the reduced decomposition. Therefore $X^\top X=V\Sigma^2V^\top$. The columns of V give the principal directions. Square each singular value and divide by n−1 to recover the corresponding sample variance.
+Singular value decomposition (SVD) writes $X=U\Sigma V^\top$. In a reduced decomposition, the columns of U have unit length and distinct columns have dot product zero. That is what orthonormal means. In the product of the transpose with the original matrix these columns contribute an identity matrix. Therefore $X^\top X=V\Sigma^2V^\top$. The columns of V give the principal directions. Square each singular value and divide by n−1 to recover the corresponding sample variance.
 
 **Example**　For the four centred points, the two horizontal coordinates −2 and 2 contribute 4 + 4 = 8 units of squared length. The vertical coordinates contribute 1 + 1 = 2. Keeping the horizontal axis retains 8/(8+2) = 80% of the variance because both sums share the same divisor. Project back onto that axis. The two horizontal points stay put and the two vertical points collapse to the origin. The mean squared reconstruction error is (0+0+1+1)/4 = 0.5 per row.
 
@@ -1532,7 +1684,7 @@ Singular value decomposition (SVD) writes $X=U\Sigma V^\top$. The columns of U a
 
 ## D15 · Timeline 170–177
 
-**Pass evidence**　Compute a small MDP manually and reproduce it in Python.
+**Pass evidence**　Reproduce two hand sweeps in Python and identify the discount where the greedy choice changes. Compare the learned policy with the planned one. Check whether disagreement comes from exploration, limited visits or a terminal state handled incorrectly.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1549,6 +1701,10 @@ Singular value decomposition (SVD) writes $X=U\Sigma V^\top$. The columns of U a
 
 Practice sequence D15.1, D15.P5, D15.P7 · Intermediate · Requires Weighted averages
 
+**Quick refresher**　A move pays 4 with probability 1/4 and zero otherwise. What would you expect per move over many repeats?
+
+**Reasoning**　Weight each outcome by its probability. The result is 1, although a single move never pays 1. Later the quantity being averaged will include both immediate reward and the value of what happens next.
+
 #### Why can a move be valuable when it pays nothing immediately?
 
 Imagine a robot in room A. It can wait or move to room B. From B it can enter the goal and collect five points. Moving from A to B earns nothing immediately, yet that move puts the robot within reach of the reward.
@@ -1563,7 +1719,7 @@ With a discount factor of 0.8, five points received one step later are worth fou
 
 #### Write the recurrence in the order decisions happen
 
-A state summarizes the information needed to predict the consequences of an action. A policy tells the agent how to choose an action in each state. After the choice, the environment draws a successor and returns a reward. A grid position alone is insufficient if opening a door also depends on whether you hold a key.
+A Markov decision process (MDP) describes a sequence of choices. A state summarizes the information needed to predict the consequences of an action. A policy tells the agent how to choose an action in each state. After the choice, the environment draws a successor and returns a reward. A grid position alone is insufficient if opening a door also depends on whether you hold a key.
 
 The discounted return is $r_1+\gamma r_2+\gamma^2r_3+\cdots$. Pull out the first reward. Everything else is γ times another return starting one step later. This is the same smaller-problem structure used in dynamic programming. Receiving 2 now and 6 one step later is worth 5 at γ = 0.5.
 
@@ -1595,6 +1751,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D15-1`.
 
 Practice sequence D15.2, D15.3, D15.4, D15.5, D15.P1, D15.P2, D15.P3, D15.P4, D15.P6, D15.P8 · Intermediate · Requires Bellman targets
 
+**Quick refresher**　You receive 2 now and the best continuation is worth 10. How much is the target if future rewards count half as much?
+
+**Reasoning**　The target is 2 + 0.5 × 10 = 7. Only the continuation is discounted. If the task has ended there is no continuation, and the target is 2.
+
 #### How can the robot learn without a map?
 
 Suppose the robot has no list of possible destinations or rewards. It must try a move and observe what happens. Record a number for each pair of state and action. This Q-value estimates the return from taking that move and then choosing good actions afterward.
@@ -1611,11 +1771,13 @@ Moving only partway toward the target helps when the same action can produce dif
 
 With a known map, evaluate a policy by averaging the reward and continuation under its prescribed actions. Suppose one action pays 2 and ends. Another pays 1 and returns to the same state. Always repeating the second gives $V=1+\gamma V$, or $1/(1-\gamma)$ for a discount below one. That is 4 at γ = 0.75 and 4/3 at γ = 0.25. Policy iteration evaluates the current policy, switches to better actions using those values, and repeats.
 
-Without a map, store Q(s,a), an estimate of the return from taking a in s and then acting optimally. In Q-learning one observed transition supplies a target. For a continuing transition take the reward plus γ times the largest Q at the successor. For a terminal transition use just the reward. A training time limit can stop a simulation even when the underlying task continues. In that case the last observed state can still have future value. Move a fraction α of the gap from the old estimate toward that target.
+Without a map, store Q(s,a), an estimate of the return from taking a in s and then acting optimally. In Q-learning one observed transition supplies a target. For a continuing transition take the reward plus γ times the largest Q at the successor.
+
+For a terminal transition use just the reward. A training time limit can stop a simulation even when the underlying task continues. In that case the last observed state can still have future value. Move a fraction α of the gap from the old estimate toward that target.
 
 The update estimates the best continuation even when the next action you actually try is exploratory. An ε-greedy agent picks a uniformly random action with probability ε and otherwise takes a greedy action. With four choices, one best action and ε = 0.2, the best action is chosen with probability 0.8 + 0.2/4 = 0.85.
 
-**Example**　Start at Q = 2 and observe reward 1. With γ = 0.5 and a best successor estimate of 6, the target is 4. At α = 0.25 the update gives 2 + 0.25(4−2) = 2.5. If the same reward ends the episode, the target is 1 and the new estimate is 1.75.
+**Example**　Start with Q = 2 and reward 1. The discount is 0.5 and the best successor estimate is 6. A learning rate of 0.25 moves a quarter of the way from 2 to the target. The same reward can raise or lower Q depending on what happens next.
 
 **Outcome and check**　Compare the learned greedy action with the grid calculation. Plot rolling returns across seeds and evaluate separately with exploration off.
 
@@ -1634,7 +1796,7 @@ The update estimates the best continuation even when the next action you actuall
 
 ## D16 · Timeline 180–189
 
-**Pass evidence**　Numerical gradients agree closely away from nondifferentiable points and loss falls on an easy dataset.
+**Pass evidence**　Check at least three smooth coordinates numerically, then run the full sweep. Report the worst discrepancy and step size. Explain one failure at a corner and show that training reduces loss on the three clouds.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1652,6 +1814,10 @@ The update estimates the best continuation even when the next action you actuall
 ### D16-1 · Implement the graph
 
 Practice sequence D16.1, D16.2, D16.P4, D16.P6 · Advanced · Requires D10 derivatives
+
+**Quick refresher**　The predicted probabilities are [0.2,0.8] and class one is correct. Which way should each logit move?
+
+**Reasoning**　For softmax followed by cross-entropy, subtract the target row [1,0] from the probabilities. The slopes [−0.8,0.8] sum to zero. A descent step on the logits raises the first and lowers the second.
 
 #### Why can a correct formula break in code?
 
@@ -1693,6 +1859,10 @@ Copy the probability matrix, subtract one in each true column and divide by B to
 
 Practice sequence D16.3, D16.4, D16.5, D16.P1, D16.P2, D16.P3, D16.P5, D16.P7 · Advanced · Requires Centered differences
 
+**Quick refresher**　A loss is 3.02 just above a weight and 2.98 just below. Each probe is 0.01 away. What is the slope estimate?
+
+**Reasoning**　The two probes are 0.02 apart. The change in loss is 0.04, so the slope estimate is 2. Dividing by 0.01 would double it. Restore the weight before probing a different coordinate.
+
 #### How can you check a derivative you implemented yourself?
 
 Imagine a model with hundreds of weights. The loss goes down during training, but one bias gradient could still have the wrong sign. We can check a specific entry by treating the rest of the network as a calculator that returns one loss.
@@ -1733,7 +1903,7 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D16-2`.
 
 ## D17 · Timeline 192–201
 
-**Pass evidence**　Explain CNN shape/parameter math and generate reliable image predictions.
+**Pass evidence**　Predict and verify feature map sizes and parameter counts. Compare the convolutional model with the fully connected baseline on the same images. Reload the selected weights and verify the class order on a known example.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1752,6 +1922,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D16-2`.
 
 Practice sequence D17.1, D17.2, D17.P4, D17.P6 · Intermediate · Requires Array indices
 
+**Quick refresher**　In a row indexed 0 through 5, which starting positions fit a window of width three without padding?
+
+**Reasoning**　Starts 0, 1, 2 and 3 fit. Start 3 uses indices 3, 4 and 5. Starting at 4 would require index 6. This last legal start is the key to counting outputs.
+
 #### How does a filter recognize an edge anywhere in an image?
 
 Read four brightness values from left to right, 1, 4, 2 and 7. To detect a sudden change, subtract each pixel from the next one. The first pair rises by 3, the second falls by 2 and the third rises by 5. The sign tells you the direction of the change.
@@ -1766,7 +1940,7 @@ In an image, the window has height and width and usually spans several colour ch
 
 #### Count the windows separately from the weights
 
-For width W, padding p on each side makes W+2p positions available. A filter of width k fits with its left edge at positions 0 through W+2p−k. A stride s visits starts 0, s, 2s and so on. Including the first start gives $\lfloor(W+2p-k)/s\rfloor+1$ outputs for a fitting filter with no gaps between filter entries. Repeat independently for height.
+In a convolutional neural network (CNN), a filter is a small grid of weights used repeatedly across an image. For width W, padding p on each side makes W+2p positions available. A filter of width k fits with its left edge at positions 0 through W+2p−k. A stride s visits starts 0, s, 2s and so on. Including the first start gives $\lfloor(W+2p-k)/s\rfloor+1$ outputs for a fitting filter with no gaps between filter entries. Repeat independently for height.
 
 On [2,1,4,3], multiply each adjacent pair by [1,−1] and add. This gives 1, −3, 1. Neural network libraries normally slide the stored weights in this order, a convention called cross-correlation. With stride two only the first and third windows remain.
 
@@ -1779,6 +1953,8 @@ Max pooling slides a window too, but simply returns the largest value in each wi
 **Outcome and check**　Trace the windows. Apply 2×2 max pooling with stride 2 to an 8×8×8 feature map and explain why channel count stays fixed.
 
 **Check your approach**　Eight pixels along each spatial axis give four nonoverlapping windows of width two. There are sixteen output positions per channel. Pooling never combines the eight channels, so the output has eight maps of size 4 × 4.
+
+Python demonstration in [demos.json](src/curriculum/demos.json) under `D17-1`.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -1794,6 +1970,10 @@ Max pooling slides a window too, but simply returns the largest value in each wi
 ### D17-2 · Check generalization
 
 Practice sequence D17.3, D17.4, D17.5, D17.P1, D17.P2, D17.P3, D17.P5, D17.P7 · Intermediate · Requires D05 validation
+
+**Quick refresher**　What should happen if you pass the identical transformed image through the same evaluation model twice?
+
+**Reasoning**　For a deterministic pipeline the logits should agree within numerical tolerance. Switch off random training transformations and use evaluation mode. Repeating the test on identical pixels helps isolate the network from data processing.
 
 #### Which image changes should leave the answer alone?
 
@@ -1837,7 +2017,7 @@ Read a confusion matrix by true-class rows. Eight correct boots out of ten and 7
 
 ## D18 · Timeline 204–212
 
-**Pass evidence**　A text classifier and correctly computed small TF-IDF, cosine similarity and attention examples.
+**Pass evidence**　Fit a text classifier using a training-only vocabulary. Compute one term weight, a cosine similarity and a masked attention output. Explain which distinctions each representation loses.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1854,6 +2034,10 @@ Read a confusion matrix by true-class rows. Eight correct boots out of ten and 7
 ### D18-1 · Represent text with counts and phrases
 
 Practice sequence D18.1, D18.P3, D18.P4, D18.P6 · Intermediate · Requires Counts and logarithms
+
+**Quick refresher**　If a term appears in two of eight documents, what number goes inside its inverse-frequency logarithm?
+
+**Reasoning**　The ratio is 8/2 = 4. The natural logarithm of 4 asks what power of e gives 4. It is about 1.386. A term on every page instead gives ln 1 = 0. Rarer terms get greater weight.
 
 #### How can a short sentence become a row of numbers?
 
@@ -1873,7 +2057,7 @@ On a compact day use 35 minutes here and 40 for cosine and attention. The 90-min
 
 A tokenizer chooses the units you count. A unigram records a token by itself. Bigrams record pairs of adjacent tokens in order. The same idea extends to n-grams, consecutive runs of n tokens. Longer sequences retain more order but leave fewer examples of each pattern.
 
-For document comparison, multiply a term’s raw count by $\ln(N/df)$, where N is the number of training documents and df is the number containing the term. This version of TF-IDF assigns zero weight to any word found everywhere. Fit the vocabulary and document frequencies on training text. A query made entirely of zero-weight terms needs a fallback before you compute cosine.
+Term frequency (TF) counts occurrences in one document. Inverse document frequency (IDF) measures how unusual the term is across documents. For document comparison, multiply a term’s raw count by $\ln(N/df)$, where N is the number of training documents and df is the number containing the term. This version of TF-IDF assigns zero weight to any word found everywhere. Fit the vocabulary and document frequencies on training text. A query made entirely of zero-weight terms needs a fallback before you compute cosine.
 
 A bigram language model asks a different question. Given the previous token, what comes next? If “very” precedes red three times and blue once, their estimated probabilities are 3/4 and 1/4. With three possible successors including green, add one to every count. Now the probabilities are 4/7, 2/7 and 1/7. The added mass lets the model handle an unseen transition.
 
@@ -1884,6 +2068,8 @@ Try counting “helpful” and “not helpful” after removing “not”. Both 
 **Outcome and check**　In “red fish” and “blue fish”, calculate the unsmoothed TF-IDF weights for “red” and “fish”. What changes if “red” occurs twice on the same page?
 
 **Check your approach**　Red has weight ln 2 and fish has weight zero. Repeating red on its original page doubles its weight to 2 ln 2. The number of documents containing it has stayed at one.
+
+Python demonstration in [demos.json](src/curriculum/demos.json) under `D18-1`.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -1898,6 +2084,10 @@ Try counting “helpful” and “not helpful” after removing “not”. Both 
 ### D18-2 · Mix contextual evidence
 
 Practice sequence D18.2, D18.3, D18.4, D18.5, D18.P1, D18.P2, D18.P5, D18.P7 · Intermediate · Requires Dot products
+
+**Quick refresher**　What is the dot product of (2,0) and (3,4)? What if the first vector doubles?
+
+**Reasoning**　Multiply matching coordinates and add to get 6. Doubling the first vector gives 12 even though its direction is unchanged. Dividing by both lengths removes this scale effect.
 
 #### How does the surrounding sentence change a word’s meaning?
 
@@ -1939,7 +2129,7 @@ A sum of d independent terms of variance one has standard deviation √d. Scalin
 
 ## D19 · Timeline 221–228
 
-**Pass evidence**　Working final solution, reproducibility, and no leakage. Treat five hours as a hard stop.
+**Pass evidence**　Recreate the final submission from a clean start within the rehearsal budget. Check for shared sources across splits. Report the selected model’s score on both clean and deliberately altered inputs and explain one new error.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -1955,6 +2145,10 @@ A sum of d independent terms of variance one has standard deviation √d. Scalin
 ### D19-1 · Choose a valid split
 
 Practice sequence D19.1, D19.2, D19.P1, D19.P2, D19.P3 · Intermediate · Requires D17 and D18
+
+**Quick refresher**　What counts as one independent example when a photograph produces five crops or one sentence produces five paraphrases?
+
+**Reasoning**　The original source is the unit you should keep together. Assign the source to a split first and let its variants inherit the same split. Otherwise a familiar detail may make validation look unusually easy.
 
 #### What counts as a genuinely new image or sentence?
 
@@ -1994,6 +2188,10 @@ Save a simple point of comparison. Try a linear classifier on normalized pixels 
 
 Practice sequence D19.3, D19.4, D19.5, D19.P4, D19.P5, D19.P6 · Intermediate · Requires Held-out evaluation
 
+**Quick refresher**　You choose one of eight settings using the same validation set. Can it also provide an untouched estimate for your final report?
+
+**Reasoning**　Its labels influenced the choice. Keep it as selection evidence and use an independent test set for the final estimate. State the selection rule before opening the test results.
+
 #### What exactly needs to survive when you save a model?
 
 Imagine opening a saved classifier and receiving the numbers [0.9, 0.1]. Which animal did it recognize? The answer depends entirely on what the first column meant during training. The learned weights alone cannot tell the reader how you named that column.
@@ -2032,7 +2230,7 @@ Reserve 50 minutes to deliver the selected run within the five-hour schedule. Sa
 
 ## D20 · Timeline 231–239
 
-**Pass evidence**　Derive a simple learning bound, detect an invalid validation procedure and explain capacity versus performance.
+**Pass evidence**　Derive the finite-candidate sample bound and explain why adaptive reuse of labels can break it. Repair that evaluation. Prove the VC dimension of one-direction thresholds by showing both what they can realize and what they cannot.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2049,6 +2247,10 @@ Reserve 50 minutes to deliver the selected run within the five-hour schedule. Sa
 ### D20-1 · Bound the gap
 
 Practice sequence D20.1, D20.P5, D20.P6 · Advanced · Requires Expectation and logarithms
+
+**Quick refresher**　A binary classifier makes 3 errors in 20 examples. What is its average zero-one loss? What is ln 1?
+
+**Reasoning**　Count a mistake as 1 and a correct prediction as 0. The sample average is 3/20. The population average is the chance of error on a fresh draw. The natural logarithm reverses exponentiation, so ln 1 = 0 because e to the power 0 is 1.
 
 #### How much should we trust an error rate measured on a sample?
 
@@ -2072,7 +2274,9 @@ Suppose two equally likely fits predict 2 and 6 for a noiseless target of 3. The
 
 For a probability guarantee, change assumptions explicitly. Suppose the loss lies in [0,1] and the n evaluation examples are independent draws from the same distribution (i.i.d.). Ordinary unbounded squared loss does not meet this condition. For a fixed predictor, Hoeffding’s inequality bounds the probability of an absolute risk gap larger than ε by $2e^{-2n\varepsilon^2}$. The factor of two accounts for errors in either direction.
 
-For M candidates fixed independently of the evaluation sample, the chance that any one misses by more than ε is at most the sum of those M bounds. The models may share the same evaluation rows. Because the guarantee holds simultaneously, it also covers the candidate selected from this set. This is the intuition behind a probably approximately correct (PAC) guarantee. We choose an error tolerance and a probability budget for exceeding it.
+For M candidates fixed independently of the evaluation sample, apply the union bound. Imagine circling the samples where each model misses by more than ε. Adding up the failure probabilities can count an overlap twice, but it cannot undercount the chance of at least one failure. Multiply the single-model bound by M.
+
+All models can share the same evaluation rows. The simultaneous guarantee covers even the model selected from this fixed set. We choose a tolerance ε for the error and a budget δ for the probability of exceeding it. This is the idea behind a probably approximately correct (PAC) guarantee.
 
 **Example**　Require $2M e^{-2n\varepsilon^2}\le\delta$. Divide by 2M, take natural logs and divide by the negative number $-2\varepsilon^2$, reversing the inequality. This yields $n\ge\ln(2M/\delta)/(2\varepsilon^2)$.
 
@@ -2094,6 +2298,10 @@ For M candidates fixed independently of the evaluation sample, the chance that a
 
 Practice sequence D20.2, D20.3, D20.4, D20.5, D20.P1, D20.P2, D20.P3, D20.P4, D20.P7 · Intermediate · Requires Binary labels
 
+**Quick refresher**　Two points can each receive label 0 or 1. How many ways can you label the pair?
+
+**Reasoning**　Choose twice, independently. The four possibilities are 00, 01, 10 and 11. To realize all of them a model family can use a different member for each pattern.
+
 #### How many different patterns can a rule express?
 
 Place two dots on a number line. A classifier puts a cutoff somewhere and predicts one for dots to its right and zero for dots to its left. Move the cutoff from left to right. The predicted pair changes from (1, 1) to (0, 1) to (0, 0).
@@ -2108,7 +2316,7 @@ A family shatters a set of points if it can express every labelling of that set,
 
 #### What can a model express, and what does its score mean?
 
-To shatter a set, a family of classifiers must realize every binary labelling of those same points. The VC dimension is the largest size it can shatter, or infinite if there is no finite limit. Proving a lower bound requires finding one suitable set. Proving an upper bound requires an obstruction that works for every set of the excluded size.
+To shatter a set, a family of classifiers must realize every binary labelling of those same points. The Vapnik–Chervonenkis (VC) dimension is the largest size it can shatter, or infinite if there is no finite limit. Proving a lower bound requires finding one suitable set. Proving an upper bound requires an obstruction that works for every set of the excluded size.
 
 The missing label pattern above rules out any larger set too. If we could shatter three points, we could label any two of them however we liked and give the third an arbitrary label. Restricting that classifier to the pair would contradict the obstruction. This argument works for every larger size. Infinitely many possible cutoff positions still give VC dimension one.
 
@@ -2135,7 +2343,7 @@ A claim about future frequencies depends on the sampling process. Repeated examp
 
 ## D21 · Timeline 242–250
 
-**Pass evidence**　A clear factorization, a correct conditional probability, and an HMM forward calculation.
+**Pass evidence**　Factor the joint probability, eliminate a hidden variable and check the posterior by enumeration. For two observations, distinguish the final state probabilities from the likelihood of the sequence.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2152,6 +2360,10 @@ A claim about future frequencies depends on the sampling process. Repeated examp
 ### D21-1 · Eliminate a hidden variable
 
 Practice sequence D21.1, D21.2, D21.P3, D21.P4, D21.P5, D21.P7 · Advanced · Requires D04 conditional probability
+
+**Quick refresher**　How do you turn a conditional probability into a joint probability?
+
+**Reasoning**　Multiply by the probability of the condition. If P(A) = 0.4 and P(B given A) = 0.75, both happen with probability 0.3. Thinking of 40 A rows out of 100 gives 30 rows where both happen.
 
 #### When can learning one fact change what another fact means?
 
@@ -2202,6 +2414,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D21-1`.
 
 Practice sequence D21.3, D21.4, D21.5, D21.P1, D21.P2, D21.P6, D21.P8 · Intermediate · Requires Total probability
 
+**Quick refresher**　A hidden state is equally likely to be rainy or dry. A coat appears with probability 0.8 in rain and 0.2 when dry. How often does a coat appear?
+
+**Reasoning**　Add the two disjoint ways to see one. Rain contributes 0.5 × 0.8 and dry contributes 0.5 × 0.2. The sum is 0.5. This total also normalizes the two possibilities after a coat is observed.
+
 #### How do we track something we cannot observe directly?
 
 Suppose you work in a windowless room. Each morning you see whether a colleague carries an umbrella. Rain is the hidden state. The umbrella is an observation that gives imperfect evidence about the weather.
@@ -2242,7 +2458,7 @@ The probability of the entire observation sequence is the product of the success
 
 ## D22 · Timeline 253–260
 
-**Pass evidence**　Explain optimality assumptions and why different heuristics change behavior.
+**Pass evidence**　Check a route against Dijkstra on the same maze. State when a heuristic preserves optimality. Solve the constrained grid, justify each deletion and prove a plan minimal with a matching lower bound.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2258,6 +2474,10 @@ The probability of the entire observation sequence is the product of the success
 ### D22-1 · Compare search budgets
 
 Practice sequence D22.1, D22.P3, D22.P5, D22.P8 · Intermediate · Requires D08 frontier
+
+**Quick refresher**　One frontier entry has paid 5 and estimates 2 left. Another has paid 2 and estimates 6 left. Which comes first?
+
+**Reasoning**　Dijkstra compares the amounts already paid and chooses the second. A* adds each estimate and compares 7 with 8, choosing the first. A queue priority is a scheduling decision, not the cost actually paid.
 
 #### What do we give up to search a large maze faster?
 
@@ -2279,7 +2499,7 @@ If the queue grows too large, iterative deepening A* (IDA*) performs depth-first
 
 Beam search keeps only a fixed number of candidates at each depth. A width-one beam can throw away the only useful detour. Weighted A* instead changes priority. At weight 1.5 a queued state with g = 1 and exact remaining cost 3 has priority 5.5. A goal costing 5 can be chosen before the optimal route costing 4. The weighted priority has lost the lower-bound property.
 
-**Example**　S has two neighbours A and B, each one step away. A looks closer to the goal, with estimate 1, but is a dead end. B has estimate 2 and reaches the goal in two further steps. A width-one beam keeps only A and fails. IDA* with a limit of 2 explores A and records B’s cost plus estimate, 1 + 2 = 3. With limit 3 it can follow B to the goal if the remaining estimates are admissible.
+**Example**　S has neighbours A and B, each one step away. A looks closer but is a dead end. B reaches the goal in two more steps. A width-one beam loses the route. IDA* can recover it by increasing its limit from 2 to 3 if the remaining estimates are admissible.
 
 **Outcome and check**　Generate seeded mazes once. Run both priority searches on each with identical ties. Compare path costs, expansions and unreachable cases.
 
@@ -2301,6 +2521,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D22-1`.
 
 Practice sequence D22.2, D22.3, D22.4, D22.5, D22.P1, D22.P2, D22.P4, D22.P6, D22.P7, D22.P9 · Advanced · Requires D08 pruning
 
+**Quick refresher**　In a game, two branches can pay 3 or 7. What would justify using 3 rather than an average?
+
+**Reasoning**　A minimizing opponent who can choose freely can force 3. A random event with equal chances gives expected value 5. First identify who or what controls the branch.
+
 #### Who decides what happens after your next move?
 
 Imagine a robot choosing between a short path through a doorway and a longer path around it. The door might be controlled by an opponent, by a random mechanism or by a switch the robot can reach. Each description calls for different reasoning.
@@ -2315,19 +2539,19 @@ Drawing the branches makes these assumptions visible. Label each branching point
 
 #### Choose a backup rule that fits the source of uncertainty
 
-Who chooses the next branch? For an opponent minimizing our payoff, use the smallest child value. Alpha–beta pruning can skip a branch once its bounds rule out an improvement. For known random outcomes use their probability-weighted mean instead. A single poor outcome does not determine this expectation.
+Imagine a robot choosing between a safe door worth 4 and a door with prizes 0 and 10. Who chooses the prize behind the second door? An adversary can force 0, so take the safe door. A fair random draw gives an average of 5, so a robot maximizing expected reward should take the risk. In a game, alpha–beta pruning can stop after the adversary reveals 0. A chance node still needs the other outcome or a bound on its contribution.
 
-When the tree is too large, Monte Carlo tree search (MCTS) estimates returns by sampling. Select a path, balancing high observed reward against unexplored choices. Expand a child, simulate a continuation and update rewards and visits on the path. Two samples averaging 0.5 followed by a reward of 1 give a new mean of 2/3. Repeated simulations refine estimates, though a small sample can miss rare failures.
+If the building is too large to map, Monte Carlo tree search (MCTS) samples possible continuations. Select a route by trading off high observed rewards against unexplored doors. Add a new branch, simulate the rest of the trip and update every visited choice. A door tried twice with average reward 5 has total reward 10. A further reward of 2 brings the average to (10+2)/3 = 4. A few trials can miss a rare failure.
 
-A local optimization method such as hill climbing retains one candidate and moves to a better neighbour. It can stall when every nearby move is worse. Random restarts explore different starting regions. In a constraint problem, use AC-3 instead to rule out values that lack compatible neighbours. The goal there is feasibility.
+Suppose the robot already has a complete route. Hill climbing tries a small change and keeps it if it improves the route. It can stall if every single change is worse but two changes together would help. Restarting from another route can escape this local optimum. A different question is whether a route is legal at all. Use the D08 constraint checks to rule out choices that lack support.
 
 For a planning problem, a STRIPS action lists required facts (preconditions), facts to add and facts to delete. Moving from A to B adds At(B) and deletes At(A). Ignore deletions and both locations remain available. With positive preconditions and goals and nonnegative costs, every original plan still works in this easier problem. Its cheapest plan is a lower bound on the real cost.
 
-**Example**　A fair chance of 0 or 10 has expected payoff 5, beating a sure 4 for a decision maker maximizing expected payoff. If a hostile opponent chooses the outcome, the first option guarantees only 0. Now the sure 4 wins.
+**Example**　The robot starts in room A with a key on the floor. The goal requires the door unlocked in B and the robot back in A. Each action costs one. Pick up the key, move to B, unlock, then return. Ignoring deletions lets the robot keep At(A) when moving to B. This relaxed plan costs 3 and misses the real return trip. Its cost is a lower bound.
 
-**Outcome and check**　Trace pickup, move and unlock. Name the fact each action needs and what it changes. Then ask whether nonempty domains after AC-3 guarantee a solution for three pairwise unequal variables with only two values.
+**Outcome and check**　Suppose the door locks again when the robot leaves room B. Can the original goal still be reached? Then test whether nonempty domains after AC-3 guarantee a solution for three pairwise unequal variables with only two values.
 
-**Check your approach**　Pick up the key while at its location, move to the door, then unlock using the held key. A deletion-free plan might wrongly reuse the old location. For a separate constraint example, three pairwise unequal variables with domains {0,1} pass all pairwise checks but cannot all differ. Nonempty domains alone give no global guarantee.
+**Check your approach**　Every return to A now deletes the unlocked fact. Unlocking requires being in B, so the two goals cannot hold together. Ignoring deletions would hide the impossibility. In the constraint example each value in {0,1} has a different partner in each adjacent domain. Yet after assigning two different values there is no third one left. Local support alone cannot certify a joint solution.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -2343,7 +2567,7 @@ For a planning problem, a STRIPS action lists required facts (preconditions), fa
 
 ## D23 · Timeline 263–271
 
-**Pass evidence**　Valid complete output, credible measurement of improvements and fewer repeated errors than previous mock.
+**Pass evidence**　Save a valid baseline and compare two separate changes on the same rows. Reload the final submission and verify it against the template. Explain how to recover the baseline and check for a repeat of one D12 or D19 error.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2360,6 +2584,10 @@ For a planning problem, a STRIPS action lists required facts (preconditions), fa
 ### D23-1 · Choose the weakest domain
 
 Practice sequence D23.1, D23.P1, D23.P2, D23.P3 · Intermediate · Requires Prior mock records
+
+**Quick refresher**　Your last two mocks failed in different domains. What evidence would identify one underlying weakness?
+
+**Reasoning**　Compare the first failing operation. If predictions were right before export in both attempts, inspect row alignment and class decoding. With no prior attempts, try a two-row export and a held-out split before choosing a domain.
 
 #### How should you choose a task for a practice round?
 
@@ -2399,6 +2627,10 @@ Write down the metric direction and the exact output columns. Keep an untouched 
 ### D23-2 · Defend an improvement
 
 Practice sequence D23.2, D23.3, D23.4, D23.5, D23.P4, D23.P5, D23.P6 · Intermediate · Requires Paired predictions
+
+**Quick refresher**　Two models score 80% on the same ten rows. Could the second still have fixed two errors?
+
+**Reasoning**　Yes. If it fixes both old mistakes and breaks two previously correct predictions, the average stays fixed. Join the predictions by row ID and count changes in both directions.
 
 #### How can errors cancel while every prediction is wrong?
 
@@ -2442,7 +2674,7 @@ Reserve the final 35 minutes for delivery. Reload the selected artifact and repr
 
 ## D24 · Timeline 274–285
 
-**Pass evidence**　Compute attention manually, work a latent-factor prediction, compare fairness criteria and state limitations.
+**Pass evidence**　Compute two attention rows and recompute one with a hidden key. Predict a missing reader–book rating. Calculate the gaps in selection rate and recall, explain why they can differ and state a limitation of feature importance.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2462,6 +2694,10 @@ Reserve the final 35 minutes for delivery. Reload the selected artifact and repr
 ### D24-1 · Scale attention
 
 Practice sequence D24.1, D24.P3, D24.P7, D24.P8 · Advanced · Requires D18 dot products
+
+**Quick refresher**　A query has four coordinates and there are three matching keys. How many scores do you get?
+
+**Reasoning**　Pair the query with each key separately. Four multiply-and-add terms give one dot product. Three keys give three scores. The width controls the work per comparison and the number of keys controls the number of comparisons.
 
 #### What are queries, keys and values actually doing?
 
@@ -2506,6 +2742,10 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D24-1`.
 
 Practice sequence D24.2, D24.3, D24.4, D24.5, D24.P1, D24.P2, D24.P4, D24.P5, D24.P6, D24.P9 · Intermediate · Requires Matrix factors and rates
 
+**Quick refresher**　A reader likes two of five suggested books. There are eight relevant books in all. Which denominator measures coverage of the relevant books?
+
+**Reasoning**　Recall divides by all eight relevant books, giving 2/8. Precision asks about the five suggestions, giving 2/5. A model’s internal dot product ranks books, while these rates evaluate the resulting choices.
+
 #### What might a single performance number hide?
 
 Imagine recommending books from a table where each row is a reader and each column is a book. Most entries are blank. A blank could mean the reader has never seen the book. Treating every blank as dislike would quietly change the meaning of the data.
@@ -2522,9 +2762,11 @@ Now evaluate the recommendations. An overall success rate mixes frequent readers
 
 A recommender can give each user and book a short vector of learned preferences or attributes. Their dot product predicts a rating. This is matrix factorization. A new user has no history from which to estimate a personal vector. In this cold-start case compare a popularity fallback with one using permitted metadata. Inspect how each treats newcomers.
 
-An autoencoder learns a representation by encoding an input into a shorter vector and decoding it back. A small reconstruction error means the representation preserves information useful for rebuilding the input. It could preserve a background pattern while discarding a rare feature that matters for the real decision. Test that decision directly.
+The same reading history can train an autoencoder. Encode which books a reader chose as a shorter vector, then decode it to reconstruct the choices. Compare the reconstructed list with the original. A system that remembers popular books could reconstruct most entries yet lose the reader’s one rare interest. Test whether it can rank a held-out book highly.
 
-There are two different ways to combine predictors. Bagging averages models trained on resampled data to reduce variance when their errors differ. Boosting fits each new model to improve the current ensemble. Compare both on a common evaluation set. To investigate a feature, shuffle it and measure how much the score drops. If another column contains the same information, try shuffling the pair together. This tests reliance under that perturbation and cannot establish cause.
+Suppose recommendations vary wildly with the training sample. Bagging trains models on resampled rows and averages their predictions. If the errors differ, averaging can reduce that variation. If instead all models underrate the same books, consider boosting. Each new model tries to correct the combined prediction so far. Compare on the same held-out readers.
+
+Does a high score depend on popularity? Shuffle that column and measure the score drop. If two columns duplicate popularity, shuffle them together using the same permutation. The drop measures the model’s reliance under this perturbation. It cannot tell you what would happen if you made a book more popular.
 
 To audit outcomes, define the denominator first. Selection rate divides all selected cases by the group size. Recall divides correctly selected positives by the number of actual positives. Equal selection rates can coexist with unequal recall. Report uncertainty for small groups and avoid publishing rare attribute combinations that could identify a person even after names are removed.
 
@@ -2550,7 +2792,7 @@ To audit outcomes, define the denominator first. Selection rate divides all sele
 
 ## D25 · Timeline 288–296
 
-**Pass evidence**　Three previously persistent errors demonstrably corrected.
+**Pass evidence**　For each of three recurring errors, write the rule you replaced and a fresh input that distinguishes the rules. Solve that input without hints before counting the repair as successful.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2567,6 +2809,10 @@ To audit outcomes, define the denominator first. Selection rate divides all sele
 ### D25-1 · Rank repair opportunities
 
 Practice sequence D25.1, D25.P1, D25.P3 · Intermediate · Requires Error log
+
+**Quick refresher**　Your log lists a wrong gradient, a wrong step and a wrong final prediction. Is that necessarily three weaknesses?
+
+**Reasoning**　Look for the first invalid line. If fixing the derivative repairs the later lines, start with one cause. Try a second calculation with a correct derivative supplied to see whether the update rule is independently fragile.
 
 #### Which mistake is worth fixing first?
 
@@ -2604,6 +2850,10 @@ Rank the causes by recoverable marks. Select up to three and reconstruct each be
 ### D25-2 · Retest without cues
 
 Practice sequence D25.2, D25.3, D25.4, D25.P2, D25.P4 · Intermediate · Requires Ranked mistakes
+
+**Quick refresher**　How can a second attempt reveal whether a repair worked?
+
+**Reasoning**　Choose a new input on which the old rule and the corrected rule give different predictions. Write both predictions before calculating. A case where they agree cannot distinguish understanding from a lucky answer.
 
 #### How do you tell understanding from remembering the answer?
 
@@ -2643,7 +2893,7 @@ On the two-hour plan, use 35 minutes for the audit, 45 for two retests and 40 to
 
 ## D26 · Timeline 300–307
 
-**Pass evidence**　Sustained concentration, clear multi-part proofs and no preventable format issues.
+**Pass evidence**　Attempt all six tasks. For each attempted proof, identify the assumption supporting its hardest step. Test one sign at a boundary, check dimensions and verify the required response format. Record unfinished steps precisely.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2659,6 +2909,10 @@ On the two-hour plan, use 35 minutes for the audit, 45 for two retests and 40 to
 ### D26-1 · Plan five hours
 
 Practice sequence D26.1, D26.2, D26.3, D26.4, D26.5, D26.P1, D26.P2, D26.P3 · Intermediate · Requires D13 triage
+
+**Quick refresher**　A paper has three parts. B requires A, while C is independent. What should you mark on the first read?
+
+**Reasoning**　Draw A → B and circle C as a separate entry point. If A stalls, move to C or state the result of A as an explicit assumption before attempting B. Keep track of the unproved step.
 
 #### How do you make a five-hour paper feel manageable?
 
@@ -2699,6 +2953,10 @@ A question worth 12 marks in 30 minutes averages 2.5 minutes per mark. Ten minut
 
 Practice sequence D26.6, D26.P4, D26.P5, D26.P6 · Intermediate · Requires Submitted argument
 
+**Quick refresher**　A submitted inequality is true at equality. What should you check next?
+
+**Reasoning**　Choose one point on either side of the boundary. For x ≥ 2, both the correct and reversed inequalities accept 2. Values 1 and 3 distinguish them. Then inspect the algebra for a negative multiplier.
+
 #### What should you look for when rereading a proof?
 
 After working on a problem for a long time, it is easy to read what you intended to write. Try reading each line as a claim made by someone else. Identify the rule that permits the move from the previous line.
@@ -2737,7 +2995,7 @@ After submission, classify each gap by its first cause. A missing premise needs 
 
 ## D27 · Timeline 310–313
 
-**Pass evidence**　You can explain your planned contest workflow and execute the fundamental checks from memory.
+**Pass evidence**　Reconstruct one gradient, one probability calculation and one decision rule without notes. Reproduce a known output from saved files and check the current event instructions and permitted tools.
 
 | Timeline paragraph | Where to verify instruction or practice |
 |---|---|
@@ -2749,6 +3007,10 @@ After submission, classify each gap by its first cause. A missing premise needs 
 ### D27-1 · Recall from first principles
 
 Practice sequence D27.1, D27.P1, D27.P3 · Intermediate · Requires Review history
+
+**Quick refresher**　What should you do if your error log is empty?
+
+**Reasoning**　Try one classification gradient, one conditional probability and one value update from memory. Identify the first step that needs a hint. Use that specific step as the review target.
 
 #### What can you rebuild if a formula slips your mind?
 
@@ -2786,6 +3048,10 @@ Use 35 minutes on one unresolved proof. State the claim with its quantifiers, tr
 ### D27-2 · Close the preparation loop
 
 Practice sequence D27.2, D27.3, D27.4, D27.P2, D27.P4 · Introductory · Requires Saved artifacts
+
+**Quick refresher**　You saved a model and a CSV. What else would make a rerun checkable?
+
+**Reasoning**　Keep the preprocessing and class order, a known input, its expected output and the command that produced it. On another run, check this small pair before trusting a large file.
 
 #### What would convince you that you can do this independently?
 

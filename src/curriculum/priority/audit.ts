@@ -116,9 +116,9 @@ link('296-299','B','D18-2-more','Vectors','Rank documents for an ambiguous query
 link('302-303','B','D18-1 D19-1','Token counts','Training vocabulary','Test a new document without refitting.','D18.3')
 link('307','B','D24-1-more D24-2-images','Embeddings','Match a caption to an image','Explain why a good match cannot prove factual accuracy.')
 link('334-337,342-343','B','D17-1-more','Arrays','Blur, masks and motion','Recompute overlap and identify occlusion.')
-link('339','C','D17-1-more','Signals','Waveforms and spectra','Identify a suitable signal representation.','','Deferred · trace a speech recognition example.')
-link('340','C','D17-1-more','Sensors','Contact and joint state','Match each signal to its sensor.','','Deferred · distinguish touch from proprioception in a worked task.')
-link('341','C','D17-1-more','Signals','Synchronizing vision and thermal input','Predict a timing failure.','','Deferred · evaluate a second modality on synchronized observations.')
+link('339','C','D17-1-more','Signals','Classify two spoken commands from ordered energy windows','Classify a new utterance and explain a duration mismatch.')
+link('340','C','D17-1-more','Sensors','Compare measured joint angles and pressure','Infer movement and contact in a new frame.')
+link('341','C','D17-1-more','Signals','Score aligned camera and thermal predictions, then delay one stream','Change the fusion rule and verify the errors on identical frames.')
 link('344-346','B','D17-2 D17-1-more','Classification','Matched image experiments','Compare failure types on a new camera.','D17.4 D17.5')
 
 // Split shared teaching examples where the independent exercises differ.

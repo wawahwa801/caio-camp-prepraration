@@ -15,3 +15,12 @@
 .chapter .practice-step{margin-bottom:.25rem}
 .chapter .prediction>summary{line-height:1.6;color:#eef5ff}
 .chapter .prediction>summary span{font-size:.9rem;color:#91e8d5;margin-right:.8rem}
+
+.chapter .prerequisite {max-width:70ch;margin:.25rem 0 1rem;border:0;padding:0}
+.chapter .prerequisite>summary {color:#b9c9d9;font-size:.94rem;line-height:1.6;padding:.35rem 0}
+.chapter .prerequisite[open] {padding:.75rem 1rem;background:#172330;border-radius:8px}
+.chapter .prerequisite details {margin-bottom:0}
+
+.chapter>h4 {margin:1.6em 0 .35em;font-size:1.08em;line-height:1.4;color:#a6dfed}
+.chapter .mixed-review {max-width:70ch;border-left-color:#92c6ff}
+.mixed-review .controls {display:flex;flex-wrap:wrap;gap:.6em}

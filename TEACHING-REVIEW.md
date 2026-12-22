@@ -4,6 +4,8 @@ Open **Start CAIO.command** in the original project and use the same browser pro
 
 ## Reading and teaching the revised lessons
 
+The [December teaching review](LESSON-AUDIT.md) traces the decisions on all 27 days and gives a fresh check for each. If the starting material is unfamiliar, open **Quick refresher** at the start of the concept. Try the question first, then open **Work it out**. The 12 Python demonstrations run separately from graded files. On D11, D25 and D27, use **Mixed practice** to decide on an approach before seeing the topic name.
+
 Start at the question that opens the day. **Quick review** collects the prerequisite recap and method for returning learners. For a first pass, use each worked example to predict the next step. Answer **Try it** before opening **Check your approach**. The 58 responses explain what would justify an answer or how to check a practical result. They give no marks. The additional 39 prediction activities sit inside **Another example** so the main explanation can stand on its own.
 
 The [chapter inventory](CHAPTERS.md) includes the main explanations, practice prompts and checks for every day. It also maps 330 topic entries plus 58 section checks and 27 day outcomes. These counts describe the local teaching inventory. They are separate from the national syllabus directory. The printed inventory contains answers. Keep it closed during an independent attempt.

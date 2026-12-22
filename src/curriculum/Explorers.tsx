@@ -228,7 +228,87 @@ function Seeds(){
   </Explore>
 }
 
-const tools:Record<string,()=>ReactNode>={'D10-1':Xor,'D14-1':Seeds,'D10-2':Gradient,'D14-2':Mixture,'D14-3':Density,'D16-2':Kink,'D20-1':Risk,'D24-1':Attention}
+function DualBound(){
+  const [a,set]=useState(1)
+  // min_t (t²/2 − a(t−2)) is attained at t=a.
+  const bound=(a:number)=>2*a-a*a/2
+  const x=(v:number)=>36+72*v,y=(v:number)=>153-56*v
+  return <Explore title="Which multiplier proves the best bound?" height={194}
+    challenge="The smallest feasible cost is 2. Move α to change the amount subtracted for each unit of surplus. Can a larger multiplier ever make the bound worse?"
+    controls={<Slider name="Multiplier α" min={0} max={4} step={.25} value={a} set={set}/>}
+    reset={()=>set(1)}
+    prediction={{question:'When α goes from 1 to 3, what happens to the lower bound?',options:['It rises','It is unchanged','It falls'],answer:1,apply:()=>set(3),why:'Completing the square gives (t−α)²/2 + 2α − α²/2. The minimum is 1.5 for both choices. The peak is halfway between them.'}}
+    summary={'At α = '+fmt(a)+', the adjusted cost is smallest at t = '+fmt(a)+'. Lower bound = '+fmt(bound(a))+'. '+(a===2?'It meets the feasible cost of 2, so both are optimal.':'The gap to the feasible cost is '+fmt(2-bound(a))+'. Try moving closer to 2.')}>
+    {label(14,14,'Lower bound',dim,'start')}{label(326,14,'Feasible cost 2',gold,'end')}
+    {line(x(0),y(0),x(4),y(0))}{line(x(0),y(2),x(4),y(2),gold,true)}
+    {[0,1,2].map(v=><g key={v}>{label(16,y(v),v,dim)}</g>)}
+    {range(5).map(v=><g key={v}>{label(x(v),172,v,dim)}</g>)}
+    {label(346,172,'α',mint)}
+    <polyline points={range(81).map(i=>x(i/20)+','+y(bound(i/20))).join(' ')} stroke={mint} strokeWidth="2.5" fill="none"/>
+    {line(x(a),y(0),x(a),y(bound(a)),blue,true)}{dot(x(a),y(bound(a)),mint,6)}
+  </Explore>
+}
+
+function Broadcast(){
+  const [paired,set]=useState(false)
+  const cells=paired?[[0,0,0],[1,1,0]]:[[0,0,0],[0,1,-3],[1,0,3],[1,1,0]]
+  return <Explore title="Which pairs did subtraction create?" height={162}
+    challenge="Predictions and labels both contain 2 and 5. Trace each residual. Change the prediction shape without changing either number."
+    controls={<button aria-pressed={paired} onClick={()=>set(!paired)}>Remove the singleton axis</button>}
+    reset={()=>set(false)}
+    prediction={{question:'After squeeze(−1), how many residuals remain?',options:['One','Two','Four'],answer:1,apply:()=>set(true),why:'Both arrays now have shape [2]. Each prediction is paired with just its own target.'}}
+    summary={paired?'Two residuals, mean square = 0. Each row meets its own label. Use squeeze(−1) on the column to keep a batch of one intact.':'Four residuals, mean square = 4.5. Shapes [2,1] and [2] expand to [2,2]. The off-diagonal boxes compare different examples.'}>
+    {label(180,16,paired?'[2] − [2] → [2]':'[2, 1] − [2] → [2, 2]',mint)}
+    {label(175,50,'Label 2',dim)}{label(285,50,'Label 5',dim)}
+    {label(10,83,'Predict 2',dim,'start')}{label(10,128,'Predict 5',dim,'start')}
+    {cells.map(([i,j,v])=><g key={i+'-'+j}>{box(175+110*j,83+45*i,84,String(v),i===j?mint:gold)}</g>)}
+  </Explore>
+}
+
+function CausalMask(){
+  const [mode,set]=useState(0)
+  const scale=[3,1,0][mode]
+  const weights=[1/(1+scale),scale/(1+scale)]
+  const result=weights[0]*2+weights[1]*6
+  return <Explore title="Can a future token still influence the answer?" height={164}
+    challenge="The current token carries 2 and a future token carries 6. Compare replacing the future score with zero and excluding it before softmax."
+    controls={<>{['Keep both','Set future score to zero','Mask future token'].map((name,i)=><button key={name} aria-pressed={mode===i} onClick={()=>set(i)}>{name}</button>)}</>}
+    reset={()=>set(0)}
+    prediction={{question:'If both scores become zero, how much weight goes to the future?',options:['None','Half','All'],answer:1,apply:()=>set(1),why:'Each exponential is one. A forbidden position needs a zero exponential. Select Mask future token to see the difference.'}}
+    summary={'Output = '+fmt(result)+'. '+['The second token gets three times the weight of the first.','The future token still has half the weight because exp(0) = 1.','Only the current token contributes. Its weight has grown to one.'][mode]}>
+    {label(12,18,'Source',dim,'start')}{label(134,18,'Score',dim)}{label(258,18,'Weight',dim)}
+    {weights.map((w,i)=><g key={i}>
+      {label(12,52+43*i,i?'Future':'Current',dim,'start')}
+      {label(134,52+43*i,i?['ln 3','0','−∞'][mode]:'0')}
+      <rect x={184} y={41+43*i} width={110*w} height={22} fill={i?gold:mint} rx={3}/>
+      {label(343,52+43*i,fmt(w),i?gold:mint,'end')}
+    </g>)}
+    {label(180,139,fmt(weights[0])+' × 2 + '+fmt(weights[1])+' × 6 = '+fmt(result))}
+  </Explore>
+}
+
+function FilterUpdate(){
+  const [signal,set]=useState(.8)
+  const first=.65*signal, second=.35*(1-signal),evidence=first+second
+  const rows=[['Forecast',.65,.35],['After signal',first,second],['Posterior',first/evidence,second/evidence]] as const
+  return <Explore title="Where does the probability go?" height={190}
+    challenge="The forecast is 65% for the first state. The signal occurs with probability p there and 1−p in the other state. Find a signal that tells you nothing."
+    controls={<Slider name="Signal probability p" min={0} max={1} step={.05} value={signal} set={set}/>}
+    reset={()=>set(.8)}
+    prediction={{question:'What will the first posterior be when p is 0.5?',options:['0.5','0.65','1'],answer:1,apply:()=>set(.5),why:'Both states lose the same fraction of mass. Normalization restores their original proportions.'}}
+    summary={'Evidence = '+fmt(first)+' + '+fmt(second)+' = '+fmt(evidence)+'. First posterior = '+fmt(first/evidence)+'. '+(signal===.5?'The signal is equally likely in either state.':'Divide the surviving first mass by the total surviving mass.')}>
+    {label(121,15,'State 1',mint,'start')}{label(337,15,'State 2',gold,'end')}
+    {rows.map(([name,a,b],i)=><g key={name}>
+      {label(6,43+55*i,name,dim,'start')}
+      <rect x="121" y={33+55*i} width="216" height="20" fill={grid}/>
+      <rect x="121" y={33+55*i} width={216*a} height="20" fill={mint}/>
+      <rect x={121+216*a} y={33+55*i} width={216*b} height="20" fill={gold}/>
+      {label(121,67+55*i,fmt(a),mint,'start')}{label(337,67+55*i,fmt(b),gold,'end')}
+    </g>)}
+  </Explore>
+}
+
+const tools:Record<string,()=>ReactNode>={'D03-2':DualBound,'D05-1':Broadcast,'D18-2':CausalMask,'D21-2':FilterUpdate,'D10-1':Xor,'D14-1':Seeds,'D10-2':Gradient,'D14-2':Mixture,'D14-3':Density,'D16-2':Kink,'D20-1':Risk,'D24-1':Attention}
 export const Explorer=memo(function Explorer({anchor}:{anchor:string}){
   const Tool=tools[anchor]
   return Tool?<Tool/>:null
