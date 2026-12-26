@@ -2,7 +2,19 @@
 
 The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot and VoiceOver remain open. The current approved bank has 300 questions.
 
-## Follow-up verification
+## December 26 practice release
+
+The integrated build on main is `8b3353a`. The [practice walkthrough](PRACTICE-GUIDE.md) explains how to try it and the [storage guide](STORAGE.md) explains recovery and downgrade constraints.
+
+| Phase | Evidence | Limits |
+| --- | --- | --- |
+| A · Reliability | All nine case positions were checked with answers open and closed through Notes. Cancelling an example preserved a live notebook value. Accepting cleared the worker. The installed runner matched the browser build. Tests exercised mock evidence, interrupted retests and backup recovery. | Notebook variables still live in one Python process. Save code before restarting. |
+| B · Learning | The practice pool contains 193 standalone prompts within 300 exercises. A fresh browser profile completed draft recovery, ungraded review, error tagging and scratch Python. Checks covered prior assistance, conflicting evidence, repeats, and eleven decisions across five days. All 58 sections passed the initial display scan. | A transfer declaration is the learner’s self-assessment. A genuine D10 learner walkthrough and independent written review remain open. |
+| C · Access | Search retrieved a personal note, a formula and the original lesson. A Chrome PDF contained all twelve cards and hid personal fields. Keyboard navigation, 200% zoom, syntax diagnostics, notebook tracebacks and excerpt line attribution passed. | A disconnected Finder start after reboot and a manual VoiceOver pass remain open. A simulated reviewer verifies the interface only. |
+
+Run `node site-audit.mjs` with the installed labs and Chrome. The expanded run passed 29 of 31 suites together. The chapter browser timed out during a search click. The continuity test selected a hidden source listing. After correcting that selector, both suites passed separately with the same application build and original timeouts. This gives passing evidence across 31 suites, with a remaining performance risk under load. The integration test exercised all five simulations with disposable submissions and archived regrading. No five-hour endurance trial was attempted.
+
+## Earlier follow-up verification
 
 The current directory links 182 distinct exercises, including 94 required tasks. The syllabus browser check visits 273 destinations. Ten optional exercises changed within the 300-question limit. Run `node release.test.mjs` after building for the 15 interactive examples and five written families. Planner checks cover cumulative reservations and duplicate cleanup. Retest recovery waits for folder verification before reload. Recheck launch performance after bundle splitting. Vite still reports large chunks.
 
