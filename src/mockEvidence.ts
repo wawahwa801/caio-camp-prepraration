@@ -34,7 +34,11 @@ export function writtenIssue(raw:string,prompt:string){
   const tokens=words(raw)
   const compact=tokens.join(' ')
   if(!compact)return 'Enter an answer.'
-  if(compact===words(prompt).join(' ')||new Set(tokens).size<2||
+  const repeated=Array.from({length:Math.min(32,Math.floor(tokens.length/2))},(_,i)=>i+1)
+    .some(size=>tokens.length%size===0&&tokens.every((word,i)=>word===tokens[i%size]))
+  const original=words(prompt).join(' ')
+  if(compact===original||compact===original+' '+original||repeated||new Set(tokens).size<2||
+    /^(?:i (?:do not|don t|dont) know|no idea|not sure)(?: yet| sorry)?$/.test(compact)||
     /^(i do not know|i don t know|i dont know|no idea|not sure|test answer|no answer|i am unsure)$/.test(compact))
     return 'Give your own argument or calculation.'
   if(tokens.length<3&&!/[=<>≤≥⇒→∈∴≠]/.test(raw))return 'Include a reasoning step.'

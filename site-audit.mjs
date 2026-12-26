@@ -34,7 +34,8 @@ async function series(names,offset){
 }
 const [content,lessons,access,assessment,storage]=Object.values(groups)
 await series(content,0)
-await Promise.all([series(lessons+' '+storage,0),series(access+' '+assessment,1)])
+await series(lessons+' '+storage,0)
+await series(access+' '+assessment,1)
 let score=0
 for(const [area,names] of Object.entries(groups)){
  const list=names.split(' ')

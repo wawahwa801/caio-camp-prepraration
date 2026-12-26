@@ -150,7 +150,7 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
     update({...record,outsideHelp:true,attempts})
   }
   const [feedback,showFeedback]=useState<string|RubricFeedback>('')
-  async function reviewWork(work:string){
+  async function reviewWork(work:string,kind:'code'|'reasoning'){
     if(!work.trim()||busy) return
     const submitted=work.slice(0,2200)
     const rubric=item.rubric.map(r=>r.criterion).join('\n').slice(0,500)
@@ -158,7 +158,7 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
     showFeedback('Checking local reviewer…')
     try{
       const response=await request({action:'review',task:item.prompt.slice(0,800),
-        rubric,work:submitted})
+        rubric,work:submitted,kind,truncated:submitted.length<work.length})
       if(!container.current) return
       const note=response.feedback
       if(note&&note.quote&&note.comment&&rubric.split('\n').includes(note.criterion)&&
@@ -276,15 +276,17 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
       {item.id==='D06.1'&&<p>Workflow order · {latest.answer.startsWith('Workflow · C → B → D → A\n')?'Correct':'Check your sequence'}</p>}
       {!latest.surrendered&&<CalculationCheck key={latest.id} id={item.id} answer={latest.answer}/>}
       {!latest.surrendered&&(solutionUnlocked||latest.verifiedTest)&&<details><summary>Optional local feedback</summary>
-        <p>Ollama reviews the task, rubric and first 2,200 characters of the submitted answer or code you choose. Feedback is a question to check yourself. The selected line can be wrong. They never change marks. Receiving feedback marks later attempts as assisted.</p>
+        <p>Ollama reviews the task, rubric and first 2,200 characters of the submitted answer or code you choose. Verify the suggestion against your work. Feedback never changes marks. Receiving feedback marks later attempts as assisted.</p>
         <div className="controls">
-          <button disabled={busy||!latest.answer.trim()} onClick={()=>reviewWork(latest.answer)}>Review reasoning locally</button>
-          {item.type==='code'&&<button disabled={busy||!latest.code.trim()} onClick={()=>reviewWork(latest.code)}>Review code locally</button>}
+          <button disabled={busy||!latest.answer.trim()} onClick={()=>reviewWork(latest.answer,'reasoning')}>Review reasoning locally</button>
+          {item.type==='code'&&<button disabled={busy||!latest.code.trim()} onClick={()=>reviewWork(latest.code,'code')}>Review code locally</button>}
         </div>
         <div aria-live="polite">{typeof feedback==='string'?feedback: <div className="rubric-feedback">
           <b>Rubric · {feedback.criterion}</b>
           <blockquote>Line {feedback.line}<pre>{feedback.quote}</pre></blockquote>
-          <p>Self-check · {feedback.comment}</p>
+          <p>{feedback.comment}</p>
+          {feedback.hint&&<p><strong>Next step</strong>　{feedback.hint}</p>}
+          {feedback.check&&<p><strong>Try this</strong>　{feedback.check}</p>}
           <button onClick={()=>showFeedback('')}>Dismiss feedback</button>
         </div>}</div>
       </details>}
@@ -498,7 +500,8 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     ...section.problems.map(problem=>({kind:'practice' as const,step:items.find(x=>x.id===problem)!}))
   ])
   const steps=flow.flatMap(node=>node.kind==='practice'?[node.step]:[])
-  const controls={busy:runnerBusy,setBusy:setRunnerBusy,states:demoStates.current}
+  const cases=useRef(new Map<string,number>())
+  const controls=useMemo(()=>({busy:runnerBusy,setBusy:setRunnerBusy,states:demoStates.current,cases:cases.current}),[runnerBusy])
   const notes=tab==='Notes'
   const readingLesson=!notes&&!retrying
   const reading=useReading(day.id,readingLesson&&!mockOpen&&!variant,route,revealDay)
@@ -781,7 +784,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         }}/></Suspense>}
       <Planner blocks={sequence} current={day.id} done={new Set(sequence.filter(x=>independent(x.id,all)).map(x=>x.id))}
         values={values} edit={edit} open={openDay}/>
-      <Search items={items.map(x=>({...x,status:status(x.id)}))} open={(url,anchor)=>{
+      <Search items={()=>items.map(x=>({...x,status:status(x.id)}))} open={(url,anchor)=>{
         if(anchor) revealDay(anchor.split('-')[0])
         if(location.hash!==url){
           searchAnchor.current=anchor

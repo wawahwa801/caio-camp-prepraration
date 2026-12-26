@@ -45,6 +45,7 @@ function decorate(source:string,tree:ReturnType<typeof parser.parse>,caret:numbe
 export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&{value:string}){
   const gutter=useRef<HTMLSpanElement>(null)
   const mirror=useRef<HTMLSpanElement>(null)
+  const releaseTab=useRef(false)
   const [caret,move]=useState(-1)
   const tree=useMemo(()=>parser.parse(value),[value])
   const {parts,line}=useMemo(()=>decorate(value,tree,caret),[value,tree,caret])
@@ -53,8 +54,20 @@ export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&
     <span className="python-surface">
       <span className="python-lines" ref={gutter} aria-hidden="true">{numbers}</span>
       <span className="python-mirror" aria-hidden="true" ref={mirror}>{parts}{'\n'}</span>
-      <textarea onSelect={e=>move(e.currentTarget.selectionEnd)} onBlur={()=>move(-1)}
+      <textarea onSelect={e=>move(e.currentTarget.selectionEnd)} onBlur={()=>{move(-1);releaseTab.current=false}}
+        aria-description="Tab indents. Shift Tab or Alt Tab outdents. Escape then Tab moves focus."
         onKeyDown={e=>{
+          if(e.currentTarget.readOnly||e.nativeEvent.isComposing)return
+          if(e.key==='Escape'){releaseTab.current=true;return}
+          if(['Shift','Alt','Control','Meta'].includes(e.key))return
+          const navigate=releaseTab.current
+          releaseTab.current=false
+          if(e.key==='Tab'){
+            if(navigate||e.ctrlKey||e.metaKey)return
+            e.preventDefault()
+            indentPython(e.currentTarget,e.shiftKey||e.altKey)
+            return
+          }
           const token=tree.resolveInner(e.currentTarget.selectionStart,-1)
           if(e.key!=='Enter'&&(/String|Comment/.test(token.name)&&token.to>e.currentTarget.selectionStart))return
           pythonKeys(e)
@@ -67,6 +80,34 @@ export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&
     </span>
     {line>0&&<span className="python-warning">Check Python syntax near line {line}</span>}
   </span>
+}
+
+function indentPython(area:HTMLTextAreaElement,outdent:boolean){
+  const {value,selectionStart:start,selectionEnd:end,selectionDirection:direction}=area
+  if(start===end&&!outdent){
+    document.execCommand('insertText',false,'    ')
+    return
+  }
+  const from=value.slice(0,start).lastIndexOf('\n')+1
+  // A selection ending at column zero excludes that last line.
+  const to=end>start&&value[end-1]==='\n'?end-1:end
+  const newline=value.indexOf('\n',to)
+  const until=newline<0?value.length:newline
+  const original=value.slice(from,until)
+  let offset=from, nextStart=start, nextEnd=end
+  const replacement=original.split('\n').map(line=>{
+    const prefix=outdent?line.match(/^(?:\t| {1,4})/)?.[0]??'':'    '
+    const delta=outdent?-prefix.length:prefix.length
+    if(offset===from)nextStart=Math.max(from,start+delta)
+    nextEnd+=Math.max(delta,offset-end)
+    offset+=line.length+1
+    return outdent?line.slice(prefix.length):prefix+line
+  }).join('\n')
+  if(original===replacement)return
+  area.setSelectionRange(from,until)
+  const changed=replacement?document.execCommand('insertText',false,replacement):document.execCommand('delete')
+  if(changed)area.setSelectionRange(nextStart,nextEnd,direction)
+  else area.setSelectionRange(start,end,direction)
 }
 
 // Use the browser's editing transaction so undo, React onChange and autosave agree.

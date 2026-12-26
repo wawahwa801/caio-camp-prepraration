@@ -7,10 +7,16 @@ import {divider,Experiments,fresh,snapshot,type Entry,type Project,type Result} 
 import './runner.css'
 
 export type Setup={packages:Record<string,string>;free:number;adult:string;fashion:string;epochs:number[]}
-export type RubricFeedback={criterion:string;line:number;quote:string;comment:string}
+export type RubricFeedback={criterion:string;line:number;quote:string;comment:string;hint?:string;check?:string}
 export async function request(body:object):Promise<Result & {feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
   try {
-    const {token,isolatedAttempts}=await (await fetch('/api/session')).json()
+    const {token,isolatedAttempts,buildId,liveNotebook}=await (await fetch('/api/session')).json()
+    if(typeof __BUILD_ID__!=='undefined'&&buildId!==__BUILD_ID__&&(!('action' in body)||body.action!=='stop'))
+      throw Error('Save your work, restart Start CAIO.command and reload this page to match the installed lessons.')
+    if(liveNotebook&&'action' in body&&body.action==='run'&&'project' in body&&
+       typeof body.project==='string'&&!Object.hasOwn(labs,body.project)&&
+       !confirm('Running this example clears Python variables in '+liveNotebook+'. Your saved code stays intact. Run the notebook setup cells again afterward. Continue?'))
+      return {status:'runner-error',message:'Cancelled. Notebook variables preserved.'}
     if(!isolatedAttempts&&(('retest' in body&&body.retest)||('edition' in body&&body.edition)))
       throw Error('Restart the local guide before running a new retest or variant.')
     const response=await fetch('/api/python',{method:'POST',headers:{

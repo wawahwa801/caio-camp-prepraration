@@ -78,7 +78,8 @@ const transitions:Record<string,Record<number,string>>={
   'D24-2':{2:'What would make the ranking more reliable?',4:'Who benefits from the recommendations?'}
 }
 
-export function TeachingStep({section,hidden,controls}:{section:Section;hidden:boolean;controls:DemoControls}){
+import {memo} from 'react'
+function LessonSection({section,hidden,controls}:{section:Section;hidden:boolean;controls:DemoControls}){
   const {anchor,title,requires,introduction,lesson,example,practice}=section
   const entry=readiness[anchor as keyof typeof readiness]
   const code=demos[anchor as keyof typeof demos]
@@ -120,10 +121,11 @@ export function TeachingStep({section,hidden,controls}:{section:Section;hidden:b
       {anchor==='D03-2'&&<Illustration anchor={anchor}/>}
     </details>
     <Mastery key={'mastery-'+anchor} anchor={anchor}/>
-    <MixedReview key={'mix-'+anchor} anchor={anchor}/>
+    <MixedReview cases={controls.cases} key={'mix-'+anchor} anchor={anchor}/>
     <Stage anchor={anchor} controls={controls}/>
     <Reasoning key={anchor} anchor={anchor}/>
     <Breadth anchor={anchor} controls={controls}/>
     <Priority anchor={anchor}/>
   </section>
 }
+export const TeachingStep=memo(LessonSection)

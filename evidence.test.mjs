@@ -12,6 +12,6 @@ try{
  for(const diff of [{action:'run'},{task:'D12.2'},{check:''}])assert.ok(check([{...test,...diff}]))
  for(const status of ['failed','interrupted'])assert.ok(check([{...test,status},test]))
  assert.ok(check([{...test,source:'print(1)',project:{...project,files:{}}}],'print(1)',{...project,files:{}}))
- for(const s of ['','???','A a a','I do not know','prove the formula.'])assert.ok(writtenIssue(s,'Prove the formula'))
+ for(const s of ['','no idea no idea','I do not know yet','Prove the formula. Prove the formula.','???','A a a','I do not know','prove the formula.'])assert.ok(writtenIssue(s,'Prove the formula'))
  for(const s of ['x≤3','∑p_i=1','By the induction hypothesis'])assert.equal(writtenIssue(s,'prompt'),'')
 }finally{await server.close()}

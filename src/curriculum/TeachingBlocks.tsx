@@ -83,7 +83,7 @@ const prompts:Record<string,[string,string]>={
   'D24-1':['Which query will give the larger output?', 'Expect 4 and 3. Double the first query. Its weight ratio changes from 3 to 9, giving (1 + 9 × 5)/10 = 4.6. The second row still gives 3.']
 }
 export type DemoState={source:string;prediction:string;observation:string;result?:Result;running?:boolean}
-export type DemoControls={busy:boolean;setBusy:(running:boolean)=>void;states:Map<string,DemoState>}
+export type DemoControls={busy:boolean;setBusy:(running:boolean)=>void;states:Map<string,DemoState>;cases:Map<string,number>}
 
 export function CodeBlock({anchor,code,controls}:{anchor:string;code:string;controls:DemoControls}){
   const {states,busy,setBusy}=controls
@@ -104,7 +104,7 @@ export function CodeBlock({anchor,code,controls}:{anchor:string;code:string;cont
   const [predict,interpret]=prompts[anchor]
   const {result}=state
   return <details className="chapter-demo"><summary>Python demonstration</summary>
-    <p>Ungraded. Each run starts a fresh Python process. This scratch code lasts until reload. Your graded files stay separate.</p>
+    <p>Ungraded. Each run starts a fresh Python process. This scratch code lasts until reload. Your graded files stay separate. Running an example resets live notebook variables. Rerun setup cells when you return.</p>
     {anchor==='D02-2'&&<details>
       <summary>Reading Python for the first time</summary>
       <p><code>def loss(w)</code> names a calculation with input w. The indented line returns the result each time you call it. Two stars mean a power, so <code>(w - 2)**2</code> squares a difference.</p>

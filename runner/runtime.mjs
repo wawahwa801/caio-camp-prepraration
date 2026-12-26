@@ -137,6 +137,7 @@ export function runtime(base=home){
       start(group,mode,simulation,scoring,retest)
       worker.modules=modules
     }
+    if(action==="cell")worker.live=true
     return new Promise(resolve=>{
       const timer=setTimeout(()=>stop('Time limit reached. Retry with less work.'),Math.min(remaining,mode==='full'?900000:180000))
       pending=result=>{
@@ -155,5 +156,5 @@ export function runtime(base=home){
       worker.child.stdin.write(JSON.stringify({project,action,source,mode,edition,files:scoring?{}:files,notebook})+'\n')
     })
   }
-  return {run,stop}
+  return {run,stop,liveNotebook:()=>worker?.live?worker.project:null}
 }

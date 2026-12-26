@@ -37,8 +37,9 @@ const sets:Record<string,Round[]>={
   ]
 }
 
-export function MixedReview({anchor}:{anchor:string}){
-  const [index,move]=useState(0)
+export function MixedReview({anchor,cases}:{anchor:string;cases:Map<string,number>}){
+  const [index,setIndex]=useState(()=>cases.get(anchor)??0)
+  function move(next:number){cases.set(anchor,next);setIndex(next)}
   const rounds=sets[anchor]
   if(!rounds)return null
   const current=rounds[index]

@@ -1,5 +1,7 @@
+import {buildId} from './build-id.mjs'
 // Cache stable course data and dependencies across UI-only changes.
 export default ({isSsrBuild})=>isSsrBuild?{}:({
+ define:{__BUILD_ID__:JSON.stringify(buildId)},
  build:{rollupOptions:{output:{manualChunks(id){
   if(id.includes('/node_modules/katex/'))return 'math'
   if(id.includes('/node_modules/react-dom/'))return 'react-dom'

@@ -106,11 +106,12 @@ try {
     const body=route.request().postDataJSON()
     if(body.action!=='review') return route.fallback()
     assert.match(body.work,/# File helper.py/)
-    assert.deepEqual(Object.keys(body).sort(),['action','rubric','task','work'])
+    assert.deepEqual(Object.keys(body).sort(),['action','kind','rubric','task','truncated','work'])
+    assert.equal(body.kind,'code')
     const lines=body.work.split('\n')
     const index=lines.findIndex(l=>l.includes('# File helper.py'))
     await route.fulfill({json:{status:'ok',feedback:{line:index+1,quote:lines[index],
-      criterion:body.rubric.split('\n')[0],comment:'Check the output shape.'}}})
+      criterion:body.rubric.split('\n')[0],comment:'Check the output shape.',hint:'Inspect the final layer.',check:'Try a batch of two.'}}})
   }
   await page.route('**/api/python',feedbackRoute)
   await click('Review code locally')
@@ -118,6 +119,8 @@ try {
   const note=current(page).locator('.rubric-feedback')
   assert.match(await note.locator('blockquote pre').innerText(),/# File helper.py/)
   assert.match(await note.locator('b').innerText(),/^Rubric/)
+  assert.match(await note.innerText(),/Inspect the final layer/ )
+  assert.match(await note.innerText(),/Try a batch of two/ )
   await click('Dismiss feedback')
   assert.equal(await note.count(),0)
   await click('Review in Solution')

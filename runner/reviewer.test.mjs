@@ -1,6 +1,6 @@
 import {mkdtemp,rm} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {review,verificationQuestion} from './reviewer.mjs'
+import {review} from './reviewer.mjs'
 import {runtime} from './runtime.mjs'
 
 const model='qwen2.5-coder:1.5b'
@@ -13,22 +13,23 @@ async function fake(url,options){
   if(url.endsWith('/tags')) return Response.json({models:[{name:model}]})
   assert.ok(url.endsWith('/generate'))
   const body=JSON.parse(options.body)
+  assert.match(body.system,/Review the argument/)
   assert.equal(body.model,model)
   assert.equal(body.keep_alive,0)
   assert.equal(body.options.num_ctx,2048)
   assert.equal(body.options.num_predict,192)
   assert.deepEqual(JSON.parse(body.prompt),{task:work.task,rubric:[[1,work.rubric]],work:[[1,work.work]]})
   assert.deepEqual(body.format.properties.line.enum,[1])
-  return Response.json({response:JSON.stringify({line:1,criterion:1,comment:'How did you compute the batch mean?'})})
+  return Response.json({response:JSON.stringify({line:1,criterion:1,comment:'The sum scales with batch size.',hint:'Check the loss reduction.',check:'Duplicate each row and compare the means.'})})
 }
 await assert.rejects(review(work,()=>false,fake),/pressure/)
 await assert.rejects(review({...work,work:'x'.repeat(2201)},()=>true,fake),/Invalid/)
 assert.equal(calls,0)
 assert.deepEqual(await review(work,()=>true,fake),{
-  criterion:work.rubric,line:1,quote:work.work,comment:'How did you compute the batch mean?'})
+  criterion:work.rubric,line:1,quote:work.work,comment:'The sum scales with batch size.',hint:'Check the loss reduction.',check:'Duplicate each row and compare the means.'})
 for(const [line,criterion] of [[2,1],[3,1],[1,2],[0,1]]){
   await assert.rejects(review({...work,work:'one\n  '},()=>true,async url=>Response.json(
-    url.endsWith('/tags')?{models:[{name:model}]}:{response:JSON.stringify({line,criterion,comment:'Bad citation'})}
+    url.endsWith('/tags')?{models:[{name:model}]}:{response:JSON.stringify({line,criterion,comment:'Bad citation',hint:'Hint',check:'Check'})}
   )),/failed/)
 }
 assert.equal(calls,2)
@@ -62,14 +63,22 @@ if(process.env.CAIO_LABS){
   console.log('Server deadline stops a practical without a browser')
 }
 
-assert.match(verificationQuestion('Compute MAE','', ['errors'],1,'Correct.'),/divide by that count/)
-assert.match(verificationQuestion('','',['for item in xs:', '    if item:', '        return item'],3,'Correct.'),/indentation/)
-assert.doesNotMatch(verificationQuestion('','',['for item in xs:', '    process(item)', 'return total'],3,'Correct.'),/indentation|Correct/)
 
-const loop={task:'Trace the loop',rubric:'Check the return position.',work:'def total(xs):\n    for x in xs:\n        s += x\n        return s'}
-const resultForLoop=await review(loop,()=>true,async url=>url.endsWith('/tags')?
- Response.json({models:[{name:model}]}):
- Response.json({response:JSON.stringify({line:3,criterion:1,comment:'Check this step.'})}))
-assert.equal(resultForLoop.line,4)
-assert.equal(resultForLoop.quote,'        return s')
-assert.match(resultForLoop.comment,/two iterations/)
+const loop={kind:'code',truncated:true,task:'Average the values',rubric:'Check the return position.',work:'def mean(xs):\n    for x in xs:\n        total += x\n        return total / len(xs)'}
+const finding={line:4,criterion:1,comment:'The return exits after the first iteration.',hint:'Check the indentation of return.',check:'For [2,4] the mean should be 3.'}
+const modelReply=reply=>async(url,options)=>{
+  if(url.endsWith('/tags'))return Response.json({models:[{name:model}]})
+  const body=JSON.parse(options.body)
+  assert.match(body.system,/Review Python/)
+  assert.match(body.system,/excerpt/)
+  assert.deepEqual(body.format.required,['criterion','line','comment','hint','check'])
+  return Response.json({response:JSON.stringify(reply)})
+}
+const early=await review(loop,()=>true,modelReply({...finding,comment:'The denominator is wrong.'}))
+assert.match(early.comment,/skips any remaining iterations/)
+assert.equal(early.quote,'        return total / len(xs)')
+const outside={...loop,work:loop.work.replace('        return','    return')}
+assert.deepEqual(await review(outside,()=>true,modelReply({...finding,comment:'All rows contribute.'})),
+  {...finding,comment:'All rows contribute.',criterion:loop.rubric,quote:'    return total / len(xs)'})
+await assert.rejects(review(loop,()=>true,modelReply({...finding,check:''})),/failed/)
+await assert.rejects(review({...loop,kind:'other'},()=>true,fake),/Invalid/)

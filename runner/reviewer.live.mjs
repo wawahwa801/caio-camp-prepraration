@@ -35,7 +35,7 @@ for(const {expect,...sample} of index?[samples[index-1]]:samples){
   const timer=setInterval(()=>{peak=Math.max(peak,memory())},500)
   const start=performance.now()
   try{
-    const result=await review(sample)
+    const result=await review({...sample,kind:sample.work.startsWith('def ')?'code':'reasoning'})
     assert.ok(result.comment.trim().length>0)
     console.log({task:sample.task,expect,result,elapsedMs:Math.round(performance.now()-start),beforeMiB:before,peakOllamaRssMiB:Math.max(peak,memory())})
   }finally{clearInterval(timer)}

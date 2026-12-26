@@ -4,15 +4,18 @@ import {matchesSubject,subjects} from './skills'
 import type {Day,Problem} from './contracts'
 
 type Result=Problem & {url:string;title:string;day:Day;status:string}
-export function Search({items,open}:{items:Result[];open:(url:string,anchor?:string)=>void}){
+export function Search({items:available,open}:{items:()=>Result[];open:(url:string,anchor?:string)=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
+  const [visible,show]=useState(false)
+  function launch(){show(true);dialog.current?.showModal()}
+  const items=visible?available():[]
   const [term,setTerm]=useState('')
   const [filters,setFilters]=useState<Record<string,string>>({})
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
       if(!document.querySelector('.runner.expanded')&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
         e.preventDefault()
-        if(!document.querySelector('dialog[open]')) dialog.current?.showModal()
+        if(!document.querySelector('dialog[open]')) launch()
       }
     }
     window.addEventListener('keydown',shortcut)
@@ -37,8 +40,8 @@ export function Search({items,open}:{items:Result[];open:(url:string,anchor?:str
     open(x.url,related(x)?.anchor)
   }
   return <>
-    <button onClick={()=>dialog.current?.showModal()}>Problems <kbd>⌘ K</kbd></button>
-    <dialog ref={dialog} aria-label="Find a problem">
+    <button onClick={launch}>Problems <kbd>⌘ K</kbd></button>
+    <dialog onClose={()=>show(false)} ref={dialog} aria-label="Find a problem">
       <form onSubmit={e=>{e.preventDefault();if(results.length) choose(results[0])}}>
         <div className="controls">
           <input type="search" aria-label="Search problems" placeholder="Find a topic or problem ID" value={term} onChange={e=>setTerm(e.target.value)}/>
