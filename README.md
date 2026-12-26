@@ -4,6 +4,8 @@ The revised lessons use **Start CAIO.command** and your existing progress and ba
 
 27 days · 300 exercises · 38 Python labs · contract v1
 
+[Practice hub and release walkthrough](PRACTICE-GUIDE.md) covers blind sessions, evidence, retests, keyboard help and printable formulas. Start with **Home → Release and setup**. Use **Practice hub** between lessons and before a rehearsal. New sessions are optional and preserve your course marks.
+
 [Stage 1 review and day budgets](STAGE-1.md) maps the new lessons, ungraded checks and offline test results. On D23 choose **Open alternative delivery rehearsal** for the regression lab. It uses a separate Python project. Your sensor answers and scores stay intact.
 
 [Stage 2 applications and rehearsal guide](STAGE-2.md) lists 14 optional activities. Use **Home → Stage 2** to choose one. On mock days, **Alternative practice and seen tasks** keeps variant submissions separate from the original papers. Untimed scratch responses last in the current page until reload. Timed attempts use local backups.

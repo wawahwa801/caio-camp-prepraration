@@ -1,3 +1,4 @@
+import {FormulaSheet} from './FormulaSheet'
 import inventory from './curriculum/inventory.json'
 import {Drawing} from './Drawing'
 import {lazy,Suspense,useRef,useState} from 'react'
@@ -12,7 +13,8 @@ for(const chapter of Object.values(inventory)){
 }
 const Preview=lazy(()=>import('./NotePreview'))
 
-export function Notebook({id,items,values,quotes,edit,open}:{
+export function Notebook({id,items,values,quotes,edit,open,initialNote}:{
+  initialNote?:string
   id:string
   items:Topic[]
   values:Map<string,string>
@@ -20,7 +22,7 @@ export function Notebook({id,items,values,quotes,edit,open}:{
   edit:(key:string,value:string)=>void
   open:(url:string)=>void
 }){
-  const [selected,select]=useState('')
+  const [selected,select]=useState(initialNote??'')
   const [term,search]=useState('')
   const [folder,filter]=useState('')
   const [preview,toggle]=useState(false)
@@ -67,6 +69,7 @@ export function Notebook({id,items,values,quotes,edit,open}:{
   }
   return <section className="notebook">
     <div className="note-directory">
+      <FormulaSheet/>
     <div className="controls">
       <input type="search" aria-label="Search notebook" placeholder="Search concepts, notes and quotes" value={term} onChange={e=>search(e.target.value)}/>
       <select aria-label="Filter folders" value={folder} onChange={e=>filter(e.target.value)}>
@@ -98,6 +101,9 @@ export function Notebook({id,items,values,quotes,edit,open}:{
       </div>
     </div>
     <fieldset disabled={loading}>
+      {formula&&note.text!==formula&&<details open={!!initialNote&&note.key===initialNote}>
+        <summary>Original formula</summary><Suspense><Preview text={formula} values={values}/></Suspense>
+      </details>}
       {note.privateKey?<h2>{note.title}</h2>:<div className="note-fields">
         <label>Heading<input placeholder="Untitled" value={note.title} onChange={e=>update({title:e.target.value})}/></label>
         <label>Folder<input list="note-folders" value={note.folder} onChange={e=>update({folder:e.target.value})}/></label>

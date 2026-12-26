@@ -30,3 +30,5 @@
   padding:14px 6px 36px 0;text-align:right;color:#98a5b7;background:#17191e;
   border-radius:7px 0 0 7px;border-right:1px solid #333944;pointer-events:none;z-index:1
 }
+.signature,.suggestions{display:block;font:14px/1.55 Menlo,monospace;color:#a6ddff;overflow-wrap:anywhere;margin:.4rem 0}
+.suggestions button{margin:.15rem;max-width:100%;white-space:normal}

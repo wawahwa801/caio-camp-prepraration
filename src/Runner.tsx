@@ -58,6 +58,11 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   const practical=['D12','D19','D23'].includes(projectFor(id))
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
+  const currentFile=file==='main.py'?source:files[file]
+  const previous=entries.find(e=>{
+    const text=file==='main.py'?e.source:e.project?.files[file]
+    return typeof text==='string'&&text!==currentFile
+  })
   const cells=source.split(divider)
   const [searching,search]=useState(false)
   const root=useRef<HTMLElement>(null)
@@ -258,7 +263,7 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
           if(!code||confirm('Remove this cell?')) edit(cells.filter((_,j)=>j!==i).join(divider))
         }}>Remove</button>
       </div>
-      <PythonEditor className="code" id={cellId(i)} spellCheck={false} value={code}
+      <PythonEditor assist={!simulation&&!retest} className="code" id={cellId(i)} spellCheck={false} value={code}
         onChange={e=>edit(cells.map((s,j)=>i===j?e.target.value:s).join(divider))}/>
       {result&&<div className="cell-output">Saved output
         {result.output&&<pre>{result.output}</pre>}
@@ -307,8 +312,24 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
     {notebook?<>{cells.map(renderCell)}
       <button disabled={cells.length>=64} onClick={()=>edit(source+divider)}>+ Cell</button>
     </>:<>
-      <PythonEditor className="code" ref={editor} aria-label={file} spellCheck={false} value={file==='main.py'?source:files[file]}
+      <PythonEditor assist={!simulation&&!retest} className="code" ref={editor} aria-label={file} spellCheck={false} value={file==='main.py'?source:files[file]}
         onChange={e=>file==='main.py'?edit(e.target.value):change({files:{...files,[file]:e.target.value}})}/>
+      {!simulation&&!retest&&<details><summary>Code tools · Ctrl + Space for suggestions</summary>
+        <p>Type a prefix such as <code>np.</code> and press Ctrl + Space. Use Tab and Enter to choose. Common function signatures appear after the opening parenthesis. Escape returns to the editor.</p>
+        <button disabled={busy} onClick={()=>{
+          const area=editor.current
+          if(!area)return
+          area.focus()
+          const tail=area.value.match(/\n{3,}$/)
+          if(tail?.index===undefined)return
+          area.setSelectionRange(tail.index+2,area.value.length)
+          document.execCommand('delete')
+        }}>Trim extra blank lines at end</button>
+        <button onClick={()=>{editor.current?.focus();document.execCommand('undo')}}>Undo last edit</button>
+        {previous&&<details><summary>Compare {file} with last different run</summary>
+          <h4>Earlier version · {previous.action}</h4><pre>{file==='main.py'?previous.source:previous.project?.files[file]}</pre>
+          <h4>Current draft</h4><pre>{currentFile}</pre></details>}
+      </details>}
       {file!=='main.py'&&<div className="tools">Import this module in main.py. <button onClick={removeFile}>Remove file</button></div>}
     </>}
     <div className="controls">

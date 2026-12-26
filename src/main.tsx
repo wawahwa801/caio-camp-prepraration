@@ -1,3 +1,4 @@
+import {Release} from './Release'
 import {Transfer} from './curriculum/Transfer'
 import {validMix} from './mix.mjs'
 import {validPaper} from './paper.mjs'
@@ -156,21 +157,26 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
     update({...record,outsideHelp:true,attempts})
   }
   const [feedback,showFeedback]=useState<string|RubricFeedback>('')
+  const [reviewLine,setReviewLine]=useState(1)
   async function reviewWork(work:string,kind:'code'|'reasoning'){
     if(!work.trim()||busy) return
-    const submitted=work.slice(0,2200)
+    const lines=work.split('\n')
+    const offset=work.length>2200?Math.max(0,Math.min(lines.length-1,Math.trunc(reviewLine)-1)):0
+    const submitted=lines.slice(offset).join('\n').slice(0,2200)
+    if(!submitted.trim()){showFeedback('Choose a starting line with content.');return}
+    const attemptId=latest?.id
     const rubric=item.rubric.map(r=>r.criterion).join('\n').slice(0,500)
     setBusy(true)
     showFeedback('Checking local reviewer…')
     try{
       const response=await request({action:'review',task:item.prompt.slice(0,800),
         rubric,work:submitted,kind,truncated:submitted.length<work.length})
-      if(!container.current) return
+      if(!container.current||recordRef.current.attempts.at(-1)?.id!==attemptId) return
       const note=response.feedback
       if(note&&note.quote&&note.comment&&rubric.split('\n').includes(note.criterion)&&
           submitted.split('\n')[note.line-1]===note.quote){
         update({...recordRef.current,feedbackUsed:true})
-        showFeedback(note)
+        showFeedback({...note,line:note.line+offset})
       }else showFeedback(response.message??'Local feedback unavailable.')
     }finally {setBusy(false)}
   }
@@ -214,7 +220,7 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
   function submit(surrendered:boolean){
     if(surrendered&&!confirm('End this attempt and reveal the solution? Confirm the outcome on the Solution tab.')) return
     const credit=surrendered?Object.fromEntries(item.rubric.map(r=>[r.id,0])):{}
-    showFeedback('')
+    showFeedback('');setReviewLine(1)
     const attempt={id:crypto.randomUUID(),answer,code,check,verifiedTest:check?.startsWith('Passed · '),working,assisted:outsideHelp||!!record.feedbackUsed||record.hints>0||surrendered||!!record.solutionViewed||record.attempts.slice(round).some(a=>a.surrendered),surrendered,at:new Date().toISOString(),credit}
     update({...record,attempts:[...record.attempts,attempt]})
     if(surrendered) openSolution()
@@ -282,10 +288,14 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
       {item.id==='D06.1'&&<p>Workflow order · {latest.answer.startsWith('Workflow · C → B → D → A\n')?'Correct':'Check your sequence'}</p>}
       {!latest.surrendered&&<CalculationCheck key={latest.id} id={item.id} answer={latest.answer}/>}
       {!latest.surrendered&&(solutionUnlocked||latest.verifiedTest)&&<details><summary>Optional local feedback</summary>
-        <p>Ollama reviews the task, rubric and first 2,200 characters of the submitted answer or code you choose. Verify the suggestion against your work. Feedback never changes marks. Receiving feedback marks later attempts as assisted.</p>
+        <p>Ollama reviews the task, rubric and up to 2,200 characters of the submitted answer or code you choose. Verify the suggestion against your work. Feedback never changes marks. Receiving feedback marks later attempts as assisted.</p>
+        {Math.max(latest.answer.length,latest.code?.length??0)>2200&&<label>Start long excerpts at line
+          <input type="number" min={1} disabled={busy} value={reviewLine} onChange={e=>{setReviewLine(Math.max(1,Number(e.target.value)));showFeedback('')}}/>
+          Short submissions are reviewed from the beginning. Line numbers refer to the frozen response.
+        </label>}
         <div className="controls">
           <button disabled={busy||!latest.answer.trim()} onClick={()=>reviewWork(latest.answer,'reasoning')}>Review reasoning locally</button>
-          {item.type==='code'&&<button disabled={busy||!latest.code.trim()} onClick={()=>reviewWork(latest.code,'code')}>Review code locally</button>}
+          {item.type==='code'&&<button disabled={busy||!(latest.code??"").trim()} onClick={()=>reviewWork(latest.code,'code')}>Review code locally</button>}
         </div>
         <div aria-live="polite">{typeof feedback==='string'?feedback: <div className="rubric-feedback">
           <b>Rubric · {feedback.criterion}</b>
@@ -358,6 +368,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const lessonScroll=useRef(0)
   const demoStates=useRef(new Map<string,import('./curriculum/TeachingBlocks').DemoState>())
   const lessonDetails=useRef<string[]>([])
+  const [initialNote,setInitialNote]=useState<string>()
   const noteOrigin=useRef('')
   const searchAnchor=useRef<string|undefined>(undefined)
   function select(next:Tab){
@@ -737,12 +748,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       <button aria-pressed={collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'Show timeline':'Hide timeline'}</button>
       <button onClick={()=>home.current?.showModal()}>Home</button>
       <button disabled={runnerBusy} onClick={()=>setPracticeOpen(true)}>Practice hub</button>
-      {practiceOpen&&<Suspense fallback={<span>Opening practice…</span>}><Practice items={items} values={values} edit={edit} reviews={all.filter((e):e is Review=>e.kind==='review')}
+      {practiceOpen&&<Suspense fallback={<span>Opening practice…</span>}><Practice review={openReview} items={items} values={values} edit={edit} reviews={all.filter((e):e is Review=>e.kind==='review')}
         close={()=>setPracticeOpen(false)} problem={openProblem} lesson={followLesson} busy={runnerBusy} setBusy={setRunnerBusy}
         status={failed?'Save failed. Copy your response.':pending?'Saving…':'Saved locally'}/></Suspense>}
       <dialog ref={home} aria-label="Study overview">
         <button style={{float:'right'}} onClick={()=>home.current?.close()}>Close</button>
         <h2>Study overview</h2>
+        <Release busy={runnerBusy} setBusy={setRunnerBusy}/>
         <button onClick={()=>{home.current?.close();intro.current?.showModal()}}>D00 · Foundations of AI and agents · optional</button>
         <div className="overview">{Object.entries(phases).map(([start,name],i)=>{
           const end=Object.keys(phases)[i+1]??'D28'
@@ -795,7 +807,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         }}/></Suspense>}
       <Planner blocks={sequence} current={day.id} done={new Set(sequence.filter(x=>independent(x.id,all)).map(x=>x.id))}
         values={values} edit={edit} open={openDay}/>
-      <Search items={()=>items.map(x=>({...x,status:status(x.id)}))} open={(url,anchor)=>{
+      <Search values={values} note={key=>{setInitialNote(key);select('Notes')}} items={()=>items.map(x=>({...x,status:status(x.id)}))} open={(url,anchor)=>{
         if(anchor) revealDay(anchor.split('-')[0])
         if(location.hash!==url){
           searchAnchor.current=anchor
@@ -807,7 +819,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       }}/>
       <div className="tabs" role="group" aria-label="Study views">
         <button aria-pressed={!notes} onClick={()=>select('Learn')}>Learn</button>
-        <button aria-pressed={notes} onClick={()=>select('Notes')}>Notes</button>
+        <button aria-pressed={notes} onClick={()=>{if(!notes)setInitialNote(undefined);select('Notes')}}>Notes</button>
       </div>
       <small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
     <div className={'layout'+(collapsed?' folded':'')+(tools&&readingLesson?' tools':'')} style={{'--tool-width':width+'%'} as React.CSSProperties}>
@@ -903,7 +915,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         </>}
         {notes?<article>
           {tab==='Notes'&&<Quotes quotes={quotes} save={record} back={()=>{revealDay(day.id);select('Learn')}}/>}
-          {tab==='Notes'&&<Suspense fallback={<p>Opening Notes…</p>}><Notebook id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
+          {tab==='Notes'&&<Suspense fallback={<p>Opening Notes…</p>}><Notebook key={initialNote} initialNote={initialNote} id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
             if(url!==location.hash) history.pushState({notes:true},'',url)
             navigate(url)
             select('Notes')

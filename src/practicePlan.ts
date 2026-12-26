@@ -52,7 +52,7 @@ export function category(r:Review){
  if(r.category)return r.category
  const text=[r.explanation,r.cause,r.skill].join(' ')
  const patterns=[/concept|definition/i,/arith|sign|round|decimal/i,/proof|induct|justif/i,/assum|independen/i,/shape|tensor|dimension/i,/bug|implement|loop|syntax/i,/leak|split|contamin/i,/metric|precision|recall|f1/i,/prompt|misread|interpret/i]
- return categories[patterns.findIndex(p=>p.test(text))]??'Misconception'
+ return categories[patterns.findIndex(p=>p.test(text))]??'Unclassified'
 }
 export function evidence(id:string,reviews:Review[],tasks:Task[],values:Map<string,string>){
  const rs=reviews.filter(r=>r.problemId===id)

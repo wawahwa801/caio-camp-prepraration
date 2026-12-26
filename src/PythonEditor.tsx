@@ -1,4 +1,5 @@
 import {useMemo,useRef,useState,type ComponentPropsWithRef} from 'react'
+import {suggestions} from './codeHelp'
 import {parser} from '@lezer/python'
 import {classHighlighter,highlightTree} from '@lezer/highlight'
 import './python.css'
@@ -42,11 +43,23 @@ function decorate(source:string,tree:ReturnType<typeof parser.parse>,caret:numbe
   return {parts,line:errors.size?source.slice(0,errors.values().next().value!).split('\n').length:0}
 }
 
-export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&{value:string}){
+export function PythonEditor({value,assist=false,...props}:ComponentPropsWithRef<'textarea'>&{value:string;assist?:boolean}){
+  const [caret,move]=useState(-1)
+  const [list,setList]=useState(-1)
+  const menu=useRef<HTMLSpanElement>(null)
+  const info=assist&&(list>=0||caret>=0)?suggestions(value,list>=0?list:caret):null
+  function insertName(name:string){
+    const area=mirror.current?.parentElement?.querySelector('textarea')
+    if(!area||area.disabled||!info)return
+    if(area.value.slice(list-info.prefix.length,list)!==info.prefix){setList(-1);return}
+    area.focus()
+    area.setSelectionRange(list-info.prefix.length,list)
+    document.execCommand('insertText',false,name)
+    setList(-1)
+  }
   const gutter=useRef<HTMLSpanElement>(null)
   const mirror=useRef<HTMLSpanElement>(null)
   const releaseTab=useRef(false)
-  const [caret,move]=useState(-1)
   const tree=useMemo(()=>parser.parse(value),[value])
   const {parts,line}=useMemo(()=>decorate(value,tree,caret),[value,tree,caret])
   const numbers=useMemo(()=>Array.from({length:value.split('\n').length},(_,i)=>i+1).join('\n'),[value])
@@ -54,11 +67,18 @@ export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&
     <span className="python-surface">
       <span className="python-lines" ref={gutter} aria-hidden="true">{numbers}</span>
       <span className="python-mirror" aria-hidden="true" ref={mirror}>{parts}{'\n'}</span>
-      <textarea onSelect={e=>move(e.currentTarget.selectionEnd)} onBlur={()=>{move(-1);releaseTab.current=false}}
+      <textarea onInput={e=>{setList(-1);move(e.currentTarget.selectionEnd)}} onPointerDown={()=>setList(-1)} onSelect={e=>move(e.currentTarget.selectionEnd)} onBlur={()=>{move(-1);releaseTab.current=false}}
         aria-description="Tab indents. Shift Tab or Alt Tab outdents. Escape then Tab moves focus."
         onKeyDown={e=>{
           if(e.currentTarget.readOnly||e.nativeEvent.isComposing)return
-          if(e.key==='Escape'){releaseTab.current=true;return}
+          if(assist&&e.ctrlKey&&e.code==='Space'){
+            e.preventDefault()
+            setList(e.currentTarget.selectionStart)
+            requestAnimationFrame(()=>menu.current?.querySelector('button')?.focus())
+            return
+          }
+          if(e.key==='Escape'){releaseTab.current=true;setList(-1);return}
+          setList(-1)
           if(['Shift','Alt','Control','Meta'].includes(e.key))return
           const navigate=releaseTab.current
           releaseTab.current=false
@@ -71,6 +91,7 @@ export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&
           const token=tree.resolveInner(e.currentTarget.selectionStart,-1)
           if(e.key!=='Enter'&&(/String|Comment/.test(token.name)&&token.to>e.currentTarget.selectionStart))return
           pythonKeys(e)
+          if(e.defaultPrevented)move(e.currentTarget.selectionEnd)
         }} {...props} value={value} wrap="off" autoCapitalize="off" autoCorrect="off"
         aria-invalid={!!line} onScroll={event=>{
           const layer=mirror.current!
@@ -78,6 +99,13 @@ export function PythonEditor({value,...props}:ComponentPropsWithRef<'textarea'>&
           layer.scrollLeft=event.currentTarget.scrollLeft
         }}/>
     </span>
+    {assist&&info?.signature&&<span className="signature" role="status">{info.signature}</span>}
+    {assist&&list>=0&&info&&<span ref={menu} className="suggestions" role="group" aria-label="Python completions" onKeyDown={e=>{
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setList(-1);mirror.current?.parentElement?.querySelector('textarea')?.focus()}
+    }}>
+      {info.names.map(name=><button type="button" key={name} onClick={()=>insertName(name)}>{name}</button>)}
+      <button type="button" onClick={()=>{setList(-1);mirror.current?.parentElement?.querySelector('textarea')?.focus()}}>{info.names.length?'Dismiss':'No matches · return to editor'}</button>
+    </span>}
     {line>0&&<span className="python-warning">Check Python syntax near line {line}</span>}
   </span>
 }

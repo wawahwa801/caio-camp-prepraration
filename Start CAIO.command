@@ -2,6 +2,14 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+# Never replace assets underneath a running guide from another revision.
+if curl -fs --max-time 2 http://127.0.0.1:4173/ >/dev/null; then
+  expected=$(node build-id.mjs)
+  if ! curl -fs --max-time 2 http://127.0.0.1:4173/api/session | grep -Fq "\"buildId\":\"$expected\""; then
+    echo "Save your work, stop the older guide in its Terminal window and reopen Start CAIO.command."
+    exit 1
+  fi
+fi
 if ! node -e 'for (const [name,entry] of Object.entries(require("./package-lock.json").packages)) {
   if (name && !entry.optional && require("./"+name+"/package.json").version !== entry.version) process.exit(1)
 }' 2>/dev/null; then

@@ -11,10 +11,10 @@ import './practice.css'
 
 type Props={
  items:Question[];values:Map<string,string>;reviews:Review[];edit:(key:string,value:string)=>void
- close:()=>void;problem:(url:string)=>void;lesson:(anchor:string)=>void
+ close:()=>void;review:(entry:Review)=>void;problem:(url:string)=>void;lesson:(anchor:string)=>void
  busy:boolean;setBusy:(busy:boolean)=>void;status:string
 }
-export default function Practice({items,values,reviews,edit,close,problem,lesson,busy,setBusy,status}:Props){
+export default function Practice({items,values,reviews,edit,close,review,problem,lesson,busy,setBusy,status}:Props){
  const dialog=useRef<HTMLDialogElement>(null)
  useEffect(()=>{dialog.current?.showModal()},[])
  const history=sessions(values)
@@ -32,9 +32,11 @@ export default function Practice({items,values,reviews,edit,close,problem,lesson
  function learn(anchor:string){close();lesson(anchor)}
  function actions(id:string){
    if(!lookup(id))return <p>{id} is unavailable in this edition.</p>
+   const correction=reviews.find(r=>r.problemId===id&&r.due)
    const b=blockFor(id),other=alternative(id,items,seen)
    return <div className="controls">
-     <button onClick={()=>open(lookup(id))}>Review {id}</button>
+     {correction?<button onClick={()=>{close();review(correction)}}>Retry {id} in Review</button>:
+       <button onClick={()=>open(lookup(id))}>Review {id}</button>}
      {b&&<button onClick={()=>learn(b.anchor)}>Refresher and example · {b.title}</button>}
      {other&&<button onClick={()=>open(other)}>Try {other.id} · {other.title}{seen(other.id)?' (repeat)':''}</button>}
    </div>

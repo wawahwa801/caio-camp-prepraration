@@ -93,3 +93,9 @@ A code retest has a persistent workspace identifier. The kernel runs under `~/Li
 New optional papers record their edition with the attempt. The number selects the data generation and holdout scoring rules. Older records without this field keep the previous rules. Independently authored alternate written sets also retain their matching solutions for post-submission review.
 
 Use the duplicate cleanup preview in Backups and restore to inspect potential savings. Export a private copy before applying. The preview preserves the first ten regular runs, unique runs, observations, CSV exports, events, checkpoints and separate mock records.
+
+## December practice release
+
+The existing IndexedDB database, origin and folder format remain in use. No migration or rewrite of old grades is required. Each optional blind set is a separate version 1 JSON record at `v1/mix/{uuid}`. It stores an ordinal, mode, completion flag and three tasks with IDs, repeat/help declarations, written reasoning, response and optional self-check/category. Each text field is limited to 30,000 characters. Scratch output is transient. The folder validator and the browser use the same structural checks. Review entries may now include a user-corrected error category. There is no elapsed-time field.
+
+To verify an update, wait for a verified folder revision, open the restore preview, check the expected number of records and cancel before making changes. A practice draft should still be available after reloading. If a merge conflict appears, inspect both versions before choosing. Older builds may reject newer practice records. Before rolling back, preserve the entire CAIO data directory and Chrome profile, then use a separate checkout and disposable profile with a matching pre-update backup. Never overwrite a newer revision to make an old build accept it. Keep the current release available to recover the new drafts.

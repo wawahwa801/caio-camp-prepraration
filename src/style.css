@@ -245,3 +245,18 @@ body:has(.runner.expanded){overflow:hidden}
 .lesson-extension[open]>summary{margin-bottom:.7rem}
 .lesson-extension .practice{margin:1rem 0}
 .readiness h3{margin-top:0}
+
+/* Keep the print surface independent of notes, editor contents and submissions. */
+.print-formulas{display:none}
+.formula-sheet section{display:block;border-top:1px solid #484d58;margin-top:14px}
+@media print{
+ body:has(.print-formulas)>:not(.print-formulas){display:none!important}
+ body:has(.print-formulas){background:white!important;overflow:visible!important;height:auto!important}
+ .print-formulas{display:block;color:black;font:11pt/1.35 Georgia,serif}
+ .print-formulas :is(section,h2,h3,p){color:black;background:white;display:block;margin:.45em 0}
+ .print-formulas section{break-inside:avoid;padding:6pt 0;border-top:1px solid #aaa}
+}
+:focus-visible{outline:3px solid #80d4ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(forced-colors:active){.python-surface .python-mirror{display:none}.python-editor .python-surface textarea{color:CanvasText;caret-color:CanvasText}}
+.search-extra{display:block;width:100%;text-align:left;white-space:normal;margin:.4rem 0;overflow-wrap:anywhere}

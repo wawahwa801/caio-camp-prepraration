@@ -4,10 +4,10 @@ import {mkdtempSync,openSync,closeSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 const groups={
-  'Curriculum and answer checks':'curriculum timeline teaching-audit snippets mastery',
-  'Lesson interactions':'chapter-browser reasoning stage-browser breadth',
-  'Navigation and access':'planner navigation keyboard syllabus editor-offline',
-  'Practice and assessment':'evidence mock-expiry retest phase-a phase-bc release',
+  'Curriculum and answer checks':'curriculum timeline teaching-audit snippets mastery practice',
+  'Lesson interactions':'chapter-browser reasoning stage-browser breadth continuity lesson-flow',
+  'Navigation and access':'planner navigation keyboard syllabus editor-offline polish',
+  'Practice and assessment':'evidence mock-expiry retest phase-a phase-bc release practice-browser feedback-window',
   'Persistence and integration':'backups recovery isolation integration stream4'
 }
 const dir=mkdtempSync(join(tmpdir(),'caio-site-audit-'))
@@ -29,7 +29,7 @@ const results=new Map()
 async function series(names,offset){
   for(const name of names.split(' ')){
     const script=name==='teaching-audit'?'teaching-audit.mjs':name+'.test.mjs'
-    results.set(name,await run(name,process.execPath,[script],offset))
+    results.set(name,await run(name,process.execPath,['--require','./chrome-test-exit.cjs',script],offset))
   }
 }
 const [content,lessons,access,assessment,storage]=Object.values(groups)
