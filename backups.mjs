@@ -1,3 +1,4 @@
+import {validMix,categories} from './src/mix.mjs'
 import {validPaper} from './src/paper.mjs'
 import {budgetKey,validBudget,budgetBytes,rotate,usage} from './retention.mjs'
 import {createHash,randomUUID} from 'node:crypto'
@@ -17,6 +18,7 @@ const validGrade=g=>isObject(g?.credit)&&Number.isFinite(g.max)&&g.max>=0&&
 const validMetric=m=>text(m?.name)&&Number.isFinite(m.value)&&Number.isFinite(m.baseline)&&['min','max'].includes(m.direction)
 function validate(key,value){
   check(typeof value==='string')
+  if(key.startsWith('v1/mix/'))return check(validMix(key,JSON.parse(value)))
   if(/^v1\/seen\/D(13|26)$/.test(key))return check(value.split('\n').every(id=>id.length<=60))
   if(/^v1\/variant\/D(12|19|23|26)\/\d+$/.test(key)){
     const p=JSON.parse(value)
@@ -57,7 +59,7 @@ function validate(key,value){
     if(e.kind==='quote') return check(optionalText(e.heading)&&typeof e.quote==='string'&&e.quote.length&&typeof e.block==='string'&&
       Number.isInteger(e.start)&&e.start>=0&&e.end===e.start+e.quote.length&&
       [e.before,e.after,e.annotation].every(x=>typeof x==='string'))
-    return check(e.kind==='review'&&validGrade(e.grade)&&isObject(e.attempt?.response)&&
+    return check((e.category===undefined||categories.includes(e.category))&&e.kind==='review'&&validGrade(e.grade)&&isObject(e.attempt?.response)&&
       (e.rubric===undefined||(Array.isArray(e.rubric)&&e.rubric.every(c=>text(c?.id)&&text(c.criterion)&&Number.isInteger(c.max)&&c.max>0)))&&
       e.attempt.id===e.id&&e.grade.attemptId===e.id&&e.attempt.problemId===e.problemId&&
       typeof e.attempt.assisted==='boolean'&&optionalText(e.explanation)&&

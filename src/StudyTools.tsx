@@ -1,3 +1,4 @@
+import {categories} from './mix.mjs'
 import {LessonText,sourceText} from './LessonText'
 import {useEffect,useState} from 'react'
 import type {Problem} from './contracts'
@@ -172,6 +173,9 @@ function RecordView({entry:e,save,suggestion,next}:{next:number;entry:Review,sav
         {e.checks.map((c,i)=><p key={i}><LessonText text={c.prompt}/> You entered {c.draft}. Answer {c.answer}.</p>)}
       </details>
       {(lost>0||e.ungraded)&&<>
+        <label>Error category<select value={e.category??''} onChange={ev=>update({category:ev.target.value||undefined})}>
+          <option value="">Use suggested category</option>{categories.map(c=><option key={c}>{c}</option>)}
+        </select></label>
         <label>What led to this mistake?<input value={e.explanation??''} onChange={ev=>update({explanation:ev.target.value})}/></label>
         <button onClick={()=>update({cause:e.cause||suggestion.cause,fix:e.fix||suggestion.fix})}>Suggest cause and fix for empty fields</button>
         <label>Cause<input placeholder="What went wrong?" value={e.cause} onChange={ev=>update({cause:ev.target.value})}/></label>

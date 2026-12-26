@@ -20,10 +20,13 @@ try {
     'v1/D12/Editor':'# draft','v1/D12/Runs':'[]',
     'v1/D12/Project':JSON.stringify({files:{'x.py':'x=1'},mode:'quick',notebook:true}),
     'v1/mock/D26':JSON.stringify({version:1,day:'D26',deadline:100,answers:{'D26.1':'sample'}})}
-  for(const key of ['v1/D12/Project','v1/mock/D26']){
+  const mixKey='v1/mix/11223344-1122-1122-1122-112233445566'
+  records[mixKey]=JSON.stringify({version:1,order:1,mode:'Mixed',done:false,tasks:['D01.P2','D03.P2','D24.4'].map(id=>({id,answer:'my draft',reason:'invariant',repeat:false,help:false}))})
+  for(const key of [mixKey,'v1/D12/Project','v1/mock/D26']){
     await assert.rejects(run({action:'save',expected:first.revision,records:{[key]:'{}'}}))
   }
   const second=await run({action:'save',expected:first.revision,records})
+  assert.equal((await run({action:'current'})).records[mixKey],records[mixKey])
   assert.equal((await run({action:'current',ancestor:first.revision})).descendant,true)
   assert.deepEqual((await importProfile(base,fixture)).conflicts,['Notes'])
   assert.equal((await run({action:'current'})).records['v1/private/Notes'],'edited')

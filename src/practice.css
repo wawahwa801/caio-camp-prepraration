@@ -1,0 +1,9 @@
+.practice-hub{width:min(780px,94vw);max-height:90dvh;overflow-wrap:anywhere}
+.practice-hub section,.practice-hub label{display:block;margin:1em 0}
+.practice-hub section{padding:1em;border:1px solid #464b58;border-radius:12px}
+.practice-hub label>textarea,.practice-hub select{display:block;width:100%;box-sizing:border-box;background:#11151b;color:inherit;border:1px solid #697083;border-radius:7px;padding:.6em;font:inherit}
+.practice-hub input[type=checkbox]{min-width:auto;width:auto}
+.practice-hub button{white-space:normal;max-width:100%;margin:.2em}
+.practice-hub pre{white-space:pre-wrap;word-break:break-word}
+.practice-hub summary{padding:.7em 0}
+.practice-hub details{margin:.6em 0;border-top:1px solid #484d58}

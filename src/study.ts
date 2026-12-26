@@ -35,6 +35,7 @@ export interface Review {
   selfAssessed:boolean
   ungraded?:boolean
   explanation?:string
+  category?:string
   cause:string
   skillId?:string
   skill:string

@@ -1,4 +1,5 @@
 import {Transfer} from './curriculum/Transfer'
+import {validMix} from './mix.mjs'
 import {validPaper} from './paper.mjs'
 import {Diagnostic} from './Diagnostic'
 import {Variant,VariantMenu,papers,type Paper} from './Variants'
@@ -16,6 +17,7 @@ import {LessonText} from './LessonText'
 import {checkpointSkills,readingAt,rehearsal,resourceGuide,markingGuide} from './curriculum/preparation'
 import {Scratch} from './Scratch'
 import {foundations} from './curriculum/foundations'
+const Practice=lazy(()=>import('./Practice'))
 const MathPreview=lazy(()=>import('./NotePreview'))
 import {LeakageOrder} from './LeakageOrder'
 import {reviewMinutes,routeFor,Planner,Priorities,studyPlan,plannedMinutes,Tradeoffs,trade} from './Planner'
@@ -68,6 +70,10 @@ async function start(){
   const journal=new Map<string,Entry>()
   let damaged=false
   for(const [k,value] of Object.entries(records)){
+    if(k.startsWith('v1/mix/')){
+      try{if(!validMix(k,JSON.parse(value)))throw Error()}
+      catch{damaged=true;continue}
+    }
     if(k.startsWith('v1/variant/')){
       try{if(!validPaper(k,JSON.parse(value)))throw Error()}
       catch{damaged=true;continue}
@@ -384,6 +390,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const [collapsed,collapse]=useState(false)
   const [tools,toggleTools]=useState(false)
   const [width,resize]=useState(32)
+  const [practiceOpen,setPracticeOpen]=useState(false)
   const home=useRef<HTMLDialogElement>(null)
   const intro=useRef<HTMLDialogElement>(null)
   const [syllabusOpened,openSyllabus]=useState(false)
@@ -729,6 +736,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     <header><strong><b>✦</b> CAIO</strong> Study guide
       <button aria-pressed={collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'Show timeline':'Hide timeline'}</button>
       <button onClick={()=>home.current?.showModal()}>Home</button>
+      <button disabled={runnerBusy} onClick={()=>setPracticeOpen(true)}>Practice hub</button>
+      {practiceOpen&&<Suspense fallback={<span>Opening practice…</span>}><Practice items={items} values={values} edit={edit} reviews={all.filter((e):e is Review=>e.kind==='review')}
+        close={()=>setPracticeOpen(false)} problem={openProblem} lesson={followLesson} busy={runnerBusy} setBusy={setRunnerBusy}
+        status={failed?'Save failed. Copy your response.':pending?'Saving…':'Saved locally'}/></Suspense>}
       <dialog ref={home} aria-label="Study overview">
         <button style={{float:'right'}} onClick={()=>home.current?.close()}>Close</button>
         <h2>Study overview</h2>

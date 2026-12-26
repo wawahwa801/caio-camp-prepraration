@@ -109,7 +109,7 @@ export function runtime(base=home){
     if(variant&&action==='variant-score'&&!request.simulation)return {status:'ok',holdout:evaluate(source)}
     if(project==='delivery'&&action==='delivery-score'&&!request.simulation)
       return {status:'ok',holdout:evaluateDelivery(source)}
-    const demo=typeof project==='string'&&(variant||Object.hasOwn(demos,project)||['delivery','mask','pixels','tree-lab','rules-lab','game-lab'].includes(project))
+    const demo=typeof project==='string'&&(variant||Object.hasOwn(demos,project)||['mixed-practice','delivery','mask','pixels','tree-lab','rules-lab','game-lab'].includes(project))
     if(demo&&((request.simulation&&!variant)||action!=='run'||mode!=='quick'||notebook||!files||Object.keys(files).length))
       throw Error('Examples only support standalone quick runs.')
     if(typeof project!=='string'||(!demo&&!Object.hasOwn(labs,project))||
