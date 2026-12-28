@@ -1,3 +1,8 @@
+const sourceText=el=>{
+  const copy=el.cloneNode(true)
+  for(const math of copy.querySelectorAll('.lesson-math'))math.replaceWith(math.dataset.source)
+  return copy.textContent
+}
 import {current} from './lesson-locators.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
@@ -114,19 +119,21 @@ try{
     for(const b of blocks){
       const section=page.locator('#'+b.anchor)
       assert.equal(await section.evaluate(el=>el.tagName),'SECTION')
+      const ids=await section.locator('[id]').evaluateAll(nodes=>nodes.map(el=>el.id))
+      assert.equal(new Set(ids).size,ids.length,b.anchor+' duplicate control ID')
       await section.locator(':scope > p').first().waitFor()
       const entry=section.locator('.prerequisite')
       const start=entry.locator(':scope > summary')
       await start.press('Enter')
-      assert.equal(await entry.locator(':scope > p').innerText(),readiness[b.anchor].question)
+      assert.equal(await entry.locator(':scope > p').evaluate(sourceText),readiness[b.anchor].question)
       assert.ok(!await entry.locator('details p').isVisible())
       await entry.locator('details summary').press('Enter')
-      assert.equal(await entry.locator('details p').innerText(),readiness[b.anchor].reason)
+      assert.equal(await entry.locator('details p').evaluate(sourceText),readiness[b.anchor].reason)
       assert.ok(await entry.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       await start.press('Enter')
       if(b.anchor==='D03-2')assert.equal(await section.locator('figure math mtd').first().isVisible(),false)
       const intro=section.locator('.topic-intro')
-      assert.equal(await intro.locator('h3').innerText(),b.introduction.heading)
+      assert.equal(await intro.locator('h3').evaluate(sourceText),b.introduction.heading)
       assert.equal(await intro.locator(':scope > p').count(),3)
       const answer=intro.locator('details p')
       assert.equal(await answer.isVisible(),false)
@@ -172,7 +179,7 @@ try{
       }
       const paragraphs=await section.locator(':scope > p').allInnerTexts()
       assert.equal(paragraphs.length,b.lesson.split('\n\n').length+2,b.anchor)
-      assert.equal(await section.locator(':scope > h3').innerText(),b.heading)
+      assert.equal(await section.locator(':scope > h3').evaluate(sourceText),b.heading)
       const check=section.locator('.practice-check')
       await check.locator('summary').press('Enter')
       assert.ok(await check.locator('p').isVisible(),b.anchor)

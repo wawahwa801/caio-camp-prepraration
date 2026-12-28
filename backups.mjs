@@ -41,6 +41,7 @@ function validate(key,value){
     const n=Number(value)
     return check(Number.isInteger(n)&&n%5===0&&(key.endsWith('D25')?n>=120&&n<=270:n>=90&&n<=150))
   }
+  if(key==='v1/settings/carry25') return check(value==='D27'||value==='')
   if(key==='v1/settings/start') return check(value===''||(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))))
   if(/^v1\/session\/D\d{2}$/.test(key)) return check(Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=300)
   if(key===budgetKey) return check(validBudget(value))
@@ -56,7 +57,7 @@ function validate(key,value){
   if(/^v1\/study\/D\d{2}\.P?\d+\/[\w-]+$/.test(key)){
     const e=JSON.parse(value)
     check(text(e.id)&&text(e.problemId)&&text(e.source)&&'v1/study/'+e.problemId+'/'+e.id===key)
-    if(e.kind==='quote') return check(optionalText(e.heading)&&typeof e.quote==='string'&&e.quote.length&&typeof e.block==='string'&&
+    if(e.kind==='quote') return check(optionalText(e.concept)&&optionalText(e.heading)&&typeof e.quote==='string'&&e.quote.length&&typeof e.block==='string'&&
       Number.isInteger(e.start)&&e.start>=0&&e.end===e.start+e.quote.length&&
       [e.before,e.after,e.annotation].every(x=>typeof x==='string'))
     return check((e.category===undefined||categories.includes(e.category))&&e.kind==='review'&&validGrade(e.grade)&&isObject(e.attempt?.response)&&
@@ -77,6 +78,7 @@ function validate(key,value){
     if(mock.holdout!==undefined) check(Number.isFinite(mock.holdout)&&mock.holdout>=0&&mock.holdout<=1&&Number.isFinite(mock.finishedAt))
     if(mock.workspace!==undefined) validate('v1/'+mock.day+'/Project',mock.workspace)
     if(mock.runs!==undefined) validate('v1/'+mock.day+'/Runs',mock.runs)
+    for(const field of ['help','artifact'])if(mock[field]!==undefined)check(isObject(mock[field])&&Object.entries(mock[field]).every(([id,v])=>id.startsWith(mock.day+'.')&&typeof v===(field==='help'?'boolean':'string')))
     if(mock.confirmed!==undefined) check(isObject(mock.confirmed)&&Object.values(mock.confirmed).every(x=>typeof x==='boolean'))
     if(mock.credit!==undefined) check(isObject(mock.credit)&&Object.values(mock.credit).every(m=>isObject(m)&&Object.values(m).every(n=>Number.isInteger(n)&&n>=0&&n<=2)))
     return check((mock.source===undefined||typeof mock.source==='string')&&mock.version===1&&('v1/mock/'+mock.day===key||(Number.isFinite(mock.finishedAt)&&'v1/mock/'+mock.day+'/'+mock.deadline===key))&&Number.isFinite(mock.deadline)&&
@@ -95,7 +97,8 @@ function validate(key,value){
     if(a.round!==undefined)check(Number.isInteger(a.round)&&a.round>=0&&a.round<=a.attempts.length)
     if(a.retest!==undefined){
       const r=a.retest
-      check(a.round>0&&isObject(r)&&text(r.answer)&&text(r.source)&&optionalText(r.project)&&optionalText(r.runs))
+      check(isObject(r)&&(a.round>0||a.round===0&&r.workspaceId!==undefined)&&text(r.answer)&&text(r.source)&&optionalText(r.project)&&optionalText(r.runs))
+      if(r.exposedSets!==undefined)check(Array.isArray(r.exposedSets)&&r.exposedSets.every(k=>typeof k==='string'&&/^v1\/mix\/[a-f0-9-]{36}$/.test(k)))
       if(r.workspaceId!==undefined)check(typeof r.workspaceId==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(r.workspaceId))
       if(r.project!==undefined)validate(key.replace(/Assessment$/,'Project'),r.project)
       if(r.runs!==undefined)validate(key.replace(/Assessment$/,'Runs'),r.runs)
@@ -233,6 +236,7 @@ export function backups(base){
       switch(command.action){
         case 'current':{
           const head=await current()
+          if(command.includeParent)head.parent=head.revision?(await metadata(head.revision)).parents[0]??'':''
           try {head.descendant=await descends(head.revision,command.ancestor)}
           catch {head.descendant=false}
           head.bytes=(await usage(folder,filename)).bytes

@@ -1,4 +1,4 @@
-import {Fragment} from 'react'
+import {Fragment,memo,useState} from 'react'
 import {DecisionLab} from './DecisionLab'
 import {MixedReview} from './MixedReview'
 import {Mastery} from './Mastery'
@@ -10,7 +10,8 @@ import {Explorer} from "./Explorers"
 import {IntroGraphic} from './IntroGraphic'
 import {Diagram} from './Diagrams'
 import {CodeBlock,Illustration,type DemoControls} from './TeachingBlocks'
-import {LessonText} from '../LessonText'
+import {Passage} from '../StudyTools'
+import type {Highlight} from '../study'
 import inventory from './inventory.json'
 import readiness from './readiness.json'
 import demos from './demos.json'
@@ -51,78 +52,96 @@ export function matchConcept(day:string,term:string){
 }
 
 export function reveal(anchor:string){
-  const target=document.getElementById(anchor)
+  let target=document.getElementById(anchor)
+  if(!target&&anchor.endsWith('-passage-example')){
+    const container=document.getElementById('worked-'+anchor.slice(0,-'-passage-example'.length)+'-answer')
+    container?.parentElement?.querySelector<HTMLButtonElement>('.worked-skip[aria-expanded=false]')?.click()
+    if(container)requestAnimationFrame(()=>{if(document.getElementById(anchor))reveal(anchor)})
+  }
   if(!target) return
-  if(target instanceof HTMLDetailsElement)target.open=true
+  for(let el:HTMLElement|null=target;el;el=el.parentElement)if(el instanceof HTMLDetailsElement)el.open=true
+  if(target.dataset.block)target.tabIndex=-1
   const focus=target.matches('[tabindex]')?target:target.querySelector<HTMLElement>('h2,summary')
   focus?.focus({preventScroll:true})
   target.scrollIntoView({block:'start'})
 }
 
-// Break at a change of question, keeping the argument and practice on the same page.
-const transitions:Record<string,Record<number,string>>={
-  'D02-1':{2:'How do several trips contribute?',4:'What changes when the target is a class?'},
-  'D02-2':{2:'When can a local minimum settle the question?'},
-  'D03-2':{4:'A smaller problem with a known answer',7:'One multiplier for each training example'},
-  'D03-3':{2:'How do we compare settings fairly?'},
-  'D04-2':{3:'What if the common cause is hidden?'},
-  'D05-3':{2:'What changes at validation time?'},
-  'D06-1':{1:'Which rows may teach us the missing value?',2:'How do the columns meet again?'},
-  'D08-1':{1:'Which route comes out first?',2:'Why can we trust a popped state?',4:'How do we reproduce the trace?'},
-  'D08-2':{1:'From skipping moves to ruling out values'},
-  'D09-1':{3:'Which errors appear as the threshold falls?'},
-  'D10-2':{3:'How does a hidden unit receive credit?'},
-  'D14-2':{3:'Where does the exponential come from?'},
-  'D14-4':{2:'What if the best direction is tilted?'},
-  'D20-1':{3:'How much evidence is enough?'},
-  'D20-2':{2:'Can a perfect ranking still give poor probabilities?'},
-  'D21-1':{3:'When can an observation change the answer?'},
-  'D22-2':{2:'Finding a better route and checking that it works'},
-  'D24-2':{1:'What can a model learn by rebuilding a reading history?',2:'What would make the ranking more reliable?',4:'Who benefits from the recommendations?'}
+// Ungraded, in-session decisions survive a visit to Notes. They never enter the study journal.
+function WorkedStep({section,answers,readThrough,part}:{part:(name:string,text:string)=>React.ReactNode;section:Section;answers:Map<string,number>;readThrough:boolean}){
+  const {anchor,prediction,example}=section
+  const key='worked-'+anchor
+  const [choice,setChoice]=useState(()=>answers.get(key))
+  const visible=choice!==undefined||readThrough
+  const correct=choice===prediction.correct
+  function choose(index?:number){
+    if(index===undefined)answers.delete(key)
+    else answers.set(key,index)
+    setChoice(index)
+  }
+  return <>
+    <p className="worked-step" id={key}><b>Worked example</b>{part('predict',prediction.question)}</p>
+    <div className="worked-decision" role="group" aria-labelledby={key}>
+      <div className="worked-options">
+        {prediction.options.map((text,index)=><button key={index} type="button" aria-pressed={choice===index}
+          onClick={()=>choose(index)}>{text}</button>)}
+        {!readThrough&&<button type="button" className="worked-skip" aria-expanded={visible}
+          aria-controls={key+'-answer'} onClick={()=>choose(visible?undefined:-1)}>{visible?'Try again':'Show steps'}</button>}
+      </div>
+      <div id={key+'-answer'} aria-live="polite" aria-atomic="true">
+        {visible&&<>
+          {choice!==undefined&&choice>=0&&<p className={correct?'step-correct':'step-repair'}>
+            {correct?'Correct. ':prediction.repair+' '}<b>{prediction.options[prediction.correct]}</b>
+          </p>}
+          <p>{part('example',example)}</p>
+        </>}
+      </div>
+    </div>
+  </>
 }
-
-import {memo} from 'react'
-function LessonSection({section,hidden,controls}:{section:Section;hidden:boolean;controls:DemoControls}){
-  const {anchor,title,requires,introduction,lesson,example,practice}=section
+function LessonSection({section,hidden,controls,readThrough,quotes}:{quotes:Highlight[];section:Section;hidden:boolean;controls:DemoControls;readThrough:boolean}){
+  const {anchor,title,requires,introduction,lesson,practice}=section
+  const part=(name:string,text:string)=><Passage inline block={anchor+'-'+name} id={anchor+'-passage-'+name} text={text} quotes={quotes}/>
+  const signposts=section.signposts
   const entry=readiness[anchor as keyof typeof readiness]
   const code=demos[anchor as keyof typeof demos]
   return <section id={anchor} className="chapter" hidden={hidden}>
     <h2 tabIndex={-1}>{title}</h2>
     <details className="prerequisite" key={'start-'+anchor}>
       <summary>Builds on {requires} · Quick refresher</summary>
-      <p>{entry.question}</p>
-      <details><summary>Work it out</summary><p>{entry.reason}</p></details>
+      <p>{part('prerequisite',entry.question)}</p>
+      <details><summary>Work it out</summary><p>{part('reason',entry.reason)}</p></details>
     </details>
     <div className="topic-intro">
-      <h3>{introduction.heading}</h3>
-      {introduction.paragraphs.map((text,i)=><p key={i}><LessonText text={text}/></p>)}
+      <h3>{part('heading',introduction.heading)}</h3>
+      {introduction.paragraphs.map((text,i)=><p key={i}>{part('intro-'+i,text)}</p>)}
       <IntroGraphic anchor={anchor}/>
       <div className="topic-check">
-        <p><b>Quick check</b>　{introduction.question}</p>
+        <p><b>Quick check</b>　{part('quick',introduction.question)}</p>
         <details>
           <summary>Show reasoning</summary>
-          <p><LessonText text={introduction.answer}/></p>
+          <p>{part('answer',introduction.answer)}</p>
         </details>
       </div>
     </div>
-    <h3>{section.heading}</h3>
+    <h3>{part('method',section.heading)}</h3>
     {lesson.split('\n\n').map((paragraph,index)=><Fragment key={index}>
-      {transitions[anchor]?.[index]&&<h4>{transitions[anchor][index]}</h4>}
-      <p><LessonText text={paragraph}/></p>
+      {signposts[index]&&<h4>{part('sign-'+index,signposts[index])}</h4>}
+      <p>{part('text-'+index,paragraph)}</p>
     </Fragment>)}
-    <p className="worked-step"><b>Worked example</b><LessonText text={example}/></p>
+    <WorkedStep part={part} key={anchor} section={section} answers={controls.cases} readThrough={readThrough}/>
     <Diagram anchor={anchor}/>
     {anchor!=='D03-2'&&<Illustration anchor={anchor}/>}
     <Explorer anchor={anchor}/>
     {anchor==='D14-3'&&<ClusterPlots/>}
     {traces[anchor]&&<details><summary>Check the trace</summary><pre>{traces[anchor]}</pre></details>}
     {code&&<CodeBlock anchor={anchor} code={code} controls={controls}/>}
-    <p className="practice-step"><b>Try it</b><LessonText text={practice}/></p>
+    <p className="practice-step"><b>Try it</b>{part('practice',practice)}</p>
     <details className="practice-check">
       <summary>Check your approach</summary>
-      <p><LessonText text={section.check}/></p>
+      <p>{part('check',section.check)}</p>
       {anchor==='D03-2'&&<Illustration anchor={anchor}/>}
     </details>
+    <div className="carry-forward">{part('bridge',section.bridge)}</div>
     <DecisionLab anchor={anchor}/>
     <Mastery key={'mastery-'+anchor} anchor={anchor}/>
     <MixedReview cases={controls.cases} key={'mix-'+anchor} anchor={anchor}/>

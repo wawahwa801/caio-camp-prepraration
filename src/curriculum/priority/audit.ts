@@ -1,3 +1,5 @@
+import checksByTopic from './topicChecks.json'
+const topicChecks:Record<string,string[]>=checksByTopic
 import source from './syllabus-2026.json'
 import {cases} from './Cases'
 
@@ -125,11 +127,11 @@ link('344-346','B','D17-2 D17-1-more','Classification','Matched image experiment
 const checks:Record<number,string>={
  33:'D08.P1',34:'D08.P1',35:'',36:'D22.3',38:'D08.1 D08.P2 D08.P7 D22.P1',42:'',43:'D22.3 D22.P2',45:'D22.P5',
  39:'D22.P7',40:'D22.P7',41:'D22.P7',59:'D08.3 D08.P4 D08.P6 D08.P8 D22.4',61:'D22.P3 D22.P8',63:'D08.P3 D22.2',67:'D22.P6',
- 73:'D04.1 D04.P1',75:'D04.3 D04.P6',76:'D04.P3 D04.P4',77:'D04.P4',80:'D04.P5',81:'D04.P5 D04.P7',
+ 73:'D04.1 D04.P1',75:'D04.3 D04.P6',76:'D04.P3 D04.P4',77:'D04.P4',80:'D04.P5',
  82:'D21.P8',98:'D14.3 D14.P1 D14.P6',99:'D14.2 D14.P3 D14.P9',100:'D14.5 D14.P9',
  102:'D14.4 D14.P2 D14.P5 D14.P7',103:'D14.4 D14.P2 D14.P7',109:'D15.P5 D15.P7',110:'D15.1 D15.P1 D15.P3 D15.5',
  115:'D20.P2',123:'D20.3 D20.P2',143:'D12.P5 D26.6',144:'D23.4 D23.P5',150:'D23.P2 D23.P4',
- 165:'D04.1 D04.2 D04.P2 D04.P7',174:'D12.P2',184:'D12.3 D19.2 D23.2',233:'D21.P7',
+ 165:'D04.1 D04.2 D04.P2 D04.P7',174:'D12.P2',184:'D12.3 D19.2 D23.2',
  234:'D21.4 D21.P2 D21.P5',235:'D21.2 D21.P3',239:'D21.3 D21.P1 D21.P6'
 }
 const coreDepth=new Set([68,71,83,90,91,118,124,133,143,144,184,218,219])
@@ -150,6 +152,8 @@ practice([30,54],'D08.P1','Queue and stack order. Draw the repeated states separ
 practice([35],'D08.P1 D22.P3','D08.P1 tests depth-limited restarts. D22.P3 provides a cost-threshold comparison.','D08-1-derive')
 practice([42],'D08.P5 D01.2 D08.1','D08.P5 directly compares greedy search with A*. The other exercises cover A*.','D08-1-derive')
 practice([44,56],'D22.3','Measured expansions. Prove the branching bound separately in the lesson.','D08-1-derive')
+practice([81],'D04.1 D04.P5 D04.P7','D04.1 applies conditional independence. Use the optional counterexamples to check whether the assumption is justified.')
+practice([233],'D21.4 D21.P7','D21.4 checks inference on a supplied network. Check the factorization and parameter count separately.')
 practice([118],'D14.5 D14.P9','Weighted mean and mixing proportions. Try the coin likelihood separately.','D14-2-derive')
 practice([149],'D23.P5','Compute MAE, MSE and negative R². Explain the constant-target boundary.','D09-1-derive')
 practice([218],'D07.P4','Trace the agenda and backward goals, then disprove the converse.','D07-1-derive')
@@ -207,5 +211,12 @@ export const audit=source.map((topic,index)=>{
  const questions=checks[topic.id]===undefined?detail.questions:words(checks[topic.id])
  const anchors=[...new Set([...words(extraAnchors[topic.id]??''),...detail.anchors])]
  const depth:Depth=coreDepth.has(topic.id)?'A':detail.depth
- return {...topic,...detail,scope:scope[topic.id],depth,questions,anchors,parent,version,coverage,chapter:chapters[ends.findIndex(end=>topic.id<=end)],alias:aliases[topic.id]??''}
+ const selfCheck=topicChecks[topic.id]
+ const specific:Record<number,string>={
+  71:'D10.1 checks gradient arithmetic. Use the label-change check for representation learning.',
+  77:'D04.P4 combines disjoint masses. The overlap check below tests additivity.',
+  91:'D06.P3 checks classification and scale. Use the home-price example for regression.',
+  124:'D06.P3 changes units in two dimensions. Use the added-coordinate check below for dimensionality.'
+ }
+ return {...topic,...detail,check:selfCheck?.[0]??detail.check,reason:selfCheck?.[1],scope:specific[topic.id]??scope[topic.id],depth,questions,anchors,parent,version,coverage,chapter:chapters[ends.findIndex(end=>topic.id<=end)],alias:aliases[topic.id]??''}
 })

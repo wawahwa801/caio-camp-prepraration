@@ -70,7 +70,7 @@ export function serve(base){
     const path=req.url==='/'?'/index.html':req.url
     if(path!=='/index.html'&&!/^\/assets\/[\w-]+\.(js|css)$/.test(path)) return res.writeHead(404).end()
     try {
-      const data=await readFile(new URL('./dist'+path,import.meta.url))
+      const data=await readFile(new URL('./'+(process.env.CAIO_TEST_PORT&&process.env.CAIO_AUDIT_ASSETS==='1'?'.audit-dist':'dist')+path,import.meta.url))
       res.writeHead(200,{
         'Content-Type':{html:'text/html',js:'text/javascript',css:'text/css'}[path.split('.').pop()]+'; charset=utf-8',
         'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'",

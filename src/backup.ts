@@ -1,6 +1,6 @@
-import {checkpoint,localCopy,same,type LocalCopy,type Records,type Snapshot} from './store'
+import {rememberUpload,checkpoint,localCopy,same,type LocalCopy,type Records,type Snapshot} from './store'
 
-type Head=Snapshot&{bytes:number;budget:number;damaged:number;history:string[];descendant:boolean}
+type Head=Snapshot&{parent?:string;bytes:number;budget:number;damaged:number;history:string[];descendant:boolean}
 export const backupLimit=32_000_000
 export function profileSize(records:Records,expected:string){
   const json=JSON.stringify(records)
@@ -35,14 +35,29 @@ function combine(local:LocalCopy,remote:Head){
   return {merged,conflicts}
 }
 
+// Use a stable record order so server serialization cannot change the receipt.
+async function fingerprint(records:Records){
+  const data=JSON.stringify(Object.keys(records).sort().map(k=>[k,records[k]]))
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data))
+  return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
+}
 export async function compare(){
-  const local=await localCopy()
-  const remote=await request({action:'current',ancestor:local.base?.revision})
+  let local=await localCopy()
+  const remote=await request({action:'current',ancestor:local.base?.revision,includeParent:!!local.upload})
+  // A save can reach disk just before a reload loses the acknowledgement.
+  // Only adopt an exact match for our own pending upload, never a restore.
+  if(local.upload&&remote.revision&&remote.parent===local.upload.parent&&
+     local.upload.digest===await fingerprint(remote.records)){
+    local=await checkpoint(local,{revision:remote.revision,date:remote.date,records:remote.records},local.records)
+    remote.descendant=true
+  }
   return {local,remote,...combine(local,remote)}
 }
 export type Comparison=Awaited<ReturnType<typeof compare>>
 
 export async function commit({local,remote}:Comparison,records:Records,rollback=false){
+  if(!rollback&&same(local.records,records)&&!same(records,remote.records))
+    await rememberUpload({parent:remote.revision,digest:await fingerprint(records)})
   const saved=same(records,remote.records)?await request({action:'current'}):
     await request({action:'save',expected:remote.revision,records})
   if(!same(saved.records,records)) throw Error('Folder changed')
@@ -53,7 +68,12 @@ export async function sync(starting=false){
   const state=await compare()
   const {local,remote,merged,conflicts}=state
   const changed=!same(merged,local.records)
-  if(conflicts.length||(!starting&&changed)) return {message:'Review folder changes',date:remote.date}
+  if(conflicts.length||(!starting&&changed)){
+    const pending=Object.keys(local.records).filter(k=>/^v1\/(variant|mock)\//.test(k)&&local.records[k]!==remote.records[k])
+    return {message:'Review folder changes',date:remote.date,warning:pending.length?
+      'Browser attempts differ from the folder ('+pending.map(k=>k.slice(3)).join(', ')+'). Export a private copy before choosing versions.':
+      'Automatic backup paused. Compare both versions in Backups and restore.'}
+  }
   const {bytes,units}=profileSize(merged,remote.revision)
   const warning=bytes>backupLimit?'Private JSON exceeds the file limit. Keep a separate copy of the backup folder.':
     Math.max(bytes,units)>=backupLimit*.875?'Near the backup limit. Export a private copy before adding more images or runs.':''

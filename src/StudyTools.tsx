@@ -1,9 +1,17 @@
+import {conceptFor,outline,conceptOf} from './concepts'
 import {categories} from './mix.mjs'
 import {LessonText,sourceText} from './LessonText'
 import {useEffect,useState} from 'react'
 import type {Problem} from './contracts'
 import {correctRetry,intervals,retryDays,deadline,gradedEntry,marksLost,variant,type Entry,type Highlight,type Review} from './study'
 import './study.css'
+
+function ConceptOptions(){
+ return <>{outline.map(group=><optgroup label={group.title} key={group.title}>
+   {group.topics.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
+ </optgroup>)}</>
+}
+
 
 type Save=(entry:Entry)=>void
 export function locate(text:string,h:Highlight){
@@ -13,20 +21,22 @@ export function locate(text:string,h:Highlight){
   if(at>=0 && at===text.lastIndexOf(context)) return at+h.before.length
   return text.indexOf(h.quote)===text.lastIndexOf(h.quote)?text.indexOf(h.quote):-1
 }
-export function Passage({block,text,quotes}:{block:string,text:string,quotes:Highlight[]}){
+export function Passage({block,text,quotes,inline=false,id}:{block:string,text:string,quotes:Highlight[],inline?:boolean,id?:string}){
   const ranges=quotes.filter(q=>q.block===block).map(q=>{
     const start=locate(text,q)
     return {start,end:start+q.quote.length,id:q.id}
   }).filter(r=>r.start>=0)
   const cuts=[...new Set([0,text.length,...ranges.flatMap(r=>[r.start,r.end])])].sort((a,b)=>a-b)
-  return <p data-block={block}>{cuts.slice(0,-1).map((a,i)=>{
+  const Tag=inline?'span':'p'
+  return <Tag data-block={block} id={id}>{cuts.slice(0,-1).map((a,i)=>{
     const value=text.slice(a,cuts[i+1])
     const active=ranges.filter(r=>r.start<=a&&a<r.end)
     return active.length?<mark key={a} data-ids={active.map(r=>r.id).join(' ')}>{value}</mark>:block==='formula'?value:<LessonText key={a} text={value}/>
-  })}</p>
+  })}</Tag>
 }
 
-export function Clip({problem,save,quotes,headings,active}:{active:boolean,problem:Problem,save:Save,quotes:Highlight[],headings:{key:string;title:string}[]}){
+export function Clip({problem,save,quotes,headings,active,chapter}:{chapter?:string;active:boolean,problem:Problem,save:Save,quotes:Highlight[],headings:{key:string;title:string}[]}){
+  const [concept,choose]=useState(()=>conceptFor(problem.id))
   const [heading,assign]=useState('')
   const [replace,target]=useState('')
   const [clip,setClip]=useState<Highlight>()
@@ -35,11 +45,18 @@ export function Clip({problem,save,quotes,headings,active}:{active:boolean,probl
     function changed(){
       const selection=window.getSelection()
       if(!selection?.rangeCount || !selection.toString().trim()) return
-      const range=selection.getRangeAt(0)
+      const range=selection.getRangeAt(0).cloneRange()
       const node=range.startContainer
-      const p=(node instanceof Element?node:node.parentElement)?.closest<HTMLElement>('[data-block]')
+      const root=node instanceof Element?node:node.parentElement
+      const paragraph=root?.closest<HTMLElement>('[data-block]')
+      const child=chapter&&root?.querySelector<HTMLElement>(':scope > [data-block]')
+      const p=paragraph||child||undefined
+      if(!paragraph&&p&&range.endContainer===node&&range.intersectsNode(p)){
+        range.selectNodeContents(p)
+      }
       const owner=p?.closest<HTMLElement>('[data-step]')
-      if(!p || !p.contains(range.endContainer) || (owner?owner.dataset.step!==problem.id:!active)){
+      const section=p?.closest('.chapter')?.id
+      if(!p || !p.contains(range.endContainer) || (chapter?section!==chapter:!!section||(owner?owner.dataset.step!==problem.id:!active))){
         setClip(undefined)
         return
       }
@@ -63,16 +80,19 @@ export function Clip({problem,save,quotes,headings,active}:{active:boolean,probl
     }
     document.addEventListener('selectionchange',changed)
     return ()=>document.removeEventListener('selectionchange',changed)
-  },[active,problem.id,problem.solutionId])
-  return <div className="clip">
+  },[active,problem.id,problem.solutionId,chapter])
+  if(chapter&&!clip)return null
+  return <div className={chapter?"clip chapter-clip":"clip"}>
+    {chapter&&<button aria-label="Dismiss selection" onClick={()=>{window.getSelection()?.removeAllRanges();setClip(undefined)}}>×</button>}
     <button disabled={!clip} onClick={()=>{
       const existing=quotes.find(q=>q.id===replace)
-      save(existing?{...clip!,id:existing.id,annotation:existing.annotation,heading:existing.heading}:{...clip!,heading:heading||undefined})
+      save(existing?{...clip!,id:existing.id,annotation:existing.annotation,concept:existing.concept,heading:existing.heading}:{...clip!,concept,heading:heading||undefined})
       target('')
       setClip(undefined)
       window.getSelection()?.removeAllRanges()
       report(existing?'Highlight reattached':'Added to Notes')
     }}>{replace?'Reattach highlight':'Add to notes'}</button>
+    {clip&&!replace&&<label>Concept <select aria-label="Highlight concept" value={concept} onChange={e=>choose(e.target.value)}><ConceptOptions/></select></label>}
     {clip&&!replace&&<select aria-label="Note heading" value={heading} onChange={e=>assign(e.target.value)}>
       <option value="">This lesson</option>
       {headings.map(h=><option key={h.key} value={h.key}>{h.title}</option>)}
@@ -85,12 +105,17 @@ export function Clip({problem,save,quotes,headings,active}:{active:boolean,probl
   </div>
 }
 
-export function Quotes({quotes,save,back}:{quotes:Highlight[],save:Save,back:()=>void}){
+export function Quotes({quotes,save,back,move}:{quotes:Highlight[],save:Save,back:(id:string,block?:string)=>void,move:(id:string)=>void}){
   return <>{quotes.map(q=><section className="entry" key={q.id}>
+    <small>{q.problemId} · {q.block}</small>
     <blockquote>{q.quote}</blockquote>
+    <label>Filed under <select aria-label="Move highlight to concept" value={conceptOf(q).id} onChange={e=>{
+      save({...q,concept:e.target.value})
+      move(e.target.value)
+    }}><ConceptOptions/></select></label>
     <label>Annotation<input value={q.annotation} onChange={e=>save({...q,annotation:e.target.value})}/></label>
     <button onClick={()=>{
-      back()
+      back(q.problemId,q.block)
       requestAnimationFrame(()=>{
         const target=Array.from(document.querySelectorAll<HTMLElement>('mark')).find(m=>m.dataset.ids?.split(' ').includes(q.id))
         if(!target){window.alert('The source changed. The original quote is still in Notes.');return}

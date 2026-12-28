@@ -137,6 +137,24 @@ out['label'] = ((test[cols].values[:,None,:]-means)**2).sum(2).argmin(1)`:"\nout
   const [head,...rows]=record.csv.trim().split('\n')
   for(const invalid of ['bad,header\n'+rows.join('\n'),[head,...rows.slice(1)].join('\n'),[head,...rows.reverse()].join('\n')])assert.throws(()=>score(invalid))
  }
+ // A new browser profile must recover every frozen report, deadline and score.
+ const fresh=await browser.newPage()
+ await fresh.goto(origin)
+ await fresh.locator('#active-problem').waitFor()
+ const keys=Object.keys(state.records).filter(k=>k.startsWith('v1/variant/'))
+ const restored=await fresh.evaluate(keys=>new Promise((resolve,reject)=>{
+   const open=indexedDB.open('caio-preview')
+   open.onerror=()=>reject(open.error)
+   open.onsuccess=()=>{
+     const db=open.result
+     const tx=db.transaction('records')
+     const reads=keys.map(k=>tx.objectStore('records').get(k))
+     tx.oncomplete=()=>{db.close();resolve(reads.map(r=>r.result))}
+     tx.onabort=()=>reject(tx.error)
+   }
+ }),keys)
+ assert.deepEqual(restored,keys.map(k=>state.records[k]))
+ await fresh.close()
  assert.deepEqual(errors,[])
  console.log('Variant backups, frozen submissions, retakes and validation passed')
 }finally{await browser?.close();server.close();await rm(dir,{recursive:true,force:true})}

@@ -6,6 +6,14 @@ import {marksLost,type Review} from './study'
 
 const minimum:Record<string,number>={D18:75,D25:120,D27:90}
 export function studyPlan(id:string,values:Map<string,string>):[number,string][]{
+  if((id==='D25'||id==='D27')&&carry25(values)){
+    const total=plannedMinutes(id,values)
+    if(id==='D27')return [[60,'D25.3 · Reserved rebuild'],...schedule[id].slice(0,3),[total-145,'Corrections and logistics']]
+    if(available(id,values)>=80)return [[35,'D25.1 · Audit'],[45,'D25.2 · Retakes'],[total-80,'Prepare rebuild for D27 and attend official sessions']]
+  }
+  return basePlan(id,values)
+}
+function basePlan(id:string,values:Map<string,string>):[number,string][]{
   const minutes=Number(values.get('v1/budget/'+id))
   if(!minimum[id]||!minutes||minutes===days.find(d=>d.id===id)?.minutes) return schedule[id]
   if(id==='D18'&&minutes===90) return [[35,'D18.1 · Sparse features'],[40,'D18.2 · Attention'],[15,'Review and corrections']]
@@ -19,17 +27,20 @@ export function studyPlan(id:string,values:Map<string,string>):[number,string][]
   return schedule[id]
 }
 export function plannedMinutes(id:string,values:Map<string,string>){
-  return studyPlan(id,values).reduce((sum,[n])=>sum+n,0)
+  return basePlan(id,values).reduce((sum,[n])=>sum+n,0)
 }
 
 export function available(id:string,values:Map<string,string>){
   return Math.max(0,plannedMinutes(id,values)-Number(values.get('v1/session/'+id)??0))
 }
+export function carry25(values:Map<string,string>){
+  return values.get('v1/settings/carry25')==='D27'&&available('D25',values)<140&&available('D27',values)>=145
+}
 export function reviewMinutes(id:string,values:Map<string,string>){
   if(mockDays.has(id)||id==='D18'&&plannedMinutes(id,values)<=90)return 0
   const reserved=lessons.reduce((sum,{problem:p})=>
     sum+(p.id.startsWith(id+'.')&&!isPractice(p.id)&&p.priority!=='Enrichment'?p.minutes:0),0)
-  return Math.max(0,available(id,values)-reserved)
+  return Math.max(0,available(id,values)-reserved-(id==='D27'&&carry25(values)?60:0))
 }
 export function eligible(t:{id:string;minutes:number;day:{id:string}},values:Map<string,string>){
   const day=t.day.id
@@ -43,6 +54,16 @@ export function routeFor<T extends {id:string;minutes:number;priority:string;day
   const start=index>=0?index:Math.max(0,tasks.findIndex(t=>t.day.id===current.slice(0,3)))
   const left=[...tasks.slice(start),...tasks.slice(0,start)].filter(t=>t.priority!=='Enrichment'&&!complete(t.id))
   const slots=allocation(tasks,values)
+  if(carry25(values)){
+    // Place the rebuild just before D27, even if the resume list wraps around.
+    const deferred=left.findIndex(t=>t.id==='D25.3')
+    if(deferred>=0){
+      const [block]=left.splice(deferred,1)
+      const position=left.findIndex(t=>t.day.id==='D27')
+      const wrap=left.findIndex(t=>t.day.id<current.slice(0,3))
+      left.splice(position>=0?position:wrap>=0?wrap:left.length,0,block)
+    }
+  }
   return {left,next:left.find(t=>slots.has(t.id))}
 }
 
@@ -52,8 +73,8 @@ export function allocation(tasks:{id:string;minutes:number;priority:string;day:{
   const remaining=new Map<string,number>()
   const slots=new Set<string>()
   for(const t of tasks){
-    const d=t.day.id
-    if(t.priority==='Enrichment'||!eligible(t,values))continue
+    const d=t.id==='D25.3'&&carry25(values)?'D27':t.day.id
+    if(t.priority==='Enrichment'||!eligible({...t,day:{id:d}},values))continue
     const left=remaining.get(d)??available(d,values)
     if(t.minutes>left)continue
     slots.add(t.id)
@@ -113,6 +134,8 @@ export function Planner({blocks,current,done,values,edit,open}:{
   const minutesKey='v1/session/'+day.id
   const official=Number(values.get(minutesKey)??0)
   const due=blocks.filter(x=>!done.has(x.id)&&x.priority!=='Enrichment')
+    .map(x=>x.id==='D25.3'&&carry25(values)?{...x,day:days.find(d=>d.id==='D27')!}:x)
+    .sort((a,b)=>a.day.id.localeCompare(b.day.id))
   const slots=allocation(blocks,values)
   function go(id:string,catchUp=false){
     const block=(catchUp?preview.find(x=>!x.defer):due.find(x=>x.day.id===id&&slots.has(x.id)))??blocks.find(x=>x.day.id===id)!
@@ -163,6 +186,15 @@ export function Planner({blocks,current,done,values,edit,open}:{
       <p>{Math.max(0,total-official)} of {total} minutes available for personal practice.</p>
       {chosen==='D25'&&total-official<140&&<p>Use the short session for targeted repairs. The three required exercises need 140 minutes in total. Carry unfinished work forward.</p>}
       {mockDays.has(chosen)&&official>0&&<p>Reserve a separate uninterrupted {total}-minute slot for this mock.</p>}
+      {(available('D25',values)<140&&!done.has('D25.3')||values.get('v1/settings/carry25')==='D27')&&<section>
+        <h3>Deferred rebuild · D25.3</h3>{done.has('D25.3')&&<p>Rebuild completed. Uncheck the reservation to release the planned time.</p>}
+        <p>Keep D26 free for the paper. A full rebuild needs 60 minutes in addition to the 85 required on D27. This replaces optional corrections and leaves the calendar length unchanged.</p>
+        <label><input type="checkbox" checked={values.get('v1/settings/carry25')==='D27'} disabled={available('D27',values)<145&&!values.get('v1/settings/carry25')}
+          onChange={e=>edit('v1/settings/carry25',e.target.checked?'D27':'')}/> Reserve 60 minutes on D27</label>
+        {available('D27',values)<145&&<p>Reservation unavailable. Allow at least 145 personal minutes on D27 or schedule the rebuild separately.</p>}
+        {carry25(values)&&<p>D25.3 is reserved before D27 review. {available('D27',values)-145} minutes remain for corrections.</p>}
+        <button onClick={()=>{dialog.current?.close();open(blocks.find(t=>t.id==='D25.3')!.url,true)}}>Open deferred rebuild</button>
+      </section>}
       <Tradeoffs values={values}/>
       <button onClick={()=>go(chosen)}>Open {chosen}</button>
       <h2>Catch-up preview</h2>

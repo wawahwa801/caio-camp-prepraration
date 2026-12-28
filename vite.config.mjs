@@ -3,6 +3,8 @@ import {buildId} from './build-id.mjs'
 export default ({isSsrBuild})=>isSsrBuild?{}:({
  define:{__BUILD_ID__:JSON.stringify(buildId)},
  build:{rollupOptions:{output:{manualChunks(id){
+  if(id.includes('/node_modules/@lezer/')||id.includes('/node_modules/@codemirror/'))return 'editor'
+  if(/\/(reviewSkills|concepts|notebookData|skills)\.ts$/.test(id))return 'study-data'
   if(id.includes('/node_modules/katex/'))return 'math'
   if(id.includes('/node_modules/react-dom/'))return 'react-dom'
   if(/\/curriculum\/(reasoning|transfer|readiness|mastery)\.json$/.test(id))return "guided"

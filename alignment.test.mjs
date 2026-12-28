@@ -38,7 +38,7 @@ try{
   await page.goto(origin)
   await page.locator('.daily-lesson').waitFor()
   assert.match(page.url(),/D05.5$/)
-  assert.equal(await day('D05').locator('.day-meter').getAttribute('data-percent'),'40%')
+  assert.equal(await day('D05').locator('.day-meter').getAttribute('data-percent'),'60%')
   assert.equal(await page.locator('.day-meter').count(),27)
   await button('Home').click()
   const home=page.getByRole('dialog',{name:'Study overview'})

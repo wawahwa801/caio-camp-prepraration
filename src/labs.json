@@ -30,7 +30,7 @@
   "D19.4":{"group":"D19","dataset":"Synthetic messages v1","split":"6 development / 2 sealed templates","check":"Export final predictions to submission.csv when ready. Store a modified validation copy in stressed and its predictions in stress_pred. Keep X_valid unchanged."},
   "D20.3":{"dataset":"High dimensional v1","split":"200 development / 200 reserved","check":"Set scores[C] to (mean train score, mean CV score) for all five C values."},
   "D21.4":{"dataset":"Binary network v1","split":"16 assignments","check":"Store P(A=1 given D=1) in posterior and enumerated. Both must match within 1e-6."},
-  "D22.3":{"dataset":"Wall grids v1","split":"five seeds","check":"Set searches[seed] to three (cost, expanded nodes) pairs in heuristic order. Use infinity for unreachable goals."},
+  "D22.3":{"dataset":"Wall grids v1","split":"five seeds","check":"Set searches[seed] to three (cost, expanded nodes) pairs in heuristic order. Use infinity for unreachable goals. For map checks define probe_grid(walls, weight) to call your solver and return just its cost. Walls are a set of (row, column) pairs. Move one square up, down, left or right at unit cost from (0,0) to (29,29)."},
   "D22.4":{"dataset":"Latin square v1","split":"fixed clues","check":"Set solution to a 4 × 4 grid and calls to (with MRV, without MRV). Test checks clues and Latin constraints."},
   "D23.2":{"group":"D23","dataset":"Synthetic sensors v1","split":"sites 0–7 / 8–9 sealed","check":"Export submission.csv with ID,target in test.csv order. Targets must be 0 or 1."},
   "D23.3":{"group":"D23","dataset":"Synthetic sensors v1","split":"sites 0–7 / 8–9 sealed","check":"Record two rows in experiments, each a (change, macro F1, spread, runtime seconds) tuple."},

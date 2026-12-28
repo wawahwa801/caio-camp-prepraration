@@ -69,8 +69,10 @@ for(const [day,{lines,blocks,pass}] of Object.entries(inventory)){
       '**Quick refresher**　'+readiness[anchor].question,'','**Reasoning**　'+readiness[anchor].reason,'',
       '#### '+b.introduction.heading,'',b.introduction.paragraphs.join('\n\n'),'',
       '**Quick check**　'+b.introduction.question,'','**Reasoning**　'+b.introduction.answer,'',
-      '#### '+b.heading,'',lesson,'','**Example**　'+example,'',
-      '**Outcome and check**　'+practice,'','**Check your approach**　'+b.check,'')
+      '#### '+b.heading,'',...lesson.split('\n\n').flatMap((p,j)=>[...(b.signposts[j]?['##### '+b.signposts[j],'']:[]),p,'']),
+      '**Predict**　'+b.prediction.question,'',b.prediction.options.join(' / '),'',
+      '**Example**　'+example,'','**Common mistake**　'+b.prediction.repair,'',
+      '**Outcome and check**　'+practice,'','**Check your approach**　'+b.check,'',b.bridge,'')
     if(demos[anchor]) report.push('Python demonstration in [demos.json](src/curriculum/demos.json) under `'+anchor+'`.','')
     report.push('| Day | Block | Concept or skill | Priority | Practice | Review |','|---|---|---|---|---|---|')
     for(const topic of [...topics,'Apply the section check',...(i===blocks.length-1?['Meet the day pass condition']:[])]){

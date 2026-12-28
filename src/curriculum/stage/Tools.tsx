@@ -1,3 +1,4 @@
+import {CsvPreview} from '../../CsvPreview'
 import {useState,type ReactNode} from 'react'
 import {PythonEditor} from '../../PythonEditor'
 import {request,stopRun} from '../../Runner'
@@ -44,7 +45,7 @@ export function Lab({controls,id,sample}:{controls:DemoControls;id:string;sample
  <a download={id+'.py'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(state.source)}>Download script</a>
  {result&&<><pre>{result.output}{result.message}</pre>
  {result.plot&&<img alt="Residuals by prediction, time and district" src={'data:image/png;base64,'+result.plot}/>}
- {delivery&&result.csv&&<><a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(result.csv)}>Download submission</a>
+ {delivery&&result.csv&&<><CsvPreview csv={result.csv}/><a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(result.csv)}>Download submission</a>
  <button disabled={busy} onClick={()=>run(true)}>Evaluate final CSV</button>
  {result.holdout!==undefined&&<p>Held-out MAE · {result.holdout.toFixed(3)} min</p>}</>}</>}
  <details><summary>Reveal worked Python</summary><pre>{sample}</pre>

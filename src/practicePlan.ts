@@ -1,3 +1,4 @@
+import {projectFor} from './labs'
 import {categories,validMix} from './mix.mjs'
 import {marksLost,type Review} from './study'
 import type {Problem} from './contracts'
@@ -23,12 +24,17 @@ export function pool(items:Question[]){
    !/\bD\d\d\b|\b(previous (?:task|problem|exercise)|above|earlier question|same (?:data|graph) as)\b/i.test(q.prompt))
 }
 export function examined(id:string,values:Map<string,string>,reviews:Review[]){
+ const raw=values.get('v1/'+projectFor(id)+'/Runs')
+ if(raw)try{
+   const runs=JSON.parse(raw)
+   if(Array.isArray(runs)&&runs.some(r=>r?.task===id))return true
+ }catch{/* Leave damaged records available for recovery. */}
  return reviews.some(r=>r.problemId===id)||['Assessment','Learn','Editor','Scratch'].some(field=>values.get('v1/'+id+'/'+field)?.trim())
 }
 export function draw(mode:string,items:Question[],values:Map<string,string>,reviews:Review[]):Mix{
  const previous=sessions(values)
  const ids=previous.flatMap(h=>h.mix.tasks.map(t=>t.id))
- const types=mode==='Mixed'?['theory','calculation','code']:Array(3).fill(mode==='Written'?'theory':mode==='Coding'?'code':'calculation')
+ const types=mode==='Single coding'?['code']:mode==='Mixed'?['theory','calculation','code']:Array(3).fill(mode==='Written'?'theory':mode==='Coding'?'code':'calculation')
  for(let i=types.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1))
    const tmp=types[i]
@@ -58,6 +64,7 @@ export function evidence(id:string,reviews:Review[],tasks:Task[],values:Map<stri
  const rs=reviews.filter(r=>r.problemId===id)
  const mixed=tasks.filter(t=>t.id===id)
  if(rs.some(r=>r.due)||mixed.find(t=>t.rating)?.rating==='Review')return 'Needs review'
+ if(rs.some(r=>r.attempt.assisted)&&!rs.some(r=>!r.ungraded&&!r.attempt.assisted&&!marksLost(r.grade)))return 'Developing'
  if(mixed.some(t=>t.rating==='Transfer'&&!t.repeat&&!t.help&&t.answer.trim()&&t.reason.trim()))return 'Transfer demonstrated (self-check)'
  if(rs.some(r=>!r.ungraded&&!r.attempt.assisted&&!marksLost(r.grade)))return 'Independently solved'
  if(rs.length||mixed.some(t=>t.answer.trim())||values.get('v1/'+id+'/Assessment'))return 'Developing'

@@ -1,3 +1,4 @@
+import {conceptOf} from './concepts'
 import {references} from './reviewSkills'
 import type {Highlight} from './study'
 
@@ -52,7 +53,7 @@ export async function imageRecord(file:File){
 
 export function download(notes:Note[],quotes:Highlight[],values:Map<string,string>){
   const markdown=notes.map(note=>{
-    const clips=linked(note,quotes).map(q=>'> '+q.quote.replaceAll('\n','\n> ')+'\n\n'+q.problemId+' · '+q.block+'\n\n'+q.annotation)
+    const clips=linked(note,quotes).map(q=>'> '+q.quote.replaceAll('\n','\n> ')+'\n\n'+conceptOf(q).group+' / '+conceptOf(q).title+' · '+q.problemId+' · '+q.block+'\n\n'+q.annotation)
     const body=note.text.replace(/\(attachment:([0-9a-f]{64})\)/g,
       (token,id)=>values.has('v1/image/'+id)?'('+values.get('v1/image/'+id)+')':token)
     return ['# '+note.folder+' / '+titleOf(note),body,...clips].join('\n\n')

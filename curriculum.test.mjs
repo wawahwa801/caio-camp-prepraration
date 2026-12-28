@@ -145,9 +145,25 @@ for(const n of [100,1000]) includes('D26.4',Math.sqrt(Math.log(800)/(2*n)).toFix
 console.log('Numerical reference checkpoints passed')
 
 const curriculumModule=async name=>{
-  const {output}=await build({logLevel:'silent',build:{ssr:'src/curriculum/'+name+'.ts',write:false}})
+  const {output}=await build({logLevel:'silent',ssr:{noExternal:true},build:{ssr:'src/curriculum/'+name+'.ts',write:false}})
   return import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
 }
+const {boxGuide,reviewIds,taskIds}=await curriculumModule('boxGuide')
+const idsWithGuidance=[...reviewIds,...taskIds]
+assert.equal(new Set(idsWithGuidance).size,idsWithGuidance.length)
+for(const id of idsWithGuidance)assert.ok(lessons.some(l=>l.problem.id===id),id)
+for(const role of ['teach','task','review']){
+  const entries=lessons.filter(l=>boxGuide(l.problem.id)===role)
+  assert.ok(entries.length)
+  console.log(role,entries.length)
+}
+const {audit}=await curriculumModule('priority/audit')
+const requiredIds=new Set(lessons.filter(l=>l.problem.priority!=='Enrichment').map(l=>l.problem.id))
+const targeted=audit.filter(r=>r.coverage==='Covered'&&(!r.questions.length||
+  (r.depth==='A'&&!r.questions.some(q=>requiredIds.has(q)))))
+assert.equal(targeted.length,143)
+assert.equal(new Set(targeted.map(r=>r.check)).size,targeted.length)
+for(const row of targeted) assert.ok(row.reason?.length>32,'Missing topic reasoning '+row.id)
 const {foundations}=await curriculumModule('foundations')
 const {schemas,supplemental}=await curriculumModule('calculations')
 assert.equal(lessons.length,300)

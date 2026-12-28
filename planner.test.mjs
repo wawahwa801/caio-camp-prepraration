@@ -3,7 +3,7 @@ import {createServer} from 'vite'
 
 const server=await createServer({server:{middlewareMode:true,hmr:false,watch:null},appType:'custom'})
 try{
-  const {catchUpDay,available,eligible,routeFor,reviewMinutes,studyPlan,plannedMinutes}=await server.ssrLoadModule('/src/Planner.tsx')
+  const {allocation,catchUpDay,available,eligible,routeFor,reviewMinutes,studyPlan,plannedMinutes}=await server.ssrLoadModule('/src/Planner.tsx')
   const {lessons,days,mockDays,isPractice}=await server.ssrLoadModule('/src/course.ts')
   const values=new Map()
   const tasks=days.flatMap(day=>lessons.filter(({problem:p})=>p.id.startsWith(day.id+'.')&&!isPractice(p.id))
@@ -12,6 +12,14 @@ try{
   assert.equal(required.length,99)
   assert.deepEqual(studyPlan('D18',new Map([['v1/budget/D18','90']])).map(([n])=>n),[35,40,15])
   assert.equal(routeFor(tasks,'D25.3',new Map([['v1/budget/D25','120']]),id=>id==='D25.1'||id==='D25.2').next.id,'D26.1')
+  const carried=new Map([['v1/budget/D25','120'],['v1/settings/carry25','D27']])
+  assert.equal(routeFor(tasks,'D26.6',carried,id=>!['D25.3','D27.1'].includes(id)).next.id,'D25.3')
+  assert.equal(routeFor(tasks,'D01.1',carried,()=>false).next.id,'D01.1')
+  assert.equal(routeFor(tasks,'D25.3',carried,id=>id<'D25.3').next.id,'D26.1')
+  assert.equal(reviewMinutes('D27',carried),5)
+  assert.ok(allocation(tasks,carried).has('D25.3'))
+  carried.set('v1/session/D27','10')
+  assert.equal(routeFor(tasks,'D26.6',carried,id=>!['D25.3','D27.1'].includes(id)).next.id,'D27.1')
   const {compact}=await server.ssrLoadModule('/src/compact.ts')
   const runs=JSON.stringify(Array(12).fill({source:'print(1)'}))
   const cleaned=compact({'v1/D01.1/Runs':runs,'v1/mock/D12':runs})

@@ -1,6 +1,8 @@
 # Local notes and review
 
-In Learn, select part of the refresher, explanation, example or question and choose **Add to notes**. For mathematics, open **Formula and notation** and **Select formula source for Notes**. Open Notes to annotate the quote or jump back. The lesson is the default heading. If the text moves, the app tries the surrounding context and then a unique exact match. An unmatched quote remains in Notes.
+An automatic upload leaves a small pending receipt in the browser until its contents are verified. If a response is interrupted, the next comparison can recognize that exact upload and save later edits. A different folder version still requires review. If **Review folder changes** appears, keep your Chrome profile, export a private copy and compare the two versions of the affected records before choosing. Check the last verified revision after applying the preview. Never send the private export to GitHub.
+
+In Learn, select a paragraph in the chapter, a worked step or part of the refresher, explanation, example or question and choose **Add to notes**. For mathematics, open **Formula and notation** and **Select formula source for Notes**. Open Notes to annotate the quote or jump back. The lesson is the default heading. If the text moves, the app tries the surrounding context and then a unique exact match. An unmatched quote remains in Notes.
 
 Submit your draft in **Learn**. In **Solution**, compare the frozen response, code and attached working against the reference. Saving a draft score has no effect on the error log. Confirm full marks or explicitly send the attempt to the error log. In **Review**, use **Log an ungraded mistake** to record a problem without assigning marks. Add an explanation, edit the skill and use **Suggest cause and fix for empty fields** to get a starting point.
 

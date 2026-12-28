@@ -7,7 +7,8 @@ export function Counts(){
  return <>
  <h3>From individual outcomes to a posterior</h3>
  <p>Choose one parcel uniformly from 100. The outcome space Ω contains 100 IDs. An event is a subset, such as all damaged parcels D. A random variable assigns each ID a number, for example its weight X. The statement X &gt; 2 kg defines an event.</p>
- <p>Probabilities are nonnegative, P(Ω) = 1 and probabilities add across disjoint events. Count overlapping parcels only once. Splitting a signal S by damage status gives total probability P(S) = P(S ∩ D) + P(S ∩ Dᶜ). A discrete mass assigns probability to a value. A continuous density gives probability per unit. Uniform weight on [0, 2] kg has density 0.5 per kg, probability 0.25 between 1 and 1.5 kg and zero mass at exactly 1 kg.</p>
+ <p>Probabilities are nonnegative and P(Ω) = 1 for the full sample space. Add probabilities directly only for disjoint events. A parcel with signal S is either damaged or undamaged. This split counts each parcel once, so P(S) = P(S ∩ D) + P(S ∩ Dᶜ).</p>
+ <p>For a discrete variable we can assign probability to a single value. For a continuous density we measure area. Uniform weight on [0, 2] kg has density 0.5 per kg. The interval from 1 to 1.5 kg has probability 0.5 × 0.5 = 0.25. Exactly 1 kg has probability zero.</p>
  <p>Restrict the population to D. The fraction signalling is P(S | D) = P(S ∩ D)/P(D). Multiplying back gives P(D)P(S | D) = P(D ∩ S) = P(S)P(D | S). Divide by P(S) to get Bayes’ rule. With zero signals the count ratio is undefined. Do not report zero as an estimate.</p>
  <p>Initially both the damaged group and the signal group contain 20 parcels. Predict which denominator will grow if ten extra intact parcels trigger the alarm.</p>
  <Slider name="False positives" max={80} value={fp} set={set}/>

@@ -8,6 +8,12 @@ import {importProfile} from './private-import.mjs'
 const base=await realpath(await mkdtemp(join(tmpdir(),'caio-storage-')))
 try {
   const run=backups(base)
+  // A learner can see a mixed solution or mock before making a Learn attempt.
+  const fields={round:0,hints:0,attempts:[],retest:{workspaceId:'new',answer:'',source:'',exposedSets:['v1/mix/'+'a'.repeat(36)]}}
+  const verifyRetest=()=>run({action:'verify',file:{schema:1,records:{'v1/D15.3/Assessment':JSON.stringify(fields),'v1/settings/carry25':'D27'}}})
+  await verifyRetest()
+  fields.retest.exposedSets=['bad']
+  await assert.rejects(verifyRetest())
   const fixture={questions:['D01.1 [Core] Example','line A','line B'],solutions:['D01.1 [Core] Example key'],
     notes:['Example'],errors:[],study:[]}
   await assert.rejects(importProfile(base,{...fixture,solutions:[]}))

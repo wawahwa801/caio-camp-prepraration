@@ -1,8 +1,10 @@
+import {sameProject,testSummary} from './mockEvidence'
+import {CsvTable} from './CsvPreview'
 import {ProjectSearch,Trace,type Jump} from './ProjectTools'
 import {PythonEditor} from './PythonEditor'
 import {datasetFor} from './access'
 import {labs,projectFor} from './labs'
-import {useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {useId,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {divider,Experiments,fresh,snapshot,type Entry,type Project,type Result} from './Experiments'
 import './runner.css'
 
@@ -58,6 +60,10 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   const practical=['D12','D19','D23'].includes(projectFor(id))
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
+  const csvPanel=useId()
+  const [viewCsv,setViewCsv]=useState(false)
+  const exportRun=entries.find(e=>e.csv&&e.status==='ok'&&(e.project?.mode??'quick')===mode)
+  const supportsCsv=practical||id==='D06.4'||!!exportRun
   const currentFile=file==='main.py'?source:files[file]
   const previous=entries.find(e=>{
     const text=file==='main.py'?e.source:e.project?.files[file]
@@ -145,7 +151,7 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   const dataset=datasetFor(id,mode)
   const split=adult?'32,561 development / 16,281 sealed':lab.split
   async function finalScore(entry:Entry){
-    if(!entry.csv||!confirm('Score this saved CSV on the saved run’s sealed split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
+    if(!entry.csv||!confirm((sameProject(entry,source,project)?'':'This CSV was exported from an earlier version. ')+'Score this saved CSV on the saved run’s sealed split? Use this only after choosing a final model. Local scoring uses the honor system.')) return
     setBusy(true)
     try {
       const result=await request({retest,project:id,action:'score',mode:entry.project?.mode??'quick',source:entry.csv,files})
@@ -348,8 +354,20 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
       {!expanded&&<button onClick={()=>execute('stop')}>Stop</button>}
       <button disabled={busy} onClick={()=>execute('stop')}>Restart kernel</button>
       <button disabled={busy} onClick={()=>execute('export')}>Download project</button>
-      <a download="main.py" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(source)}>Download main.py</a>
+      <div className="runner-downloads">
+        <a download="main.py" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(source)}>Download main.py</a>
+        {supportsCsv&&<button type="button" aria-expanded={viewCsv} aria-controls={csvPanel}
+          onClick={()=>setViewCsv(open=>!open)}>{viewCsv?'Hide submission.csv':'View submission.csv'}</button>}
+      </div>
     </div>
+    {supportsCsv&&<div id={csvPanel} hidden={!viewCsv} className="submission-view">
+      {viewCsv&&(exportRun?.csv?<><p>Last successful export · {exportRun.task??id} · {exportRun.dataset}
+        {exportRun!==latest&&' · from an earlier run'}</p>
+        {exportRun.matchesSample&&<p role="status">This file matches the sample exactly. Check your predictions before submitting.</p>}
+        {!sameProject(exportRun,source,project)&&<p role="alert">This CSV is from an earlier project version. Run the current code to update it before submitting.</p>}
+        <CsvTable key={exportRun.csv} csv={exportRun.csv}/>
+      </>:<p>No saved submission for this mode yet. Write <code>submission.csv</code> in your program and choose Run all or Test.</p>)}
+    </div>}
     <details><summary>Local setup · CPU</summary>
       <div className="tools">
         <button disabled={busy} onClick={()=>execute('inspect')}>Check setup</button>
@@ -378,7 +396,9 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
     <h3>Console</h3>
     <div aria-live="polite">{busy?'Working on CPU…':notice||(!latest?'Ready':(latest.task??id)+' · '+latest.dataset+' · '+latest.action+' · '+latest.status)}</div>
     {!busy&&latest&&latest.status!=='draft'&&<>
-      <Trace entry={latest} output={[latest.message,latest.output,latest.check&&'Passed · '+latest.check].filter(Boolean).join('\n')||'Finished'}
+      {latest.csv&&!sameProject(latest,source,project)&&<p role="status">Downloads and scoring here use the saved CSV from an earlier version.</p>}
+      {latest.check?.includes('Map checks pending')&&<p role="status">Only the reported costs passed. Define probe_grid and run Test again to check the fixed maps.</p>}
+      <Trace entry={latest} output={[latest.message,latest.output,latest.check&&testSummary(latest.status,latest.check)].filter(Boolean).join('\n')||'Finished'}
         jump={(name,offset,length)=>{
           const saved=name==='main.py'?latest.source:latest.project?.files[name]
           const current=name==='main.py'?source:files[name]

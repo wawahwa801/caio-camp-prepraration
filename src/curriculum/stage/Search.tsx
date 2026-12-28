@@ -46,7 +46,8 @@ export function Frontier(){
  const [method,choose]=useState('A*'),[depth,set]=useState(3),[blocked,block]=useState(false),[step,move]=useState(0)
  const steps=trace(method,depth,blocked)
  return <><h3>One route, seven frontier policies</h3>
- <p>Represent a delivery by (location, parcel status). We carry the parcel until reaching G, where delivery is automatic. From S drive to A for 4 or B for 1. From B go to A for 1 or back to S for 1. From A reach G for 3. The successor function returns a new state and cost for each legal drive. A graph has one A. A search tree has separate paths SA and SBA, costing 4 and 2.</p>
+ <p>A delivery state records the location and whether we still have the parcel. Arriving at G delivers it automatically. Each legal drive has a successor state and a cost.</p>
+ <p>From S, drive to A for 4 or B for 1. From B, drive to A or back to S for 1. From A, reach G for 3. A graph has one state A. A search tree has two paths to it, SA costing 4 and SBA costing 2.</p>
  <p>The frontier holds pending paths. Pop the next path, check its goal, then expand its children. BFS uses a queue by depth, DFS a stack down the first branch. A depth limit cuts off deeper paths. Iterative deepening repeats depth-first passes from zero. Stack searches avoid ancestor cycles. Alphabetical child order and stable ties make this trace repeatable.</p>
  <p>Uniform cost takes the lowest accumulated cost g. On a nonnegative weighted graph with best-cost relaxation it matches Dijkstra stopped when the goal is popped. Greedy takes the lowest estimate h. A* uses g + h. Predict whether paying 4 immediately saves money. Step through each frontier, then compare with D08.P1.</p>
  <label>Search policy<select value={method} onChange={e=>{choose(e.target.value);move(0)}}>{methods.map(m=><option key={m}>{m}</option>)}</select></label>
@@ -56,7 +57,9 @@ export function Frontier(){
  <pre aria-live="polite">{steps[step]}</pre>
  <p>{blocked?'The goal is disconnected. Removing every route to G makes its true cost infinite. The numeric estimates stay fixed so you can see how the search exhausts its options.':'For this trace change the estimates to h(A) = 0 and h(B) = 4. The estimate at B is exact but inconsistent because 4 exceeds 1 + h(A). A* first expands A at cost 4, then B improves A to 2. Look for A twice in the expansion list. Reopening A gives a route costing 5. Permanently closing it would give 7.'}</p>
  <p>The depth limit counts edges. In contrast, IDA* limits g + h and raises the bound to the smallest value that exceeded it.</p>
- <p>When a road closes during travel, old frontier entries can contain illegal moves. Check the next edge against the current map and replan from your actual state. In local search, draw cost as height. A local minimum is lower than every neighbor but another valley can be better. On a narrow diagonal ridge of reward, axis-aligned moves can stall even though a diagonal move improves. A saddle looks like a minimum along one axis and a maximum along another, as in x² − y² at the origin.</p>
+ <p>If a road closes, a route waiting in the queue may now be illegal. Check the next edge against the current map and replan from your actual state.</p>
+ <p><b>Local search</b> changes one candidate at a time. Picture cost as height. You can be at the bottom of a valley while a different valley is deeper. On a diagonal ridge of reward, every horizontal or vertical step may disappoint even though a diagonal step helps.</p>
+ <p>A saddle behaves differently. At the origin of x² − y², moving along x raises the cost and moving along y lowers it. A zero gradient alone does not establish a minimum.</p>
  <Growth/>
  <Check ask="All edges now cost one. You can store a path and its siblings but no wide frontier. Which method finds a shallowest goal? What fails with the original costs?">Iterative deepening with finite branching reaches every finite depth and returns a shallowest goal. With unequal costs the two-edge SAG costs 7 and the three-edge SBAG costs 5. Greedy also takes A because its estimate is zero. Trace the queue after S and after A to verify.</Check></>
 }
@@ -64,7 +67,9 @@ function Growth(){
  const [d,set]=useState(4)
  return <><Slider name="Full ternary levels" min={1} max={12} value={d} set={set}/>
  <p>Level {d} alone has {3**d} nodes. Including the root there are {(3**(d+1)-1)/2}. Each node spawns b children so level i has bⁱ. Through solution depth d this costs Θ(bᵈ) time and BFS space for b ≥ 2 if stopping at that level. Expanding a whole extra level can add another factor b.</p>
- <p>DFS to maximum depth m visits O(bᵐ) nodes but keeps only O(bm) siblings along a path. It can follow an infinite branch forever. Iterative deepening repeats the small early levels, retaining O(bd) memory and O(bᵈ) time. With a visited set on a finite graph, BFS and DFS take O(V + E) time and O(V) auxiliary memory. Dijkstra with an indexed binary heap takes O((V + E) log V). For an infinite tree, positive costs bounded away from zero and finite branching ensure uniform cost eventually reaches a finite-cost solution. Greedy has no such guarantee.</p></>
+ <p><b>Searching a tree.</b> At depth limit m, DFS can visit O(bᵐ) nodes but stores only O(bm) pending siblings. Without a limit it may follow an infinite branch. Iterative deepening repeats the cheaper early levels, using O(bd) memory and O(bᵈ) time for branching factor b ≥ 2.</p>
+ <p><b>Searching a finite graph.</b> With adjacency lists and a visited set, BFS and DFS take O(V + E) time and O(V) auxiliary memory for V vertices and E edges. Dijkstra with an indexed binary heap takes O((V + E) log V).</p>
+ <p><b>Will the search finish?</b> In a finitely branching infinite tree, suppose every edge costs at least some fixed positive amount. Only finitely many paths can cost less than a given solution. Uniform-cost search eventually reaches it or a cheaper solution. Greedy search lacks that guarantee.</p></>
 }
 export function Game({controls}:{controls:DemoControls}){
  const [d,set]=useState(2),[reverse,swap]=useState(false)

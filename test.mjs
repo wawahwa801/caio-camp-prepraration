@@ -47,7 +47,9 @@ try {
   for(const route of routes){
     await page.goto(route)
     await current(page).locator('article').getByText(route.split('/').pop(),{exact:true}).waitFor()
-    await current(page).locator('article').getByRole('heading',{name:'Worked example',exact:true}).waitFor()
+    const help=current(page).locator('[data-guide] .box-help > summary')
+    if(await help.count())await help.click()
+    await current(page).locator('[data-block=example]').waitFor({state:'visible'})
     await current(page).getByText('Exit check',{exact:true}).click()
     await current(page).getByRole('button',{name:'Editor',exact:true}).click()
     const source=await current(page).getByLabel('main.py',{exact:true}).inputValue()

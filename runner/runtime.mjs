@@ -121,7 +121,9 @@ export function runtime(base=home){
          /^(main|run|caio_project|caio_data)\.py$/i.test(name)||typeof text!=='string')||
        Object.values(files).reduce((n,v)=>n+v.length,0)>100000||
        typeof source!=='string'||source.length>(adult&&action==='score'?256000:100000)) throw Error('Invalid run request')
-    const group=demo?'example-'+project+(variant&&Number.isSafeInteger(request.deadline)?'-'+request.deadline+'-'+edition:''):labs[project].group??project
+    const scratch=request.scratch
+    if(scratch!==undefined&&(project!=='mixed-practice'||typeof scratch!=='string'||!/^[a-f0-9-]{36}-D\d{2}-P?\d{1,2}$/.test(scratch)))throw Error('Invalid practice workspace.')
+    const group=scratch?'example-mixed-practice-'+scratch:demo?'example-'+project+(variant&&Number.isSafeInteger(request.deadline)?'-'+request.deadline+'-'+edition:''):labs[project].group??project
     const modules=JSON.stringify(files)
     const simulation=request.simulation===true?request.deadline:false
     // The browser may be asleep or closed when a practical expires.

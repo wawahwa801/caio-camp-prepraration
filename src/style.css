@@ -260,3 +260,15 @@ body:has(.runner.expanded){overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(forced-colors:active){.python-surface .python-mirror{display:none}.python-editor .python-surface textarea{color:CanvasText;caret-color:CanvasText}}
 .search-extra{display:block;width:100%;text-align:left;white-space:normal;margin:.4rem 0;overflow-wrap:anywhere}
+
+.example-mode{display:flex;align-items:center;gap:.6rem;margin:1rem 0;color:#c9d6e8}
+.example-mode input{width:1.1rem;height:1.1rem;accent-color:#8fc6ff}
+.chapter p.worked-step{margin-bottom:0}
+.worked-decision{border-left:3px solid #92c6ff;padding:.6rem 0 .15rem 1rem;margin:0 0 1.3rem;max-width:70ch}
+.worked-options{display:flex;flex-wrap:wrap;gap:.45rem}
+.worked-options button{white-space:normal;min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.45}
+.worked-options button[aria-pressed=true]{background:#263f57;color:#e7f3ff;border-color:#92c6ff}
+.worked-options .worked-skip{background:transparent;color:#acd5ff;border-color:transparent;text-decoration:underline}
+.worked-decision .step-repair{color:#ffce93}
+.worked-decision .step-correct{color:#95e8ce}
+.chapter .carry-forward{margin:1rem 0 1.6rem;max-width:68ch;color:#d3dfed;line-height:1.65}

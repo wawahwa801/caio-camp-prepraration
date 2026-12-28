@@ -58,7 +58,8 @@ def evaluate(request, scope, result, output):
                  save_checkpoint=save_checkpoint, resume_checkpoint=resume_checkpoint)
     checkpoint = Path('model.pt')
     csv_path = Path('submission.csv')
-    previous_csv = csv_path.stat().st_mtime_ns if ids and csv_path.is_file() else None
+    capture_csv = bool(ids) or project == 'mixed-practice'
+    previous_csv = csv_path.stat().st_mtime_ns if capture_csv and csv_path.is_file() else None
     before = checkpoint.stat().st_mtime_ns if checkpoint.exists() else None
     if not request['notebook']:
         exec(compile(request['source'], 'main.py', 'exec'), scope)
@@ -90,10 +91,13 @@ def evaluate(request, scope, result, output):
             assert Path('submission.csv').is_file(), 'Write submission.csv'
             submitted = submission(project, Path('submission.csv').read_text(), ids)
             result['check'] += f' · {len(submitted)} ordered predictions verified'
-    if ids and csv_path.is_file() and csv_path.stat().st_mtime_ns != previous_csv:
+    if capture_csv and csv_path.is_file() and csv_path.stat().st_mtime_ns != previous_csv:
         if csv_path.stat().st_size > (256000 if group == 'D12' and request['mode'] == 'full' else 32000):
             raise ValueError('Submission exceeds the size limit for this dataset')
         result['csv'] = csv_path.read_text()
+        sample = Path('sample_submission.csv')
+        if ids and sample.is_file() and sample.stat().st_size <= 256000:
+            result['matchesSample'] = result['csv'] == sample.read_text()
 
 
 def execute(request, scope):

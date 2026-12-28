@@ -2,29 +2,26 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-# Never replace assets underneath a running guide from another revision.
+# Reuse a matching server without replacing files underneath an active lesson.
 if curl -fs --max-time 2 http://127.0.0.1:4173/ >/dev/null; then
   expected=$(node build-id.mjs)
   if ! curl -fs --max-time 2 http://127.0.0.1:4173/api/session | grep -Fq "\"buildId\":\"$expected\""; then
     echo "Save your work, stop the older guide in its Terminal window and reopen Start CAIO.command."
     exit 1
   fi
+  if curl -fs --max-time 2 http://127.0.0.1:4173/ | cmp -s - dist/index.html; then
+    open -a 'Google Chrome' http://127.0.0.1:4173/
+    exit 0
+  fi
+  echo "The running guide has different assets. Save your work and restart the guide."
+  exit 1
 fi
 if ! node -e 'for (const [name,entry] of Object.entries(require("./package-lock.json").packages)) {
   if (name && !entry.optional && require("./"+name+"/package.json").version !== entry.version) process.exit(1)
 }' 2>/dev/null; then
   npm ci --prefer-offline
 fi
-npm run build
-# Reuse the guide if it is already serving this build at the saved study origin.
-if curl -fs --max-time 2 http://127.0.0.1:4173/ | cmp -s - dist/index.html; then
-  if ! curl -fs --max-time 2 http://127.0.0.1:4173/api/session | grep -Fq "\"buildId\":\"$(node build-id.mjs)\""; then
-    echo "An older guide is running. Save your work, stop its server and reopen Start CAIO.command."
-    exit 1
-  fi
-  open -a 'Google Chrome' http://127.0.0.1:4173/
-  exit 0
-fi
+node build-guide.mjs
 node server.mjs &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT

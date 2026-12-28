@@ -28,3 +28,30 @@ mark{background:#64442b;color:#ffdfac;border-radius:3px}
 .note-preview pre,.note-preview math{overflow:auto;max-width:100%}
 .note-preview p{font-size:16px;margin:10px 0;white-space:normal}
 .notebook .result[aria-current=true]{background:#303137}
+
+.concept-layout{display:grid;grid-template-columns:minmax(10rem,30%) minmax(0,1fr);gap:1.2rem;align-items:start;margin:1rem 0 2rem}
+.concept-index{max-height:70vh;overflow:auto;padding-right:.4rem}
+.concept-index button{display:block;text-align:left;width:100%;white-space:normal;line-height:1.4;margin:2px 0;padding:.55rem .7rem}
+.concept-group{font-weight:650}
+.concept-index .concept-topic{background:transparent;border:1px solid transparent;padding-left:1.1rem;color:#cbcdd6}
+.concept-index .concept-topic:hover,.concept-index .concept-topic[aria-current=true]{background:#382a30;color:#ffc4c4;border-color:#96535a}
+.concept-sheet{padding:1.15rem;border:1px solid #40414b;border-radius:14px;background:#1c1d22;min-width:0}
+.concept-sheet>small{color:#ffabab;font-weight:650}
+.concept-sheet>p{margin:.35rem 0 1rem;color:#cccdd5}
+.concept-sheet h2{margin:1rem 0 .5rem}
+.concept-sheet ul{padding-left:1.3rem;line-height:1.6}
+.concept-sheet li{margin:.65rem 0}
+.concept-sheet li::marker{color:#ff9399}
+.concept-sheet textarea{width:100%;min-height:5rem;margin:.45rem 0}
+.concept-sheet select,.clip label{max-width:100%}
+.concept-sheet details button{display:block;text-align:left;margin:.45rem 0}
+.notebook{display:block;width:100%;container-type:inline-size}
+@container (max-width:620px){
+ .concept-layout{grid-template-columns:minmax(0,1fr);gap:.6rem}
+ .concept-index{max-height:14rem}
+ .concept-sheet{padding:.85rem}
+}
+
+.chapter-clip{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:20;width:min(42rem,94vw);box-sizing:border-box;padding:1rem;border:1px solid #74dcbb;background:#181c20;border-radius:12px;box-shadow:0 6px 30px #0008;max-height:45vh;overflow:auto;margin:0}
+[data-block]:focus{outline:2px solid #74dcbb;outline-offset:4px}
+[data-block]{scroll-margin-top:6rem}

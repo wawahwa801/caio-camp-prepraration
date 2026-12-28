@@ -52,3 +52,25 @@ The ten highest overlaps use intersection divided by union of distinct English w
 | D05.1 and D24.1 | 26% |
 | D16.1 and D26.5 | 26% |
 | D14.2 and D14.P3 | 26% |
+
+## Planned workload
+
+The 116 scheduled exercises total 91 h 35 min. This includes 78 h 45 min of required work. The separate optional practice bank totals 48 h 55 min. Treat these as estimates. Reading and solving can overlap.
+
+Practice hub offers D04.P7, D07.P4, D09.P5, D14.P9 as a 1 h 05 min diagnostic drawn from optional practice. Replace familiar review with a single item when time is tight.
+
+## Priority topics with optional exercise evidence
+
+These ungraded examples rehearse a specific step. They do not certify the entire topic. Follow up with an unfamiliar task without hints before inferring mastery.
+
+| Lesson | Syllabus numbers | What to listen for |
+|---|---|---|
+| D04-1 | 75, 76, 77, 81 | Use ring counts to construct a distribution and update it. Explain why a duplicate display adds no evidence. |
+| D06-2 | 90, 91, 124 | Compare voting with a squared-error prediction. Estimate what irrelevant dimensions add and propose a threshold split. |
+| D07-1 | 218 | Trace facts forward and a goal backward. Identify the missing premise without assuming its negation. |
+| D08-2 | 30, 33, 34, 35, 49, 50, 54 | Draw both paths to one graph state. Compare depth ordering, depth limits and the first depth that reaches a goal. Explain how a game cutoff hides a reply. |
+| D09-1 | 148, 149 | Count tied pairs, select a threshold, then identify the constant baseline behind a negative R². |
+| D14-3 | 100, 118 | Halve component responsibilities. Explain why the mean stays fixed while the estimated proportion changes. |
+| D21-1 | 80, 83, 233 | Factor two effects through a hidden common cause. Use the updated risk to decide whether to pay for inspection. |
+| D21-2 | 82 | Sum over tomorrow’s possible states. Compare the result with conditioning on a known state. |
+| D22-1 | 45, 61 | Compare queue order to irreversible pruning. Calculate the cost of the surviving path. |

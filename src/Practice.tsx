@@ -1,6 +1,7 @@
-import {useRef,useState,useEffect} from 'react'
+import {useRef,useState,useEffect,useMemo} from 'react'
 import {alternative,blocks,blockFor,category,draw,evidence,examined,priorities,sessions,type Question,type Mix,type Task} from './practicePlan'
 import {categories} from './mix.mjs'
+import {CsvPreview} from './CsvPreview'
 import {LessonText} from './LessonText'
 import {PythonEditor} from './PythonEditor'
 import {request} from './Runner'
@@ -20,7 +21,9 @@ export default function Practice({items,values,reviews,edit,close,review,problem
  const history=sessions(values)
  const [key,select]=useState('')
  const [filter,search]=useState('')
- const [output,show]=useState<Record<string,string>>({})
+ const [output,show]=useState<Record<string,{text:string;plot?:string;csv?:string}>>({})
+ const preview=useMemo(()=>Object.fromEntries(['Mixed','Written','Calculation','Coding','Single coding'].map(mode=>[mode,draw(mode,items,values,reviews)])),[history.length])
+ const minutes=(m:Mix)=>m.tasks.reduce((sum,t)=>sum+(lookup(t.id)?.minutes??0),0)
  const active=history.find(h=>h.key===key)
  const draft=history.find(h=>!h.mix.done)
  const tasks=history.flatMap(h=>h.mix.tasks)
@@ -48,14 +51,15 @@ export default function Practice({items,values,reviews,edit,close,review,problem
  const state=(id:string)=>evidence(id,reviews,tasks,values)
  const relevant=[...new Set([...unresolved.map(r=>r.problemId),...needs.map(t=>t.id),'D05.2','D05.3','D10.2','D14.2'])].filter(id=>formulas[id])
  const mix=active?.mix
+ const repeat=(t:Task)=>t.repeat||examined(t.id,values,reviews)
  function patch(i:number,fields:Partial<Task>){
    if(mix)save(key,{...mix,tasks:mix.tasks.map((t,j)=>j===i?{...t,...fields}:t)})
  }
  async function run(t:Task){
    setBusy(true)
    try{
-    const result=await request({action:'run',project:'mixed-practice',source:t.answer,mode:'quick'})
-    show(old=>({...old,[t.id]:result.message||result.output||result.status}))
+    const result=await request({action:'run',project:'mixed-practice',scratch:key.slice(7)+'-'+t.id.replace('.','-'),source:t.answer,mode:'quick'})
+    show(old=>({...old,[t.id]:{text:result.message||result.output||result.status,plot:result.plot,csv:result.csv}}))
    }finally{setBusy(false)}
  }
  return <dialog ref={dialog} className="practice-hub" aria-label="Practice and readiness" onCancel={e=>{e.preventDefault();if(!busy)close()}}>
@@ -65,12 +69,12 @@ export default function Practice({items,values,reviews,edit,close,review,problem
     <small role="status">{status}</small>
    </div>
    {mix?<><h2>{mix.done?'Review your decisions':'Blind practice'}</h2>
-     <p>{mix.done?'Compare each response with the rubric. Your self-checks stay separate from lesson marks.':'Write down why your method fits before solving. Save and leave at any point. Submitting freezes all three responses and reveals the sources.'}</p>
+     <small>{minutes(mix)} min estimated</small><p>{mix.done?'Compare each response with the rubric. Your self-checks stay separate from lesson marks.':'Write down why your method fits before solving. Save and leave at any point. Submitting freezes your work and reveals the reference solutions.'}</p>
      {mix.tasks.map((t,i)=>{
       const q=lookup(t.id)
       if(!q)return <p key={t.id}>This exercise is unavailable in the current bank.</p>
       return <section key={t.id}>
-       <h3>{mix.done?q.id+' · '+q.title:'Question '+(i+1)}{t.repeat?' · Previously encountered':''}</h3>
+       <h3>{mix.done?q.id+' · '+q.title:'Question '+(i+1)}{(mix.done?t.repeat:repeat(t))?' · Previously encountered':''}</h3>
        <p><LessonText text={q.prompt}/></p>
        {mix.done?<>
         <h4>Your reasoning and response</h4><p>{t.reason||'No method recorded'}</p><pre>{t.answer||'Skipped'}</pre>
@@ -80,18 +84,20 @@ export default function Practice({items,values,reviews,edit,close,review,problem
         <label>Self-check for question {i+1}<select value={t.rating??''} onChange={e=>patch(i,{rating:e.target.value as Task['rating']||undefined})}>
          <option value="">Pending</option><option value="Review">Needs review</option>
          {t.answer.trim()&&<option value="Solved">Solved{t.help?' with help':''}</option>}
-         {!t.repeat&&!t.help&&t.answer.trim()&&t.reason.trim()&&<option value="Transfer">Unfamiliar, correct on every criterion and unaided</option>}
+         {!(t.rating==='Transfer'?t.repeat:repeat(t))&&!t.help&&t.answer.trim()&&t.reason.trim()&&<option value="Transfer">Unfamiliar, correct on every criterion and unaided</option>}
         </select></label>
         {t.rating==='Review'&&<label>Error category<select value={t.category??''} onChange={e=>patch(i,{category:e.target.value||undefined})}><option value="">Choose a category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>}
         {actions(t.id)}
        </>:<>
         <label>Why this approach? <textarea rows={2} maxLength={30000} value={t.reason} onChange={e=>patch(i,{reason:e.target.value})}/></label>
         {q.type==='code'?<>
-         <PythonEditor aria-label="Python response" rows={10} disabled={busy} maxLength={30000} value={t.answer} onChange={e=>{patch(i,{answer:e.target.value});show({...output,[t.id]:''})}}/>
+         <PythonEditor aria-label="Python response" rows={10} disabled={busy} maxLength={30000} value={t.answer} onChange={e=>{patch(i,{answer:e.target.value});show({...output,[t.id]:{text:''}})}}/>
          <button disabled={busy||!t.answer.trim()} onClick={()=>run(t)}>Run scratch code</button>
          {busy&&<button onClick={()=>void request({action:'stop'})}>Stop scratch code</button>}
-         <small>Fresh Python process. Generate your own inputs. Print results to inspect them. No automatic grading.</small>
-         <pre aria-live="polite">{output[t.id]}</pre>
+         <small>Each run starts a fresh Python process. Files stay with this question. Print results, draw a plot or write submission.csv to inspect your work. No automatic grading.</small>
+         <pre aria-live="polite">{output[t.id]?.text}</pre>
+         {output[t.id]?.plot&&<img style={{maxWidth:'100%'}} alt="Scratch figure" src={'data:image/png;base64,'+output[t.id].plot}/>}
+         {output[t.id]?.csv&&<CsvPreview csv={output[t.id].csv!}/>}
         </>:<label>Your response<textarea rows={5} maxLength={30000} value={t.answer} onChange={e=>patch(i,{answer:e.target.value})}/></label>}
         <label><input type="checkbox" checked={t.help} onChange={e=>patch(i,{help:e.target.checked})}/> I used help or recognized this problem</label>
        </>}
@@ -99,20 +105,32 @@ export default function Practice({items,values,reviews,edit,close,review,problem
      })}
      {!mix.done&&<button disabled={busy} onClick={()=>{
        if(mix.tasks.some(t=>!t.answer.trim())&&!confirm('Freeze this set with unanswered questions?'))return
-       save(key,{...mix,done:true});dialog.current?.scrollTo(0,0)
-     }}>Submit and reveal all three</button>}
+       save(key,{...mix,tasks:mix.tasks.map(t=>({...t,repeat:repeat(t)})),done:true});dialog.current?.scrollTo(0,0)
+     }}>{mix.tasks.length===1?'Submit and reveal solution':'Submit and reveal all three'}</button>}
    </>:<>
     <h2>Practice and readiness</h2>
     <h3>What to try next</h3>
     {correction?<><p>{correction.id} · {correction.open.length?correction.open.length+' unresolved attempt(s), '+correction.failed+' failed skill checks. Rebuild the first missing step, then try a different application.':'You used help and have no independent pass recorded yet. Cover the example and rebuild it.'}</p>{actions(correction.id)}</>:
      needs.length?<><p>You marked this mixed response for review.</p>{actions(needs[0].id)}</>:<p>No outstanding corrections recorded. Choose a fresh mix to see which methods you can select without a chapter heading.</p>}
+    <details><summary>Readiness diagnostic · four optional problems · {['D04.P7','D07.P4','D09.P5','D14.P9'].reduce((sum,id)=>sum+lookup(id).minutes,0)} min</summary>
+      <p>Replace a familiar review block with one of these. Choose your method first, solve without notes, then explain which assumption could change your answer. These use the existing lesson grades.</p>
+      {[
+        ['D04.P7','What information would a genuinely new observation add?'],
+        ['D07.P4','Can you reach the same conclusion by starting at the goal?'],
+        ['D09.P5','Can a threshold separate two identical scores?'],
+        ['D14.P9','What if one component receives zero total weight?']
+      ].map(([id,prompt])=><div key={id}>
+        <button onClick={()=>open(lookup(id))}>{id} · {lookup(id).minutes} min</button> {state(id)}
+        <details><summary>After solving</summary><p>{prompt}</p></details>
+      </div>)}
+    </details>
     <h3>Blind practice</h3>
-    <p>Three exercises from the existing bank. New items come first. Previously attempted items are marked. Each set and your drafts stay in local backups. These checks never change course grades.</p>
+    <p>Choose a single coding problem or a three-question set. Times are estimates. New items come first. Previously attempted items are marked. Each set and your drafts stay in local backups. These checks never change course grades.</p>
     {draft?<button onClick={()=>change(draft.key)}>Resume set {draft.mix.order}</button>:
-     <div className="controls">{['Mixed','Written','Calculation','Coding'].map(mode=><button key={mode} onClick={()=>{
+     <div className="controls">{Object.entries(preview).map(([mode,plan])=><div key={mode}><button onClick={()=>{
        const id='v1/mix/'+crypto.randomUUID()
-       save(id,draw(mode,items,values,reviews));change(id)
-     }}>{mode} set</button>)}</div>}
+       save(id,{...plan,order:(history[0]?.mix.order??0)+1,tasks:plan.tasks.map(t=>({...t,repeat:t.repeat||seen(t.id)}))});change(id)
+     }}>{mode==='Single coding'?'One coding problem':mode+' set'}</button> <small>{minutes(plan)} min</small></div>)}</div>}
     {history.filter(h=>h.mix.done).map(h=><button key={h.key} onClick={()=>change(h.key)}>Review set {h.mix.order} · {h.mix.mode}</button>)}
     <details><summary>Patterns in unresolved errors · {unresolved.length+needs.length}</summary>
      <p>Correct suggested categories in the original Review panel. Original submissions are preserved.</p>

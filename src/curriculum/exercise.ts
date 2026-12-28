@@ -97,7 +97,7 @@ from sklearn.model_selection import train_test_split
 X_train, X_reserved, y_train, y_reserved = train_test_split(X,y,train_size=200,stratify=y,random_state=42)
 strengths = [.01, .1, 1, 10, 100]`,
   'D21.4':'from itertools import product\nassignments = list(product([0,1], repeat=4))',
-  'D22.3':'import heapq, random\nsize = 30\nstart, goal = (0, 0), (29, 29)\nseeds = range(5)',
+  'D22.3':'import heapq, random\nsize = 30\nstart, goal = (0, 0), (29, 29)\nseeds = range(5)\n# For map checks, expose your solver as probe_grid(walls, weight).\n# Return a cost or float("inf") if the goal is unreachable.',
   'D22.4':'clues = {(0,0):1, (0,1):2, (0,2):3, (0,3):4, (1,0):3, (2,1):4}',
   'D24.4':'import torch\nfrom torch import nn\ntorch.manual_seed(42)\nX = torch.randn(2, 6, 8)',
   'D25.3':'# Rebuild your chosen workflow from scratch.'

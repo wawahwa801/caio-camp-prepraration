@@ -223,7 +223,15 @@ def validate(task, g, result):
             for cost, count in runs:
                 assert cost >= 58 and 0 < count and math.isfinite(count), f'Check cost and expansion count at seed {seed}'
             assert runs[0][0] == runs[1][0] <= runs[2][0], f'Check optimal costs at seed {seed}'
-        return 'Dijkstra and Manhattan costs agree on five grids'
+        if 'probe_grid' not in g:
+            return 'Reported costs agree. Map checks pending. Define probe_grid(walls, weight) and test again.'
+        # Two barriers force a full return to row zero, then a final descent.
+        barriers = {(r, 1) for r in range(29)} | {(r, 3) for r in range(1, 30)}
+        for weight in (0, 1, 1.5):
+            for walls, expected in [(barriers, 116), (barriers | {(29, 1)}, math.inf)]:
+                cost = g['probe_grid'](walls.copy(), weight)
+                assert cost == expected, f'Check the detour and unreachable cases for weight {weight}'
+        return 'Reported costs agree. Detour and unreachable grid probes passed for all three weights.'
     if task == 'D22.4':
         rows = g['solution']
         assert len(rows) == 4 and all(len(r) == 4 and set(r)=={1,2,3,4} for r in [*rows,*zip(*rows)]), 'Check rows and columns'

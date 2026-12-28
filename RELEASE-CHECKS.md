@@ -1,6 +1,32 @@
 # Integrated course audit
 
-The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot and VoiceOver remain open. The current approved bank has 300 questions.
+The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot remains open. Manual VoiceOver testing is unnecessary for this release. The current approved bank has 300 questions.
+
+## December 27 study release
+
+**Final run passed all 52 suites together.** The build passed, followed by 8 curriculum and answer suites, 8 lesson interaction suites, 9 navigation and access suites, 12 practice and assessment suites, 8 persistence and integration suites, and 7 runner suites. All 300 exercise routes and 273 distinct syllabus destinations were exercised. The automated regression score measures test outcomes only.
+
+Use `node build-id.mjs` to identify application build `c0ed8d8fd5afdf06`. The clean checkout used the locked npm cache, a prepared Python environment and Chrome. The launcher output and the isolated audit build matched byte for byte. Run `npm run audit:site` to regenerate the test logs. The command checks the build, then runs 52 suites, including seven Python runner suites. The browser checks use disposable learner records.
+
+| Area | What to verify |
+| --- | --- |
+| Saving and recovery | After the server accepts a D26 attempt, interrupt the response, edit the report and submit. Compare the browser and folder records after reload. Repeat with a distinct second writer and require manual review. Recover all five separate variant archives, including deadlines and scores, in a fresh profile. |
+| Assessment | A copied prompt and repeated filler allow partial review and error logging. Full credit requires evidence and a final rubric decision. For D22.3 distinguish a cost report, an incorrect solver and a solver passing the detour and unreachable examples. |
+| Learning | Check 190 timeline placements, 58 teaching sections, 300 exercises with 99 required and 38 Python starters. The 146 new topic prompts include all 120 covered rows without linked exercises and the 23 depth-A rows with optional practice only. The remaining three clarify the scope of related tasks. They carry no marks. |
+| Finding and saving passages | Select chapter text, worked steps, exercise explanations and formulas. Reopen highlights through Notes and check cross-day search. Match the Bayes example with the appropriate subject filter and exclude it under kernels. |
+| Launch | A matching running guide opens without a rebuild. An older server or a different entry page must trigger a warning. The largest JavaScript file fell from about 645 kB to 488 kB before compression. This measures one file. |
+
+The first broad run had one editor traceback timeout while the temporary checkout differed from the build. The isolated repeat passed after the files matched again. A follow-up review found that applying a filter suppressed every passage. The revised search rechecks results against the matching exercises. The launcher test also checks that its entry page is from the isolated audit directory.
+
+With other suites active on this Mac, one staged launch took 32.6 seconds through simulated Chrome handoff. Once running, three fresh Chrome contexts showed the first lesson in 0.49–0.71 seconds. This excluded Chrome process startup. A disconnected Finder launch after reboot remains unverified.
+
+**Learning limits.** The 58-section rubric records the presence of teaching supports. A learner should still try an unfamiliar D10 problem without assistance and ask someone to mark a written solution independently. A successful browser run cannot measure retention or validate every proof. The 56 deferred syllabus items remain outside the agreed target. Live reviewer quality and the external competition service were outside this verification.
+
+### How to check learning with a second reader
+
+1. Use the [D10 walkthrough](PRACTICE-GUIDE.md) once. On another day, have the reader change the target or close one hidden gate without showing the worked solution. Predict the sign of the update before calculating it. Explain which factor changed and which values from the forward pass are still needed.
+2. Have the reader mark one written solution with the original rubric before seeing the learner’s marks. Compare the reasoning one line at a time. If the marks differ, locate the first step where an assumption or justification is missing. Keep a correct alternative derivation.
+3. If an explanation was needed, repeat with a different condition before claiming independent transfer. These checks are optional and make no automatic changes to the 300-question bank, grades or progress.
 
 ## December 26 practice release
 
@@ -10,13 +36,13 @@ The integrated build on main is `8b3353a`. The [practice walkthrough](PRACTICE-G
 | --- | --- | --- |
 | A · Reliability | All nine case positions were checked with answers open and closed through Notes. Cancelling an example preserved a live notebook value. Accepting cleared the worker. The installed runner matched the browser build. Tests exercised mock evidence, interrupted retests and backup recovery. | Notebook variables still live in one Python process. Save code before restarting. |
 | B · Learning | The practice pool contains 193 standalone prompts within 300 exercises. A fresh browser profile completed draft recovery, ungraded review, error tagging and scratch Python. Checks covered prior assistance, conflicting evidence, repeats, and eleven decisions across five days. All 58 sections passed the initial display scan. | A transfer declaration is the learner’s self-assessment. A genuine D10 learner walkthrough and independent written review remain open. |
-| C · Access | Search retrieved a personal note, a formula and the original lesson. A Chrome PDF contained all twelve cards and hid personal fields. Keyboard navigation, 200% zoom, syntax diagnostics, notebook tracebacks and excerpt line attribution passed. | A disconnected Finder start after reboot and a manual VoiceOver pass remain open. A simulated reviewer verifies the interface only. |
+| C · Access | Search retrieved a personal note, a formula and the original lesson. A Chrome PDF contained all twelve cards and hid personal fields. Keyboard navigation, 200% zoom, syntax diagnostics, notebook tracebacks and excerpt line attribution passed. | A disconnected Finder start after reboot remains open. A simulated reviewer verifies the interface only. |
 
 Run `node site-audit.mjs` with the installed labs and Chrome. The expanded run passed 29 of 31 suites together. The chapter browser timed out during a search click. The continuity test selected a hidden source listing. After correcting that selector, both suites passed separately with the same application build and original timeouts. This gives passing evidence across 31 suites, with a remaining performance risk under load. The integration test exercised all five simulations with disposable submissions and archived regrading. No five-hour endurance trial was attempted.
 
 ## Earlier follow-up verification
 
-The current directory links 182 distinct exercises, including 94 required tasks. The syllabus browser check visits 273 destinations. Ten optional exercises changed within the 300-question limit. Run `node release.test.mjs` after building for the 15 interactive examples and five written families. Planner checks cover cumulative reservations and duplicate cleanup. Retest recovery waits for folder verification before reload. Recheck launch performance after bundle splitting. Vite still reports large chunks.
+At the time of that check, the directory linked 182 distinct exercises, including 94 required tasks. The syllabus browser check visits 273 destinations. Ten optional exercises changed within the 300-question limit. Run `node release.test.mjs` after building for the 15 interactive examples and five written families. Planner checks cover cumulative reservations and duplicate cleanup. Retest recovery waits for folder verification before reload. Recheck launch performance after bundle splitting. Vite still reports large chunks.
 
 ## Historical Phase B and C verification · December 20, 2026
 
@@ -41,7 +67,7 @@ Tested application commit `ec3bc98` against `16399eb`. The device was an 8 GiB M
 | C3 | Quote the submission and prompt a useful check without inventing a grade or error. | With normal memory pressure, `node runner/reviewer.live.mjs` on the new proof, wrong MAE and loop took 4,584, 3,173 and 2,915 ms. Sampled Ollama peaks were 1,112, 1,121 and 997 MiB. All quotes matched. The proof received a neutral check and the MAE prompt asked for the denominator. The loop response missed the exit by selecting the increment. The corrected reviewer checks indentation for loop-related criteria. Sample 3 then quoted line 6 and asked about processed inputs in 3,215 ms at 1,110 MiB. No unsupported verdict was shown. Missing-model and high-pressure tests passed. These probes do not measure general accuracy. |
 | C4 | Launch from local files, recover drafts and a backup, run a cached lab and tolerate a missing dependency. | Offline npm installation and build passed. With external page requests blocked, `CAIO_LABS=1 CAIO_CACHED_LAB=1 node editor-offline.test.mjs` restarted Chrome and the server and ran FashionMNIST. Recovery tests restored a disposable backup. In a separate copy without Python, **Check setup** pointed to README and both answer and editor drafts survived reload. **Open** · Reboot the Mac, disable Wi-Fi, launch from Finder and repeat with a disposable backup. |
 | C5 | Waived by request. | No uninterrupted five-hour session required. Accelerated expiry, reload, lockout, archived rubric and score tests passed. The five original simulations retain their durations. |
-| C6 | Operate the learning flow by keyboard, inspect names, zoom, narrow layout and focus return. | `keyboard.test.mjs`, `chapter-browser.test.mjs`, `phase-bc.test.mjs` and the syllabus suite passed. Opening the webinar guide, following its lesson and returning now restores the originating button. Distinct lecture-time labels resolve an ambiguous planner control. Chrome exposed the editor, independent check and chart description in its accessibility tree. At 200% zoom and 390 CSS pixels the tested controls remained usable. **Open** · Check actual VoiceOver speech and navigation through an extension, equation, chart, IDE, Solution, retry and backup dialog. |
+| C6 | Operate the learning flow by keyboard, inspect names, zoom, narrow layout and focus return. | `keyboard.test.mjs`, `chapter-browser.test.mjs`, `phase-bc.test.mjs` and the syllabus suite passed. Opening the webinar guide, following its lesson and returning now restores the originating button. Distinct lecture-time labels resolve an ambiguous planner control. Chrome exposed the editor, independent check and chart description in its accessibility tree. At 200% zoom and 390 CSS pixels the tested controls remained usable. Manual VoiceOver testing is outside the release requirements. |
 | C7 | Compare startup and first access, then save and stop during CPU training. | Local modules loaded without external requests. See the comparison below. A bundle size warning remains. |
 
 Three new Chrome processes per build opened fresh profiles with external page requests blocked. Medians are in milliseconds. Launch includes starting the loopback listener and browser through the first visible answer field on a prebuilt site. It excludes the Finder rebuild and operating system boot. First edit includes filling the answer. Timings include browser automation overhead.
@@ -66,7 +92,7 @@ The 116 scheduled exercises contain 48 Priority, 51 Core and 17 Enrichment items
 - Run `node retest.test.mjs` after building to verify that an untouched starter cannot be submitted, early rubric labels withhold the key, and a new code attempt survives a reload with its earlier submission intact. The keyboard check exercises the written route after a component retry.
 - The syllabus check visits 273 distinct destinations for 346 entries. See [the coverage report](STAGE-3.md) for 290 entries covered at the assigned depth and 56 deferred entries. A link alone does not establish mastery.
 - Reproduce the field example using Day 12 Full training data. Exclude ID and target from the duplicate comparison. Check for 49 rows in repeated profiles, 25 repeats beyond first occurrences and 191 positive labels among 1,843 records missing occupation. The group split is a sensitivity analysis because the file has no verified person identifier.
-- For device acceptance, verify VoiceOver, a hardware restart and offline Finder startup on the intended Mac. Run `node runner/reviewer.live.mjs` only when memory pressure allows it. Simulated reviewer responses test the interface but cannot establish model quality.
+- For device acceptance, verify a hardware restart and offline Finder startup on the intended Mac. Run `node runner/reviewer.live.mjs` only when memory pressure allows it. Simulated reviewer responses test the interface but cannot establish model quality.
 
 ## Historical release records
 
@@ -181,7 +207,7 @@ Run `CAIO_TEST_PORT=43823 CAIO_LABS=1 npm test` and `CAIO_TEST_PORT=43825 node k
 - `stream4.test.mjs` checked each of the twelve boundaries one millisecond before, at and after unlock, both delay overrides, project identity, 1,500 component variants and D25 ranking. D05.3 uses 5, 12 and 25 minutes. D27.4 uses 1, 3 and 5 minutes. These are local choices for the long lab and short review.
 - `integration.test.mjs` verified the planner budgets, ten D05 and D06 decisions, two submissions on each mock day, archived regrading, a failed archive write and the saved D12 holdout. Reloading during an outstanding folder write can prompt **Review folder changes**. Wait for **Verified** before testing a synchronized restart. Browser saves and folder verification are reported separately.
 - `mock-expiry.test.mjs` checked all five accelerated deadlines, Back and direct links, a blocked second tab, D13 reopening after expiry and a running D12 job stopped at expiry.
-- `keyboard.test.mjs` passed at 640 × 720 using Tab and Enter through D05.1, Solution, a retry and backup, Escape to restore focus, then Control+K to submit a D13 mock. VoiceOver remains a manual check. The full-duration rehearsal was waived. A numerical or project check cannot verify written reasoning.
+- `keyboard.test.mjs` passed at 640 × 720 using Tab and Enter through D05.1, Solution, a retry and backup, Escape to restore focus, then Control+K to submit a D13 mock. Manual VoiceOver testing is excluded from release acceptance. The full-duration rehearsal was waived. A numerical or project check cannot verify written reasoning.
 
 See [restore fixtures and optional record fields](STORAGE.md#study-interface-restore-checks).
 

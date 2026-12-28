@@ -5,6 +5,7 @@ import type {Attempt,Grade,Problem} from './contracts'
 export interface Highlight {
   kind:'quote'
   heading?:string
+  concept?:string
   id:string
   problemId:string
   source:string

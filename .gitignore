@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.guide-build-*/
+.audit-dist/
 .DS_Store
 
 .venv/

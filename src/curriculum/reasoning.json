@@ -290,7 +290,7 @@
     "why": "Equal averaging would give 6. Exponentiation turns the two scores into 1 and 3, so the second value gets three times the weight of the first.",
     "method": "Divide by 4 to get probabilities ¼ and ¾. The output is ¼ × 2 + ¾ × 10 = 8. For vectors, use the same weights on each coordinate. Each query gets a separate distribution over keys. A causal mask forbids looking at future keys by excluding their scores before normalization. Masking the second entry leaves all the weight on the first.",
     "change": "Why does replacing a forbidden score with zero fail?",
-    "answer": "Zero still contributes exp(0) = 1. Use a negative infinity mask for excluded entries and make sure at least one allowed key remains in each row. An entirely excluded row has no valid probability distribution.",
+    "answer": "Zero still contributes exp(0) = 1. Use a negative infinity mask for excluded entries and make sure at least one allowed key remains in each row. An entirely excluded row has no valid probability distribution. Skip padded queries and set their outputs to zero. For a real query with no legal key, report a mask error before applying softmax.",
     "correct": 1
   },
   "D19-1": {

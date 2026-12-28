@@ -1,3 +1,4 @@
+import {CsvPreview} from './CsvPreview'
 import {useEffect,useRef,useState} from 'react'
 import {request,stopRun} from './Runner'
 import {PythonEditor} from './PythonEditor'
@@ -99,7 +100,7 @@ export function Variant({paper,edit,exit}:{paper:Paper;edit:Props['edit'];exit:(
  {busy&&!p.finished&&<button onClick={()=>void stopRun()}>Stop variant</button>}
  <pre>{p.output}</pre>
  {p.csv&&<><p>Last valid submission retained. {p.submittedCode!==p.source&&'Current code differs from the submitted run.'}</p>
- <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(p.csv)} download="submission.csv">Submission CSV</a>
+ <CsvPreview csv={p.csv}/><a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(p.csv)} download="submission.csv">Submission CSV</a>
  <a href={'data:text/plain;charset=utf-8,'+encodeURIComponent(p.submittedCode!)} download="submitted.py">Submitted script</a>
  {p.checkpoint&&<a href={'data:application/octet-stream;base64,'+p.checkpoint} download="centroids.npy">Image checkpoint</a>}
  {p.finished&&<button disabled={busy} onClick={run}>Score frozen submission</button>}</>}

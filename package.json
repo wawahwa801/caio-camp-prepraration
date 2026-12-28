@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc && vite build --base=./",
+    "audit:site": "node site-audit.mjs",
+    "test:lessons": "npm run build && node first-read.mjs && node curriculum.test.mjs && node lesson-flow.test.mjs && node worked-steps.test.mjs && node test.mjs",
     "test:reviewer": "node runner/reviewer.test.mjs",
     "start": "node server.mjs",
     "test": "npm run build && node curriculum.test.mjs && node timeline.test.mjs && node planner.test.mjs && node chapter-browser.test.mjs && node backups.test.mjs && node recovery.test.mjs && node test.mjs && node stream4.test.mjs && node integration.test.mjs && node mock-expiry.test.mjs && node navigation.test.mjs && node alignment.test.mjs && node keyboard.test.mjs && node retest.test.mjs && node phase-a.test.mjs && node phase-bc.test.mjs && node release.test.mjs && node evidence.test.mjs && node teaching-audit.mjs && node reasoning.test.mjs",
@@ -30,7 +32,7 @@
     "vite": "6"
   },
   "overrides": {
-    "parse5": "7.3.0",
+    "parse5": "8.1.1",
     "katex": "$katex"
   }
 }

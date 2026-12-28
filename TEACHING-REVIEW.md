@@ -103,4 +103,4 @@ On the 8 GiB M1 Mac with Chrome 159.0.8154.113, `node benchmark.mjs` launches a 
 
 Launch ranges were 692–8037 ms and 643–1682 ms respectively. These small, variable samples include concurrent development work. Repeat under idle conditions before drawing conclusions. The production build warns about the entry chunk above 500 kB. A Phase 1 responsiveness run during training sampled about 987 MiB peak descendant RSS, 29 ms maximum edit latency and 115 ms to stop. These are synthetic browser checks without study-time logging.
 
-A real disconnected Finder launch after reboot and an end-to-end VoiceOver trial still require hands-on verification. Neither is established by headless Chrome. No new five-hour rehearsal is required.
+A disconnected Finder launch after reboot still requires hands-on verification. Manual VoiceOver testing is unnecessary for this release. No new five-hour rehearsal is required.

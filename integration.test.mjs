@@ -146,9 +146,18 @@ try {
     if(practical){
       await mock.getByLabel('main.py',{exact:true}).fill(program)
       if(process.env.CAIO_LABS&&day==='D12'){
+        const preview=mock.locator('a[download="main.py"] + button')
+        assert.equal(await preview.innerText(),'View submission.csv')
+        await preview.click()
+        await mock.getByText(/No saved submission for this mode/).waitFor()
         await click('Run all')
         await mock.locator('.runner > pre').filter({hasText:'42'}).waitFor({timeout:45000})
       }
+    }
+    if(withCsv){
+      await mock.locator('.submission-view tbody tr').first().waitFor()
+      await click('Hide submission.csv')
+      assert.equal(await mock.locator('.submission-view').isVisible(),false)
     }
     await page.getByText('Saved locally').waitFor()
     await current(page).getByText('Folder · Verified',{exact:true}).waitFor({timeout:30000})
@@ -161,10 +170,14 @@ try {
     await click('Submit simulation')
     await mock.getByText(/Self-assessment · 0 of/).waitFor()
     if(withCsv){
+      await mock.getByText('View submission.csv',{exact:true}).click()
+      await mock.getByText(/This file matches the sample exactly/).waitFor()
+      assert.equal(await mock.locator('.csv-table tbody tr').count(),25)
       await click('Score frozen submission')
       await mock.getByText(/Final holdout macro F1/).waitFor({timeout:90000})
     }
     await mock.getByText('Reference and marking criteria').first().click()
+    if(day==='D13')await mock.getByLabel('I used help on D13.1').check()
     for(const select of await mock.locator('details[open] select').all()) await select.selectOption('1')
     await click('Send to error log')
     await click('Return to lessons')
@@ -203,6 +216,7 @@ try {
   if(process.env.CAIO_LABS) assert.ok(JSON.parse(records[Object.keys(records).find(k=>k.startsWith('v1/mock/D12/'))]).holdout>0)
   const graded=Object.entries(records).filter(([k])=>k.startsWith('v1/study/')).map(([,v])=>JSON.parse(v)).filter(e=>e.kind==='review')
   assert.ok(graded.length>=15)
+  assert.ok(graded.some(e=>e.problemId==='D13.1'&&e.attempt.assisted&&e.attempt.response.mode==='Simulation'))
   for(const e of graded) assert.equal(e.rubric.reduce((total,c)=>total+c.max,0),e.grade.max)
   assert.equal(records['v1/D13.1/Scratch'],'$x^2$')
   assert.equal(records['v1/session/D06'],'60')

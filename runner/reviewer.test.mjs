@@ -25,8 +25,10 @@ async function fake(url,options){
 await assert.rejects(review(work,()=>false,fake),/pressure/)
 await assert.rejects(review({...work,work:'x'.repeat(2201)},()=>true,fake),/Invalid/)
 assert.equal(calls,0)
-assert.deepEqual(await review(work,()=>true,fake),{
-  criterion:work.rubric,line:1,quote:work.work,comment:'The sum scales with batch size.',hint:'Check the loss reduction.',check:'Duplicate each row and compare the means.'})
+const safe=await review(work,()=>true,fake)
+assert.equal(safe.quote,work.work)
+assert.equal(safe.criterion,work.rubric)
+assert.doesNotMatch(safe.comment,/sum scales/)
 for(const [line,criterion] of [[2,1],[3,1],[1,2],[0,1]]){
   await assert.rejects(review({...work,work:'one\n  '},()=>true,async url=>Response.json(
     url.endsWith('/tags')?{models:[{name:model}]}:{response:JSON.stringify({line,criterion,comment:'Bad citation',hint:'Hint',check:'Check'})}
@@ -71,14 +73,20 @@ const modelReply=reply=>async(url,options)=>{
   const body=JSON.parse(options.body)
   assert.match(body.system,/Review Python/)
   assert.match(body.system,/excerpt/)
-  assert.deepEqual(body.format.required,['criterion','line','comment','hint','check'])
+  assert.deepEqual(body.format.required,['criterion','line'])
   return Response.json({response:JSON.stringify(reply)})
 }
 const early=await review(loop,()=>true,modelReply({...finding,comment:'The denominator is wrong.'}))
 assert.match(early.comment,/skips any remaining iterations/)
 assert.equal(early.quote,'        return total / len(xs)')
 const outside={...loop,work:loop.work.replace('        return','    return')}
-assert.deepEqual(await review(outside,()=>true,modelReply({...finding,comment:'All rows contribute.'})),
-  {...finding,comment:'All rows contribute.',criterion:loop.rubric,quote:'    return total / len(xs)'})
-await assert.rejects(review(loop,()=>true,modelReply({...finding,check:''})),/failed/)
+const clean=await review(outside,()=>true,modelReply(finding))
+assert.equal(clean.quote,'    return total / len(xs)')
+assert.doesNotMatch(clean.comment,/skips/)
+const missed=await review(loop,()=>true,modelReply({...finding,line:3}))
+assert.equal(missed.line,4)
+for(const task of ['Compute MAE','Compute MSE']){
+  const result=await review({...work,task},()=>true,async url=>Response.json(url.endsWith('/tags')?{models:[{name:model}]}:{response:'{"criterion":1,"line":1}'}))
+  assert.match(result.hint,/divide by the number/)
+}
 await assert.rejects(review({...loop,kind:'other'},()=>true,fake),/Invalid/)

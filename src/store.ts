@@ -39,7 +39,17 @@ export const store:ProgressStore = {
 
 export type Records=Record<string,string>
 export interface Snapshot {revision:string;date:string;records:Records}
-export interface LocalCopy {records:Records;base?:Snapshot;rollback?:Records}
+type Upload={parent:string;digest:string}
+export async function rememberUpload(upload:Upload){
+  const db=await database
+  await new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction('records','readwrite')
+    tx.oncomplete=()=>resolve()
+    tx.onabort=()=>reject(tx.error)
+    tx.objectStore('records').put(upload,'@upload')
+  })
+}
+export interface LocalCopy {upload?:Upload;records:Records;base?:Snapshot;rollback?:Records}
 
 // Checkpoint metadata and the imported records commit in the same transaction.
 async function transaction(update?:(copy:LocalCopy)=>LocalCopy){
@@ -55,7 +65,8 @@ async function transaction(update?:(copy:LocalCopy)=>LocalCopy){
     cursor.onsuccess=()=>{
       const row=cursor.result
       if(row){
-        if(row.key==='@checkpoint') copy.base=row.value
+        if(row.key==='@upload') copy.upload=row.value
+        else if(row.key==='@checkpoint') copy.base=row.value
         else if(row.key==='@rollback') copy.rollback=row.value
         else if(String(row.key).startsWith('v1/')) copy.records[String(row.key)]=row.value
         row.continue()
@@ -66,6 +77,7 @@ async function transaction(update?:(copy:LocalCopy)=>LocalCopy){
           for(const [key,value] of Object.entries(result.records)){
             if(copy.records[key]!==value) table.put(value,key)
           }
+          if(copy.upload&&!result.upload)table.delete('@upload')
           if(result.base) table.put(result.base,'@checkpoint')
           if(result.rollback!==copy.rollback&&result.rollback) table.put(result.rollback,'@rollback')
         } catch {tx.abort()}
@@ -82,7 +94,7 @@ export function checkpoint(before:LocalCopy,base:Snapshot,records:Records,rollba
     if(current.base?.revision!==before.base?.revision) throw Error()
     // Uploads acknowledge exactly the snapshot the server saved. Edits made
     // during that request remain dirty against the new base for the next save.
-    if(!rollback&&same(before.records,records)) return {...current,base}
+    if(!rollback&&same(before.records,records)) return {...current,base,upload:undefined}
     if(!same(before.records,current.records)) throw Error()
     return {records,base,rollback:rollback?current.records:current.rollback}
   })

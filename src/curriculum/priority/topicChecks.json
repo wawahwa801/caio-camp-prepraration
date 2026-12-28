@@ -1,0 +1,586 @@
+{
+  "1": [
+    "A camera flags cracked parts and a planner schedules repairs. What does each output?",
+    "The classifier predicts a defect label or probability. The planner chooses an action sequence under constraints."
+  ],
+  "2": [
+    "What makes a thermostat an agent?",
+    "It observes temperature and acts on the heater. Its performance depends on the resulting temperature and energy use."
+  ],
+  "3": [
+    "A robot memorizes one maze. What would test adaptation?",
+    "Move a barrier and measure whether it reaches the goal by a new route."
+  ],
+  "4": [
+    "A chatbot fools a judge. Does that demonstrate reliable arithmetic?",
+    "No. A conversation tests human-like responses. Check arithmetic on unseen calculations with known answers."
+  ],
+  "5": [
+    "A robot hears “bring the red cup” and sees a table. Why combine inputs?",
+    "Speech supplies the goal and vision locates the object. The output might be a grasp action."
+  ],
+  "6": [
+    "A scripted bot always answers one interview perfectly. What could expose the script?",
+    "Ask a paraphrased follow-up that requires combining facts from two earlier replies."
+  ],
+  "7": [
+    "A route succeeds 90% of the time and fails today. Was choosing it irrational?",
+    "You need the alternatives, costs and information available when the decision was made. One unlucky outcome cannot settle it."
+  ],
+  "8": [
+    "What changes when a chess clock is added to a puzzle?",
+    "Computation time consumes a limited resource. The agent may have to stop searching before it knows the best move."
+  ],
+  "9": [
+    "A map shows every road but hides traffic. Is the trip fully observable?",
+    "No. Travel time depends on hidden traffic, so the agent needs a belief or fresh observations."
+  ],
+  "10": [
+    "Why treat a competing bidder differently from random weather?",
+    "A bidder can adapt to your action. Weather introduces uncertainty without pursuing a competing goal."
+  ],
+  "11": [
+    "Can a fully observed system still be stochastic?",
+    "Yes. A visible robot can randomly slip after a command."
+  ],
+  "12": [
+    "An obstacle moves while the planner computes. Which assumption fails?",
+    "The environment is dynamic. Check the route against the latest observation before moving."
+  ],
+  "13": [
+    "Why might a grid route work while steering fails?",
+    "Grid cells are discrete. Steering may need continuous angles, speeds and clearance between cells."
+  ],
+  "14": [
+    "For a vacuum, separate action from performance.",
+    "Moving and vacuuming are actions. Clean area minus energy cost is one possible measure of success."
+  ],
+  "15": [
+    "A drone chooses a route but needs human approval to land. Who controls what?",
+    "The route is autonomous. The landing decision is shared with a supervisor, so the whole task is only partially autonomous."
+  ],
+  "16": [
+    "Two routes reach the goal. What does utility add?",
+    "A pure goal test accepts both. Utility can prefer the faster or safer route by quantifying that tradeoff."
+  ],
+  "17": [
+    "A sensor reading is unreliable. When should you pay for another?",
+    "When the expected improvement from a better decision exceeds the cost of measuring again."
+  ],
+  "18": [
+    "Why turn a camera before choosing a grasp?",
+    "Turning changes what can be observed. An information-gathering action can reduce uncertainty about a hidden handle."
+  ],
+  "19": [
+    "What changes in a learning agent after a failed grasp?",
+    "Feedback can update a success predictor or the policy used on later grasps."
+  ],
+  "20": [
+    "Why can a policy that works in simulation fail on a robot?",
+    "The physical body has inertia, sensor noise and actuator limits that the simulator may omit."
+  ],
+  "21": [
+    "Trace a steering correction from measurement to motion.",
+    "A camera measures lane offset. The steering motor changes wheel angle. Vehicle dynamics determine the next position."
+  ],
+  "22": [
+    "A faster classifier doubles the number of alerts. What else should be measured?",
+    "Count errors, review workload and actual outcomes. Throughput alone misses the cost of false alarms."
+  ],
+  "23": [
+    "Classify a conveyor sorter with noisy cameras and moving parcels.",
+    "It is partially observable and dynamic. If each grasp can slip, its transitions are stochastic too."
+  ],
+  "24": [
+    "Can a correct explanation establish that a system understands its answer?",
+    "It is evidence about behavior. Different internal mechanisms could produce the same explanation, so define a testable claim first."
+  ],
+  "25": [
+    "How does a rule-based spam filter differ from a learned one?",
+    "An expert writes explicit rules in the first. The second estimates patterns from labeled messages. Both can fail after language changes."
+  ],
+  "30": [
+    "Two paths reach the same station. Why can a search tree contain it twice?",
+    "Tree nodes represent paths. A graph search can merge those paths if the station fully describes the remaining decision."
+  ],
+  "33": [
+    "S connects to A and B. A connects to G. In alphabetical BFS, what leaves the queue before G?",
+    "S, A, B. When A generates G, B is already waiting ahead of it."
+  ],
+  "34": [
+    "On the same arcs S→A,B and A→G, what does alphabetical recursive DFS visit before stopping at G?",
+    "S, A, G. It finishes the current branch before trying B."
+  ],
+  "35": [
+    "A goal is two edges down S→A→G. With limits 0, 1 and 2, how often is S visited?",
+    "Three times. Each depth-limited pass restarts at the root."
+  ],
+  "45": [
+    "Beam width one keeps a dead end over the only path to a goal. Can a larger depth budget help?",
+    "No. The useful branch has already been discarded. Increasing width could keep it."
+  ],
+  "49": [
+    "A ply counts one move. What is missing at a one-ply cutoff after MAX moves?",
+    "MIN’s reply. A heuristic must estimate the state before that reply is searched."
+  ],
+  "50": [
+    "A move postpones a forced loss beyond the cutoff. What error can result?",
+    "A shallow search can rate the delay as a win. Extend unstable lines or evaluate the threat explicitly."
+  ],
+  "51": [
+    "An opening book suggests a move. Is that the same evidence as an exact endgame table?",
+    "No. A book may encode good prior play. An exact table proves outcomes for the positions and rules it covers."
+  ],
+  "52": [
+    "Does beating a champion prove a game is solved?",
+    "No. A solution needs a guarantee under optimal opposition for the stated positions. One match covers only one line."
+  ],
+  "54": [
+    "Each node has three children. How many nodes are in a full search tree through depth two?",
+    "Count the root as well as both levels. 1 + 3 + 9 = 13."
+  ],
+  "57": [
+    "Moving along either coordinate worsens a score but a diagonal move helps. What can go wrong?",
+    "An axis-only search can stall on a ridge. Try a richer neighborhood before declaring an optimum."
+  ],
+  "60": [
+    "A swap is immediately undone every other step. How could tabu search help?",
+    "Temporarily forbid the reverse swap. This forces exploration of another move even if its immediate score is worse."
+  ],
+  "61": [
+    "For A* with g=3 and h=4, how does doubling the heuristic change the queue key?",
+    "It changes 7 to 11. Emphasizing the estimate can change expansion order and sacrifice optimality."
+  ],
+  "65": [
+    "A move raises cost by 2. Compare annealing acceptance at temperatures 2 and 1.",
+    "The probabilities are exp(−1) and exp(−2). Cooling makes uphill moves less likely."
+  ],
+  "66": [
+    "Cross 1100 and 0011 after two bits. Can a child contain a 1 at a position where both parents have 0?",
+    "This pair gives 1111 and 0000. In general copying parent bits cannot introduce a missing allele. Mutation can."
+  ],
+  "71": [
+    "A hidden feature separates two labels after training. Would shuffled labels teach the same separation?",
+    "The gradient signal changes when targets change. Compare hidden activations on held-out inputs after both fits. A gradient calculation alone cannot establish a useful representation."
+  ],
+  "75": [
+    "Prior odds are 1 to 4. Two conditionally independent clues have likelihood ratios 2 and 3. What is the posterior?",
+    "The odds become 6 to 4. Divide 6 by 10 for probability 0.6."
+  ],
+  "76": [
+    "A payoff is 0 with probability .75 and 8 otherwise. What is its mean? Can you observe that exact payoff?",
+    "The mean is .25 × 8 = 2. Individual outcomes are only 0 and 8."
+  ],
+  "77": [
+    "P(A)=.6, P(B)=.5 and P(A∩B)=.2. Why is the union .9?",
+    "Additivity applies to disjoint pieces. Split B into its overlap and the remaining .3. Add .6 + .3. The result must lie between zero and one."
+  ],
+  "80": [
+    "P(A)=.4, P(B)=.5 and P(A∩B)=.2. Are the events independent? Are they disjoint?",
+    "The joint equals the product, so they are independent. Their overlap has positive probability, so they are not disjoint."
+  ],
+  "82": [
+    "From A you stay with probability .8. From B you move to A with probability .3. Starting half in each, what is the next mass at A?",
+    "Add incoming mass from both states. .5 × .8 + .5 × .3 = .55."
+  ],
+  "83": [
+    "One action guarantees utility 3. Another gives utility 8 or −4 with equal probability. Which maximizes expected utility?",
+    "The uncertain action averages 2. Choose the guaranteed 3."
+  ],
+  "84": [
+    "You have pictures with no labels. What changes if someone supplies a species for every picture?",
+    "Clustering can explore unlabeled groups. Species labels permit supervised classification with a defined target."
+  ],
+  "90": [
+    "A leaf holds 3 positives and 1 negative. Split into two pure children. What is the Gini gain?",
+    "Parent impurity is 1 − .75² − .25² = .375. Both children have zero impurity, so gain is .375."
+  ],
+  "91": [
+    "The three closest homes have prices 2, 4 and 9 in the same units. Their zones are A, A and B. Predict both with uniform weights.",
+    "Regression averages the prices to 5. Classification takes the majority zone A. Averaging zone codes would impose an artificial order."
+  ],
+  "94": [
+    "Why might a Gaussian process be uncertain far from training inputs?",
+    "With a short-range kernel, distant observations have little covariance with the new value. Its uncertainty returns toward the prior."
+  ],
+  "100": [
+    "Values 0 and 6 have responsibilities .5 and 1 for one component. What mean does the M-step assign?",
+    "The effective count is 1.5. Divide the weighted sum 6 by 1.5 to get 4."
+  ],
+  "101": [
+    "In a self-organizing map, why update neighbors of the winning unit?",
+    "Moving nearby prototypes toward the same example encourages similar inputs to occupy neighboring locations on the map."
+  ],
+  "104": [
+    "Two t-SNE islands appear far apart. What can you safely infer?",
+    "Inspect local neighbors in the original space. The gap between islands is not a calibrated original distance."
+  ],
+  "105": [
+    "A UMAP cluster vanishes when the neighborhood size changes. What should you check?",
+    "Compare several neighborhood sizes and inspect original-space neighbors. The apparent cluster may depend on the embedding scale."
+  ],
+  "106": [
+    "A classifier labels its own unlabeled examples. What failure can compound?",
+    "Confident errors can become new training labels. Evaluate on independently labeled examples before trusting another round."
+  ],
+  "111": [
+    "A sampled action has positive advantage. Which way should a policy-gradient ascent step push its log probability?",
+    "The positive coefficient favors increasing that action’s log probability in the sampled state."
+  ],
+  "112": [
+    "Why keep old transitions when training a deep Q-network?",
+    "Random replay reduces correlation between successive training examples. A separate target network can also slow target changes."
+  ],
+  "113": [
+    "Which part of test performance is invisible in a training score?",
+    "Performance on new draws. Memorizing all training labels can give a perfect fit without learning a transferable rule."
+  ],
+  "114": [
+    "Two rules agree on every observation and disagree on tomorrow’s input. What decides between them?",
+    "The data alone cannot decide. Assumptions such as smoothness prefer one continuation over another."
+  ],
+  "116": [
+    "A binary model estimates the positive probability given x as .7. How do you decide a label with symmetric error costs?",
+    "Compare with .5 and choose 1. A change in error costs can change the threshold."
+  ],
+  "117": [
+    "When does a very small neighborhood make a predictor fragile?",
+    "A single noisy neighbor can dominate. Compare validation performance over several neighborhood sizes."
+  ],
+  "118": [
+    "A Bernoulli model sees seven successes in ten independent trials. Which probability maximizes likelihood?",
+    "The sample proportion .7 balances the seven factors of p against the three factors of 1−p."
+  ],
+  "124": [
+    "Two squared distances are 1 and 4. Add 100 nuisance coordinates contributing 1 each to both. How does their ratio change?",
+    "The farther-to-nearer ratio falls from 4 to 104/101 ≈ 1.03. The order survives but relative contrast shrinks. Unequal noise can even reverse the order."
+  ],
+  "135": [
+    "A polynomial family can interpolate all training rows. What evidence would justify using it?",
+    "Show a consistent improvement on held-out data. More capacity permits more fits, including fits to noise."
+  ],
+  "148": [
+    "A positive scores .8 and two negatives score .8 and .3. What is the empirical AUC?",
+    "One tie earns half a point and one win earns one. Divide 1.5 by two pairs to get .75."
+  ],
+  "149": [
+    "Targets are 1 and 3. Predictions are both 0. Compare MAE, MSE and R².",
+    "MAE is 2 and MSE is 5. The squared errors sum to 10 against a baseline sum of 2, so R² is −4."
+  ],
+  "154": [
+    "How does a generator trained on captions differ from a classifier trained on the same text?",
+    "A generator can sample new sequences. A classifier estimates a label for an input."
+  ],
+  "157": [
+    "Near initialization, why compare two examples’ parameter gradients?",
+    "Their inner product measures how a small update on one can affect the other. The neural tangent kernel approximation treats these sensitivities as nearly fixed."
+  ],
+  "161": [
+    "In a GAN, what signal does the generator receive from the discriminator?",
+    "A gradient through the discriminator tells it how to change its outputs to look more like training samples."
+  ],
+  "163": [
+    "A feature map responds strongly at every image border. What experiment could explain this?",
+    "Change the padding or crop the border and check whether the activation follows the border rather than the object."
+  ],
+  "168": [
+    "How could a joint model generate a sample with a chosen class?",
+    "Fix the class and draw an observation from the conditional distribution for that class."
+  ],
+  "170": [
+    "Three classifiers vote A, A, B with weights .2, .2, .6. Who wins?",
+    "B receives .6 against .4 for A. An unweighted vote would choose A."
+  ],
+  "172": [
+    "Why restrict each tree split to a random subset of features?",
+    "Different trees can rely on different signals. Averaging helps more when their errors are less correlated."
+  ],
+  "173": [
+    "Two experts predict 2 and 8. An input-dependent gate gives weights .75 and .25. What is the output?",
+    "The weighted mean is 3.5. A new input can change both the experts and the gate."
+  ],
+  "179": [
+    "An explanation ranks a feature first. Does that mean changing it will cause the outcome to change?",
+    "No. It describes model behavior under the explanation’s assumptions. A correlated proxy may receive high importance."
+  ],
+  "181": [
+    "A linear predictor has coefficient −2 for a feature. What does one extra unit do?",
+    "With the other inputs fixed, the prediction falls by 2 on the model’s output scale."
+  ],
+  "183": [
+    "A batch exhausts accelerator memory. Which training choice can preserve a large effective batch?",
+    "Split it into microbatches, weight losses by example count and accumulate gradients before one update. Batch-dependent layers may still behave differently."
+  ],
+  "185": [
+    "Why might a medical-image model perform poorly at a new hospital?",
+    "Scanner settings and patient populations can differ. Hold out entire hospitals when evaluating transfer."
+  ],
+  "186": [
+    "A demand forecast changes the price customers see. What complication follows?",
+    "The new price can change demand. Future observations reflect the policy as well as the original purchasing pattern."
+  ],
+  "187": [
+    "Which split evaluates a tutor on entirely new learners?",
+    "Keep all responses from each learner together. A random interaction split can expose the same student on both sides."
+  ],
+  "188": [
+    "An image model identifies a bicycle but cannot locate it. What supervision could help?",
+    "Use bounding boxes for detection or pixel masks for segmentation. A single image label gives little spatial detail."
+  ],
+  "189": [
+    "How can “bank” receive different representations in two sentences?",
+    "Contextual encoders combine nearby evidence such as river or deposit with the token."
+  ],
+  "191": [
+    "Why can a game agent that beats its training opponent fail immediately against a new one?",
+    "It may exploit that opponent’s habits. Test against varied strategies and unseen starting states."
+  ],
+  "192": [
+    "Two products appear together in many baskets. What baseline matters?",
+    "Compare the observed frequency with the product of their separate frequencies. Very popular products often co-occur by chance."
+  ],
+  "193": [
+    "Why might a speech interface need an alternative input method?",
+    "Noise, speech differences and physical access can make voice interaction unreliable for some users."
+  ],
+  "194": [
+    "Turn a vague goal of faster parcel delivery into a measurable prediction task.",
+    "Predict late arrival using only information available at dispatch. Evaluate on future deliveries and specify the cost of missed delays."
+  ],
+  "197": [
+    "Training images come mostly from daylight. Which failure would reveal a sampling gap?",
+    "Compare error rates on day and night images. A large night gap motivates representative data collection."
+  ],
+  "198": [
+    "The training set is balanced but one kind of mistake is penalized ten times more. What can shift?",
+    "The decision boundary can favor avoiding the expensive error. Inspect subgroup outcomes and the chosen objective."
+  ],
+  "199": [
+    "An overall accuracy is high while a small group fails often. What should evaluation add?",
+    "Report group counts and per-group error rates. The overall average weights large groups more heavily."
+  ],
+  "200": [
+    "A deployed generator performs well in a demo. What ongoing check matters?",
+    "Sample real use cases with permission, inspect recurring failures and provide a correction or fallback path."
+  ],
+  "201": [
+    "How can you test whether an image generator respects a requested attribute?",
+    "Change just that attribute across matched prompts and compare many samples for both the requested change and unrelated changes."
+  ],
+  "202": [
+    "A language model confidently cites a paper. What would verify the claim?",
+    "Find the original paper and check the cited passage. Fluent continuation alone supplies no evidence of accuracy."
+  ],
+  "206": [
+    "A system says it is 90% confident. What evidence supports trusting the number?",
+    "Check whether about nine in ten comparable predictions are correct on representative held-out cases."
+  ],
+  "207": [
+    "Why examine permissions before adding customer chat logs to training?",
+    "Permission to provide a service may exclude model training. Minimize identifying details and verify allowed uses."
+  ],
+  "208": [
+    "When is human review meaningful?",
+    "The reviewer needs time, relevant evidence and the authority to overturn a recommendation before it affects someone."
+  ],
+  "209": [
+    "Two models tie on validation. How could you compare environmental cost?",
+    "Measure energy for comparable training runs and the expected number of predictions over the deployment lifetime."
+  ],
+  "212": [
+    "Only one region supplies training data, all errors cost the same, and testing covers the same region. Where could bias enter?",
+    "Sampling excludes other regions. The loss may hide unequal consequences. Evaluation repeats the original blind spot."
+  ],
+  "213": [
+    "Why can removing names fail to protect privacy?",
+    "Rare combinations of attributes may identify a person when joined with other information."
+  ],
+  "215": [
+    "A system gives a plausible reason that does not affect its prediction. What test exposes this?",
+    "Change the named factor while holding the rest fixed where feasible. A stable prediction calls that explanation into question."
+  ],
+  "218": [
+    "With A→B, B→C and fact A, trace both reasoning directions.",
+    "Forward chaining adds B then C. Backward chaining starts with C and needs B then A. The rules alone do not prove A from C."
+  ],
+  "229": [
+    "Two rules recommend different actions. What extra mechanism does an expert system need?",
+    "A conflict-resolution policy can rank applicable rules by specificity or priority and show which rule fired."
+  ],
+  "237": [
+    "In the undirected chain A—B—C, which observation separates A and C?",
+    "Conditioning on B blocks the only path. The Markov property gives conditional independence for supported observations."
+  ],
+  "238": [
+    "Why can splitting book ratings at random overstate performance for new readers?",
+    "The same reader can appear on both sides. Shared preferences make ratings dependent. Hold out readers to test that setting."
+  ],
+  "243": [
+    "At a Nash equilibrium, could one player improve by changing only their own strategy?",
+    "No. Every player is already using a best response to the others. Coordinated changes might still benefit everyone."
+  ],
+  "246": [
+    "Washing fruit and finding a bowl both precede serving. Must one happen first?",
+    "No ordering is needed between those actions unless they conflict. The plan can leave them unordered."
+  ],
+  "247": [
+    "Two goal facts occur in one planning graph layer but are mutually exclusive. Is that enough to extract a plan?",
+    "No. They need compatible supporting actions. Expand the graph and attempt extraction again."
+  ],
+  "248": [
+    "How could a planner refine “deliver the parcel”?",
+    "Choose a method that decomposes it into pickup, travel and handoff. Check each subtask’s preconditions."
+  ],
+  "250": [
+    "Write the PDDL conditions and effects for unlocking a closed lock when the key is held.",
+    "For parameter ?l use :precondition (and (closed ?l) (has-key ?l)) and :effect (and (open ?l) (not (closed ?l))). The key is retained."
+  ],
+  "251": [
+    "Two robots both reserve a narrow doorway at noon. Why can valid individual plans fail?",
+    "The joint plan violates a shared resource constraint. Reserve different intervals or reroute one robot."
+  ],
+  "253": [
+    "A bridge closes after departure. What can the planner keep?",
+    "Keep completed actions as history, update the current state and repair the remaining route from there."
+  ],
+  "254": [
+    "A package may be absent. What does a conditional plan add?",
+    "Inspect the pickup point, then branch on presence. A fixed pickup action could lack its precondition."
+  ],
+  "255": [
+    "Why plan again while executing an existing route?",
+    "New requests and delays change the best remaining actions. Maintain a feasible near-term plan while revising later steps."
+  ],
+  "256": [
+    "A direct action costs 2 and succeeds with probability .5. Failure adds a guaranteed repair costing 6. What is its expected cost?",
+    "Pay 2 in either case and 6 half the time. Expected cost is 5. A certain route costing 4 is cheaper in expectation."
+  ],
+  "257": [
+    "A robot must stop instantly for obstacles and also plan a route. How could it combine these needs?",
+    "A reactive safety layer can interrupt a slower goal-directed planner, which then revises the route."
+  ],
+  "258": [
+    "An agent believes a door is open but finds it locked. What changes first?",
+    "Update its belief from the observation, then reconsider any intention whose plan depended on the door being open."
+  ],
+  "262": [
+    "Why try a rarely sampled action even if its observed reward is lower?",
+    "Its mean is uncertain. Exploration can reveal a better action and improve later choices."
+  ],
+  "267": [
+    "An agent repeats a bad action because it never receives feedback. What is missing?",
+    "A performance signal that distinguishes outcomes and a learning rule that uses it to revise future behavior."
+  ],
+  "283": [
+    "A symbol can expand in two ways with probabilities .7 and .3. What does a stochastic grammar add?",
+    "It ranks alternatives by probability. A deterministic rule would select a single expansion in that context."
+  ],
+  "284": [
+    "Two parses share the same noun phrase. How can a chart parser save work?",
+    "Cache the phrase and its input span once, then reuse it in both larger parses."
+  ],
+  "285": [
+    "Given A→a, B→b and S→AB, which cells certify that ab is accepted by CYK?",
+    "Place A and B in the length-one cells. Their split licenses S in the length-two cell covering the entire string."
+  ],
+  "286": [
+    "Two complete parses have probabilities .12 and .08. Compare the best-parse score with the total string probability.",
+    "Max-product keeps .12. Summing both possibilities gives .20 if these are the only parses."
+  ],
+  "287": [
+    "Why can a sentence be grammatically valid but ambiguous?",
+    "The same word or attachment can have multiple interpretations. Context may select the intended one."
+  ],
+  "288": [
+    "Encode “every cat sleeps” as a rule. Does it assert there is a cat?",
+    "For every x, Cat(x) implies Sleeps(x). The implication holds even if no cats exist."
+  ],
+  "289": [
+    "In “the parcel was carried by Jo,” who acted and what moved?",
+    "Jo is the agent and the parcel is the theme. The grammatical subject is the parcel."
+  ],
+  "290": [
+    "Event A ends before B starts. Can the events overlap?",
+    "No. The interval constraint end(A) < start(B) makes their time spans disjoint."
+  ],
+  "291": [
+    "A robot wants a parcel delivered, thinks a route is clear and commits to using it. Identify the three roles.",
+    "Delivery is the desire, route availability the belief and following that route the intention."
+  ],
+  "292": [
+    "A word is frequent in one news collection. Can we infer its frequency in conversation?",
+    "No. The corpus samples a particular genre. Compare normalized counts in representative conversational data."
+  ],
+  "293": [
+    "What is hidden in a part-of-speech HMM, and what does a bigram tag transition use?",
+    "Tags are hidden and words observed. A first-order transition uses the previous tag to predict the next one."
+  ],
+  "294": [
+    "An unseen word pair receives zero probability. How do smoothing and backoff help?",
+    "Smoothing reserves mass for unseen outcomes. Backoff uses a shorter context when detailed counts are unreliable."
+  ],
+  "295": [
+    "How can the ending of “walked” help a tagger?",
+    "The suffix suggests past tense or a participle. Context still matters for the role assigned."
+  ],
+  "300": [
+    "Extract a relation from “Mina joined Acme in May.”",
+    "The person is Mina, the organization is Acme and the joining event has time May. A list of names alone loses the relation."
+  ],
+  "301": [
+    "Why can translation fail even if every source word has a dictionary match?",
+    "Word order, agreement and idioms depend on the whole sentence. Check whether the translated meaning survives."
+  ],
+  "305": [
+    "Why might a plain recurrent network forget a distant clue?",
+    "Backpropagation multiplies many local derivatives. Small factors can make earlier signals weak. Gates can preserve useful state."
+  ],
+  "307": [
+    "How would you evaluate whether images and captions share a useful embedding space?",
+    "Retrieve the correct image from unseen distractors using a caption and report how often it appears among the top results."
+  ],
+  "308": [
+    "Why can two completions differ with the same prompt?",
+    "Sampling draws from a distribution over next tokens. An early difference also changes the context for later tokens."
+  ],
+  "334": [
+    "What extra output distinguishes locating a bicycle from naming it?",
+    "A location such as a bounding box in image coordinates is needed in addition to the class."
+  ],
+  "335": [
+    "What happens to fine stripes sampled with too few pixels?",
+    "Aliasing can create a false coarse pattern. Low-pass filtering before downsampling reduces the effect."
+  ],
+  "336": [
+    "Two touching objects share a class. What can instance segmentation provide that semantic segmentation cannot?",
+    "Separate masks for each object. A class mask alone may merge them."
+  ],
+  "337": [
+    "A camera pans across a stationary road. Does moving image texture prove objects are moving?",
+    "No. Camera motion also changes image coordinates. Estimate the shared motion before attributing residual movement to objects."
+  ],
+  "338": [
+    "Why evaluate more than a generator’s sharpest image?",
+    "A generator may produce one convincing scene repeatedly. Inspect fidelity and diversity across many samples."
+  ],
+  "339": [
+    "Why split a speech dataset by speaker?",
+    "A model can memorize voices. Unseen speakers test whether recognition transfers beyond familiar voices."
+  ],
+  "340": [
+    "Which sensor tells a robot its joint angle, and which detects contact pressure?",
+    "A joint encoder supplies proprioception. A tactile sensor supplies local contact information."
+  ],
+  "341": [
+    "When might depth resolve an ambiguity in a color image?",
+    "Two objects can overlap in projection. A depth measurement can distinguish front from back."
+  ],
+  "342": [
+    "A cropper omits a sign before recognition. Can a perfect character reader recover the text?",
+    "No. The downstream reader never receives those pixels. Inspect the cropper’s recall separately."
+  ],
+  "343": [
+    "How can you compare a hand-designed feature pipeline and a learned image representation fairly?",
+    "Hold the data split, downstream evaluation and metric fixed. Report any difference in pretraining or compute."
+  ]
+}

@@ -29,15 +29,21 @@ const prompts:Record<string,string>={
 }
 export function guidance(id:string){return prompts[id]??'Connect your method to a result and justify the decision.'}
 
+export function testSummary(status:string,check:string){
+  return (status!=='ok'?'Needs work':check.includes('Map checks pending')?'Partial check':'Passed')+' · '+check
+}
+
 export function writtenIssue(raw:string,prompt:string){
   const words=(s:string)=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)??[]
   const tokens=words(raw)
   const compact=tokens.join(' ')
   if(!compact)return 'Enter an answer.'
+  if(/^(i wrote something|placeholder|report here|sample answer|nothing to submit)$/.test(compact))return 'Describe what you did and what the results show.'
   const repeated=Array.from({length:Math.min(32,Math.floor(tokens.length/2))},(_,i)=>i+1)
     .some(size=>tokens.length%size===0&&tokens.every((word,i)=>word===tokens[i%size]))
   const original=words(prompt).join(' ')
-  if(compact===original||compact===original+' '+original||repeated||new Set(tokens).size<2||
+  if(compact===original||compact===original+' '+original||((repeated||new Set(tokens).size<2)&&
+      !(tokens.length===2&&/[=≤≥⇒↔≡]/.test(raw)))||
     /^(?:i (?:do not|don t|dont) know|no idea|not sure)(?: yet| sorry)?$/.test(compact)||
     /^(i do not know|i don t know|i dont know|no idea|not sure|test answer|no answer|i am unsure)$/.test(compact))
     return 'Give your own argument or calculation.'

@@ -18,6 +18,28 @@ export async function checkCourse(page) {
       const blocks=['explanation','walkthrough','example','prompt'].map(name=>document.querySelector('#active-problem [data-block='+name+']'))
       if(blocks.some((node,i)=>!node?.textContent.trim() || (i && !(blocks[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))))
         throw new Error('Missing or misplaced offline teaching step '+id)
+      const guide=document.querySelector('#active-problem [data-guide]')
+      const role=guide?.dataset.guide
+      const panel=guide?.querySelector('.box-help')
+      const folded=blocks.map(block=>!!block.closest('.box-help'))
+      const expected={teach:'false,false,false,false',review:'true,true,true,false',task:'false,false,true,false'}
+      if(folded.join()!==expected[role]||panel?.open||!blocks[3].getClientRects().length)
+        throw Error('Question support or prompt misplaced '+id)
+      if(guide.closest('[hidden]')){
+        const reveal=document.querySelector('.day-explanations[aria-expanded=false]')
+        if(!reveal||blocks[2].getClientRects().length)throw Error('Closed-book boundary '+id)
+        reveal.click()
+        await new Promise(resolve=>requestAnimationFrame(resolve))
+        if(guide.closest('[hidden]'))throw Error('Cannot open day teaching '+id)
+      }
+      if(panel){
+        const toggle=panel.querySelector('summary')
+        toggle.click()
+        for(let tick=0;tick<5&&!blocks[2].getClientRects().length;tick++)
+          await new Promise(resolve=>requestAnimationFrame(resolve))
+        if(!panel.open||!blocks[2].getClientRects().length)throw Error('Cannot reveal example '+id+' open='+panel.open+' connected='+panel.isConnected+' hidden='+!!panel.closest('[hidden]'))
+        toggle.click()
+      }
       if(!document.querySelector('#active-problem article details a[href^="https://"]')) throw Error('Missing reading '+id)
       if(id.endsWith('.1')){
         const chapter=document.querySelector('.daily-lesson')

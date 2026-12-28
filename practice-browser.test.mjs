@@ -42,6 +42,19 @@ try{
  await click('Practice overview')
  await hub.getByText(/Patterns in unresolved/).click()
  await hub.getByText(/Arithmetic · 1/).waitFor()
+ await click('One coding problem')
+ assert.equal(await hub.locator('section').count(),1)
+ if(process.env.CAIO_LABS){
+   await hub.getByLabel('Python response').fill(`from pathlib import Path
+Path("submission.csv").write_text("ID,target\\n"+"".join(f"{i:03},ok\\n" for i in range(30)))`)
+   await click('Run scratch code')
+   await hub.getByText('View submission.csv',{exact:true}).click()
+   await hub.getByText('000',{exact:true}).waitFor()
+   await click('Next rows')
+   await hub.getByText('029',{exact:true}).waitFor()
+   await hub.getByLabel('Find an ID or value').fill('012')
+   await hub.getByText('012',{exact:true}).waitFor()
+ }
  await click('Close practice')
  for(const [day,answers] of Object.entries({D06:[1,0],D08:[0,1],D10:[0,2,1],D14:[1,0],D24:[1,1]})){
   await page.locator('nav .day').filter({hasText:day}).press('Enter')
@@ -54,6 +67,15 @@ try{
     await lab.locator('button').last().click()
   }
  }
+ for(const [anchor,answers] of Object.entries({'D04-1':[1,0,1],'D06-2':[1,2,0],'D07-1':[0,1],'D08-2':[1,1,1],'D09-1':[1,2,0],'D14-3':[1,1],'D21-1':[1,0],'D21-2':[1,2],'D22-1':[0,1,1]})){
+   await page.locator('nav .day').filter({hasText:anchor.slice(0,3)}).press('Enter')
+   const lab=page.locator('#'+anchor+' .decision-lab')
+   await lab.locator('summary').click()
+   for(const answer of answers){
+     await lab.locator('.controls button').nth(answer).click()
+     await lab.locator('button').last().click()
+   }
+ }
  assert.deepEqual(errors,[])
- console.log('Draft reload, hidden answers, transfer, error categories and eleven changed decisions passed')
+ console.log('Draft reload, hidden answers, transfer, error categories and CSV preview and 34 changed decisions passed')
 }finally{await browser?.close();server.close();await rm(dir,{recursive:true,force:true})}

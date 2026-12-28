@@ -103,6 +103,8 @@ export function useReading(day:string,enabled:boolean,route:string,reveal:(day:s
     function align(){
       const nodes=anchors().filter(x=>(section(x)||day)===place.section)
       const exact=nodes.filter(x=>x.closest("details.stage-one[id]")?.id===place.unit&&x.matches(parts[place.kind]))[place.index]
+      for(let parent=exact?.parentElement;parent;parent=parent.parentElement)
+        if(parent instanceof HTMLDetailsElement)parent.open=true
       const node=exact?.offsetHeight?exact:nodes.find(n=>n.offsetHeight)
       if(node)window.scrollBy(0,node.getBoundingClientRect().top-(node===exact?Math.min(place.top,innerHeight/2):80))
     }

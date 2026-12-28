@@ -134,7 +134,9 @@ export function Syllabus(props:Props){
   {options.map(v=><option key={v}>{v}</option>)}</select></label>
  }
  function directory(){
-  const rows=audit.filter(row=>matches(row,query)&&(!filters.Chapter||filters.Chapter===row.chapter)&&
+  const requiredIds=new Set(props.tasks.filter(t=>t.priority!=='Enrichment').map(t=>t.id))
+  const optionalOnly=(row:Row)=>row.depth==='A'&&row.questions.length>0&&!row.questions.some(id=>requiredIds.has(id))
+  const rows=audit.filter(row=>(!filters.Optional||optionalOnly(row))&&matches(row,query)&&(!filters.Chapter||filters.Chapter===row.chapter)&&
    (!filters.Depth||filters.Depth===row.depth)&&(!filters.Instruction||filters.Instruction===row.coverage)&&
    (!filters.Progress||(row.questions.length?row.questions.some(q=>status(q)===filters.Progress):filters.Progress===states[5])))
   return <>
@@ -142,7 +144,9 @@ export function Syllabus(props:Props){
   <div className="audit-controls">
   <label>Find a topic<input type="search" value={query} onChange={e=>search(e.target.value)} placeholder="ID, concept, synonym or D12"/></label>
   {filter('Chapter',chapters)}{filter('Depth',['A','B','C'])}{filter('Instruction',['Covered','Partial','Missing'])}{filter('Progress',states)}
+  <label><input type="checkbox" checked={!!filters.Optional} onChange={e=>setFilters({...filters,Optional:e.target.checked?'yes':''})}/> Priority topics with optional practice only ({audit.filter(optionalOnly).length})</label>
   <button onClick={()=>{search('');setFilters({})}}>Reset filters</button></div>
+  {filters.Optional&&<p>Use the independent check under each topic before opening its exercise. Replace an extension with a weak area. For a 65-minute sample across several days, use D04.P7, D07.P4, D09.P5 and D14.P9.</p>}
   <p role="status">{rows.length} of {audit.length} topics</p>
   {rows.map(row=><div className="audit-row" key={row.id} data-topic={row.id}>
    <small>{row.chapter} · {row.parent?'Part of '+row.parent:'Unit'} · {row.depth} · {row.coverage}</small>
@@ -150,6 +154,7 @@ export function Syllabus(props:Props){
    {row.gap&&<p>{row.gap==='Deferred'?'Deferred from camp preparation. No dedicated lesson.':row.gap}</p>}
    {row.anchors.map(a=><button key={a} data-target={a} onClick={()=>go(a)}>{a} · {units.find(u=>u.anchor===a)?.title??'Lesson'}</button>)}
    {row.scope&&<p>Scope · {row.scope}</p>}
+   {!!row.questions.length&&<small>Related practice · progress applies to each exercise only</small>}
    {row.questions.map(q=><button key={q} data-target={q} onClick={()=>go(q)}>{q} · {status(q)}</button>)}
    {!row.questions.length&&<small> No scored check</small>}
    <details open={expanded.current.has(row.id)} onToggle={e=>{
@@ -158,6 +163,7 @@ export function Syllabus(props:Props){
    }}><summary>Evidence and shared notes</summary>
     <p>Prerequisite · {row.requires}. {row.example&&'Worked example · '+row.example}</p>
     {row.check&&<p>Independent check · {row.check}</p>}
+    {row.reason&&<details><summary>Check your reasoning · ungraded</summary><p>{row.reason}</p></details>}
     <p>Related IDs · {[...new Set([...row.related,...(row.parent?[row.parent]:[]),...audit.filter(r=>r.parent===row.id).map(r=>r.id)])].join(', ')||'See chapter'}</p>
     <Note row={row} values={values} edit={edit}/>
    </details>

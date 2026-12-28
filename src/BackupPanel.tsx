@@ -93,7 +93,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
   }
   const size=view&&preview?profileSize(preview,view.remote.revision):undefined
   const differences=view&&preview?Object.keys(preview).filter(k=>preview[k]!==view.local.records[k]):[]
-  if(hidden) return <small className="mock-backup">Folder · {status.message}</small>
+  if(hidden) return <small className="mock-backup">Folder · {status.message} {status.warning}</small>
   return <section className="backup">
     <h3>Local backup</h3>
     <div>{status.message}</div>
