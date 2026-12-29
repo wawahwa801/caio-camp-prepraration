@@ -141,6 +141,20 @@ function LessonSection({section,hidden,controls,readThrough,quotes}:{quotes:High
       <p>{part('check',section.check)}</p>
       {anchor==='D03-2'&&<Illustration anchor={anchor}/>}
     </details>
+    {anchor==='D02-2'&&<div className="practice-step">
+      <b>Before the D13 and D26 proofs</b>
+      <p>{part('curvature','Two coefficients enter a prediction only through their sum. Move by (1, −1). Does the fit change? What happens if the objective adds λ times the squared length of the coefficient vector?')}</p>
+      <details><summary>Check the flat direction</summary>
+        <p>{part('curvature-proof','The sum stays fixed. The loss cannot choose between (2, 0) and (1, 1). Their squared lengths are 4 and 2, so a positive penalty prefers the second. More generally, the squared-loss curvature in direction v is proportional to ‖Xv‖². A positive penalty adds 2λ‖v‖², making it positive for every nonzero direction when all coefficients are penalized.')}</p>
+      </details>
+    </div>}
+    {anchor==='D04-2'&&<div className="practice-step">
+      <b>Before D21 · Two causes, one observation</b>
+      <p>{part('collider','Independent fair switches A and B light a lamp if either is on. Given that the lamp is lit, how likely is A to be on? Now someone tells you B is on. Revise your answer.')}</p>
+      <details><summary>List the surviving cases</summary>
+        <p>{part('collider-proof','Light rules out 00, leaving 01, 10 and 11 equally likely. A is on in two of three. Knowing B is on leaves 01 and 11, reducing the probability to one half. The lamp is a collider because both arrows enter it. Conditioning on their shared effect makes the two independent causes informative about each other.')}</p>
+      </details>
+    </div>}
     <div className="carry-forward">{part('bridge',section.bridge)}</div>
     <DecisionLab anchor={anchor}/>
     <Mastery key={'mastery-'+anchor} anchor={anchor}/>

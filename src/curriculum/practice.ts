@@ -634,17 +634,17 @@ export const practice: Exercise[] = [
     step: "Mixture weights",
     walkthrough: "If half the group is positive, true positive rate .6 and false positive rate .2 imply selection .5×.6+.5×.2=.4. With only a quarter positive it falls to .3 despite unchanged conditional rates.",
     prerequisites: "D24.3 group rates",
-    objective: "Compute selection rates from base rates and test an implication between fairness criteria.",
-    title: "Separate two fairness criteria",
-    prompt: "Group A has 20 actual positives among 100 and B has 60 among 100. Both have TPR .8 and FPR .1. Compute selection rates and explain whether equal opportunity implies parity.",
-    solution: "A selects 16+8=24 and B selects 48+4=52. Rates .24 and .52 differ by −.28 despite equal TPR. Equal opportunity does not force parity when base rates differ.",
+    objective: "Separate rate equality from the consequences of a deployment decision.",
+    title: "Audit a fair-looking allocation rule",
+    prompt: "A tutoring program offers places to predicted positives. Of 100 applicants each, 20 in A and 60 in B actually need help. Both groups have TPR .8 and FPR .1. Compute selection rates and their A−B difference. Does equal opportunity guarantee parity? Count missed applicants in each group. Design an appeal and name one outcome to monitor.",
+    solution: "A selects 16+8=24 and B selects 48+4=52. Rates .24 and .52 differ by −.28 despite equal TPR. Different base rates break the implication. A misses 4 applicants and B misses 12. Offer all applicants a confidential review by an educator before places are finalized. Audit missed need on a follow-up sample including non-appellants, since access to appeals may itself differ.",
     label: "Extension",
     time: "15",
     explanation: "Total selection mixes true-positive and false-positive rates weighted by prevalence and its complement. Equal conditional rates can produce unequal marginal rates.",
     example: "With equal rates .5 for both truth classes every mixture selects half.",
     hints: ["Count positives and negatives separately.","Add expected true and false selections."],
     mistake: "Equal TPR controls only the positive stratum.",
-    exit: "When would equal conditional rates ensure equal marginal rates?",
-    criteria: ["Selection counts and rates","Implication and base-rate argument"]
+    exit: "Why might measuring only successful appeals underestimate missed need?",
+    criteria: ["Selection rates, signed gap and base-rate explanation", "Missed applicants, feasible appeal and measurable outcome"],
   }
 ]

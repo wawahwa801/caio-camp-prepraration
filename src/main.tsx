@@ -1,5 +1,5 @@
 import {Fragment} from 'react'
-import {writtenIssue,testSummary} from './mockEvidence'
+import {edited,labIssue,writtenIssue,testSummary} from './mockEvidence'
 import {boxGuide} from './curriculum/boxGuide'
 import {Release} from './Release'
 import {Transfer} from './curriculum/Transfer'
@@ -28,7 +28,7 @@ import {reviewMinutes,routeFor,Planner,Priorities,studyPlan,plannedMinutes,Trade
 import {projectFor} from './labs'
 import {delaysFor,unlockedAt,matchesTest} from './access'
 import {divider,fresh,submittedSource} from './Experiments'
-import {HandCalculation,CalculationCheck,numbersVerified} from './curriculum/HandCalculation'
+import {HandCalculation,CalculationCheck,calculationEvidence,numbersVerified} from './curriculum/HandCalculation'
 import {Runner,request} from './Runner'
 import {sessions} from './practicePlan'
 import type {SimulationRecord} from './Simulation'
@@ -61,7 +61,7 @@ function sharedSource(group:string,previous?:Map<string,string>){
   ).join(divider)
 }
 const first=items.find(x=>x.id==='D01.1')!
-const sequence=items.filter(x=>!isPractice(x.id))
+const sequence=items.filter(x=>!isPractice(x.id)||x.priority!=='Enrichment')
 const tabs=['Learn','Editor','Solution','Notes','Review'] as const
 type Tab=typeof tabs[number]
 const key=(id:string,tab:Tab|'Project'|'Runs'|'Assessment')=>'v1/'+id+'/'+tab
@@ -138,8 +138,8 @@ function referencesFor(id:string,values:Map<string,string>){
   }
   return index.get(id)??[]
 }
-type AssessmentRecord={round?:number;retest?:{exposedSets?:string[];workspaceId?:string;answer:string;source:string;project?:string;runs?:string};outsideHelp?:boolean;hints:number; unlocked?:number; solutionViewed?:boolean;feedbackUsed?:boolean; attempts:{verifiedTest?:boolean;working?:string;decision?:'done'|'error';check?:string;id?:string;answer:string; code:string; assisted:boolean; surrendered:boolean; at:string; credit:Record<string,number>}[]}
-function Assessment({cleared,values,solution,openSolution,check,item,answer,code,saved,save,onGrade,busy,setBusy}: {cleared:boolean;values:Map<string,string>;solution:boolean;openSolution:()=>void;check?:string;busy:boolean;setBusy:(v:boolean)=>void;onGrade:(a:AssessmentRecord['attempts'][number])=>void;item:typeof items[number];answer:string;code:string;saved?:string;save:(v:string)=>void}){
+type AssessmentRecord={alternativeFor?:string;alternative?:string;round?:number;retest?:{exposedSets?:string[];workspaceId?:string;answer:string;source:string;project?:string;runs?:string};outsideHelp?:boolean;hints:number; unlocked?:number; solutionViewed?:boolean;feedbackUsed?:boolean; attempts:{manualCheck?:string;environment?:string;evidenceIssue?:string;artifact?:string;csv?:string;alternative?:string;verifiedTest?:boolean;working?:string;decision?:'done'|'error';check?:string;id?:string;answer:string; code:string; assisted:boolean; surrendered:boolean; at:string; credit:Record<string,number>}[]}
+function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared,values,solution,openSolution,check,item,answer,code,saved,save,onGrade,busy,setBusy}: {saveEvidence:(value:string)=>void;workspaceSource:string;workspace:typeof fresh;runs:import('./Experiments').Entry[];cleared:boolean;values:Map<string,string>;solution:boolean;openSolution:()=>void;check?:string;busy:boolean;setBusy:(v:boolean)=>void;onGrade:(a:AssessmentRecord['attempts'][number])=>void;item:typeof items[number];answer:string;code:string;saved?:string;save:(v:string)=>void}){
   const [record,setRecord]=useState<AssessmentRecord>(()=>{
     try { return saved?JSON.parse(saved):{hints:0,attempts:[]} } catch { return {hints:0,attempts:[]} }
   })
@@ -150,30 +150,61 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
   const revealed=exposedSets.some(k=>!practice?.exposedSets?.includes(k))
   const starter=item.lesson.starter?(projectFor(item.id)===item.id?item.lesson.starter:sharedSource(projectFor(item.id))):''
   const working=practice?undefined:values.get('v1/'+item.id+'/Scratch')
+  const id=item.id
+  const source=practice?.source??workspaceSource
+  const project=practice?JSON.parse(practice.project??'null')??fresh:workspace
+  const environment=starter?project.mode+' · '+(project.notebook?'notebook':'script'):undefined
+  const verificationKey=()=>JSON.stringify([practice?.workspaceId,environment,source,Object.entries(project.files).sort(([a],[b])=>a.localeCompare(b))])
+  const outdated=!!record.alternative&&record.alternativeFor!==verificationKey()
+  const runs:import('./Experiments').Entry[]=practice?JSON.parse(practice.runs??'[]'):history
+  const test=runs.find(run=>run.task===id&&run.action==='test')
+  const matched=test&&matchesTest(test,id,source,project)?test:undefined
+  const artifact=practicalEvidence[id]?values.get('v1/evidence/'+id):undefined
+  const csv=id==='D12.5'&&matched?.status==='ok'?matched.csv:undefined
   if(practice){
     answer=practice.answer
     code=submittedSource(practice.source,practice.project)
-    const runs:import('./Experiments').Entry[]=JSON.parse(practice.runs??'[]')
-    const tested=runs.find(run=>matchesTest(run,item.id,practice.source,JSON.parse(practice.project??'null')??fresh))
-    check=tested&&['ok','failed'].includes(tested.status)?testSummary(tested.status,tested.check??tested.dataset):undefined
   }
+  if(item.lesson.starter)check=matched&&['ok','failed'].includes(matched.status)?testSummary(matched.status,matched.diagnostic?.label??matched.check??matched.dataset):undefined
   const hasEvidence=(text:string,program:string,scratch?:string)=>!!(text.trim()||scratch?.trim()||(program.trim()&&program.trim()!==starter.trim()))
-  const hasWork=hasEvidence(answer,code,working)
+  const calculation=calculationEvidence(id,answer,working,item.prompt)
+  const hasWork=calculation?.hasWork??hasEvidence(answer,code,working)
   // Keep partial attempts for review. Only complete, frozen evidence can earn full credit.
-  const issue=(text:string,program:string,scratch?:string)=>{
-    if(program.trim()&&program.trim()!==starter.trim()&&!practicalEvidence[item.id])return ''
-    if(scratch?.trim()&&!writtenIssue(scratch,item.prompt))return ''
-    if(item.type==='calculation'&&numbersVerified(item.id,text))return ''
-    return writtenIssue(text,item.prompt)
+  function evidenceIssue(){
+    if(practicalEvidence[id]){
+      if(writtenIssue(answer,item.prompt))return 'Include a written report.'
+      if(!artifact?.startsWith('checked\n')||writtenIssue(artifact.slice(8),item.prompt))
+        return 'In Practical readiness, identify your artifact, describe the verification result and confirm the checks.'
+      if(id==='D12.5'&&!csv)return 'Test this version of D12.5 and save a matching submission.csv.'
+      if(id!=='D12.5')return ''
+    }
+    if(item.lesson.starter){
+      if(!edited(source,starter,project))return 'Edit the starter with executable code.'
+      const issue=labIssue(runs,id,source,project,starter)
+      if(!issue&&!matched)return 'Test the current dataset again.'
+      if(issue&&!test&&id!=='D12.5'&&outdated)return 'External verification does not match this draft. Test this version or repeat the external check and update your description.'
+      if(issue&&!test&&id!=='D12.5'&&(record.alternative??'').trim().split(/\s+/).length>=6&&!writtenIssue(record.alternative??'',item.prompt))return ''
+      return issue
+    }
+    if(calculation)return calculation.issue
+    if(working?.trim()&&!writtenIssue(working,item.prompt))return ''
+    return writtenIssue(answer,item.prompt)
   }
-  const missing=latest&&issue(latest.answer,latest.code,latest.working)
-  const submittedWork=latest&&!missing&&hasEvidence(latest.answer,latest.code,latest.working)
+  const issue=hasWork?evidenceIssue():'Enter an answer.'
+  const missing=latest&&(latest.evidenceIssue??(latest.decision?'':'Submit again to verify this earlier draft.'))
+  const frozen=latest&&!latest.decision?calculationEvidence(id,latest.answer,latest.working,item.prompt):undefined
+  const needsReview=frozen?.review&&!missing
+  const approved=!needsReview||!!latest?.manualCheck&&latest.manualCheck.trim().split(/\s+/).length>=6&&!writtenIssue(latest.manualCheck,item.prompt)
+  const submittedWork=latest&&!missing&&!frozen?.issue&&approved&&hasEvidence(latest.answer,latest.code,latest.working)
   function revise(fields:Partial<NonNullable<AssessmentRecord['retest']>>){
     const state=recordRef.current
     if(state.retest)update({...state,retest:{...state.retest,...fields}})
   }
   function restart(){
-    if(!confirm('Begin a full retest without earlier answers? Saved submissions and your original workspace stay intact.'))return
+    const resetEvidence=artifact?.startsWith('checked\n')
+    if(!confirm('Begin a full retest without earlier answers? Saved submissions and your original workspace stay intact.'+
+      (resetEvidence?' Your evidence notes stay saved. Repeat the practical checks for the new attempt.':'')))return
+    if(resetEvidence)saveEvidence('draft\n'+artifact!.slice(8))
     elapsed.current=0
     showFeedback('')
     update({attempts:record.attempts,round:record.attempts.length,retest:{exposedSets,workspaceId:crypto.randomUUID(),answer:'',source:starter},hints:0})
@@ -251,7 +282,7 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
     if(surrendered&&!confirm('End this attempt and reveal the solution? Confirm the outcome on the Solution tab.')) return
     const credit=surrendered?Object.fromEntries(item.rubric.map(r=>[r.id,0])):{}
     showFeedback('');setReviewLine(1)
-    const attempt={id:crypto.randomUUID(),answer,code,check,verifiedTest:check?.startsWith('Passed · '),working,assisted:revealed||outsideHelp||!!record.feedbackUsed||record.hints>0||surrendered||!!record.solutionViewed||record.attempts.slice(round).some(a=>a.surrendered),surrendered,at:new Date().toISOString(),credit}
+    const attempt={id:crypto.randomUUID(),answer,code,check,environment,artifact,csv,alternative:test||outdated?undefined:record.alternative,evidenceIssue:issue,verifiedTest:check?.startsWith('Passed · '),working,assisted:revealed||outsideHelp||!!record.feedbackUsed||record.hints>0||surrendered||!!record.solutionViewed||record.attempts.slice(round).some(a=>a.surrendered),surrendered,at:new Date().toISOString(),credit}
     update({...record,attempts:[...record.attempts,attempt]})
     if(surrendered) openSolution()
   }
@@ -285,19 +316,23 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
         busy={busy} setBusy={setBusy} workspace={practice.project} update={project=>revise({project})}
         history={practice.runs} save={runs=>revise({runs})}/>}
       <HandCalculation id={item.id} answer={answer} edit={answer=>revise({answer})}/>
-      {latest?.decision&&<button disabled={busy} onClick={()=>update({...record,retest:undefined,solutionViewed:true})}>Return to original workspace</button>}
+      {latest?.decision&&<button disabled={busy} onClick={()=>update({...record,retest:undefined,alternative:undefined,alternativeFor:undefined,solutionViewed:true})}>Return to original workspace</button>}
     </>}
     {cleared&&(latest?.decision||revealed||!practice&&!latest&&values.has('v1/mock/'+item.id.slice(0,3)))&&
      <button disabled={busy} onClick={restart}>Start independent retest</button>}
     {item.type==='code'&&<p>Passing a test verifies only the listed outputs. Check your training procedure, held-out results, saved files and reasoning before confirming marks.</p>}
-    {item.type==='code'&&<p>{check?'Automated checks only · '+check:'Use Test for the listed checks. Unavailable or interrupted tests carry no marks.'}</p>}
+    {item.type==='code'&&<p>{check?'Current draft · Automated checks only · '+check:'Use Test for the listed checks. Unavailable or interrupted tests carry no marks.'}</p>}
      {revealed&&<p>Practice revealed the reference solution. This submission counts as assisted. Start a fresh retest to demonstrate independence.</p>}
     <label><input type="checkbox" checked={outsideHelp} disabled={outsideHelp} onChange={declareHelp}/> I used outside help</label>
     <small>{latest?.decision?'Applies to your next submission.':'Applies to the current unconfirmed submission and any revisions.'} Start a fresh retest to clear assistance.</small>
     {item.hints.slice(0,record.hints).map((hint,i)=><p key={i}>Hint {i+1}: <LessonText text={hint}/></p>)}
     <div className="controls">
       {record.hints<item.hints.length&&<button disabled={(record.unlocked??0)<=record.hints} onClick={()=>update({...record,hints:record.hints+1})}>Show hint {record.hints+1}</button>}
-      {hasWork&&issue(answer,code,working)&&<small role="status">{issue(answer,code,working)} You can submit partial work for review. Full credit requires a response of your own.</small>}
+      {item.lesson.starter&&!test&&id!=='D12.5'&&<details><summary>Verified outside the IDE?</summary>
+        <label>External verification · identify the run, expected result and observed result
+          <textarea maxLength={1500} value={record.alternative??''} onChange={e=>update({...record,alternative:e.target.value,alternativeFor:e.target.value?verificationKey():undefined})}/>
+        </label><p>Only use this if you tested this exact program elsewhere. Describe the check in at least six words. This is your own declaration.</p></details>}
+      {hasWork&&issue&&<small role="status">{issue} You can submit partial work for review. Full credit requires a response of your own.</small>}
       <button disabled={busy||!hasWork} onClick={()=>submit(false)}>Submit attempt</button>
       <button disabled={busy} onClick={()=>submit(true)}>Give up and see solution</button>
     </div>
@@ -305,8 +340,15 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
     {solution&&<><h3>Final review</h3>{!latest&&<p>Submit your response above first.</p>}</>}
     {latest&&<>
       <p>Submitted {new Date(latest.at).toLocaleString()} · {latest.assisted?'Assisted':'Unaided'}{latest.surrendered?' · Gave up':''}</p>
-      {solution&&(latest.answer!==answer||latest.code!==code||(latest.working??'')!==(working??''))&&<p role="alert">Your draft has changed. This decision applies to the submitted version. Submit again in Learn to use your changes.</p>}
-      <details open={solution}><summary>Submitted response</summary><blockquote>{latest.answer||'(No written response)'}</blockquote>{latest.code&&<pre>{latest.code}</pre>}</details>
+      {solution&&(latest.answer!==answer||latest.code!==code||(latest.environment&&latest.environment!==environment)||(latest.working??'')!==(working??''))&&<p role="alert">Your draft has changed. This decision applies to the submitted version. Submit again in Learn to use your changes.</p>}
+      <details open={solution}><summary>Submitted response{latest.environment?' · '+latest.environment:''}</summary><blockquote>{latest.answer||'(No written response)'}</blockquote>{latest.code&&<pre>{latest.code}</pre>}</details>
+      {solution&&latest.alternative&&<blockquote>External verification · {latest.alternative}</blockquote>}
+      {solution&&practicalEvidence[id]&&<section><h4>Frozen practical evidence</h4>
+        <p>Report · {latest.answer.trim().split(/\s+/).filter(Boolean).length} words · target {id==='D12.5'?'100':id==='D19.5'?'250–350':'200'} words</p>
+        <blockquote>{latest.artifact?.split('\n').slice(1).join('\n')||'No artifact recorded.'}</blockquote>
+        {latest.csv&&<details><summary>Frozen submission.csv</summary><pre>{latest.csv}</pre></details>}
+        {latest.artifact!==artifact&&<p>Evidence has changed since submission. Submit again to include your new checks.</p>}
+      </section>}
       {latest.working&&<details open={solution}><summary>Submitted working</summary><Suspense><MathPreview text={latest.working} values={values}/></Suspense></details>}
       {!solution&&<button onClick={openSolution}>Review in Solution</button>}
       {solution&&solutionUnlocked&&!record.solutionViewed&&
@@ -316,7 +358,7 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
       {solution&&record.solutionViewed&&item.id==='D03.2'&&<p>Alternative check: compute each weighted, signed dot product with the query, sum them and add the bias once.</p>}
       {solution&&record.solutionViewed&&<section className="reference"><h3>Reference solution</h3><p><LessonText text={item.lesson.solution}/></p><p>Common mistake · <LessonText text={item.lesson.mistake}/></p><Transfer id={item.id}/></section>}
       {solution&&<p>Automatic checks cover only the listed results. Review written reasoning yourself.</p>}
-      {latest.check&&<p>Automatic check · {latest.check}</p>}
+      {latest.check&&<p>Submitted version · Automatic check · {latest.check}</p>}
       {item.id==='D06.1'&&<p>Workflow order · {latest.answer.startsWith('Workflow · C → B → D → A\n')?'Correct':'Check your sequence'}</p>}
       {!latest.surrendered&&<CalculationCheck key={latest.id} id={item.id} answer={latest.answer}/>}
       {!latest.surrendered&&(solutionUnlocked||latest.verifiedTest)&&<details><summary>Optional local feedback</summary>
@@ -344,7 +386,12 @@ function Assessment({cleared,values,solution,openSolution,check,item,answer,code
       <p>{Object.keys(latest.credit).length===item.rubric.length?`Total: ${Object.values(latest.credit).reduce((a,b)=>a+b,0)} / ${item.rubric.reduce((a,b)=>a+b.max,0)}`:'Score all criteria to see your total.'}</p>
       <p>Compare the saved response with the reference. Checks and local feedback are advisory. Award full marks to confirm completion or record missing marks for a retry.</p>
       <div className="controls">
-        {!submittedWork&&<p>{missing} Submit a correction before confirming completion. You can still record missed marks for a retry.</p>}
+        {needsReview&&record.solutionViewed&&<label>One or more entries differ from the numerical check. Correct them in Learn or explain why the submitted result is equivalent. Use at least six words.
+          <textarea aria-label="Justify an equivalent calculation" maxLength={1000} value={latest.manualCheck??''}
+            onChange={e=>update({...record,attempts:[...record.attempts.slice(0,-1),{...latest,manualCheck:e.target.value}]})}/>
+        </label>}
+        {latest.decision&&latest.manualCheck&&<blockquote>Manual check · {latest.manualCheck}</blockquote>}
+        {!submittedWork&&!needsReview&&<p>{missing||frozen?.issue} Submit a correction before confirming completion. You can still record missed marks for a retry.</p>}
         <button disabled={!submittedWork||!record.solutionViewed||!item.rubric.every(c=>latest.credit[c.id]===c.max)} onClick={()=>decide('done')}>Confirm done</button>
         <button disabled={!record.solutionViewed||!item.rubric.every(c=>c.id in latest.credit)||!item.rubric.some(c=>latest.credit[c.id]<c.max)} onClick={()=>decide('error')}>Send to error log</button>
       </div></>}
@@ -476,6 +523,16 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     edit(key(event.projectId,'Editor'),event.source)
   }
   const all=Array.from(records.values())
+  function checkedArtifact(id:string){
+    const saved=values.get('v1/evidence/'+id)
+    if(!saved?.startsWith('checked\n'))return false
+    const raw=values.get(key(id,'Assessment'))
+    if(!raw)return true
+    const assessment:AssessmentRecord=JSON.parse(raw)
+    const latest=assessment.attempts.slice(assessment.round??0).at(-1)
+    // Preserve records from releases that predate frozen artifacts.
+    return latest?.evidenceIssue===undefined||latest.artifact===saved&&latest.decision==='done'&&!latest.assisted
+  }
   const entries=all.filter(e=>e.problemId===id)
   const defaultDays=retryDays(values.get('v1/settings/retryDays'))
   const mistakes=all.filter((e):e is Review=>e.kind==='review'&&(!!e.ungraded||marksLost(e.grade)>0))
@@ -656,7 +713,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     const runs=histories.get(projectId)??[]
     const project=workspace?JSON.parse(workspace):fresh
     const tested=runs.find(run=>matchesTest(run,id,source,project))
-    const check=tested&&(tested.status==='ok'||tested.status==='failed')?testSummary(tested.status,tested.check??tested.dataset):undefined
+    const check=tested&&(tested.status==='ok'||tested.status==='failed')?testSummary(tested.status,tested.diagnostic?.label??tested.check??tested.dataset):undefined
     const originalDraft=!!(values.get('v1/'+id+'/Scratch')?.trim()||values.get(key(id,'Learn'))?.trim()||values.get(key(projectId,'Editor'))?.trim())
     const assessment:AssessmentRecord|undefined=values.has(key(id,'Assessment'))?
       JSON.parse(values.get(key(id,'Assessment'))!):undefined
@@ -693,7 +750,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     return <div className="practice" key={id} id={active?'active-problem':undefined} tabIndex={-1}
       data-step={id} onFocusCapture={activate} onClickCapture={activate}>
         <div className="step-heading">
-          <small>{isPractice(id)?'Optional practice':'Problem '+(position+1)+' of '+steps.filter(x=>!isPractice(x.id)).length} · {status(id)}</small>
+          <small>{isPractice(id)?(item.priority==='Enrichment'?'Optional practice':item.priority+' practice'):'Problem '+(position+1)+' of '+steps.filter(x=>!isPractice(x.id)).length} · {status(id)}</small>
           <h2>{item.title}</h2>
         </div>
         <div className="workspace-bar">
@@ -709,7 +766,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             <p>{shortRoutes[day.id][1]}</p>
             <p>Spend five minutes tracing the example, five changing a number and five explaining your result. This can free {trade(day.id,values).free} minutes in your current plan. Keep the full exercise below for deeper practice.</p>
           </details>}
-          {readingLesson&&practicalEvidence[id]&&<Evidence id={id} complete={independent(id,all)} value={values.get('v1/evidence/'+id)} save={v=>edit('v1/evidence/'+id,v)}/>}
+          {readingLesson&&practicalEvidence[id]&&<Evidence id={id} complete={checkedArtifact(id)&&independent(id,all)} value={values.get('v1/evidence/'+id)} save={v=>edit('v1/evidence/'+id,v)}/>}
           {readingLesson&&<section key={id}>
             <h2>{lesson.objective}</h2>
             <div hidden={closedBook}>{walkthrough}</div>
@@ -745,7 +802,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           {lesson.starter&&<h3>Explain your result</h3>}
           <HandCalculation id={id} answer={values.get(field)??''} edit={v=>edit(field,v)}/>
           </>}
-          <Assessment cleared={!reviews.some(e=>e.due)&&!independent(id,all)} values={values} solution={active&&tab==='Solution'} openSolution={()=>select('Solution')} check={check} key={id} busy={runnerBusy} setBusy={setRunnerBusy} onGrade={grade} item={item} answer={values.get(key(id,'Learn'))??''} code={responseCode} saved={values.get(key(id,'Assessment'))} save={v=>edit(key(id,'Assessment'),v)}/>
+          <Assessment saveEvidence={v=>edit('v1/evidence/'+id,v)} workspaceSource={source} workspace={project} runs={runs} cleared={!reviews.some(e=>e.due)&&!independent(id,all)} values={values} solution={active&&tab==='Solution'} openSolution={()=>select('Solution')} check={check} key={id} busy={runnerBusy} setBusy={setRunnerBusy} onGrade={grade} item={item} answer={values.get(key(id,'Learn'))??''} code={responseCode} saved={values.get(key(id,'Assessment'))} save={v=>edit(key(id,'Assessment'),v)}/>
           </div>
           <details key={'exit-'+id}><summary>Exit check</summary><p><LessonText text={lesson.exit}/></p></details>
           <button className="inline-action" aria-expanded={active&&tab==='Review'} onClick={()=>select(active&&tab==='Review'?'Learn':'Review')}>Review</button>
@@ -822,18 +879,18 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         })}</div>
         <button onClick={()=>{home.current?.close();openProblem(resume.url)}}>Resume {resume.id} · {resume.title}</button>
         <p>{resume.day.id} checkpoint · {resume.day.passRule}</p>
-        <section className="readiness"><h3>Practical readiness · {Object.keys(practicalEvidence).filter(id=>independent(id,all)&&values.get('v1/evidence/'+id)?.startsWith('checked\n')).length} / 3 self-checked</h3>
+        <section className="readiness"><h3>Practical readiness · {Object.keys(practicalEvidence).filter(id=>independent(id,all)&&checkedArtifact(id)).length} / 3 self-checked</h3>
           <p>Progress counts your grades. Readiness also needs evidence from your final run.</p>
           {Object.keys(practicalEvidence).map(id=><button key={id} onClick={()=>{home.current?.close();openProblem(items.find(x=>x.id===id)!.url)}}>
-            {id} · {!values.get('v1/evidence/'+id)?.startsWith('checked\n')?'Record evidence':!independent(id,all)?'Independent credit needed':'Self-checked'}
+            {id} · {!checkedArtifact(id)?'Record evidence':!independent(id,all)?'Independent credit needed':'Self-checked'}
           </button>)}
         </section>
         <details><summary>What counts toward completion?</summary>
-          <p>Earn full credit without assistance and clear outstanding retries. Priority and Core count. Enrichment is optional. The ten former extensions below now count toward camp progress. Earlier grades and timed papers are unchanged.</p>
+          <p>Earn full credit without assistance and clear outstanding retries. Priority and Core count. Enrichment is optional. The fifteen former extensions below now count toward camp progress. Earlier grades and timed papers are unchanged.</p>
           {sequence.filter(x=>campPriority[x.id]).map(x=><button key={x.id} onClick={()=>{
             home.current?.close();openProblem(x.url)
           }}>{x.id} · {x.priority} · {x.title} · {status(x.id)}{practicalEvidence[x.id]?
-            (values.get('v1/evidence/'+x.id)?.startsWith('checked\n')?' · evidence recorded':' · evidence needed'):''}</button>)}
+            (checkedArtifact(x.id)?' · evidence recorded':' · evidence needed'):''}</button>)}
         </details>
         <Tradeoffs values={values}/>
         <details><summary>Stage 2 · optional applications by day</summary>

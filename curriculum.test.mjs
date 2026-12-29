@@ -86,10 +86,10 @@ for (const [i,day] of days.entries()) {
     assert.ok(['Introductory','Intermediate','Advanced','Olympiad'].includes(p.difficulty),p.id)
     assert.doesNotMatch(l.walkthrough,/https?:|\bsee (the )?solution\b/i,p.id)
     assert.equal(new Set([l.explanation,l.walkthrough,l.example,p.prompt,l.solution]).size,5,p.id)
-    const promoted=['D12.5','D19.5','D23.5'].includes(p.id)?'Priority':
-      ['D03.3','D05.5','D07.3','D08.3','D17.5','D22.5','D26.6'].includes(p.id)?'Core':undefined
+    const promoted=['D12.5','D19.5','D23.5','D24.P2'].includes(p.id)?'Priority':
+      ['D03.3','D05.5','D07.3','D08.3','D17.5','D22.5','D26.6','D02.P7','D04.P4','D04.P6','D06.P2','D06.P3','D09.P5','D10.P7','D14.P9','D20.P3','D21.P8','D14.P7','D15.P4','D20.P4','D21.P5'].includes(p.id)?'Core':undefined
     assert.equal(p.priority,promoted??(p.sourceLabel==='Extension'?'Enrichment':p.sourceLabel))
-    if(isPractice(p.id)) assert.equal(p.priority,'Enrichment')
+    if(isPractice(p.id)) assert.equal(p.priority,promoted??'Enrichment')
     assert.equal(p.solutionId,p.id+'.v1')
     assert.equal(p.hints.length,2)
     assert.equal(new Set(p.hints).size,2)
@@ -161,7 +161,19 @@ const {audit}=await curriculumModule('priority/audit')
 const requiredIds=new Set(lessons.filter(l=>l.problem.priority!=='Enrichment').map(l=>l.problem.id))
 const targeted=audit.filter(r=>r.coverage==='Covered'&&(!r.questions.length||
   (r.depth==='A'&&!r.questions.some(q=>requiredIds.has(q)))))
-assert.equal(targeted.length,143)
+assert.equal(targeted.length,120)
+const coreTopics=audit.filter(r=>r.depth==='A'&&r.coverage==='Covered')
+assert.equal(coreTopics.length,121)
+const linked=new Set(audit.flatMap(row=>row.questions))
+assert.equal(linked.size,185)
+assert.deepEqual([...requiredIds].filter(id=>!linked.has(id)),['D25.1','D25.2','D25.3','D27.1','D27.3'])
+assert.equal(new Set(lessons.filter(l=>requiredIds.has(l.problem.id)).flatMap(l=>l.problem.rubric.map(r=>r.criterion))).size,456)
+for(const row of coreTopics)assert.ok(row.questions.some(q=>requiredIds.has(q)),row.title)
+for(const lesson of lessons.filter(l=>requiredIds.has(l.problem.id))){
+  const marks=lesson.problem.rubric.map(r=>r.criterion)
+  assert.equal(new Set(marks).size,4,lesson.problem.id)
+  assert.ok(!marks.some(m=>/^(State the claim and|Define the quantities and|Identify inputs, expected outputs|Verify the result by substitution|Justify the conclusion with a valid|Show a run or failing case)/.test(m)),lesson.problem.id)
+}
 assert.equal(new Set(targeted.map(r=>r.check)).size,targeted.length)
 for(const row of targeted) assert.ok(row.reason?.length>32,'Missing topic reasoning '+row.id)
 const {foundations}=await curriculumModule('foundations')

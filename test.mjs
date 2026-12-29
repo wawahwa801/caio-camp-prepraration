@@ -107,6 +107,9 @@ try {
   await page.locator('.result').click()
   await page.waitForURL('**/D06.3')
   assert.equal(await current(page).getByLabel('Your answer').inputValue(),'demo Learn')
+  await current(page).getByText('Verified outside the IDE?').click()
+  await current(page).getByLabel(/External verification/).fill('Local fold comparison matched five expected scores')
+  await page.getByText('Saved locally',{exact:true}).first().waitFor()
   // Exercise the real observer and timer callback without simulating every animation frame.
   await page.addInitScript(()=>{
     const timers=new Map()
@@ -172,7 +175,7 @@ try {
   await page.evaluate(()=>history.replaceState(null,'','/'))
   await page.reload()
   await page.waitForURL('**/D06.4')
-  await page.getByText('1 of 4 independent').waitFor()
+  await page.getByText('1 of 6 independent').waitFor()
   console.log('Search, assessment revisions and persisted review link passed')
   await checkStudy(page,start,stop,scheduledRoutes)
   page=browser.pages()[0]

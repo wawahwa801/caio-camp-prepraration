@@ -2,7 +2,32 @@
 
 The revised lessons use **Start CAIO.command** and your existing progress and backups. See the [first-reading and question box review](FIRST-READ-REVIEW.md), [lesson walkthrough](TEACHING-REVIEW.md) and [day-by-day teaching map](TEACHING.md).
 
-27 days · 300 exercises · 99 required · 38 Python labs · contract v1
+27 days · 300 exercises · 114 required · 38 Python labs · contract v1
+
+### December 29 study update
+
+The 49 Priority and 65 Core exercises include 15 supplemental questions. The other 186 exercises are enrichment. Older grades stay in place. The ten newest Core questions use 145 minutes of existing study time. Find them in Problems by ID.
+
+| Day | Core work | Minutes |
+| --- | --- | ---: |
+| D02 | D02.P7 · two paths through a shared gradient | 15 |
+| D04 | D04.P4 and D04.P6 · overlapping events and conditional rates | 20 |
+| D06 | D06.P2 and D06.P3 · leaf constraints and nearest neighbours | 30 |
+| D09 | D09.P5 · ties in ROC AUC | 15 |
+| D10 | D10.P7 · gradients through a residual connection | 20 |
+| D14 | D14.P9 · soft assignments and mixture updates | 15 |
+| D20 | D20.P3 · calibration versus ranking | 15 |
+| D21 | D21.P8 · Markov transition orientation | 15 |
+
+When revisiting earlier work, try the added decisions in D07.1, D08.1, D08.2, D09.2, D22.2 and D22.3. All 121 covered level-A syllabus topics now have a required practice link. Use **Syllabus → Complete syllabus → Priority topics with unfinished required practice** to find open exercises. One score may relate to several topics.
+
+For calculation questions, explain the reasoning in your answer or written working. Complete any required numerical fields you start, or give the full derivation in writing. If a numerical check disagrees with an equivalent result, explain the equivalence in **Solution** before confirming. Missing work can still go to the error log. All earlier confirmed marks remain in place.
+
+Five earlier additions also count. Use 20 minutes within the D14 PCA block, 15 within D15 planning, 20 within D20 shattering, 20 within D21 elimination and 15 within D24 fairness. The default plan reserves 4,960 minutes for required questions. D02 and D04 include short preparation checks for later required proofs and graphical models. If you chose a short D18 session, open **Choose day → Deferred D18 work** to return to the remaining tasks or restore the full budget.
+
+Run **Test** after editing code, including any helper files. A comment or empty file cannot establish an implementation. With no IDE test for the task, an external run can be documented under **Verified outside the IDE?** in ordinary lessons. Explain what you ran, the expected result and what you observed in at least six words. That description applies to the exact source, helper files, dataset mode and script or notebook setting. If you change them, repeat the external check and update the description. An existing failed or stale IDE test requires a new test. D12.5 requires a successfully tested CSV for the current project.
+
+For D12.5, D19.5 and D23.5, include your written report, describe the export or alternative artifact under **Practical readiness** and check it before submission. **Solution** shows the frozen evidence. The report length is advisory. If you change the evidence, submit again. Starting an independent retest keeps the evidence notes and clears the confirmation so you can check the new work. Incomplete attempts remain available for review and the error log. Saved marks are preserved. Older unconfirmed submissions may need to be resubmitted for evidence checks.
 
 ### December 27 study update
 
@@ -29,9 +54,9 @@ New profiles start on D01. The private catch-up import starts on D05. **Home** s
 
 For a first introduction, open **D00** from Home or D01. The optional 45–60 minute lesson explores agents, decision making and four interactive environments. It leaves the calendar and progress untouched.
 
-**Home → Practical readiness** displays the final D12, D19 and D23 evidence checks separately. Blank mock answers cannot receive full credit. For a coding task, include your explanation or a successful run of your edited code for that question. You still decide the marks in the rubric. Declare outside help before confirming your grade. Assistance stays attached to the current round until an independent retest.
+**Home → Practical readiness** displays the final D12, D19 and D23 evidence checks separately. Blank mock answers cannot receive full credit. For a mock coding task, run **Test** on the current version for that question and include the requested explanation. You still decide the marks in the rubric. Declare outside help before confirming your grade. Assistance stays attached to the current round until an independent retest.
 
-Day percentages count full credit with or without help on the 99 Priority and Core problems, excluding any with pending retries. Home, independent totals and the resume route still require unaided work. Ten former extensions now count. **Home → What counts toward completion?** lists them. Existing grades stay unchanged. Record evidence separately at the final practical exercises on D12, D19 and D23. These are personal checks. **Choose day → Short demonstrations** estimates time available if you use the shorter versions of five extensions, allowing for official sessions.
+Day percentages count full credit with or without help on the 114 Priority and Core problems, excluding any with pending retries. Home, independent totals and the resume route still require unaided work. Fifteen former extensions now count, including D14.P7, D15.P4, D20.P4, D21.P5 and D24.P2. Earlier grades carry over. **Home → What counts toward completion?** lists them. Record evidence separately at the final practical exercises on D12, D19 and D23. These are personal checks. **Choose day → Short demonstrations** estimates time available if you use the shorter versions of five extensions, allowing for official sessions.
 
 Reopen a day from the timeline to resume at the last paragraph or exercise. Positions are local to this browser and stay outside progress backups. **Start from the top** resets the current position. Select a supported symbol or open **Notation help** for an example. In a Python lab, use **Full screen** to keep Run and Stop in view. Exit with the button or Escape.
 
@@ -61,7 +86,7 @@ See the [Phase B and C report](RELEASE-CHECKS.md) for tested behavior and remain
 
 ## Study and final review
 
-The 300 questions include 116 scheduled exercises and 184 optional practice exercises. The 75 newest questions appear beside their topics and use the existing hint, review and retry workflow. On mock days, six optional questions appear in the lesson. Starting the timer opens the original paper and keeps practice scores separate. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** for optional shortcuts.
+The 300 questions include 116 scheduled exercises and 184 supplemental exercises, of which 15 count toward completion. The 75 newest questions appear beside their topics and use the existing hint, review and retry workflow. On mock days, six optional questions appear in the lesson. Starting the timer opens the original paper and keeps practice scores separate. Each day includes a local explanation of the foundations and method. Each exercise adds its own worked example, practice, suggested output, reference and exit check. Reading links are optional. Use **Home** to check phase progress, **Hide timeline** for more space, and **Lesson outline** for optional shortcuts.
 
 **Learn** opens one continuous lesson for the day. Read and work directly down the page. Explanations, diagrams, examples and exercises appear together. Each exercise has its own submission and review controls. Selecting a different exercise updates the resume point without replacing the lesson. On closed-book days, **Show day explanations after your attempt** reveals the teaching material together. **Next day** appears after the day checkpoint. Open **Notes** in the header to search across days by concept, heading, quote or note text.
 
@@ -111,6 +136,15 @@ Open the Python workspace under a coding exercise. Under **Local setup**, choose
 Only execute trusted personal code. The local server requires the matching origin and session token. Python requires the macOS sandbox and has write access to its project. There is no unsandboxed fallback. Each job defaults to CPU with two threads and serial joblib. Time limits are three minutes for quick and fallback, fifteen for full.
 
 ### Coding exercises
+
+**Reading a Test result**
+
+Choose **Test** to run the full program from scratch and check the selected task. **Run all** executes the program without checking it.
+
+- **Python stopped before the checks** means execution failed. Select a traceback line to return to the editor.
+- **Output needs attention** means execution reached the checker. Look for the field, row or coordinate, compare **Expected** with **Received** when shown, and try the suggested next step. Expand the details for the full output. For example, three scores instead of five means you should check the split count and keep each fold’s result.
+- **Partial check** means a required probe is still missing. **Test out of date** means you need to test the edited project or current mode again. You can compare previous attempts in **Run history**.
+- **Output checks passed** covers the listed checks. Review your approach and explanation in Solution before deciding your marks.
 
 All 38 coding exercises open in the local runner. The panel above the editor lists the dataset, split and variables expected by **Test**. The [lab catalogue](src/labs.json) is the complete list. Tests check selected output properties. Use the rubric to evaluate reasoning, experimental controls and alternative implementations.
 

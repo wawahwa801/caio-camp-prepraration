@@ -1,3 +1,4 @@
+import {TestReport} from './TestReport'
 import {sameProject,testSummary} from './mockEvidence'
 import {CsvTable} from './CsvPreview'
 import {ProjectSearch,Trace,type Jump} from './ProjectTools'
@@ -60,6 +61,10 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   const practical=['D12','D19','D23'].includes(projectFor(id))
   const entries=useMemo<Entry[]>(()=>history?JSON.parse(history):[],[history])
   const latest=entries[0]
+  const recentTest=entries.find(e=>e.task===id&&e.action==='test')
+  const priorTest=entries.find(e=>e!==recentTest&&e.task===id&&e.action==='test'&&e.dataset===recentTest?.dataset)
+  const staleTest=!!recentTest&&(!sameProject(recentTest,source,project)||recentTest.dataset!==datasetFor(id,mode))
+  const testing=busy&&latest?.task===id&&latest.action==='test'&&latest.status==='interrupted'
   const csvPanel=useId()
   const [viewCsv,setViewCsv]=useState(false)
   const exportRun=entries.find(e=>e.csv&&e.status==='ok'&&(e.project?.mode??'quick')===mode)
@@ -350,7 +355,7 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
       </select>}
       {!expanded&&<button disabled={busy} onClick={()=>execute('run')}>Run all</button>}
       {!notebook&&file==='main.py'&&<button disabled={busy} onClick={()=>execute('cell')}>Run cell</button>}
-      <button disabled={busy} onClick={()=>execute('test')}>Test</button>
+      <button disabled={busy} className="run-test" title="Run the whole program in a fresh Python process and check this task" onClick={()=>execute('test')}>Test</button>
       {!expanded&&<button onClick={()=>execute('stop')}>Stop</button>}
       <button disabled={busy} onClick={()=>execute('stop')}>Restart kernel</button>
       <button disabled={busy} onClick={()=>execute('export')}>Download project</button>
@@ -360,6 +365,19 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
           onClick={()=>setViewCsv(open=>!open)}>{viewCsv?'Hide submission.csv':'View submission.csv'}</button>}
       </div>
     </div>
+    <div className="test-feedback" aria-live="polite" aria-atomic="true">
+      {testing?<p>Testing {id} · Running your full program in a fresh Python process…</p>:
+       recentTest?<TestReport entry={recentTest} stale={staleTest} history={recentTest!==latest}/>:
+       <small>Test runs the full program in a fresh Python process and checks {id}. Run all only executes the program.</small>}
+    </div>
+    {!testing&&priorTest&&recentTest&&!staleTest&&<details className="test-comparison">
+      <summary>Compare with previous Test · {id}</summary>
+      <p>{sameProject(priorTest,source,project)?'Same program and settings.':'Program, files or notebook setting changed.'} Both tests used {recentTest.dataset}.</p>
+      {([['Previous',priorTest],['Current',recentTest]] as const).map(([label,run])=>
+        <p key={label}><b>{label} · {run.status}</b> {run.diagnostic?.label??run.check??run.message}
+          {run.diagnostic?.actual!==undefined&&<> · Received {run.diagnostic.actual}</>}
+        </p>)}
+    </details>}
     {supportsCsv&&<div id={csvPanel} hidden={!viewCsv} className="submission-view">
       {viewCsv&&(exportRun?.csv?<><p>Last successful export · {exportRun.task??id} · {exportRun.dataset}
         {exportRun!==latest&&' · from an earlier run'}</p>
@@ -397,7 +415,8 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
     <div aria-live="polite">{busy?'Working on CPU…':notice||(!latest?'Ready':(latest.task??id)+' · '+latest.dataset+' · '+latest.action+' · '+latest.status)}</div>
     {!busy&&latest&&latest.status!=='draft'&&<>
       {latest.csv&&!sameProject(latest,source,project)&&<p role="status">Downloads and scoring here use the saved CSV from an earlier version.</p>}
-      {latest.check?.includes('Map checks pending')&&<p role="status">Only the reported costs passed. Define probe_grid and run Test again to check the fixed maps.</p>}
+      {latest.action==='test'&&latest.diagnostic?.kind==='check'?
+        <details><summary>Program output and technical details</summary><pre>{latest.output||latest.message}</pre></details>:
       <Trace entry={latest} output={[latest.message,latest.output,latest.check&&testSummary(latest.status,latest.check)].filter(Boolean).join('\n')||'Finished'}
         jump={(name,offset,length)=>{
           const saved=name==='main.py'?latest.source:latest.project?.files[name]
@@ -407,7 +426,7 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
             return
           }
           jump(name,offset,length)
-        }}/>
+        }}/>}
       {latest.grid&&<ValidationGrid grid={latest.grid}/>}
       {latest.plot&&<img alt="Last Python figure" src={'data:image/png;base64,'+latest.plot}/>}
       {latest.csv&&<a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(latest.csv)}>Download submission.csv</a>}

@@ -135,8 +135,8 @@ export function Syllabus(props:Props){
  }
  function directory(){
   const requiredIds=new Set(props.tasks.filter(t=>t.priority!=='Enrichment').map(t=>t.id))
-  const optionalOnly=(row:Row)=>row.depth==='A'&&row.questions.length>0&&!row.questions.some(id=>requiredIds.has(id))
-  const rows=audit.filter(row=>(!filters.Optional||optionalOnly(row))&&matches(row,query)&&(!filters.Chapter||filters.Chapter===row.chapter)&&
+  const outstanding=(row:Row)=>row.depth==='A'&&row.questions.some(id=>requiredIds.has(id)&&status(id)!==states[3])
+  const rows=audit.filter(row=>(!filters.Optional||outstanding(row))&&matches(row,query)&&(!filters.Chapter||filters.Chapter===row.chapter)&&
    (!filters.Depth||filters.Depth===row.depth)&&(!filters.Instruction||filters.Instruction===row.coverage)&&
    (!filters.Progress||(row.questions.length?row.questions.some(q=>status(q)===filters.Progress):filters.Progress===states[5])))
   return <>
@@ -144,9 +144,9 @@ export function Syllabus(props:Props){
   <div className="audit-controls">
   <label>Find a topic<input type="search" value={query} onChange={e=>search(e.target.value)} placeholder="ID, concept, synonym or D12"/></label>
   {filter('Chapter',chapters)}{filter('Depth',['A','B','C'])}{filter('Instruction',['Covered','Partial','Missing'])}{filter('Progress',states)}
-  <label><input type="checkbox" checked={!!filters.Optional} onChange={e=>setFilters({...filters,Optional:e.target.checked?'yes':''})}/> Priority topics with optional practice only ({audit.filter(optionalOnly).length})</label>
+  <label><input type="checkbox" checked={!!filters.Optional} onChange={e=>setFilters({...filters,Optional:e.target.checked?'yes':''})}/> Priority topics with unfinished required practice ({audit.filter(outstanding).length})</label>
   <button onClick={()=>{search('');setFilters({})}}>Reset filters</button></div>
-  {filters.Optional&&<p>Use the independent check under each topic before opening its exercise. Replace an extension with a weak area. For a 65-minute sample across several days, use D04.P7, D07.P4, D09.P5 and D14.P9.</p>}
+  {filters.Optional&&<p>These topics have at least one required exercise without independent credit. A shared exercise can appear under several topics. Try the topic check first to see which step needs work.</p>}
   <p role="status">{rows.length} of {audit.length} topics</p>
   {rows.map(row=><div className="audit-row" key={row.id} data-topic={row.id}>
    <small>{row.chapter} · {row.parent?'Part of '+row.parent:'Unit'} · {row.depth} · {row.coverage}</small>

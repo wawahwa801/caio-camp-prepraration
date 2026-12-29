@@ -44,22 +44,22 @@ The ten highest overlaps use intersection divided by union of distinct English w
 |---|---|
 | D10.P1 and D16.2 | 42% |
 | D13.1 and D26.1 | 37% |
-| D14.P2 and D14.P7 | 33% |
 | D02.1 and D10.P1 | 31% |
 | D02.P4 and D16.P3 | 31% |
+| D08.2 and D08.P3 | 29% |
 | D02.P3 and D10.2 | 28% |
 | D17.P2 and D17.P6 | 26% |
+| D14.P2 and D14.P7 | 26% |
 | D05.1 and D24.1 | 26% |
 | D16.1 and D26.5 | 26% |
-| D14.2 and D14.P3 | 26% |
 
 ## Planned workload
 
-The 116 scheduled exercises total 91 h 35 min. This includes 78 h 45 min of required work. The separate optional practice bank totals 48 h 55 min. Treat these as estimates. Reading and solving can overlap.
+The 116 scheduled exercises total 91 h 35 min. Across both banks, there are 82 h 40 min of required work. The supplemental bank, including 15 required exercises, totals 48 h 55 min. Treat these as estimates. Reading and solving can overlap.
 
-Practice hub offers D04.P7, D07.P4, D09.P5, D14.P9 as a 1 h 05 min diagnostic drawn from optional practice. Replace familiar review with a single item when time is tight.
+Practice hub offers D04.P7, D07.P4, D09.P5, D14.P9 as a 1 h 05 min diagnostic with two required and two enrichment exercises. Replace familiar review with a single item when time is tight.
 
-## Priority topics with optional exercise evidence
+## Priority topics with guided practice
 
 These ungraded examples rehearse a specific step. They do not certify the entire topic. Follow up with an unfamiliar task without hints before inferring mastery.
 

@@ -1,6 +1,5 @@
 """Output checks for the extended curriculum. These do not assign rubric credit."""
-import csv
-import io
+from check_feedback import dimensions, mismatch, submission_rows
 import math
 from pathlib import Path
 
@@ -8,12 +7,7 @@ TOPICS = ('weather', 'music', 'transport', 'fruit')
 
 
 def submission(task, source, ids):
-    rows = list(csv.reader(io.StringIO(source), strict=True))
-    assert rows and rows[0] == ['ID', 'target'], 'Expected exactly ID,target'
-    classes = TOPICS if task.startswith('D19') else ('0', '1')
-    assert all(len(row) == 2 and row[1] in classes for row in rows[1:]), f'Expected labels from {classes}'
-    assert ids and [row[0] for row in rows[1:]] == ids, 'Check missing, repeated or reordered IDs'
-    return [row[1] for row in rows[1:]]
+    return submission_rows(source, ids, TOPICS if task.startswith('D19') else ('0', '1'))
 
 
 def score(task, predictions, ids):
@@ -42,7 +36,7 @@ def check_task(task, g, result):
     try:
         return validate(task, g, result)
     except KeyError as error:
-        raise AssertionError(f'Missing output or key {error}. See the Test instructions.') from error
+        mismatch('Missing output or key', error, 'Not found', 'Check the variable name and dictionary keys in the task instructions.')
 
 
 def validate(task, g, result):
@@ -54,8 +48,10 @@ def validate(task, g, result):
         import torch
         with torch.no_grad():
             out = g['model'](torch.zeros(4, 10))
-            assert out.shape == (4, 2) and torch.isfinite(out).all(), 'Expected four pairs of logits'
-        assert len(g['accuracies']) == 3, 'Record one accuracy per epoch'
+            dimensions('Logit shape', out, (4, 2))
+            assert torch.isfinite(out).all(), 'Expected finite logits'
+        if len(g['accuracies']) != 3:
+            mismatch('Epoch history', '3 accuracies', len(g['accuracies']), 'Append one accuracy after each epoch.')
         for value in g['accuracies']:
             unit(value)
         return 'Two output scores and three epoch metrics'
@@ -64,11 +60,19 @@ def validate(task, g, result):
         import numpy as np
         key = {'D19.2':'valid_pred', 'D19.4':'stress_pred', 'D23.4':'valid_pred'}.get(task, 'baseline_pred')
         y, pred = g['y_valid'], g[key]
-        assert len(y) and len(y) == len(pred) and set(pred) <= set(g['y_train']), 'Check validation rows and classes'
+        if not len(y) or len(y) != len(pred):
+            mismatch(key, f'{len(y)} validation predictions', len(pred), 'Predict once per validation row in the original order.')
+        assert set(pred) <= set(g['y_train']), 'Check validation classes'
         if task == 'D12.1':
             assert set(pred) == {g['y_train'].mode().iloc[0]}, 'Use the training majority'
         if task in ('D19.2', 'D23.4'):
-            assert np.array_equal(g['confusion'], confusion_matrix(y, pred)), 'Check confusion counts and label order'
+            reference = confusion_matrix(y, pred)
+            actual = np.asarray(g['confusion'])
+            if actual.shape != reference.shape:
+                mismatch('Confusion matrix', reference.shape, actual.shape, 'Use the same label order on both axes.')
+            if not np.array_equal(actual, reference):
+                r, c = np.argwhere(actual != reference)[0]
+                mismatch(f'Confusion matrix [{r}, {c}]', reference[r,c], actual[r,c], 'Rows represent true validation labels. Columns represent predicted labels.')
         if task == 'D19.4':
             clean, stress = list(g['X_valid']), list(g['stressed'])
             assert clean == list(g['valid'].text) and len(clean) == len(stress) and clean != stress, 'Modify only a validation copy'
@@ -109,7 +113,9 @@ def validate(task, g, result):
         counts = []
         for name in ('kmeans', 'gmm', 'dbscan'):
             labels = list(g['clusters'][name])
-            assert len(labels) == 500 and all(math.isfinite(x) for x in labels), f'{name} needs 500 labels'
+            if len(labels) != 500:
+                mismatch(name, '500 labels', len(labels), 'Keep one assignment per input, including noise points.')
+            assert all(math.isfinite(x) for x in labels), f'{name} needs finite labels'
             counts.append(f'{name} {len(set(labels)-{-1})}')
         return 'Clusters excluding noise · '+', '.join(counts)
     if task == 'D15.3':
@@ -119,25 +125,34 @@ def validate(task, g, result):
                     continue
                 expected = [0, 1, .86, .734, .6206][4-row-col]
                 actual = g['values'][row, col]
-                assert abs(actual-expected) < 1e-5, f'{row,col} expected {expected}, got {actual}'
+                if not abs(actual-expected) < 1e-5:
+                    mismatch(f'values[{row}, {col}]', f'{expected} (absolute error < 0.00001)', actual, 'Check the terminal value and when the entry reward is paid.')
         return 'All eight state values match the entry-reward convention'
     if task == 'D15.4':
         path = list(map(tuple, g['path']))
-        assert len(g['returns']) == 10000 and all(map(math.isfinite, g['returns'])), 'Expected 10,000 returns'
+        if len(g['returns']) != 10000:
+            mismatch('Episode returns', 10000, len(g['returns']), 'Record one total per episode, including truncated episodes.')
+        assert all(map(math.isfinite, g['returns'])), 'Expected finite returns'
         assert path and path[0] == (0,0) and path[-1] == (2,2), 'Check path endpoints'
         for (a,b), (x,y) in zip(path,path[1:]):
             assert 0 <= x < 3 and 0 <= y < 3 and (x,y) != (1,1) and abs(a-x)+abs(b-y) == 1, f'Invalid step to {x,y}'
         return f'Valid path of {len(path)-1} steps · shortest length 4'
     if task == 'D16.3':
         import numpy as np
-        width = g['W1'].shape[1]
-        assert width > 0
+        first = np.asarray(g['W1'])
+        if first.ndim != 2 or first.shape[1] == 0:
+            mismatch('W1 shape', '(2, hidden width)', first.shape, 'Use a two-dimensional weight matrix with a positive width.')
+        width = first.shape[1]
         for name, shape in [('W1',(2,width)), ('W2',(width,3)), ('b1',(width,)), ('b2',(3,))]:
             value = np.asarray(g[name])
             shapes = [shape, (1,*shape)] if name.startswith('b') else [shape]
-            assert value.shape in shapes and np.isfinite(value).all(), f'{name} expected {shape}, got {value.shape}'
+            if value.shape not in shapes:
+                mismatch(name, ' or '.join(map(str, shapes)), value.shape, 'Match the input and output widths of adjacent layers.')
+            assert np.isfinite(value).all(), f'{name} contains non-finite values'
         losses = g['losses']
-        assert len(losses) >= 2 and losses[-1] < losses[0], 'Check loss reduction on the easy dataset'
+        if len(losses) < 2 or not losses[-1] < losses[0]:
+            mismatch('Loss reduction', 'Final loss below initial loss', [losses[0],losses[-1]] if len(losses) else 'No recorded losses',
+                     'Record losses before and after training. Check the gradient sign and learning rate.')
         for loss in losses:
             nonnegative(loss)
         return 'Parameter shapes and declining loss'
@@ -146,7 +161,8 @@ def validate(task, g, result):
             analytic, estimate = g['gradients'][name]
             delta = abs(analytic-estimate)
             tol = max(1e-8, 1e-5*(abs(analytic)+abs(estimate)))
-            assert math.isfinite(delta) and delta <= tol, f'{name} discrepancy {delta:.3g} exceeds tolerance {tol:.3g}'
+            if not math.isfinite(delta) or delta > tol:
+                mismatch(f'{name} discrepancy', f'absolute difference within tolerance {tol:.3g}', f'{delta:.3g} (analytic {analytic:.7g}, estimate {estimate:.7g})', 'Check the loss reduction and restore the original weight between perturbations.')
         return 'Three derivatives agree within tolerance'
     if task == 'D16.5':
         for width in (4,16,64):
@@ -173,7 +189,8 @@ def validate(task, g, result):
         assert conv == [(1,16,(3,3),(1,1)), (16,32,(3,3),(1,1))], 'Check convolution widths, filters and padding'
         with torch.no_grad():
             y = model(torch.zeros(4,1,28,28))
-            assert y.shape == (4,10) and torch.isfinite(y).all(), 'Expected 4 × 10 logits'
+            dimensions('Logit shape', y, (4,10))
+            assert torch.isfinite(y).all(), 'Expected finite logits'
             assert not ((y >= 0).all() and torch.allclose(y.sum(1), torch.ones(4))), 'Return raw scores before softmax'
         return 'CNN dimensions and finite raw logits'
     if task == 'D18.3':
@@ -181,18 +198,33 @@ def validate(task, g, result):
         scores = []
         for name in ('logistic', 'nb'):
             pred = g['predictions'][name]
-            assert len(pred) == 8 and set(pred) <= set(g['y_train']), 'Expected eight topic predictions'
+            if len(pred) != 8:
+                mismatch(name, '8 topic predictions', len(pred), 'Predict on X_valid with this fitted text pipeline.')
+            assert set(pred) <= set(g['y_train']), 'Use the training topic labels'
             scores.append(f'{name} {f1_score(g["y_valid"], pred, average="macro"):.4f}')
         return 'Synthetic macro F1 · '+', '.join(scores)
     if task in ('D18.4', 'D24.4'):
         import torch
         n = 5 if task == 'D18.4' else 6
         w, out = g['weights'], g['output']
-        assert w.shape == (2,n,n) and out.shape[:2] == (2,n) and out.ndim == 3, 'Check attention and output shapes'
-        assert torch.isfinite(out).all() and (w >= 0).all() and torch.allclose(w.sum(-1), torch.ones_like(w[:,:,0]), atol=1e-5), 'Check finite output and probability rows'
+        dimensions('Attention weights', w, (2,n,n))
+        if out.shape[:2] != (2,n) or out.ndim != 3 or out.shape[-1] == 0:
+            mismatch('Attention output', f'(2, {n}, feature width)', tuple(out.shape), 'Multiply attention weights by the value vectors.')
+        assert torch.isfinite(out).all(), 'Check attention output for NaN or infinity'
+        assert torch.isfinite(w).all() and (w >= 0).all(), 'Use finite nonnegative attention weights'
+        sums = w.sum(-1)
+        bad = ~torch.isclose(sums, torch.ones_like(sums), atol=1e-5)
+        if bad.any():
+            b, i = bad.nonzero()[0].tolist()
+            mismatch(f'Attention row [{b}, {i}]', 'sum close to 1', sums[b,i].item(), 'Normalize over the key axis for each query.')
         allowed = g['allowed'] if n == 5 else torch.ones(n,n,dtype=torch.bool).tril()
+        assert allowed.dtype == torch.bool, 'Use a boolean mask with True for visible keys'
         mask = torch.broadcast_to(allowed, w.shape)
-        assert (~mask).any() and (w[~mask].abs() < 1e-6).all(), 'Mask blocked entries before softmax'
+        assert (~mask).any(), 'Your mask leaves every key visible'
+        bad = (~mask) & (w.abs() >= 1e-6)
+        if bad.any():
+            point = tuple(bad.nonzero()[0].tolist())
+            mismatch(f'Masked weight {point}', 'absolute value below 0.000001', w[point].item(), 'Block forbidden keys before applying softmax.')
         if n == 6:
             for name in ('q_proj','k_proj','v_proj'):
                 grad = g[name].weight.grad
@@ -214,15 +246,22 @@ def validate(task, g, result):
     if task == 'D21.4':
         # P(D=1|A=1) = .56 and P(D=1|A=0) = .38
         for name in ('posterior','enumerated'):
-            assert abs(g[name] - .56/.94) <= 1e-6, f'Check normalization of {name}'
+            if not abs(g[name] - .56/.94) <= 1e-6:
+                mismatch(f'Check normalization of {name}', 'absolute error ≤ 0.000001', f'error {abs(g[name] - .56/.94):.6g}',
+                         'Sum the joint masses over both values of A before dividing. Apply the same evidence to both terms.')
         return 'Elimination and enumeration agree with the reference'
     if task == 'D22.3':
         for seed in range(5):
             runs = g['searches'][seed]
             assert len(runs) == 3, 'Use all three heuristics'
             for cost, count in runs:
-                assert cost >= 58 and 0 < count and math.isfinite(count), f'Check cost and expansion count at seed {seed}'
-            assert runs[0][0] == runs[1][0] <= runs[2][0], f'Check optimal costs at seed {seed}'
+                if not (cost >= 58 and count > 0 and math.isfinite(count)):
+                    mismatch(f'Seed {seed}', 'cost ≥ 58 or infinity, positive expansion count', (cost, count),
+                             'Count expanded nodes separately from the number of moves.')
+            costs = [r[0] for r in runs]
+            if not (costs[0] == costs[1] <= costs[2] and all(math.isinf(c) == math.isinf(costs[0]) for c in costs)):
+                mismatch(f'Path costs · seed {seed}', 'Equal optimal costs and consistent reachability', costs,
+                         'Use the same walls for each run. Stop when the goal leaves the queue.')
         if 'probe_grid' not in g:
             return 'Reported costs agree. Map checks pending. Define probe_grid(walls, weight) and test again.'
         # Two barriers force a full return to row zero, then a final descent.
@@ -230,16 +269,31 @@ def validate(task, g, result):
         for weight in (0, 1, 1.5):
             for walls, expected in [(barriers, 116), (barriers | {(29, 1)}, math.inf)]:
                 cost = g['probe_grid'](walls.copy(), weight)
-                assert cost == expected, f'Check the detour and unreachable cases for weight {weight}'
+                if cost != expected:
+                    case = 'Unreachable goal' if math.isinf(expected) else 'Obstacle detour'
+                    mismatch(f'{case} · weight {weight}', expected, cost, 'Check legal neighbors and what happens when the frontier empties.')
         return 'Reported costs agree. Detour and unreachable grid probes passed for all three weights.'
     if task == 'D22.4':
         rows = g['solution']
-        assert len(rows) == 4 and all(len(r) == 4 and set(r)=={1,2,3,4} for r in [*rows,*zip(*rows)]), 'Check rows and columns'
-        assert list(rows[0]) == [1,2,3,4] and rows[1][0] == 3 and rows[2][1] == 4, 'Check fixed clues'
+        if len(rows) != 4:
+            mismatch('Grid height', '4 rows', len(rows), 'Return the entire grid after the final recursive call.')
+        for axis, lines in [('Row', rows), ('Column', zip(*rows))]:
+            for i, line in enumerate(lines, 1):
+                if len(line) != 4 or set(line) != {1, 2, 3, 4}:
+                    mismatch(f'{axis} {i}', '1, 2, 3 and 4 once each', list(line),
+                             'Check this line for a missing or repeated value. Restore the domains after a failed branch.')
+        for r, c, clue in [(0,0,1), (0,1,2), (0,2,3), (0,3,4), (1,0,3), (2,1,4)]:
+            if rows[r][c] != clue:
+                mismatch(f'Clue at row {r+1}, column {c+1}', clue, rows[r][c], 'Keep fixed cells out of the choices made during search.')
         assert len(g['calls']) == 2 and min(g['calls']) > 0, 'Record both recursive call counts'
         return 'Latin square, clues and call counts'
     if task == 'D25.3':
         checks = g['checks']
-        assert isinstance(checks,dict) and checks and all(bool(v) for v in checks.values()), 'Record passing named smoke checks'
+        assert isinstance(checks,dict) and checks, 'Provide a nonempty dictionary of named smoke checks'
+        for name, outcome in checks.items():
+            if not isinstance(name,str) or not name.strip():
+                mismatch('Smoke check name', 'nonempty text', repr(name), 'Name each check for the behavior it verifies.')
+            if outcome is not True:
+                mismatch(f'Smoke check · {name}', 'True (boolean)', repr(outcome), 'Inspect the condition, then save its boolean result. Convert NumPy scalar results with bool().')
         return f'{len(checks)} self-reported checks'
     raise ValueError('Missing task validator')

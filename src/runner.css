@@ -27,3 +27,20 @@
 .csv-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .csv-table :is(th,td){white-space:pre-wrap;overflow-wrap:anywhere;padding:.35rem .7rem;text-align:left;border-bottom:1px solid #8886}
 .csv-table tbody tr:nth-child(odd){background:#8881}
+
+.runner .run-test{border-color:#6bc7b9;color:#aff4e6;background:#153831;font-weight:650}
+.runner .run-test:hover:not(:disabled){background:#20564c}
+.test-feedback{margin:.6rem 0;min-width:0}
+.runner .test-report{--accent:#ffb29b;border:1px solid #ffffff26;border-left:4px solid var(--accent);border-radius:8px;background:#1e2029;color:#f1f2f6;padding:.8rem 1rem;margin:.65rem 0;overflow-wrap:anywhere}
+.runner .test-report.pass{--accent:#8be2bf}
+.runner .test-report.partial,.runner .test-report.old{--accent:#f7d184}
+.runner .test-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .9rem}
+.runner .test-heading strong{color:var(--accent)}
+.runner .test-heading small{color:#c3c9d7}
+.runner .test-report p{margin:.4rem 0 0;line-height:1.5;color:inherit}
+.runner .test-report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.55rem;margin:.6rem 0}
+.runner .test-report dl>div{padding:.55rem .75rem;background:#12141c;border-radius:5px;min-width:0}
+.runner .test-report dt{color:#c3c9d7;font-size:.86rem}
+.runner .test-report dd{margin:.25rem 0 0;font:600 1rem/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.runner .test-report dd:last-child{color:inherit}
+.runner .test-report dl>div:last-child dd{color:var(--accent)}

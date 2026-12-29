@@ -112,8 +112,8 @@ export default function Practice({items,values,reviews,edit,close,review,problem
     <h3>What to try next</h3>
     {correction?<><p>{correction.id} · {correction.open.length?correction.open.length+' unresolved attempt(s), '+correction.failed+' failed skill checks. Rebuild the first missing step, then try a different application.':'You used help and have no independent pass recorded yet. Cover the example and rebuild it.'}</p>{actions(correction.id)}</>:
      needs.length?<><p>You marked this mixed response for review.</p>{actions(needs[0].id)}</>:<p>No outstanding corrections recorded. Choose a fresh mix to see which methods you can select without a chapter heading.</p>}
-    <details><summary>Readiness diagnostic · four optional problems · {['D04.P7','D07.P4','D09.P5','D14.P9'].reduce((sum,id)=>sum+lookup(id).minutes,0)} min</summary>
-      <p>Replace a familiar review block with one of these. Choose your method first, solve without notes, then explain which assumption could change your answer. These use the existing lesson grades.</p>
+    <details><summary>Readiness diagnostic · two Core and two enrichment problems · {['D04.P7','D07.P4','D09.P5','D14.P9'].reduce((sum,id)=>sum+lookup(id).minutes,0)} min</summary>
+      <p>D09.P5 and D14.P9 count towards completion. D04.P7 and D07.P4 are optional. Choose your method first, solve without notes, then explain which assumption could change your answer. These use the existing lesson grades.</p>
       {[
         ['D04.P7','What information would a genuinely new observation add?'],
         ['D07.P4','Can you reach the same conclusion by starting at the goal?'],

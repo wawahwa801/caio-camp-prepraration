@@ -24,7 +24,7 @@ Start **Start CAIO.command** from the main checkout. Use the same Chrome profile
 
 The next-step suggestion favors open corrections, repeated misses and failed skill checks. Assisted-only work comes next. Course error categories are suggestions until you choose one in Review. Mixed sets use their own categories. Change a mistaken self-check in the archived set. Original responses remain frozen.
 
-The sampler draws from 184 optional written and calculation questions plus nine standalone coding exercises. It avoids recent repeats when possible and labels known repeats. The instruction inside a particular prompt may still require a specific algorithm. Indicate recognition or outside help even if no repeat label appears. The source is hidden until submission. Revealing the reference flags later work on that exercise as assisted until you start a fresh independent retest. No set changes existing course grades, the required roster, mock scores or study time.
+The sampler draws from 184 supplemental written and calculation questions, including fifteen that also count in the lessons, plus nine standalone coding exercises. It avoids recent repeats when possible and labels known repeats. The instruction inside a particular prompt may still require a specific algorithm. Indicate recognition or outside help even if no repeat label appears. The source is hidden until submission. Revealing the reference flags later work on that exercise as assisted until you start a fresh independent retest. No set changes existing course grades, the required roster, mock scores or study time.
 
 ## Additional teaching checks
 

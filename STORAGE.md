@@ -2,6 +2,10 @@
 
 An automatic upload leaves a small pending receipt in the browser until its contents are verified. If a response is interrupted, the next comparison can recognize that exact upload and save later edits. A different folder version still requires review. If **Review folder changes** appears, keep your Chrome profile, export a private copy and compare the two versions of the affected records before choosing. Check the last verified revision after applying the preview. Never send the private export to GitHub.
 
+When records diverge, **Apply preview and reload** stays disabled until you choose Browser or Folder for each conflict. Review the provisional change counts for both stores. A refresh, file import or revision switch clears all choices. Preserve both copies before deciding. Selecting Folder keeps that version of the conflicting record and selecting Browser replaces it in the next folder revision.
+
+New practical submissions freeze the evidence note with the attempt. D12.5 also keeps the tested CSV. These fields can increase backup size. Older records remain readable without conversion.
+
 In Learn, select a paragraph in the chapter, a worked step or part of the refresher, explanation, example or question and choose **Add to notes**. For mathematics, open **Formula and notation** and **Select formula source for Notes**. Open Notes to annotate the quote or jump back. The lesson is the default heading. If the text moves, the app tries the surrounding context and then a unique exact match. An unmatched quote remains in Notes.
 
 Submit your draft in **Learn**. In **Solution**, compare the frozen response, code and attached working against the reference. Saving a draft score has no effect on the error log. Confirm full marks or explicitly send the attempt to the error log. In **Review**, use **Log an ungraded mistake** to record a problem without assigning marks. Add an explanation, edit the skill and use **Suggest cause and fix for empty fields** to get a starting point.

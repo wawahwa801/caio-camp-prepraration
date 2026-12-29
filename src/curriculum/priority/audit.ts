@@ -148,15 +148,11 @@ function practice(ids:number[],targets:string,operation:string,anchor?:string){
  }
 }
 practice([26,27,28,29,31,53,55],'D22.3 D22.5','Grid neighbors and operator preconditions. Changing doors and factored state keys are self-checks.','D08-1-derive')
-practice([30,54],'D08.P1','Queue and stack order. Draw the repeated states separately.','D08-1-derive')
-practice([35],'D08.P1 D22.P3','D08.P1 tests depth-limited restarts. D22.P3 provides a cost-threshold comparison.','D08-1-derive')
 practice([42],'D08.P5 D01.2 D08.1','D08.P5 directly compares greedy search with A*. The other exercises cover A*.','D08-1-derive')
 practice([44,56],'D22.3','Measured expansions. Prove the branching bound separately in the lesson.','D08-1-derive')
 practice([81],'D04.1 D04.P5 D04.P7','D04.1 applies conditional independence. Use the optional counterexamples to check whether the assumption is justified.')
 practice([233],'D21.4 D21.P7','D21.4 checks inference on a supplied network. Check the factorization and parameter count separately.')
 practice([118],'D14.5 D14.P9','Weighted mean and mixing proportions. Try the coin likelihood separately.','D14-2-derive')
-practice([149],'D23.P5','Compute MAE, MSE and negative R². Explain the constant-target boundary.','D09-1-derive')
-practice([218],'D07.P4','Trace the agenda and backward goals, then disprove the converse.','D07-1-derive')
 practice([37,38],'D22.1 D01.2 D08.1 D08.P2 D08.P7 D22.P1 D26.3','Heuristic and path costs on individual graphs.')
 practice([46,47,48],'D08.2','Minimax values and pruning order.')
 practice([62],'D08.2 D22.P5','Hand traces only. Implementation is ungraded.')
@@ -168,7 +164,7 @@ practice([107],'D15.1 D15.2 D15.3 D15.4 D15.P2 D15.P8','Value and Q updates, inc
 practice([108],'D15.4 D15.P6','Exploration probabilities and learning on a grid.')
 practice([110],'D15.1 D15.P1 D15.P3 D15.P4 D15.5','Policy improvement and the contraction bound.','D15-1-derive')
 practice([109,252,261],'D13.2 D15.1 D15.P1 D15.P3 D15.5 D15.P5 D15.P7','State values, transitions and policy comparisons.','D15-1-derive')
-practice([119,120],'D01.1 D02.1 D02.P1 D13.1 D26.1','Quadratic objectives and their derivatives.')
+practice([119],'D01.1 D02.1 D02.P1 D13.1 D26.1','Quadratic objectives and their derivatives.')
 practice([125],'D02.3 D02.P2 D26.1','Penalties in the objective.')
 practice([129,130],'D06.2 D06.5','Imputation and the impact of deletion.')
 practice([131],'D06.2 D06.P5','Category encoding and column order.')
@@ -180,7 +176,7 @@ practice([148],'D09.P5 D20.P3','Ranking, ties and calibration.')
 practice([146],'D09.1 D09.P2 D09.P3 D09.P4 D09.P7','Precision, recall and aggregation.')
 practice([147],'D09.1','Confusion counts.')
 practice([150],'D06.2 D09.P6 D09.P9 D23.P2 D23.P4','Fold construction and temporal leakage.')
-practice([152,156],'D05.1 D10.1 D16.1 D16.2 D26.5','Forward shapes and gradients through dense layers.','D10-2-derive')
+practice([152],'D05.1 D10.1 D16.1 D16.2 D26.5','Forward shapes and gradients through dense layers.','D10-2-derive')
 practice([153],'D05.2 D05.3 D05.4 D05.5 D10.2 D11.1 D11.2 D16.P1 D16.3 D16.4','Loss, gradient checks and the training loop.')
 practice([158],'D17.1 D17.2 D17.3','Convolution sizes and CNN implementation.')
 practice([160,304,306],'D18.2 D18.4 D24.1 D24.4','Attention shapes and masks only.')
@@ -191,12 +187,24 @@ practice([159],'D24.P6','Linear autoencoder reconstruction and bottleneck rank.'
 practice([184],'D06.4 D12.3 D12.5 D19.2 D19.3 D19.4 D19.5 D23.2 D23.5 D27.2','Model comparison, delivery, reporting and format checks. A checklist alone cannot verify an artifact.')
 practice([216],'D07.1 D07.2 D07.3 D07.P1 D07.P5','Truth assignments, quantifiers and formalization.')
 practice([217],'D07.1 D07.3 D07.P2 D07.P3 D07.P4 D07.P6','Resolution, unification and invalid inference.')
-practice([49,50],'D08.P3','Compare cutoff estimates with terminal minimax and measure regret.')
 practice([299],'D18.P6','Calculate precision and recall before and after expanding the result list.')
 practice([180],'D24.P5','Interpret joint permutation of correlated predictors.')
 practice([235],'D21.P3 D21.2','Markov blankets and a normalized decision under unequal costs.')
 practice([51,52],'D08.2','The score covers full-tree minimax only. Cutoffs, the horizon, books and solved play use the ungraded comparison.')
 practice([60,65,66,163,170,172,229,243,246,247,248,250,251,253,254,255,256,305],'','The lesson checks this separately. Adjacent exercises use a different procedure.')
+// Each link below points to a scored step in the existing exercise.
+practice([30,33,34,54],'D08.1 D08.P1','Trace traversal order, depth limits and the cost of the first path.','D08-1-derive')
+practice([35],'D08.1 D08.P1 D22.P3','Compare the first successful depth with a cost threshold.','D08-1-derive')
+practice([120],'D01.1 D02.1 D02.P1 D02.P7 D13.1 D26.1','Write the objective before combining derivative paths.')
+practice([156],'D05.1 D10.1 D10.P7 D16.1 D16.2 D26.5','Check the residual route when a gate closes.','D10-2-derive')
+practice([205,214],'D24.3 D24.P2','Distinguish selection and recall, then audit who can access an appeal.')
+practice([45],'D22.3 D22.P5','Compare a width-one beam with a queue that retains alternatives.')
+practice([49,50],'D08.2 D08.P3','Compare the cutoff estimate with terminal minimax and measure regret.')
+practice([61],'D22.3 D22.P3 D22.P8','Compare weighted A* with Dijkstra on the same maps.')
+practice([80],'D04.P6 D04.P5','Compare conditional and marginal late rates.')
+practice([83],'D22.2 D22.P9','Recompute the action under a new utility function.')
+practice([149],'D09.2 D23.P5','Compute MAE and MSE on held-out patients. Use the extension for R².','D09-1-derive')
+practice([218],'D07.1 D07.P4','Trace forward facts and backward goals.','D07-1-derive')
 const aliases:Record<number,string>={
  33:'bfs',34:'dfs',35:'iddfs',36:'ucs',43:'a star a*',48:'alpha beta',82:'markov chain',91:'knn k nearest neighbors',
  93:'svm',94:'gp gaussian process',99:'gmm',101:'som',104:'tsne',105:'umap',109:'mdp',150:'time-series forward chaining temporal forward chaining rolling validation',
@@ -214,9 +222,9 @@ export const audit=source.map((topic,index)=>{
  const selfCheck=topicChecks[topic.id]
  const specific:Record<number,string>={
   71:'D10.1 checks gradient arithmetic. Use the label-change check for representation learning.',
-  77:'D04.P4 combines disjoint masses. The overlap check below tests additivity.',
-  91:'D06.P3 checks classification and scale. Use the home-price example for regression.',
-  124:'D06.P3 changes units in two dimensions. Use the added-coordinate check below for dimensionality.'
+  77:'D04.P4 contrasts disjoint and overlapping success counts.',
+  91:'D06.P3 compares a label decision and a price estimate.',
+  124:'D06.P3 adds three irrelevant coordinates and tests the new neighbour.'
  }
  return {...topic,...detail,check:selfCheck?.[0]??detail.check,reason:selfCheck?.[1],scope:specific[topic.id]??scope[topic.id],depth,questions,anchors,parent,version,coverage,chapter:chapters[ends.findIndex(end=>topic.id<=end)],alias:aliases[topic.id]??''}
 })

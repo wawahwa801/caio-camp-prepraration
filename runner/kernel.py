@@ -9,6 +9,7 @@ import sys
 import traceback
 
 sys.path.insert(0, str(Path(__file__).parent))
+from check_feedback import explain, mismatch
 from labs import check, fashion, prepare
 from extended import check_task, submission, score
 from project import CELL, archive, atomic_write, inspect_setup, resume_checkpoint, save_checkpoint, sync_files
@@ -61,6 +62,7 @@ def evaluate(request, scope, result, output):
     capture_csv = bool(ids) or project == 'mixed-practice'
     previous_csv = csv_path.stat().st_mtime_ns if capture_csv and csv_path.is_file() else None
     before = checkpoint.stat().st_mtime_ns if checkpoint.exists() else None
+    result['_program'] = True
     if not request['notebook']:
         exec(compile(request['source'], 'main.py', 'exec'), scope)
     else:
@@ -78,17 +80,21 @@ def evaluate(request, scope, result, output):
                 result['cells'].append(cell)
                 budget -= capture_plot(cell, budget)
 
+    result.pop('_program', None)
     if request['action'] == 'test':
+        result['_checking'] = True
         if project in ('D05.3', 'D17.3'):
             assert checkpoint.exists() and checkpoint.stat().st_mtime_ns != before, 'Save a fresh model.pt'
         if project == 'D06.4':
-            assert Path('submission.csv').is_file(), 'Write submission.csv'
+            if not csv_path.is_file():
+                mismatch('Submission file', 'submission.csv', 'No file', 'Write submission.csv from the tested program before it finishes.')
         if project.startswith(('D05','D06')):
             result['check'] = check(project, scope, ids)
         else:
             result['check'] = check_task(project, scope, result)
         if ids and project != 'D06.4' and (project in ('D12.5','D23.2') or Path('submission.csv').exists()):
-            assert Path('submission.csv').is_file(), 'Write submission.csv'
+            if not csv_path.is_file():
+                mismatch('Submission file', 'submission.csv', 'No file', 'Write submission.csv from the tested program before it finishes.')
             submitted = submission(project, Path('submission.csv').read_text(), ids)
             result['check'] += f' · {len(submitted)} ordered predictions verified'
     if capture_csv and csv_path.is_file() and csv_path.stat().st_mtime_ns != previous_csv:
@@ -151,12 +157,21 @@ def execute(request, scope):
                 capture_plot(result, 500000)
         except (ImportError, OSError, MemoryError) as exc:
             result.pop('csv', None)
-            result.update(status='runner-error', message=str(exc))
+            if request['action'] == 'test' and result.get('_program') and isinstance(exc, (FileNotFoundError, ModuleNotFoundError)):
+                result.update(status='failed', diagnostic=explain(exc, False))
+            else:
+                result.update(status='runner-error', message=str(exc))
             traceback.print_exc()
-        except Exception:
+        except Exception as exc:
             result.pop('csv', None)
             result['status'] = 'failed'
+            if request['action'] == 'test':
+                result['diagnostic'] = explain(exc, result.get('_checking', False))
             traceback.print_exc()
+    result.pop('_program', None)
+    result.pop('_checking', None)
+    if result['status'] != 'ok':
+        result.pop('check', None)
     result['output'] = output.getvalue()
     return result
 

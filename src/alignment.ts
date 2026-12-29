@@ -2,6 +2,9 @@ import type {Problem} from './contracts'
 
 // Keep the original source label, question IDs and timed rosters intact.
 export const campPriority:Partial<Record<string,Problem['priority']>>={
+  'D02.P7':'Core','D04.P4':'Core','D04.P6':'Core','D06.P2':'Core','D06.P3':'Core',
+  'D09.P5':'Core','D10.P7':'Core','D14.P9':'Core','D20.P3':'Core','D21.P8':'Core',
+  'D14.P7':'Core','D15.P4':'Core','D20.P4':'Core','D21.P5':'Core','D24.P2':'Priority',
   'D03.3':'Core','D05.5':'Core','D07.3':'Core','D08.3':'Core',
   'D17.5':'Core','D22.5':'Core','D26.6':'Core',
   'D12.5':'Priority','D19.5':'Priority','D23.5':'Priority'

@@ -4,7 +4,7 @@ The Website plan defines the topic numbers below. The new material is integrated
 
 ## Calendar and tradeoffs
 
-The maximum schedule stays at 5,610 minutes (93 h 30 min). The 116 scheduled exercises share the lesson budgets. The other 184 are optional. There are 48 Priority, 51 Core and 17 scheduled Enrichment exercises. The ten changes to camp priority affect completion, with source labels and historical grades preserved. A practical self-check requires written evidence and independent credit. It cannot authenticate an external artifact.
+The maximum schedule stays at 5,610 minutes (93 h 30 min). The 116 scheduled exercises share the lesson budgets. Of the other 184, 15 now count toward completion. The original 116 comprise 48 Priority, 51 Core and 17 Enrichment exercises. The ten changes to camp priority affect completion, with source labels and historical grades preserved. A practical self-check requires written evidence and independent credit. It cannot authenticate an external artifact.
 
 The following is a suggested allocation for the new explanations and checks. Minutes are estimates, with no additional required hours. Each row shows an existing slot to use once. New explanations can replace part of the original walk-through of the same skill. The full versions remain accessible.
 
@@ -53,4 +53,4 @@ No Stage 1 teaching point identified here requires an external explanation. Pyth
 
 The second review found gaps behind several topic labels. D04-2 now contrasts marginal independence with conditional independence using a joint probability of 0.41 versus 0.25. D05-3 adds a recovery diagnostic for matching logits with reversed labels. D08-1 covers route changes, local minima, ridges and saddles. The shared ethics lesson explains token generation and iterative image denoising. Stage 2 links these topics to applied exercises. Original D05.5 marks remain associated with the existing early-stopping rubric. The extra recovery check is advisory.
 
-The 300-question bank, 99 required exercises and five original rosters remain the basis of progress. The missing-topic audit is an instructional mapping. It does not imply that every topic now has its own scored question or that Stage 3 is complete.
+The 300-question bank, 114 required exercises and five original rosters remain the basis of progress. The missing-topic audit is an instructional mapping. It does not imply that every topic now has its own scored question or that Stage 3 is complete.

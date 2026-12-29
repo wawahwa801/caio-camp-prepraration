@@ -1,6 +1,6 @@
 import {shortRoutes} from './alignment'
 import {useRef,useState} from 'react'
-import {days,lessons,mockDays,schedule,isPractice} from './course'
+import {days,lessons,mockDays,schedule} from './course'
 import {skillId} from './skills'
 import {marksLost,type Review} from './study'
 
@@ -39,7 +39,7 @@ export function carry25(values:Map<string,string>){
 export function reviewMinutes(id:string,values:Map<string,string>){
   if(mockDays.has(id)||id==='D18'&&plannedMinutes(id,values)<=90)return 0
   const reserved=lessons.reduce((sum,{problem:p})=>
-    sum+(p.id.startsWith(id+'.')&&!isPractice(p.id)&&p.priority!=='Enrichment'?p.minutes:0),0)
+    sum+(p.id.startsWith(id+'.')&&p.priority!=='Enrichment'?p.minutes:0),0)
   return Math.max(0,available(id,values)-reserved-(id==='D27'&&carry25(values)?60:0))
 }
 export function eligible(t:{id:string;minutes:number;day:{id:string}},values:Map<string,string>){
@@ -50,7 +50,7 @@ export function eligible(t:{id:string;minutes:number;day:{id:string}},values:Map
 }
 export function routeFor<T extends {id:string;minutes:number;priority:string;day:{id:string}}>(
  tasks:T[],current:string,values:Map<string,string>,complete:(id:string)=>boolean){
-  const index=tasks.findIndex(t=>t.id===current)
+  const index=tasks.findIndex(t=>t.id===current&&t.priority!=='Enrichment')
   const start=index>=0?index:Math.max(0,tasks.findIndex(t=>t.day.id===current.slice(0,3)))
   const left=[...tasks.slice(start),...tasks.slice(0,start)].filter(t=>t.priority!=='Enrichment'&&!complete(t.id))
   const slots=allocation(tasks,values)
@@ -88,7 +88,7 @@ export function catchUpDay<T extends {day:{id:string};id:string;minutes:number}>
   return backlog.find(t=>eligible(t,values)&&todayMinutes>=(mockDays.has(t.day.id)?plannedMinutes(t.day.id,values):t.minutes))?.day.id
 }
 export function trade(id:string,values:Map<string,string>){
-  const scheduled=lessons.filter(l=>l.problem.id.startsWith(id+'.')&&!isPractice(l.problem.id))
+  const scheduled=lessons.filter(l=>l.problem.id.startsWith(id+'.'))
   const required=scheduled.reduce((n,{problem:p})=>n+(p.priority==='Enrichment'?0:p.minutes),0)
   const available=Math.max(0,plannedMinutes(id,values)-Number(values.get('v1/session/'+id)??0))
   const estimate=scheduled.find(l=>l.problem.id===id+'.5')!.problem.minutes
@@ -101,11 +101,11 @@ export function Tradeoffs({values}:{values:Map<string,string>}){
   return <details><summary>Short demonstrations · up to {rows.reduce((n,x)=>n+x.free,0)} min available</summary>
     <p>The 27 days keep their original lengths. Try D00 before D01 as an optional introduction. The following practice slots let you revisit the new material without extending the calendar. Use only the minutes actually released below.</p>
     <ul>
-      <li>D14 · up to 40 min for the D04 count table and D21 chain</li>
-      <li>D15 · up to 40 min for the D07 proof and D08 frontier</li>
+      <li>D14 · up to 20 min for the D04 count table and a preview of D21</li>
+      <li>D15 · up to 25 min for the D07 proof and D08 frontier</li>
       <li>D16 · up to 40 min for D06 tree and neighbor comparisons</li>
       <li>D18 · up to 35 min for the D09 regression audit</li>
-      <li>D24 · up to 45 min for the shared ethics lesson</li>
+      <li>D24 · up to 30 min for the shared ethics lesson</li>
     </ul>
     <p>On D23 choose the original sensor session or open day explanations for the delivery rehearsal. Either occupies the 270-minute slot. Only the original questions earn camp credit.</p>
     <p>Reserve required practice and official sessions first. Replace one extension with a 15-minute demonstration only if it fits. These estimates assume you planned the longer work. No time is added to your calendar.</p>
@@ -136,6 +136,7 @@ export function Planner({blocks,current,done,values,edit,open}:{
   const due=blocks.filter(x=>!done.has(x.id)&&x.priority!=='Enrichment')
     .map(x=>x.id==='D25.3'&&carry25(values)?{...x,day:days.find(d=>d.id==='D27')!}:x)
     .sort((a,b)=>a.day.id.localeCompare(b.day.id))
+  const deferredLanguage=blocks.filter(x=>['D18.3','D18.4'].includes(x.id)&&!done.has(x.id))
   const slots=allocation(blocks,values)
   function go(id:string,catchUp=false){
     const block=(catchUp?preview.find(x=>!x.defer):due.find(x=>x.day.id===id&&slots.has(x.id)))??blocks.find(x=>x.day.id===id)!
@@ -177,7 +178,12 @@ export function Planner({blocks,current,done,values,edit,open}:{
         </select>
       </label>}
       {minimum[chosen]&&<ol>{studyPlan(chosen,values).map(([n,label])=><li key={label}>{label} · {n} min</li>)}</ol>}
-      {chosen==='D18'&&total<=90&&<p>Defer the lab and synthesis. Finish them later for the full checkpoint.</p>}
+      {plannedMinutes('D18',values)<=90&&!!deferredLanguage.length&&<section>
+        <h3>Deferred D18 work · {deferredLanguage.reduce((n,x)=>n+x.minutes,0)} minutes</h3>
+        <p>Defer the lab and synthesis during the short session. Open either task directly later or restore the full D18 budget to include these tasks in automatic planning. Official sessions keep their reserved time.</p>
+        {deferredLanguage.map(x=><button key={x.id} onClick={()=>{dialog.current?.close();open(x.url,true)}}>Open {x.id} · {x.title} · {x.minutes} min</button>)}
+        <button onClick={()=>{edit('v1/budget/D18','270');choose('D18')}}>Restore full D18 budget</button>
+      </section>}
       <label>Official session minutes within this day
         <input type="number" min={0} max={total} value={values.get(minutesKey)??''} placeholder="0"
           onChange={e=>{if(e.target.validity.valid) edit(minutesKey,e.target.value)}}/>

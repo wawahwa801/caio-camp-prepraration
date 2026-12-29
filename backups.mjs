@@ -94,6 +94,7 @@ function validate(key,value){
   }
   if(key.endsWith('/Assessment')){
     const a=JSON.parse(value)
+    check(optionalText(a.alternative)&&optionalText(a.alternativeFor))
     if(a.round!==undefined)check(Number.isInteger(a.round)&&a.round>=0&&a.round<=a.attempts.length)
     if(a.retest!==undefined){
       const r=a.retest
@@ -104,7 +105,7 @@ function validate(key,value){
       if(r.runs!==undefined)validate(key.replace(/Assessment$/,'Runs'),r.runs)
     }
     check(Number.isInteger(a.hints)&&Array.isArray(a.attempts)&&a.attempts.every(x=>
-      optionalText(x.working)&&optionalText(x.check)&&text(x.answer)&&text(x.code)&&text(x.at)&&optionalText(x.id)&&isObject(x.credit)&&Object.values(x.credit).every(Number.isFinite)))
+      optionalText(x.evidenceIssue)&&optionalText(x.csv)&&optionalText(x.artifact)&&optionalText(x.alternative)&&optionalText(x.working)&&optionalText(x.check)&&optionalText(x.manualCheck)&&optionalText(x.environment)&&text(x.answer)&&text(x.code)&&text(x.at)&&optionalText(x.id)&&isObject(x.credit)&&Object.values(x.credit).every(Number.isFinite)))
   }
   if(key.endsWith('/Runs')){
     const runs=JSON.parse(value)
@@ -112,6 +113,10 @@ function validate(key,value){
     for(const run of runs){
       check(text(run.source)&&[run.output,run.message,run.snippet,run.status,run.observation,
         run.task,run.action,run.dataset,run.csv,run.plot].every(optionalText))
+      if(run.diagnostic!==undefined){
+        const d=run.diagnostic
+        check(isObject(d)&&['python','check'].includes(d.kind)&&text(d.label)&&text(d.tip)&&optionalText(d.expected)&&optionalText(d.actual))
+      }
       if(run.holdout!==undefined) check(Number.isFinite(run.holdout))
       if(run.metric) check(validMetric(run.metric))
       if(run.project) validate(key.replace(/Runs$/,'Project'),JSON.stringify(run.project))

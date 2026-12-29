@@ -66,31 +66,49 @@ def checksum(path):
 
 
 def check(project, g, ids):
+    # Exported projects import the data helpers without the IDE checker.
+    from check_feedback import dimensions, mismatch, submission_rows
     if project == 'D06.4':
-        with open('submission.csv', newline='') as file:
-            rows = list(csv.reader(file))
-        assert rows and rows[0] == ['ID', 'target'], 'Expected ID,target header'
-        assert all(len(r) == 2 and r[1] in ('0', '1') for r in rows[1:]), 'Expected binary predictions'
-        assert [r[0] for r in rows[1:]] == ids, 'Check ID order, duplicates and row count'
-        return '40 predictions in source order'
+        submission_rows(Path('submission.csv').read_text(), ids, ('0', '1'))
+        return f'{len(ids)} predictions in source order'
     if project.startswith('D06'):
         import numpy as np
+        from collections.abc import Mapping
         key = 'scores' if project == 'D06.2' else 'result'
         result = g[key]
+        if key == 'result' and not isinstance(result, Mapping):
+            mismatch(key, 'train_score, test_score and fit_time', type(result).__name__,
+                     'Use the returned cross_validate mapping. Request training scores too.')
         for field in (['test_score'] if key == 'scores' else ['train_score', 'test_score', 'fit_time']):
-            values = np.asarray(result[field] if isinstance(result, dict) else result)
-            assert values.shape == (5,) and np.isfinite(values).all(), f'Expected five finite {field} values'
-            assert (values >= 0).all() and (field == 'fit_time' or (values <= 1).all()), field
+            values = np.asarray(result[field] if isinstance(result, Mapping) else result, dtype=object)
+            if values.shape != (5,):
+                mismatch(field, '5 values, one per fold', f'{values.size} values' if values.ndim == 1 else f'shape {values.shape}', 'Check the number of splits and keep the individual results before averaging.')
+            for i, value in enumerate(values):
+                if not isinstance(value, (int, float, np.integer, np.floating)) or isinstance(value, bool):
+                    mismatch(f'{field} · fold {i+1}', 'a number', repr(value), 'Keep scores numeric. Format them as text only when printing.')
+                if not np.isfinite(value) or value < 0 or (field != 'fit_time' and value > 1):
+                    mismatch(f'{field} · fold {i+1}', 'finite seconds ≥ 0' if field == 'fit_time' else 'a finite score from 0 to 1',
+                             value, 'Check this fold for invalid measurements and confirm the units.')
         return 'Five valid fold records for the last estimator'
     import torch
     if project == 'D05.5':
-        assert sorted(g['rates']) == [1e-4, 1e-3, 1e-2] and g['patience'] == 3, 'Check rates and patience'
+        if sorted(g['rates']) != [1e-4, 1e-3, 1e-2]:
+            mismatch('Learning rates', [1e-4, 1e-3, 1e-2], g['rates'], 'Check the powers of ten before starting the sweep.')
+        if g['patience'] != 3:
+            mismatch('Early stopping patience', 3, g['patience'], 'Count consecutive epochs without improvement.')
         import math
         rows = g['sweep']
-        assert sorted(r[0] for r in rows) == sorted(g['rates']), 'Record one row per rate'
+        if sorted(r[0] for r in rows) != sorted(g['rates']):
+            mismatch('Sweep rates', sorted(g['rates']), [r[0] for r in rows], 'Append one result row after each training run.')
         for rate, seed, best_epoch, loss, stop in rows:
-            assert seed == 42 and 1 <= best_epoch <= stop and 0 <= loss and math.isfinite(loss), 'Check sweep row'
-            assert stop - best_epoch <= 3, 'Check stopping patience'
+            if seed != 42:
+                mismatch(f'Seed at learning rate {rate}', 42, seed, 'Reset the same seed before each training run.')
+            if not 1 <= best_epoch <= stop:
+                mismatch(f'Best epoch at learning rate {rate}', f'1 through {stop}', best_epoch, 'Count epochs from one and include the stopping epoch.')
+            if not math.isfinite(loss) or loss < 0:
+                mismatch(f'Loss at learning rate {rate}', 'a finite nonnegative loss', loss, 'Inspect the first unstable batch and verify the loss inputs.')
+            if stop - best_epoch > 3:
+                mismatch(f'Stopping delay at learning rate {rate}', 'at most 3 epochs', stop - best_epoch, 'Reset the patience counter only when validation improves.')
         return 'Three valid sweep records'
     model = g['model']
     x = torch.zeros(4, 20) if project == 'D05.2' else torch.zeros(4, 1, 28, 28)
@@ -100,8 +118,11 @@ def check(project, g, ids):
         model.load_state_dict(torch.load('model.pt', weights_only=True))
     with torch.no_grad():
         out = model(x)
-        assert out.shape == (4, 3 if project == 'D05.2' else 10), f'Unexpected shape {out.shape}'
-        assert torch.isfinite(out).all(), 'Non-finite scores'
+        dimensions('Logit shape', out, (4, 3 if project == 'D05.2' else 10))
+        bad = ~torch.isfinite(out)
+        if bad.any():
+            point = tuple(bad.nonzero()[0].tolist())
+            mismatch(f'Logit {point}', 'a finite number', out[point].item(), 'Inspect this example before the last layer. Check for division by zero or an unstable update.')
     return f'Finite logits {tuple(out.shape)}'
 
 

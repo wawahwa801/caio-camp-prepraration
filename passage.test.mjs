@@ -41,7 +41,7 @@ try{
    await p.keyboard.press('Meta+k')
    await p.getByLabel('Search problems').fill(query)
    await p.locator('dialog[open] .search-extra').first().click()
-   await p.waitForFunction(id=>document.activeElement?.id===id,id)
+   await p.locator('[id="'+id+'"]:focus').waitFor()
  }
  await p.keyboard.press('Meta+k')
  await p.getByLabel('Search problems').fill('Odds of 3 mean three favorable cases')
@@ -51,7 +51,7 @@ try{
  await subject.selectOption({label:'Bayes and conditioning'})
  assert.ok(await p.locator('dialog[open] .search-extra').count())
  await p.locator('dialog[open] .search-extra').first().click()
- await p.waitForFunction(()=>document.activeElement?.id==='D04-box-D04.P1-example')
+ await p.locator('[id="D04-box-D04.P1-example"]:focus').waitFor()
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  assert.deepEqual(errors,[])
  console.log('Chapter clips, restart, worked step return, precise search and collapsed cross-day example passed')

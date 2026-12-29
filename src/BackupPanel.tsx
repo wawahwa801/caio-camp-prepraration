@@ -10,6 +10,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
   const [error,warn]=useState('')
   const [source,setSource]=useState('')
   const [selected,setSelected]=useState('')
+  const [decisions,resolve]=useState<Record<string,string>>({})
   const [reading,setReading]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
@@ -53,6 +54,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
   },[])
   async function open(){
     dialog.current?.showModal()
+    resolve({})
     setSelected('')
     setSource('')
     warn('')
@@ -67,6 +69,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
   async function loadFile(file:File){
     if(!view) return
     setReading(true)
+    resolve({})
     setSelected('')
     setSource('')
     warn('')
@@ -84,7 +87,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
     finally {setReading(false)}
   }
   async function restore(){
-    if(!view||!preview) return
+    if(!view||!preview||unresolved.length||error||reading) return
     try {
       setReading(true)
       await runExclusive(()=>commit(view,preview,true))
@@ -93,6 +96,15 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
   }
   const size=view&&preview?profileSize(preview,view.remote.revision):undefined
   const differences=view&&preview?Object.keys(preview).filter(k=>preview[k]!==view.local.records[k]):[]
+  const unresolved=view?.conflicts.filter(key=>!decisions[key])??[]
+  const folderChanges=view&&preview?Object.keys(preview).filter(k=>preview[k]!==view.remote.records[k]):[]
+  function describe(key:string,raw:string){
+    if(!/^v1\/(mock|variant)\//.test(key))return raw
+    try{
+      const data=JSON.parse(raw)
+      return <>{data.finished||data.finishedAt?'Submitted':'In progress'} · deadline {new Date(data.deadline).toLocaleString()} · {data.answer||Object.values(data.answers??{}).join(' / ')||'No written response'}<details><summary>Full record</summary>{raw}</details></>
+    }catch{return raw}
+  }
   if(hidden) return <small className="mock-backup">Folder · {status.message} {status.warning}</small>
   return <section className="backup">
     <h3>Local backup</h3>
@@ -151,6 +163,7 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
           {source&&<p>{source}</p>}
           <select disabled={reading} aria-label="Backup revision" value={selected} onChange={async event=>{
             const revision=event.target.value
+            resolve({})
             setSelected(revision)
             setSource('')
             warn('')
@@ -171,16 +184,17 @@ export function BackupPanel({hidden=false}:{hidden?:boolean}){
         </div>
         {view.conflicts.map(key=><section key={key}>
           <h3>Conflict · {key}</h3>
-          <blockquote>Browser — {view.local.records[key]}</blockquote>
-          <blockquote>Folder — {view.remote.records[key]}</blockquote>
+          <blockquote>Browser — {describe(key,view.local.records[key])}</blockquote>
+          <blockquote>Folder — {describe(key,view.remote.records[key])}</blockquote>
           <div className="controls">{['Browser','Folder'].map((name,i)=>{
             const value=(i?view.remote:view.local).records[key]
-            return <button key={name} aria-pressed={preview[key]===value} onClick={()=>choose({...preview,[key]:value})}>Use {name}</button>
+            return <button key={name} disabled={reading} aria-pressed={decisions[key]===name} onClick={()=>{resolve({...decisions,[key]:name});choose({...preview,[key]:value})}}>Use {name}</button>
           })}</div>
         </section>)}
-        <p>{differences.length} browser records will change. Newer keys missing from this copy stay in place. The previous browser values are saved for rollback.</p>
+        {!!unresolved.length&&<p role="alert">Choose a version for each conflict. {unresolved.length} remaining.</p>}
+        <p>{unresolved.length?'Provisional preview · ':''}{folderChanges.length} folder records will change. {differences.length} browser records will change. Newer keys missing from this copy stay in place. The previous browser values are saved for rollback.</p>
         {differences.map(k=><details key={k}><summary>{k}</summary><blockquote>{preview[k]}</blockquote></details>)}
-        <button disabled={!!error||reading} onClick={restore}>Apply preview and reload</button>
+        <button disabled={!!error||reading||!!unresolved.length} onClick={restore}>Apply preview and reload</button>
       </>}
     </dialog>
   </section>

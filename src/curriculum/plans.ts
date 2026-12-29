@@ -202,7 +202,7 @@ export const plans: Record<string, {
       [60, "K-means"],
       [60, "EM updates"],
       [60, "Clustering lab"],
-      [45, "PCA and SVD"],
+      [45, "PCA and SVD including D14.P7"],
       [45, "Proof and review"]
     ],
     "passRule": "Trace two EM iterations, compare clustering methods and derive an update or PCA projection.",
@@ -218,7 +218,7 @@ export const plans: Record<string, {
     ],
     "schedule": [
       [60, "MDP model"],
-      [60, "Planning"],
+      [60, "Planning including D15.P4"],
       [45, "Q updates"],
       [60, "Grid lab"],
       [45, "Learning curves"]
@@ -317,7 +317,7 @@ export const plans: Record<string, {
     "schedule": [
       [60, "Risks"],
       [60, "PAC bounds"],
-      [45, "Shattering"],
+      [45, "Shattering including D20.P4"],
       [45, "Validation"],
       [60, "Review prior model"]
     ],
@@ -334,7 +334,7 @@ export const plans: Record<string, {
     ],
     "schedule": [
       [60, "Graphs"],
-      [60, "Elimination"],
+      [60, "Elimination including D21.P5"],
       [45, "Independence"],
       [60, "Filtering"],
       [45, "Numerical checks"]
@@ -393,7 +393,7 @@ export const plans: Record<string, {
       [45, "Recommenders"],
       [45, "Model families"],
       [45, "Attention code"],
-      [45, "Fairness"],
+      [45, "Fairness including D24.P2"],
       [45, "Review"]
     ],
     "passRule": "Verify masked attention, reconstruct missing ratings and interpret two fairness gaps.",

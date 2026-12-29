@@ -23,6 +23,12 @@ try {
   writeFileSync(dir+'/backup/dummy','private')
   const denied=await check('D05.2',`open('${dir}/backup/dummy').read()`,'run','runner-error')
   assert.match(denied.message,/Operation not permitted|Permission denied/)
+  for(const [source,name] of [['open("absent.csv")','FileNotFoundError'],['import absent_helper_module','ModuleNotFoundError']]){
+    const failure=await check('D05.2',source,'test','failed')
+    assert.equal(failure.diagnostic.kind,'python')
+    assert.ok(failure.diagnostic.label.startsWith(name))
+    assert.ok(failure.output.includes('main.py'))
+  }
   await check('D05.2','x=42','cell')
   await check('D05.2','assert x==42','cell')
   const plot=await check('D05.2','import matplotlib.pyplot as plt\nplt.plot([0,1])','cell')
@@ -42,6 +48,12 @@ try {
   })){
     const rejected=await check(id,wrong,'test','failed')
     assert.match(rejected.output,/AssertionError/)
+    assert.equal(rejected.diagnostic.kind,'check')
+    if(id==='D05.2'){
+      assert.equal(rejected.diagnostic.expected,'(4, 3)')
+      assert.equal(rejected.diagnostic.actual,'(4, 1)')
+    }
+    if(id==='D06.3')assert.match(rejected.diagnostic.label,/fit_time · fold 1/)
   }
   for(const mode of ['fallback',process.env.FULL?'full':'quick']){
     const result=await check('D05.3',lessons[2].starter+example(2),'test','ok',mode)
@@ -96,12 +108,19 @@ ${stopping}
 print(sweep)
 `)
   const pre=example(6).split('for clf')[0]
+  const textScores=await check('D06.2','scores=[.7,.6,"0.8",.9,.5]','test','failed')
+  assert.equal(textScores.diagnostic.label,'test_score · fold 3')
+  assert.equal(textScores.diagnostic.expected,'a number')
   const folds=await check('D06.2',lessons[6].starter+example(6))
   console.log(folds.output.slice(-300))
   await check('D06.3',lessons[7].starter+pre+example(7))
   const exportCode=lessons[8].starter+pre+'chosen = make_pipeline(pre, LogisticRegression())\n'+example(8)
   await check('D06.4',exportCode)
-  await check('D06.4',exportCode+'\nout.iloc[::-1].to_csv("submission.csv",index=False)','test','failed')
+  const missing=await check('D06.3','result=[.8]*5','test','failed')
+  assert.match(missing.diagnostic.expected,/fit_time/)
+  const reversed=await check('D06.4',exportCode+'\nout.iloc[::-1].to_csv("submission.csv",index=False)','test','failed')
+  assert.match(reversed.diagnostic.label,/row 1/)
+  assert.equal(reversed.check,undefined)
 } finally {
   stop()
   rmSync(dir,{recursive:true,force:true})

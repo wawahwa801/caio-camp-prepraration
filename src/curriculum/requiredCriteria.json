@@ -1,0 +1,422 @@
+{
+  "D01.1": [
+    "Define predicted minus observed and average over three rows.",
+    "Use the signs to explain which local change reduces loss."
+  ],
+  "D01.2": [
+    "Initialize the frontier with the start cost and heuristic.",
+    "Recover the path from parents and add its actual edge costs."
+  ],
+  "D02.1": [
+    "Check the shapes of the design matrix, weights and residual.",
+    "Identify the intercept and slope in the updated vector."
+  ],
+  "D02.2": [
+    "Write the logit, sigmoid and binary loss using one label convention.",
+    "Check the update direction against the observed class."
+  ],
+  "D02.P7": [
+    "Draw both routes from the sensor to the residual.",
+    "Explain the minus sign on the second route and add both contributions."
+  ],
+  "D03.1": [
+    "List the three input pairs and the kernel rule.",
+    "Prove nonnegative quadratic forms for arbitrary coefficients."
+  ],
+  "D03.2": [
+    "Include the class sign in each weighted contribution.",
+    "Explain why an unnormalized signed score is not a probability."
+  ],
+  "D03.3": [
+    "Freeze a split and put scaling inside validation.",
+    "Explain the effect of the RBF settings without tuning on test scores."
+  ],
+  "D04.1": [
+    "Separate prior probability from conditional feature likelihoods.",
+    "Check both posterior masses sum to one and interpret the larger."
+  ],
+  "D04.2": [
+    "Specify the vocabulary and smoothing count for each class.",
+    "Check the normalization includes unseen vocabulary entries."
+  ],
+  "D04.P4": [
+    "Convert each group rate to its share of the whole population.",
+    "Give the Bernoulli law and remove double counting in the overlap case."
+  ],
+  "D04.P6": [
+    "Fill all four cells using the route and delay totals.",
+    "Compare conditional and marginal late rates to test independence."
+  ],
+  "D06.P2": [
+    "Compare each proposed child count with the leaf minimum.",
+    "Explain which split the minimum leaf constraint rules out."
+  ],
+  "D06.P3": [
+    "Compute coordinate contributions before choosing the nearest point.",
+    "Recompute the price after adding the three nuisance coordinates."
+  ],
+  "D07.1": [
+    "Negate the query and name the clauses used in the refutation.",
+    "Trace both the forward agenda and the backward subgoals."
+  ],
+  "D07.2": [
+    "Identify the antecedent and the consequent separately.",
+    "Distinguish a witness for satisfiability from a counterexample to validity."
+  ],
+  "D07.3": [
+    "Standardize the variable before matching the ground fact.",
+    "Check that the substitution proves the requested instance."
+  ],
+  "D08.1": [
+    "Compare each heuristic with its true remaining cost.",
+    "Compare BFS, DFS and depth restarts on edge count and cost."
+  ],
+  "D08.2": [
+    "Mark each level as maximizing or minimizing.",
+    "Calculate the loss from the shallow estimate and contrast it with safe pruning."
+  ],
+  "D08.3": [
+    "List each initial domain and both directions of each arc.",
+    "Check every surviving tuple against all original constraints."
+  ],
+  "D09.1": [
+    "Build the confusion table for the constant prediction.",
+    "Explain what macro averaging exposes about the missed class."
+  ],
+  "D09.2": [
+    "Name the deployment unit and what information is available at prediction.",
+    "Compare absolute and squared errors on the three patients."
+  ],
+  "D09.P5": [
+    "Enumerate positive-negative score pairs exactly once.",
+    "Explain why a strictly increasing transform preserves wins and ties."
+  ],
+  "D10.1": [
+    "Cache the preactivation, gate and output residual.",
+    "Trace the hidden gradient back through the active gate to both parameters."
+  ],
+  "D10.2": [
+    "Write each log probability as a logit minus the shared log normalizer.",
+    "Check that the logit gradients sum to zero."
+  ],
+  "D10.P7": [
+    "Separate the identity route from the gated branch.",
+    "Show why a gradient survives even when the branch closes."
+  ],
+  "D11.1": [
+    "Identify which training state persists between batches.",
+    "Predict how each defect changes training or validation behaviour."
+  ],
+  "D11.2": [
+    "Separate the gradient-enabled training pass from validation.",
+    "Show how the two logits per example yield a validation accuracy."
+  ],
+  "D12.1": [
+    "Name the target and separate the unlabeled export rows.",
+    "Show which IDs entered each split and check for overlap."
+  ],
+  "D12.2": [
+    "Separate numeric and categorical columns before fitting.",
+    "Demonstrate how missing and unseen categories reach the estimator."
+  ],
+  "D12.3": [
+    "Use identical folds and a single selection metric for all candidates.",
+    "Connect a difference in validation performance to model assumptions."
+  ],
+  "D12.4": [
+    "Identify the frozen baseline and change one factor per run.",
+    "Compare improvements under the same split and record a rejected change."
+  ],
+  "D12.5": [
+    "Rebuild the chosen preprocessing and model from a clean session.",
+    "Read back the frozen CSV and verify ID order and allowed labels."
+  ],
+  "D13.1": [
+    "Express the squared residual in matrix form.",
+    "Explain exactly when a nonzero direction leaves predictions unchanged."
+  ],
+  "D13.2": [
+    "Separate immediate rewards from discounted continuations.",
+    "Substitute the fixed point into every competing action."
+  ],
+  "D13.3": [
+    "Compare squared distances to both initial centres.",
+    "Recompute the within-cluster total around the updated means."
+  ],
+  "D13.4": [
+    "State the sampling assumptions behind the mean and variance.",
+    "Show where independence removes the covariance terms."
+  ],
+  "D14.1": [
+    "Identify initial centres and give a deterministic tie rule.",
+    "Verify the final assignments against the recomputed centres."
+  ],
+  "D14.2": [
+    "Weight each likelihood by its mixing probability.",
+    "Check normalization and interpret relative membership."
+  ],
+  "D14.3": [
+    "Use the same scaled moons and distinguish noise from a cluster.",
+    "Explain where the silhouette score misrepresents curved structure."
+  ],
+  "D14.4": [
+    "Identify principal axes from the supplied covariance matrix.",
+    "Reconstruct the centred point from its scalar projection."
+  ],
+  "D14.P7": [
+    "Relate squared singular values to the sample covariance divisor.",
+    "Fit PCA inside each training fold and compare matched predictions."
+  ],
+  "D14.P9": [
+    "Obtain the second responsibility by complementing the first.",
+    "Reconstruct the overall mean using the updated mixture proportions."
+  ],
+  "D15.1": [
+    "Freeze the old value vector for the whole sweep.",
+    "Demonstrate that no newly computed entry entered a backup."
+  ],
+  "D15.2": [
+    "Identify the visited pair and the next-state actions.",
+    "Check the update moves toward the target and leaves other entries fixed."
+  ],
+  "D15.3": [
+    "Define wall collisions, step costs and terminal rewards.",
+    "Trace the greedy path and report the convergence test."
+  ],
+  "D15.4": [
+    "Specify exploration and initialize the state-action table.",
+    "Evaluate the learned policy separately from exploration."
+  ],
+  "D15.P4": [
+    "Write separate returns for an absorbing exit and a repeatable wait.",
+    "Check both sides of the switch and explain the tie."
+  ],
+  "D16.1": [
+    "State the orientation of each input and hidden weight axis.",
+    "Rebuild the loss from the cached activation and scalar prediction."
+  ],
+  "D16.2": [
+    "Start from the output error and preserve the forward gate mask.",
+    "Verify each outer product has the shape of its parameter."
+  ],
+  "D16.3": [
+    "Use a stable row-wise softmax and a mean minibatch loss.",
+    "Show that optimization changes the loss on a fixed batch."
+  ],
+  "D16.4": [
+    "Perturb just one parameter while holding data and all other weights fixed.",
+    "Compare analytic and numerical gradients away from a ReLU kink."
+  ],
+  "D17.1": [
+    "Identify spatial axes, input channels and filter count.",
+    "Count shared weights and exactly one bias per output channel."
+  ],
+  "D17.2": [
+    "Mark the borders and stride of every pooling window.",
+    "Reconstruct each pooled value from its original patch."
+  ],
+  "D17.3": [
+    "Track feature map dimensions through every convolution and pool.",
+    "Verify the classifier accepts a fresh batch after checkpoint reload."
+  ],
+  "D17.4": [
+    "Keep data split, model and training budget fixed across augmentations.",
+    "Explain which label assumptions make each transformation defensible."
+  ],
+  "D17.5": [
+    "Introduce one CNN fault at a time on the same batch.",
+    "Show a failing observation and successful repair for each defect."
+  ],
+  "D18.1": [
+    "Distinguish corpus document counts from within-document frequency.",
+    "Check how a ubiquitous term contributes under the specified weighting."
+  ],
+  "D18.2": [
+    "Divide query-key scores by the square root of the key width.",
+    "Check the output lies between the two values on each coordinate."
+  ],
+  "D18.3": [
+    "Fit each vocabulary on training text only and keep suffix groups separate.",
+    "Compare both macro F1 results and explain the synthetic split limitation."
+  ],
+  "D18.4": [
+    "Track the query and key axes of the batched score tensor.",
+    "Show masked entries receive zero mass and each usable row sums to one."
+  ],
+  "D19.1": [
+    "Define the withheld target and the metric before inspecting validation.",
+    "Justify how the planned split mimics the unseen task."
+  ],
+  "D19.2": [
+    "Freeze the text split and define the linear baseline.",
+    "Report validation performance and identify one baseline failure."
+  ],
+  "D19.3": [
+    "Preserve the baseline preprocessing and evaluation protocol.",
+    "Compare evidence from the challenger with the original baseline."
+  ],
+  "D19.4": [
+    "Control which validation inputs receive corruption.",
+    "Relate the change in score to a concrete perturbed example."
+  ],
+  "D19.5": [
+    "Identify the selected pipeline, seed and validation split.",
+    "Reproduce labels after reload and defend the selection with evidence."
+  ],
+  "D20.1": [
+    "State the bounded-loss and sampling assumptions for one hypothesis.",
+    "Explain how the number of hypotheses changes the confidence guarantee."
+  ],
+  "D20.2": [
+    "Order the points and fix the positive side of the threshold.",
+    "Give a forbidden labeling for each upper bound."
+  ],
+  "D20.3": [
+    "Keep informative features fixed while controlling added noise.",
+    "Relate validation variability to regularization and model selection."
+  ],
+  "D20.4": [
+    "Define the independent unit underlying each observation.",
+    "Explain how the split estimates performance on the intended population."
+  ],
+  "D20.P3": [
+    "List the positive-negative rankings and group outcomes by score.",
+    "Explain why the sample gives weak evidence about population calibration."
+  ],
+  "D20.P4": [
+    "Fix the zero-inside convention before constructing intervals.",
+    "Count zero runs to prove the five-point obstruction."
+  ],
+  "D21.1": [
+    "Factor the chain into its prior and conditional probabilities.",
+    "Check that summing over every final outcome gives one."
+  ],
+  "D21.2": [
+    "Mark each intermediate node as a collider or noncollider on each path.",
+    "Recheck path activity when evidence changes."
+  ],
+  "D21.3": [
+    "Specify the initial belief and the order of prediction and observation.",
+    "Normalize the posterior and explain the direction of the evidence shift."
+  ],
+  "D21.4": [
+    "Write one factor per conditional table and restrict the observed node.",
+    "Compare the normalized posterior with explicit enumeration."
+  ],
+  "D21.P5": [
+    "List the variables in each product before eliminating a variable.",
+    "Retain the likelihood when conditioning and verify the revised memory bound."
+  ],
+  "D21.P8": [
+    "Declare which axis represents the current state.",
+    "Test both basis beliefs and show why rescaling cannot fix a transpose error."
+  ],
+  "D22.1": [
+    "State the permitted moves and their costs before measuring grid distance.",
+    "Check the one-step heuristic inequality for every move direction."
+  ],
+  "D22.2": [
+    "Separate the chance node from the decision node.",
+    "Recompute expected utility and explain the preference reversal."
+  ],
+  "D22.3": [
+    "Reuse seeded walls and identical start and goal cells across searches.",
+    "Contrast retained queue entries with discarded beam candidates."
+  ],
+  "D22.4": [
+    "Define row and column domains before selecting the next cell.",
+    "Show a failed branch restores domains and validate the final square."
+  ],
+  "D22.5": [
+    "Write the initial facts, action preconditions and goal facts.",
+    "Prove a lower bound from the necessary action dependencies."
+  ],
+  "D23.1": [
+    "Choose a workflow weakness and a criterion for measuring it.",
+    "Relate the proposed experiment to the specific weakness."
+  ],
+  "D23.2": [
+    "Define the baseline features and a reproducible validation split.",
+    "Read the baseline export back and check schema and row order."
+  ],
+  "D23.3": [
+    "Identify the single changed factor in each experiment.",
+    "Separate a measured gain from uncontrolled variation."
+  ],
+  "D23.4": [
+    "Define the subgroup and error quantity before comparing cases.",
+    "Connect a recurring failure to a testable correction."
+  ],
+  "D23.5": [
+    "Name the final model, transformations and prediction artifact.",
+    "Verify a clean rebuild and explain the largest remaining risk."
+  ],
+  "D24.1": [
+    "Label query length, key length and feature width separately.",
+    "Check that the output preserves the query count and value width."
+  ],
+  "D24.2": [
+    "Mark observed ratings before multiplying user and item vectors.",
+    "Separate reconstructed missing entries from measured errors."
+  ],
+  "D24.3": [
+    "Define each group denominator and the positive outcome.",
+    "Interpret the group disparity without inferring its cause."
+  ],
+  "D24.4": [
+    "Construct the causal mask with a clear past-to-future convention.",
+    "Perturb a future token and verify earlier outputs are unchanged."
+  ],
+  "D24.P2": [
+    "Build both groups’ confusion counts before computing rates.",
+    "Measure review access for missed cases including non-appellants."
+  ],
+  "D25.1": [
+    "State the number of attempts available and count missed marks by cause.",
+    "Rank three recurring skills separately from the two error categories."
+  ],
+  "D25.2": [
+    "Identify the changed assumption before attempting the retake.",
+    "Compare the new argument with the original mistake after solving."
+  ],
+  "D25.3": [
+    "List the inputs and artifacts needed by the fragile workflow.",
+    "Record what failed on restart and verify the repaired output."
+  ],
+  "D26.1": [
+    "Write the penalized objective and identify the regularization weight.",
+    "Use the quadratic form to justify uniqueness under the given conditions."
+  ],
+  "D26.2": [
+    "Define the latent event and the conditional observation model.",
+    "Explain which independence assumption permits multiplying likelihoods."
+  ],
+  "D26.3": [
+    "Specify queue priority and tie-breaking before tracing expansions.",
+    "Recover the chosen equal-cost route from its predecessor chain."
+  ],
+  "D26.4": [
+    "Allocate the allowed failure probability across the finite class.",
+    "Check how the bound changes with class size and sample count."
+  ],
+  "D26.5": [
+    "Cache each preactivation and its active or inactive state.",
+    "Verify each gradient path includes the appropriate gate derivative."
+  ],
+  "D26.6": [
+    "Identify every choice influenced by validation or test feedback.",
+    "Give an evaluation protocol that isolates final assessment from selection."
+  ],
+  "D27.1": [
+    "State symbols and the domain of each recalled equation.",
+    "Name a specific condition under which each formula fails."
+  ],
+  "D27.2": [
+    "List the deliverables and their expected formats before rehearsing.",
+    "Describe a viable fallback with ten minutes remaining."
+  ],
+  "D27.3": [
+    "Identify the first unresolved step from the earlier derivation.",
+    "Annotate assumptions and check the corrected argument independently."
+  ]
+}

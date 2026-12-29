@@ -2,6 +2,52 @@
 
 The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot remains open. Manual VoiceOver testing is unnecessary for this release. The current approved bank has 300 questions.
 
+## December 29 · Required practice and assessment review
+
+The release has 49 Priority, 65 Core and 186 Enrichment exercises. The 114 required exercises fit the default schedule. The required set has 456 distinct rubric criteria. Criteria retain their existing IDs and two-mark weights. The nine originally required D05 and D06 exercises already had custom rubrics. The remaining 105 use exercise-specific opening and verification criteria alongside the existing method and result criteria.
+
+All 121 covered level-A syllabus entries have a required exercise link. The directory links 185 distinct exercises, of which 109 are required. The five remaining requirements ask the learner to select personal corrections or rehearse recovery. The 56 deferred entries remain visible. The syllabus count describes teaching and related exercises, with no inference about independent mastery.
+
+Run `node curriculum.test.mjs` for the syllabus, rubric, inventory and arithmetic checks. Run `node evidence.test.mjs` to test all 144 structured forms with whitespace, incomplete or malformed answers, complete values and explanatory working. In a disposable Chrome profile `submission.test.mjs` checks that a blank form cannot be submitted, a partial form cannot receive full credit, and a documented equivalent expression can be reviewed manually. Existing confirmed grades are retained. The tests do not evaluate the mathematical validity of a personal justification.
+
+The first iteration exposed stale coverage tables, a navigation test that targeted Learn in the wrong container and an obsolete four-question D06 denominator. The current D06 denominator is six. The passage test now checks focus through a locator without dynamic string evaluation. A later iteration also exposed a notebook heading timeout under concurrent test load. The first full run failed seven suites including the stale documentation and browser timeouts. The second failed the old D06 count and the notebook heading step.
+
+The final clean build `b3dc55c0d59b8ca4` passed 52/52 suites in one run. Curriculum and keys passed 8/8, lesson interactions 8/8, navigation and access 9/9, practice and assessment 12/12, persistence and integration 8/8 and Python labs 7/7. Two additional recovery runs passed in new profiles. All 24 files served locally matched the audited build byte for byte. The backup revision and count were unchanged after the idle restart.
+
+The reading checklist has ten binary criteria per teaching section. It tests instructional structure, including prerequisite checks, worked predictions, misconception repairs and independent prompts. A full score on this checklist cannot establish a 9.9/10 human rating. Retain the D10 transfer exercise, blind marking comparison and disconnected launch after reboot as human checks.
+
+## December 29 · Verification and retests
+
+The baseline passed 52/52 suites. A separate D05.2 browser probe still allowed a changed program to earn full credit with an earlier external declaration. The probe blocked confirmation after the fix. The regression suite checks that restoring the original draft restores eligibility. D12.5, D19.5 and D23.5 now require a fresh personal confirmation on independent retests while retaining the notes. Python tests cover missing input files and missing modules in student code.
+
+Build `6aec836eab4d2d49` passed 52/52 suites in a clean copy. All 23 served files matched the tested output after local installation. The verified backup retained its revision and record count with no reported damage. No notebook or mock was active at restart.
+
+## December 29 · Coding test feedback
+
+The first audit rounds exposed an export regression. Standalone projects tried to import a checker available only in the guide. Data helpers now load that checker only when the IDE requests validation. The standalone ZIP test passed after the fix.
+
+Build `2ef978a4f9c77e6e` passed all 52 suites across runs. The audit was interrupted after 49 suites and the remaining Adult, browser and responsiveness suites passed separately. The final iteration improved diagnostics for fold types, learning-rate sweeps, logits, normalization, grid constraints, runtime errors and interrupted tests.
+
+On final build `7188b96940186788`, all seven runner suites and eleven additional suites passed. These covered curriculum, timeline, teaching, first reading, planner, evidence, submissions, acknowledgement recovery, backups, grid validation and the offline editor. A separate mobile Chrome check tested three scores instead of five, reload, jumping to a Python error, a corrected test and the previous result in history. This was a targeted final pass. A successful output check still leaves correctness of the full method and final marks to the learner.
+
+## December 28 local study revision
+
+Build `b4dc593699419673` contains 300 questions. Five more count toward completion for 104 required exercises. No question ID, existing grade, original paper roster or calendar day changed. A completed older version retains credit. Revisit the new decision in its updated prompt for practice.
+
+| Required task | Existing nearby practice | New decision |
+| --- | --- | --- |
+| D14.P7 · Core | D14.P2 covers singular values and variance | Decide whether PCA preserves a label and design a fold-safe comparison. |
+| D15.P4 · Core | D15.P1 covers policy improvement | Locate a policy switch and correct a terminal-state backup. |
+| D20.P4 · Core | D20.2 covers a single interval | Establish lower and upper bounds for two intervals. |
+| D21.P5 · Core | D21.P2 covers factor size | Plan around a memory cap after incorporating evidence. |
+| D24.P2 · Priority | D24.3 covers selection and recall gaps | Count missed needs, specify recourse and measure harm beyond appeals. |
+
+The review compared the full extension inventory and preserved all question links, including topics with a single linked exercise. Closely related questions were retained when their methods differ. For example, D18.P2 asks for an invariance proof and D18.P5 asks for the accuracy ceiling when representations collide. The extra required 90 minutes fit within the original day budgets. When introducing the new controls, demonstrate the decision before opening the answer and ask for the step where the original reasoning changes.
+
+The first combined run passed 51 of 52 suites, including all seven Python runner suites. The corrected submission test passed separately against the same build. The exit code and summary flagged the initial failure. All 52 now have passing evidence across runs.
+
+The launcher build matched the isolated audit files. Tests ran with temporary records. A separate valid-submission run tested a newly generated D12.5 CSV and documented D19.5 and D23.5 artifacts. The combined submission test initially expected a second surrender after restoring revealed answers. The corrected test exercises revision after reload. It passed the six incomplete submissions and all three valid corrections. Completion and planning checks cover prior grades, the new denominator, default allocation and the shortened D18 return path. The backup conflict check covers disabled Apply, selecting a version, refreshing the preview and explicitly accepting the folder version.
+
 ## December 27 study release
 
 **Final run passed all 52 suites together.** The build passed, followed by 8 curriculum and answer suites, 8 lesson interaction suites, 9 navigation and access suites, 12 practice and assessment suites, 8 persistence and integration suites, and 7 runner suites. All 300 exercise routes and 273 distinct syllabus destinations were exercised. The automated regression score measures test outcomes only.
@@ -12,7 +58,7 @@ Use `node build-id.mjs` to identify application build `c0ed8d8fd5afdf06`. The cl
 | --- | --- |
 | Saving and recovery | After the server accepts a D26 attempt, interrupt the response, edit the report and submit. Compare the browser and folder records after reload. Repeat with a distinct second writer and require manual review. Recover all five separate variant archives, including deadlines and scores, in a fresh profile. |
 | Assessment | A copied prompt and repeated filler allow partial review and error logging. Full credit requires evidence and a final rubric decision. For D22.3 distinguish a cost report, an incorrect solver and a solver passing the detour and unreachable examples. |
-| Learning | Check 190 timeline placements, 58 teaching sections, 300 exercises with 99 required and 38 Python starters. The 146 new topic prompts include all 120 covered rows without linked exercises and the 23 depth-A rows with optional practice only. The remaining three clarify the scope of related tasks. They carry no marks. |
+| Learning | Check 190 timeline placements, 58 teaching sections, 300 exercises with 114 required and 38 Python starters. The 146 topic prompts include all 120 covered rows without linked exercises. All 121 covered depth-A rows now link to required work. They carry no marks. |
 | Finding and saving passages | Select chapter text, worked steps, exercise explanations and formulas. Reopen highlights through Notes and check cross-day search. Match the Bayes example with the appropriate subject filter and exclude it under kernels. |
 | Launch | A matching running guide opens without a rebuild. An older server or a different entry page must trigger a warning. The largest JavaScript file fell from about 645 kB to 488 kB before compression. This measures one file. |
 
@@ -87,7 +133,7 @@ The first live reviewer trial accepted a sum as an average and missed a return i
 
 ## Current alignment checks
 
-The 116 scheduled exercises contain 48 Priority, 51 Core and 17 Enrichment items. The first two groups account for 99 completion requirements. The 184 extra exercises and the optional simulation variants add no requirements. The 4,725 estimated minutes of required exercises leave at most 885 minutes within a 5,610-minute calendar for lectures, reading and repairs. Treat the Stage 2 and 3 menus as alternatives when time runs short.
+The 116 scheduled exercises contain 48 Priority, 51 Core and 17 Enrichment items. The first two groups account for 99 completion requirements. Fifteen of 184 supplemental exercises also count. The simulation variants are optional. The 4,960 estimated minutes of required exercises leave at most 650 minutes within a 5,610-minute calendar for lectures, reading and repairs. Treat the Stage 2 and 3 menus as alternatives when time runs short.
 
 - Run `node retest.test.mjs` after building to verify that an untouched starter cannot be submitted, early rubric labels withhold the key, and a new code attempt survives a reload with its earlier submission intact. The keyboard check exercises the written route after a component retry.
 - The syllabus check visits 273 distinct destinations for 346 entries. See [the coverage report](STAGE-3.md) for 290 entries covered at the assigned depth and 56 deferred entries. A link alone does not establish mastery.

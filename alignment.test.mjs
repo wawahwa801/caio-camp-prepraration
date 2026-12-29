@@ -42,7 +42,7 @@ try{
   assert.equal(await page.locator('.day-meter').count(),27)
   await button('Home').click()
   const home=page.getByRole('dialog',{name:'Study overview'})
-  assert.equal(await home.locator('progress').evaluateAll(list=>list.reduce((n,x)=>n+x.max,0)),99)
+  assert.equal(await home.locator('progress').evaluateAll(list=>list.reduce((n,x)=>n+x.max,0)),114)
   assert.equal(await home.locator('progress').evaluateAll(list=>list.reduce((n,x)=>n+x.value,0)),2)
   await home.getByText(/D00 · Foundations/).click()
   const intro=page.locator('.foundations-intro')
@@ -62,6 +62,11 @@ try{
     assert.match(await planner.locator('details p').filter({hasText:'D18.5'}).innerText(),
       budget==='270'?/35 min released/:/0 min released/)
   }
+  await planner.getByRole('combobox',{name:/Study budget/}).selectOption('75')
+  await planner.getByText('Deferred D18 work · 145 minutes').waitFor()
+  await planner.getByRole('button',{name:/Open D18.3 ·/}).waitFor()
+  await planner.getByRole('button',{name:'Restore full D18 budget'}).click()
+  assert.equal(await planner.getByRole('combobox',{name:/Study budget/}).inputValue(),'270')
   await planner.getByLabel(/Official session/).fill('20')
   assert.match(await planner.locator('details p').filter({hasText:'D18.5'}).innerText(),/15 min released/)
   await button('Close',planner).click()

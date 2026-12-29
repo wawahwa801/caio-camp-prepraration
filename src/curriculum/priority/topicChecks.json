@@ -115,6 +115,10 @@
     "A goal is two edges down S→A→G. With limits 0, 1 and 2, how often is S visited?",
     "Three times. Each depth-limited pass restarts at the root."
   ],
+  "39": [
+    "A hill climber can move one position left or right on scores 1, 6, 4, 9. Start at 6. Why does it stop, and what temporary loss would let it reach 9?",
+    "Both neighbors score less than 6. A step down by 2 reaches 4, from which a step up reaches 9. Strict improvement forbids the first step."
+  ],
   "45": [
     "Beam width one keeps a dead end over the only path to a goal. Can a larger depth budget help?",
     "No. The useful branch has already been discarded. Increasing width could keep it."
@@ -150,6 +154,10 @@
   "61": [
     "For A* with g=3 and h=4, how does doubling the heuristic change the queue key?",
     "It changes 7 to 11. Emphasizing the estimate can change expansion order and sacrifice optimality."
+  ],
+  "64": [
+    "A random restart lands in the best basin with probability .3. What is the chance of reaching that basin in three independent starts?",
+    "All three miss with probability .7³. The complement is 1 − .343 = .657. Reusing the same starting point would undermine the independence argument."
   ],
   "65": [
     "A move raises cost by 2. Compare annealing acceptance at temperatures 2 and 1.",
@@ -255,9 +263,25 @@
     "Two squared distances are 1 and 4. Add 100 nuisance coordinates contributing 1 each to both. How does their ratio change?",
     "The farther-to-nearer ratio falls from 4 to 104/101 ≈ 1.03. The order survives but relative contrast shrinks. Unequal noise can even reverse the order."
   ],
+  "132": [
+    "From the origin compare A=(1,4) and B=(3,1). The first coordinate changes from meters to centimeters. Which point is nearer before and after? What if you standardize?",
+    "Squared distances 17 and 10 favor B. After conversion they become 10016 and 90001, favoring A. Refit the scaler only on training rows in the new units. Its mean and scale both grow by 100, so the standardized distances stay unchanged."
+  ],
+  "134": [
+    "Two points have features 2 and −2. Squaring is the only representation step. What can a classifier still distinguish?",
+    "Both inputs become 4. No deterministic classifier using this feature alone can recover the sign. Keeping the original coordinate would preserve that distinction."
+  ],
   "135": [
     "A polynomial family can interpolate all training rows. What evidence would justify using it?",
     "Show a consistent improvement on held-out data. More capacity permits more fits, including fits to noise."
+  ],
+  "136": [
+    "You hand-code a weekend flag for hourly demand. What assumption did you make, and how can you test it?",
+    "You assumed weekends have a useful shared pattern. Compare the same model with and without the flag on forward time splits, holding all other inputs and tuning choices fixed."
+  ],
+  "137": [
+    "At x = −2, 0, 2 the desired labels are 1, 0, 1. Give a threshold on a single basis feature.",
+    "Map x to x², yielding 4, 0, 4. Predict 1 above 2. The decision is linear in the new feature even though it has two boundaries on the original line."
   ],
   "148": [
     "A positive scores .8 and two negatives score .8 and .3. What is the empirical AUC?",
@@ -298,6 +322,10 @@
   "173": [
     "Two experts predict 2 and 8. An input-dependent gate gives weights .75 and .25. What is the output?",
     "The weighted mean is 3.5. A new input can change both the experts and the gate."
+  ],
+  "177": [
+    "With positive intervals on the line, show how 1 and 3 can get each possible labeling. Which labeling of 1, 2, 3 is impossible?",
+    "Intervals [4,5], [1,1], [3,3] and [1,3] produce 00, 10, 01 and 11. The pattern 101 would require skipping a point between two included points. This works for any ordered triple, giving VC dimension 2."
   ],
   "179": [
     "An explanation ranks a feature first. Does that mean changing it will cause the outcome to change?",
@@ -371,6 +399,10 @@
     "A language model confidently cites a paper. What would verify the claim?",
     "Find the original paper and check the cited passage. Fluent continuation alone supplies no evidence of accuracy."
   ],
+  "203": [
+    "A school distributes tutoring by predicted need. How could the decision itself distort labels used next term?",
+    "Students receiving help may improve, hiding their original need. Record when help was offered and compare outcomes with the support received before treating next term’s grades as labels."
+  ],
   "206": [
     "A system says it is 90% confident. What evidence supports trusting the number?",
     "Check whether about nine in ten comparable predictions are correct on representative held-out cases."
@@ -386,6 +418,10 @@
   "209": [
     "Two models tie on validation. How could you compare environmental cost?",
     "Measure energy for comparable training runs and the expected number of predictions over the deployment lifetime."
+  ],
+  "210": [
+    "Both groups have the same false-negative rate. Why might an online-only appeal still create harm, and how would you check?",
+    "People with less connectivity may be unable to contest an error. Offer in-person review and independently sample rejected applicants, including people who never appealed."
   ],
   "212": [
     "Only one region supplies training data, all errors cost the same, and testing covers the same region. Where could bias enter?",
@@ -522,6 +558,10 @@
   "295": [
     "How can the ending of “walked” help a tagger?",
     "The suffix suggests past tense or a participle. Context still matters for the role assigned."
+  ],
+  "298": [
+    "Use IDF = 1 + ln((N+1)/(df+1)). A term appears in one of three documents. Add a fourth document containing it. Does its weight rise or fall if term frequency stays fixed?",
+    "It falls. The ratio changes from 4/2 to 5/3. The logarithm increases with its argument, so the smaller ratio reduces the weight for any positive fixed term frequency."
   ],
   "300": [
     "Extract a relation from “Mina joined Acme in May.”",

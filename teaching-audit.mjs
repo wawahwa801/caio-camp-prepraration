@@ -7,7 +7,7 @@ const read=name=>JSON.parse(readFileSync('src/curriculum/'+name+'.json'))
 const stories=read('reasoning'), variants=read('transfer'),inventory=read('inventory')
 assert.equal(lessons.length,300)
 assert.equal(lessons.filter(x=>isPractice(x.problem.id)).length,184)
-assert.equal(lessons.filter(x=>x.problem.priority!=='Enrichment').length,99)
+assert.equal(lessons.filter(x=>x.problem.priority!=='Enrichment').length,114)
 for(const get of [x=>x.problem.prompt,x=>x.solution,x=>x.problem.hints,x=>x.problem.rubric]){
  const records=lessons.map(x=>JSON.stringify(get(x)).toLowerCase().replace(/\s+/g,' '))
  assert.equal(new Set(records).size,300)
@@ -28,7 +28,7 @@ for(const [i,x] of lessons.entries()){
 }
 for(const [id,c] of Object.entries(variants)){
  const x=lessons.find(x=>x.problem.id===id)
- assert.ok(x&&isPractice(id)&&x.problem.priority==='Enrichment',id)
+ assert.ok(x&&isPractice(id)&&(x.problem.priority==='Enrichment'||['D14.P7','D20.P3'].includes(id)),id)
  assert.ok(c.prompt&&c.hint&&c.answer,id)
 }
 const lines=['# Teaching review for the v1.0 follow-up','','Run `node teaching-audit.mjs` to check this inventory or append `--write` to refresh it. The structural audit checks all 300 exercises for prerequisite, objective, prompt, two different hints, solution, misconception and four criteria. Prompt texts, hint pairs, reference solutions and full rubrics are distinct after normalizing case and whitespace. See [the answer evidence](KEYS.md) for individual checks. These are structural checks. Open proofs and explanations still require human judgement.','','## Teaching sequence','','Start with the main question, follow the worked example and try the short task before opening **Check your approach**. Use **Quick review** at the top for revision. Expand **Another example** to predict an outcome and examine a changed assumption. Before reading the changed case, identify which premise of the explanation it alters. The last column lists ungraded extensions available after solution comparison. The original problem and its marks remain intact.','','| Day | Starting knowledge | Main explanations | Optional predictions | Second cases after Solution |','|---|---|---|---|---|']
@@ -46,10 +46,10 @@ function duration(subset){
  return Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min'
 }
 const diagnostic=['D04.P7','D07.P4','D09.P5','D14.P9'].map(id=>problems.find(p=>p.id===id))
-assert.ok(diagnostic.every(p=>p?.priority==='Enrichment'))
+assert.deepEqual(diagnostic.map(p=>p?.priority),['Enrichment','Enrichment','Core','Core'])
 lines.push('','## Planned workload','',
- 'The '+problems.filter(p=>!isPractice(p.id)).length+' scheduled exercises total '+duration(problems.filter(p=>!isPractice(p.id)))+'. This includes '+duration(problems.filter(p=>p.priority!=='Enrichment'))+' of required work. The separate optional practice bank totals '+duration(problems.filter(p=>isPractice(p.id)))+'. Treat these as estimates. Reading and solving can overlap.',
- '', 'Practice hub offers '+diagnostic.map(p=>p.id).join(', ')+' as a '+duration(diagnostic)+' diagnostic drawn from optional practice. Replace familiar review with a single item when time is tight.')
+ 'The '+problems.filter(p=>!isPractice(p.id)).length+' scheduled exercises total '+duration(problems.filter(p=>!isPractice(p.id)))+'. Across both banks, there are '+duration(problems.filter(p=>p.priority!=='Enrichment'))+' of required work. The supplemental bank, including 15 required exercises, totals '+duration(problems.filter(p=>isPractice(p.id)))+'. Treat these as estimates. Reading and solving can overlap.',
+ '', 'Practice hub offers '+diagnostic.map(p=>p.id).join(', ')+' as a '+duration(diagnostic)+' diagnostic with two required and two enrichment exercises. Replace familiar review with a single item when time is tight.')
 const topics=read('priority/syllabus-2026')
 const labs=readFileSync('src/curriculum/DecisionLab.tsx','utf8')
 const coverage=[
@@ -64,7 +64,7 @@ const coverage=[
  ['D22-1',[45,61],'Compare queue order to irreversible pruning. Calculate the cost of the surviving path.']
 ]
 assert.equal(new Set(coverage.flatMap(([,ids])=>ids)).size,25)
-lines.push('','## Priority topics with optional exercise evidence','',
+lines.push('','## Priority topics with guided practice','',
  'These ungraded examples rehearse a specific step. They do not certify the entire topic. Follow up with an unfamiliar task without hints before inferring mastery.',
  '','| Lesson | Syllabus numbers | What to listen for |','|---|---|---|')
 for(const [anchor,ids,reason] of coverage){

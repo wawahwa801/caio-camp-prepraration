@@ -133,15 +133,29 @@ try {
       continue
     }
     console.log(id,result.check)
+    if(id==='D25.3'){
+      const text=await send(id,'checks={"shape":"False"}')
+      assert.equal(text.status,'failed')
+      assert.match(text.diagnostic.label,/shape/)
+    }
+    if(id==='D22.3'){
+      const unreachable=await send(id,'searches={s:[(float("inf"),10)]*3 for s in range(5)}')
+      assert.match(unreachable.check,/Map checks pending/)
+    }
     if(corrupt[id]){
       const wrong=await send(id,starter+'\n'+fixtures[id]+'\n'+corrupt[id])
+      if(id==='D22.4')assert.equal(wrong.diagnostic.label,'Row 1')
+      if(id==='D21.4')assert.match(wrong.diagnostic.actual,/error 0\./)
       assert.equal(wrong.status,'failed',id+' should reject '+corrupt[id])
       assert.match(wrong.output,/AssertionError/,id+' failed before the validator')
     } else assert.ok(['D12.5','D16.4','D23.2'].includes(id),id)
     if(id==='D03.3') assert.equal(result.grid.flat().length,9)
     if(id==='D16.4'){
       const invalid=await send(id,fixtures[id].replace('.250001','1'))
-      assert.match(invalid.output,/W1\[0,0\] discrepancy .* tolerance/)
+      assert.equal(invalid.status,'failed')
+      assert.equal(invalid.diagnostic.label,'W1[0,0] discrepancy')
+      assert.match(invalid.diagnostic.expected,/tolerance/)
+      assert.match(invalid.diagnostic.actual,/analytic .*estimate/)
     }
     if(['D12.5','D19.4','D23.2'].includes(id)){
       assert.equal(result.holdout,undefined)

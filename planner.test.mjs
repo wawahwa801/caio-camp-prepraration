@@ -6,10 +6,14 @@ try{
   const {allocation,catchUpDay,available,eligible,routeFor,reviewMinutes,studyPlan,plannedMinutes}=await server.ssrLoadModule('/src/Planner.tsx')
   const {lessons,days,mockDays,isPractice}=await server.ssrLoadModule('/src/course.ts')
   const values=new Map()
-  const tasks=days.flatMap(day=>lessons.filter(({problem:p})=>p.id.startsWith(day.id+'.')&&!isPractice(p.id))
+  const tasks=days.flatMap(day=>lessons.filter(({problem:p})=>p.id.startsWith(day.id+'.'))
     .map(({problem})=>({...problem,day})))
   const required=tasks.filter(t=>t.priority!=='Enrichment')
-  assert.equal(required.length,99)
+  assert.equal(required.length,114)
+  for(const id of ['D02.P7','D04.P4','D04.P6','D06.P2','D06.P3','D09.P5','D10.P7','D14.P9','D20.P3','D21.P8','D14.P7','D15.P4','D20.P4','D21.P5','D24.P2']){
+    assert.ok(allocation(tasks,values).has(id))
+    assert.equal(routeFor(tasks,id,values,()=>false).next.id,id)
+  }
   assert.deepEqual(studyPlan('D18',new Map([['v1/budget/D18','90']])).map(([n])=>n),[35,40,15])
   assert.equal(routeFor(tasks,'D25.3',new Map([['v1/budget/D25','120']]),id=>id==='D25.1'||id==='D25.2').next.id,'D26.1')
   const carried=new Map([['v1/budget/D25','120'],['v1/settings/carry25','D27']])
@@ -28,7 +32,7 @@ try{
   assert.equal(catchUpDay(required,new Map([['v1/session/D01','90']]),90),'D02')
   assert.equal(catchUpDay(required,values,0),undefined)
   assert.equal(catchUpDay(required.filter(t=>t.day.id>='D12'),values,260),'D14')
-  assert.equal(required.reduce((n,t)=>n+t.minutes,0),4725)
+  assert.equal(required.reduce((n,t)=>n+t.minutes,0),4960)
   assert.equal(days.reduce((n,d)=>n+plannedMinutes(d.id,values),0),5610)
   for(const [id,min] of [['D25',120],['D27',90]]){
     const full=studyPlan(id,values)

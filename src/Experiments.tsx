@@ -1,3 +1,4 @@
+import {TestReport,type Diagnostic} from './TestReport'
 import {CsvPreview} from './CsvPreview'
 import {useState} from 'react'
 import type {EditorEvent,Run} from './contracts'
@@ -7,6 +8,7 @@ export type Project={files:Record<string,string>;mode:string;notebook:boolean}
 export const fresh:Project={files:{},mode:'quick',notebook:false}
 type Output={output?:string;plot?:string}
 export type Result=Output & {
+  diagnostic?:Diagnostic
   status:'ok'|'failed'|'runner-error'|'interrupted'|'draft'
   checkpoint?:string;grid?:number[][];holdout?:number;message?:string;check?:string;csv?:string;matchesSample?:boolean;cells?:Output[]
   metric?:Run['metric'];parameters?:Run['parameters'];seed?:number;split?:string
@@ -81,6 +83,7 @@ export function Experiments({entries,save,restore,busy}:{
           }}/></label>
           <pre>{JSON.stringify(e.event.run,null,2)}</pre>
         </>}
+        {e.action==='test'&&<TestReport entry={e} history/>}
         <pre>{e.snippet??e.source}{'\n'}{e.output||e.message}</pre>
         {e.holdout!==undefined&&<b>{e.dataset==='UCI Adult v1'?'UCI Adult':'Synthetic'} holdout macro F1 · {e.holdout.toFixed(4)}</b>}
         {e.csv&&<><CsvPreview csv={e.csv} matchesSample={e.matchesSample}/><a download="submission.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent(e.csv)}>Download saved CSV</a></>}

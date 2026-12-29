@@ -1,3 +1,4 @@
+import {writtenIssue} from '../mockEvidence'
 import {arithmetic} from './arithmetic'
 import {schemas,supplemental} from './calculations'
 
@@ -20,6 +21,22 @@ function parse(id:string,answer:string){
   const tail=lines.slice(fields.length).join('\n')
   if(answer&&!tail.startsWith(prefix)) return {...schema,fields:schema.labels.map(()=>''),reason:answer}
   return {...schema,fields,reason:tail.slice(prefix.length)}
+}
+
+// Keep display labels out of both the submission gate and the written evidence.
+export function calculationEvidence(id:string,answer:string,working:string|undefined,prompt:string){
+  const form=parse(id,answer)
+  if(!form)return
+  const filled=form.fields.filter(value=>value.trim()).length
+  const explanation=[form.reason,working].filter(x=>x?.trim()).join('\n')
+  const hasWork=!!(filled||explanation.trim())
+  const reasoning=writtenIssue(explanation,prompt)
+  if(!supplemental[id]&&filled>0&&filled<form.fields.length)
+    return {hasWork,issue:'Complete all numerical fields or give a full derivation in writing.',review:false}
+  if(reasoning)return {hasWork,issue:'Explain the calculation in your answer or working. Field labels alone do not count.',review:false}
+  const review=!!filled&&form.fields.some((value,i)=>value.trim()&&
+    !(Math.abs(arithmetic(value)-form.expected[i])<=tolerance(id)))
+  return {hasWork,issue:'',review}
 }
 
 export function HandCalculation({id,answer,edit,embedded=false}:{embedded?:boolean,id:string,answer:string,edit:(v:string)=>void}){

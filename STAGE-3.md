@@ -18,7 +18,7 @@ The Website plan keeps five priorities. Draw the 225 minutes from existing revie
 
 ## Phase B additions
 
-Syllabus links cover 182 distinct exercises, including 94 required tasks. A related exercise can assess just one operation. The scope text distinguishes the ungraded parts. Nine optional seven-minute examples and four eight-minute cases fit into spare review time individually. They add no scheduled minutes. The [verification report](RELEASE-CHECKS.md) records the five flexible required tasks without fixed topical links and the review of the 15 webinar titles.
+Syllabus links cover 185 distinct exercises, including 109 required tasks. A related exercise can assess just one operation. The scope text distinguishes the ungraded parts. Nine optional seven-minute examples and four eight-minute cases fit into spare review time individually. They add no scheduled minutes. The [verification report](RELEASE-CHECKS.md) records the five flexible tasks without fixed topical links and the review of the 15 webinar titles.
 
 ## Source and coverage
 
@@ -32,7 +32,7 @@ The 12 chapter starts are 1, 26, 68, 84, 193, 216, 232, 244, 257, 283, 309 and 3
 | Partial | 0 | D17-1-more now addresses 339–341 at recognition depth with a spoken-command template comparison, contact and joint readings, and a four-frame sensor experiment. These are teaching fixtures. They do not measure real speech or sensor performance. |
 | Missing and deferred | 56 | 190 and 309–333 cover robotics. 220–228 and 230–231 cover specialist reasoning and knowledge representation. 263–266 and 268–282 cover agent specializations. Keep these visible without adding requirements. |
 
-The audit describes instructional availability. The guide does not verify unaided work outside the app. Hints, reading, links, scratch checks and component retries cannot create an independent grade. A confirmed unassisted full exercise with no outstanding retry counts toward the existing 99 required exercises when designated Priority or Core. Numerical feedback checks submitted fields. The rubric and final Solution decision still determine the learner's record.
+The audit describes instructional availability. The guide does not verify unaided work outside the app. Hints, reading, links, scratch checks and component retries cannot create an independent grade. A confirmed unassisted full exercise with no outstanding retry counts toward the current 114 required exercises when designated Priority or Core. Numerical feedback checks submitted fields. The rubric and final Solution decision still determine the learner's record.
 
 ## Independent reference work
 
@@ -45,7 +45,7 @@ The audit describes instructional availability. The guide does not verify unaide
 
 Run `npm run test:stage3` with Chrome installed and a spare local port if the guide is open. The browser test runs in a disposable profile with nonlocal requests blocked. The wider regression checks use the existing local Python environment.
 
-- Production TypeScript and Vite build, curriculum and Timeline checks. The 58 teaching sections retain the reviewed fingerprints, 415 inventory rows, 190 Timeline placements and eight demonstrations. Course checks preserve 300 exercises, 38 labs, 116 scheduled entries, 184 optional bank entries and five original simulations.
+- Production TypeScript and Vite build, curriculum and Timeline checks. The 58 teaching sections retain the reviewed fingerprints, 415 inventory rows, 190 Timeline placements and twelve demonstrations. Course checks preserve 300 exercises, 38 labs, 116 scheduled entries, 184 supplemental entries and five original simulations.
 - Chapter, Stage 1, breadth, alignment, keyboard, navigation and editor browser suites. Checks include all 300 offline exercise routes, masked attention, diagrams, math rendering, draft recovery, reading position, retakes and separate variant archives.
 - Stage 3 browser checks cover 346 unique rows, 273 distinct lesson and problem destinations, 13 added activities, separate chaining and Markov searches, coverage and personal filters, note persistence, focus return and narrow layouts. Link checks establish that destinations render and open. The assignment of teaching depth is an editorial judgment.
 - Integration and expiry tests exercise all five original deadlines, lockout, archived regrading and frozen drafts. Backup, recovery, study and review tests exercise rollback, interruption, retry state and existing records. Local lab checks exercise validators, damaged checkpoints, stopped runs, restart, missing data, missing optional AI, failed dataset integrity checks and offline fallback. The D05/D06 regression fixture now selects the scheduled IDs explicitly so optional entries cannot displace the D06 starters.

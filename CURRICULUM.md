@@ -2,7 +2,7 @@
 
 The 27 days span five phases. There are 116 scheduled question and solution pairs, 181 original supplements and three attributed adaptations. Extra practice IDs use the day prefix and a P suffix. Retries, readings and alternative routes contribute zero to the total.
 
-All scheduled objectives are timeline priorities. The additional exercises are enrichment. The [official overview](https://iaiocanada.com/caio-2026-27/) and [preparation page](https://iaiocanada.com/prepare/) describe two selection days with five-hour rounds. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five support untimed study and timed simulation.
+All scheduled objectives are timeline priorities. Fifteen additional exercises count toward completion. The remaining 169 supplements are enrichment. The [official overview](https://iaiocanada.com/caio-2026-27/) and [preparation page](https://iaiocanada.com/prepare/) describe two selection days with five-hour rounds. Topics and time allocations here are practice choices. D12, D13 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All five support untimed study and timed simulation.
 
 ## Integrated Timeline chapters
 
@@ -49,7 +49,7 @@ Run `node curriculum.test.mjs --write-coverage` after content edits and review t
 
 ### Difficulty review
 
-The review changed 32 ratings. Source labels, minute estimates and the timed paper rosters stay unchanged. Camp progress counts 48 Priority and 51 Core exercises. D12.5, D19.5 and D23.5 now count as Priority. D03.3, D05.5, D07.3, D08.3, D17.5, D22.5 and D26.6 now count as Core. The other 17 scheduled extensions and 184 extra problems count as Enrichment. Each lesson carries an explicit difficulty so a starter, timed day or priority label cannot determine it. Difficulty also affects default hint delays.
+The review changed 32 ratings. Source labels, minute estimates and the timed paper rosters stay unchanged. Camp progress counts 49 Priority and 65 Core exercises. D12.5, D19.5 and D23.5 now count as Priority. D03.3, D05.5, D07.3, D08.3, D17.5, D22.5 and D26.6 now count as Core. The other 17 scheduled extensions and 184 extra problems count as Enrichment. Each lesson carries an explicit difficulty so a starter, timed day or priority label cannot determine it. Difficulty also affects default hint delays.
 
 | Level | Before | After | Reasoning expected |
 | --- | ---: | ---: | --- |

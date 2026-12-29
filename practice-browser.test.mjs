@@ -67,7 +67,7 @@ Path("submission.csv").write_text("ID,target\\n"+"".join(f"{i:03},ok\\n" for i i
     await lab.locator('button').last().click()
   }
  }
- for(const [anchor,answers] of Object.entries({'D04-1':[1,0,1],'D06-2':[1,2,0],'D07-1':[0,1],'D08-2':[1,1,1],'D09-1':[1,2,0],'D14-3':[1,1],'D21-1':[1,0],'D21-2':[1,2],'D22-1':[0,1,1]})){
+ for(const [anchor,answers] of Object.entries({'D09-2':[1, 0],'D16-1':[2, 1],'D18-2':[1, 0, 2],'D20-1':[1, 2],'D04-1':[1,0,1],'D06-2':[1,2,0],'D07-1':[0,1],'D08-2':[1,1,1],'D09-1':[1,2,0],'D14-3':[1,1],'D21-1':[1,0],'D21-2':[1,2],'D22-1':[0,1,1]})){
    await page.locator('nav .day').filter({hasText:anchor.slice(0,3)}).press('Enter')
    const lab=page.locator('#'+anchor+' .decision-lab')
    await lab.locator('summary').click()
@@ -77,5 +77,5 @@ Path("submission.csv").write_text("ID,target\\n"+"".join(f"{i:03},ok\\n" for i i
    }
  }
  assert.deepEqual(errors,[])
- console.log('Draft reload, hidden answers, transfer, error categories and CSV preview and 34 changed decisions passed')
+ console.log('Draft reload, hidden answers, transfer, error categories and CSV preview and changed decisions passed')
 }finally{await browser?.close();server.close();await rm(dir,{recursive:true,force:true})}

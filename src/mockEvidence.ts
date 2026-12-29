@@ -1,3 +1,4 @@
+import {parser} from '@lezer/python'
 import {fresh,snapshot,type Entry,type Project} from './Experiments'
 
 export function sameProject(run:Entry,source:string,project:Project){
@@ -6,14 +7,28 @@ export function sameProject(run:Entry,source:string,project:Project){
     snapshot(run.source,tested)===snapshot(source,project)
 }
 
+// Compare executable tokens so comments, extra cells and blank files cannot create evidence.
+function tokens(source:string){
+  const result:string[]=[]
+  parser.parse(source).iterate({enter(node){
+    if(!node.node.firstChild&&node.name!=='Comment'&&node.to>node.from)
+      result.push(source.slice(node.from,node.to))
+  }})
+  return JSON.stringify(result)
+}
+export function edited(source:string,starter:string,project:Project){
+  const code=tokens(source)
+  return code!=='[]'&&(code!==tokens(starter)||Object.values(project.files).some(file=>tokens(file)!=='[]'))
+}
+
 // Newest first. A failed or interrupted retest supersedes an older pass.
 export function labIssue(runs:Entry[],id:string,source:string,project:Project,starter:string){
   const test=runs.find(r=>r.task===id&&r.action==='test')
   if(!test)return 'Select this task and use Test.'
   if(!sameProject(test,source,project))return 'Project changed. Test this task again.'
   if(test.status!=='ok'||!test.check)return 'Latest Test did not pass.'
-  const program=(s:string)=>s.split('\n').filter(line=>!/^[\s]*(#|$)/.test(line)).join('\n').trim()
-  if(!program(source)||program(source)===program(starter)&&!Object.values(project.files).some(program))
+  if(test.check.includes('Map checks pending'))return 'Define probe_grid and pass the map tests.'
+  if(!edited(source,starter,project))
     return 'Edit the starter and test your work.'
   return ''
 }
