@@ -1,3 +1,4 @@
+import './support.css'
 import {Fragment} from 'react'
 import {edited,labIssue,writtenIssue,testSummary} from './mockEvidence'
 import {boxGuide} from './curriculum/boxGuide'
@@ -21,6 +22,7 @@ import {LessonText} from './LessonText'
 import {checkpointSkills,readingAt,rehearsal,resourceGuide,markingGuide} from './curriculum/preparation'
 import {Scratch} from './Scratch'
 import {foundations} from './curriculum/foundations'
+const Guide=lazy(()=>import('./StudySupport').then(m=>({default:m.Guide})))
 const Practice=lazy(()=>import('./Practice'))
 const MathPreview=lazy(()=>import('./NotePreview'))
 import {LeakageOrder} from './LeakageOrder'
@@ -617,6 +619,8 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   ])
   const steps=flow.flatMap(node=>node.kind==='practice'?[node.step]:[])
   const cases=useRef(new Map<string,number>())
+  const [supportDay,setSupportDay]=useState('')
+  useEffect(()=>setSupportDay(''),[day.id,tab,hideTeaching])
   const [readThrough,setReadThrough]=useState(false)
   const controls=useMemo(()=>({busy:runnerBusy,setBusy:setRunnerBusy,states:demoStates.current,cases:cases.current}),[runnerBusy])
   const notes=tab==='Notes'
@@ -984,6 +988,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             {hideTeaching?'Show day explanations after your attempt':'Hide day explanations'}
           </button>}
           <div hidden={hideTeaching}>{foundation}
+            {!hideTeaching&&tab==='Learn'&&<details className="support" key={'support-'+day.id}
+              onToggle={e=>setSupportDay(e.currentTarget.open?day.id:'')}>
+              <summary>Study tools · optional</summary>
+              {supportDay===day.id&&<Suspense fallback={<small>Opening study tools…</small>}>
+                <Guide day={day.id} tasks={sequence} due={queue.map(q=>q.problemId)} done={(target,help)=>independent(target,all,help)}/>
+              </Suspense>}
+            </details>}
             <label className="example-mode"><input type="checkbox" checked={readThrough} onChange={e=>setReadThrough(e.target.checked)}/> Show all worked steps as I read</label>
           </div>
         </div>}

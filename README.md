@@ -4,6 +4,19 @@ The revised lessons use **Start CAIO.command** and your existing progress and ba
 
 27 days · 300 exercises · 114 required · 38 Python labs · contract v1
 
+### Optional study tools · December 30
+
+Open **Learn → Study tools** beside Quick review. On a diagnostic or mock day, finish the attempt before revealing explanations. Closing Study tools clears its temporary exercise and simulation state. Keep lasting notes in Notes.
+
+- **Review** suggests a correction, assisted retry or unfinished exercise from the day and its prerequisites. Expand an earlier lesson for a prerequisite check.
+- **Guided example** moves from a worked method to a prediction, a changed assumption and a separate ungraded problem. Check your own argument before opening the comparison.
+- **Glossary** starts with concepts from the current lesson. Search across all the concept summaries.
+- **Experiments** starts from a relevant model. Try changing one setting, then explain what changed and why. The 12 choices include editable training points, attention masks, convolution filters, search maps and reward propagation.
+
+In a regular Python editor open **Inspect a run**. Choose an executable main.py line to see each visit or leave the breakpoint blank to replay steps from the beginning. The inspection runs the script and helper files from scratch in a temporary project with the prepared data. Notebook cells run together as a script. A step shows values before the line executes. Use **Next step**, **Previous step** or the slider. Close the inspector to discard the preview.
+
+To graph a training metric, call `report("loss", float(loss), 0, direction="min")` once per epoch. Inspect the final variables, tensor shapes and DataFrame previews. Filter and sort the preview without changing the original data. CSV checks inspect structure and template IDs when available. Use **Test** for the task-specific checks. Inspection is disabled in timed simulations and independent retests. It does not record a grade or add to run history.
+
 ### December 29 study update
 
 The 49 Priority and 65 Core exercises include 15 supplemental questions. The other 186 exercises are enrichment. Older grades stay in place. The ten newest Core questions use 145 minutes of existing study time. Find them in Problems by ID.

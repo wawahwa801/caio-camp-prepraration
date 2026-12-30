@@ -2,6 +2,12 @@
 
 The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot remains open. Manual VoiceOver testing is unnecessary for this release. The current approved bank has 300 questions.
 
+## December 30 · Optional study tools, IDE replay and interactive models
+
+Build `c95a652dea2deab0` passed all 54 suites across runs. The complete run passed 53. Navigation timed out while editing D03.2 during overlapping browser runs, then passed twice in isolation using the same built assets. The earlier preview test assumed D01 allowed teaching before the diagnostic. It now checks that the panel stays hidden until explanations are revealed.
+
+The new support suite checks daily example and prerequisite data, adaptive review priorities, graph search, density clusters, all 12 model choices at 390 and 1280 CSS pixels, a four-stage example and IDE replay. The Python replay suite checks live notebook preservation, temporary files, trace limits, failure handling, table profiles, metrics, shapes, CSV validation and cleanup. All 27 local release files matched the audited output. Backup revision and record count were unchanged after restart.
+
 ## December 29 · Required practice and assessment review
 
 The release has 49 Priority, 65 Core and 186 Enrichment exercises. The 114 required exercises fit the default schedule. The required set has 456 distinct rubric criteria. Criteria retain their existing IDs and two-mark weights. The nine originally required D05 and D06 exercises already had custom rubrics. The remaining 105 use exercise-specific opening and verification criteria alongside the existing method and result criteria.

@@ -105,3 +105,12 @@ Use the duplicate cleanup preview in Backups and restore to inspect potential sa
 The existing IndexedDB database, origin and folder format remain in use. No migration or rewrite of old grades is required. Each optional blind set is a separate version 1 JSON record at `v1/mix/{uuid}`. It stores an ordinal, mode, completion flag and three tasks with IDs, repeat/help declarations, written reasoning, response and optional self-check/category. Each text field is limited to 30,000 characters. Scratch output is transient. The folder validator and the browser use the same structural checks. Review entries may now include a user-corrected error category. There is no elapsed-time field.
 
 To verify an update, wait for a verified folder revision, open the restore preview, check the expected number of records and cancel before making changes. A practice draft should still be available after reloading. If a merge conflict appears, inspect both versions before choosing. Older builds may reject newer practice records. Before rolling back, preserve the entire CAIO data directory and Chrome profile, then use a separate checkout and disposable profile with a matching pre-update backup. Never overwrite a newer revision to make an old build accept it. Keep the current release available to recover the new drafts.
+
+
+## Temporary study tools and inspection
+
+The guided example, glossary query and model inputs use component state. No new browser storage or backup fields are required. Suggestions read existing grades and pending corrections.
+
+Inspection uses a separate sandboxed worker and a fresh temporary project underneath the guide data directory. The worker receives the current source and helper modules, with the normal dataset preparation. It does not reuse a live notebook or copy saved checkpoints. The runtime stops the worker and removes its temporary directory on completion, cancellation or a caught failure. A forced system shutdown may leave temporary files. Inspection results stay out of saved run history, backups and grading.
+
+The trace stops at 80 observations or 100,000 main.py trace events. It samples 10 locals per step, 45 final variables, 60 leaf module calls and 300 metric reports. DataFrame profiles cover at most 12 columns each. The sortable view shows the first 60 rows of up to four frames, with long values shortened. Oversized previews may be omitted. CSV inspection reads submissions up to 512,000 bytes.

@@ -3,7 +3,7 @@ import {promisify} from 'node:util'
 import {review} from './reviewer.mjs'
 import {createHash} from 'node:crypto'
 import {spawn,execFile,execFileSync} from 'node:child_process'
-import {mkdirSync,realpathSync,readFileSync} from 'node:fs'
+import {mkdtempSync,rmSync,mkdirSync,realpathSync,readFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -52,9 +52,11 @@ function adultScore(predictions){
   return tp/(2*tp+errors)+tn/(2*tn+errors)
 }
 
-export function runtime(base=home){
+export function runtime(base=home,preview=false){
+  let replay
   let worker, pending, auxiliaryBusy=false
   function stop(message='Kernel stopped'){
+    replay?.stop(message)
     worker?.child.kill('SIGKILL')
     worker=undefined
     pending?.({status:'runner-error',message})
@@ -85,8 +87,8 @@ export function runtime(base=home){
   }
   async function run(request){
     const {project,mode,action,source,files={},notebook=false}=request
-    if(action==='stop'){stop();return {status:'ok'}}
-    if(pending||auxiliaryBusy) throw Error('Another run is active.')
+    if(action==='stop'){if(replay)replay.stop();else stop();return {status:'ok'}}
+    if(pending||auxiliaryBusy||replay) throw Error('Another run is active.')
     if(action==='review'||action==='setup'){
       if(request.simulation) throw Error('Unavailable during simulation.')
       auxiliaryBusy=true
@@ -98,6 +100,15 @@ export function runtime(base=home){
           ['-IB',join(root,'runner/setup.py'),day],{cwd:root,timeout:210000})
         return {status:'ok',setup:JSON.parse(stdout.trim().split('\n').at(-1))}
       } finally {auxiliaryBusy=false}
+    }
+    if(action==='replay'&&!preview){
+      if(request.simulation||request.retest||!Object.hasOwn(labs,project)||
+        !Number.isSafeInteger(request.line)||request.line<0||request.line>100001)throw Error('Invalid replay request.')
+      mkdirSync(base,{recursive:true})
+      const temp=mkdtempSync(join(base,'replay-'))
+      replay=runtime(temp,true)
+      try{return await replay.run({...request,action:'run',notebook:false})}
+      finally{replay.stop();replay=undefined;rmSync(temp,{recursive:true,force:true})}
     }
     if(request.simulation&&action==='score') throw Error('Scoring is unavailable during a simulation.')
     const adult=typeof project==='string'&&project.startsWith('D12.')&&mode==='full'
@@ -155,7 +166,7 @@ export function runtime(base=home){
         }
         resolve(result)
       }
-      worker.child.stdin.write(JSON.stringify({project,action,source,mode,edition,files:scoring?{}:files,notebook})+'\n')
+      worker.child.stdin.write(JSON.stringify({project,action,source,mode,edition,line:preview?request.line:undefined,files:scoring?{}:files,notebook})+'\n')
     })
   }
   return {run,stop,liveNotebook:()=>worker?.live?worker.project:null}

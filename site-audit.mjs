@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 const groups={
   'Curriculum and answer checks':'curriculum timeline teaching-audit first-read snippets mastery practice runner/reviewer',
-  'Lesson interactions':'chapter-browser reasoning stage-browser breadth continuity lesson-flow worked-steps alignment',
+  'Lesson interactions':'support chapter-browser reasoning stage-browser breadth continuity lesson-flow worked-steps alignment',
   'Navigation and access':'launcher planner navigation keyboard syllabus editor-offline polish concept-notes passage',
   'Practice and assessment':'stage-run variants-run grid-evidence submission evidence mock-expiry retest phase-a phase-bc release practice-browser feedback-window',
   'Persistence and integration':'backups recovery isolation integration stream4 backup-size acknowledgement test'
@@ -37,7 +37,7 @@ async function series(names,offset){
 const [content,lessons,access,assessment,storage]=Object.values(groups)
 await series(content,0)
 await Promise.all([series(lessons+' '+storage,0),series(access+' '+assessment,1)])
-const labs='runner/test runner/projects runner/examples runner/extended runner/adult runner/browser runner/responsiveness'
+const labs='runner/replay runner/test runner/projects runner/examples runner/extended runner/adult runner/browser runner/responsiveness'
 await series(labs,2)
 const failed=[...results].filter(([,passed])=>!passed).map(([name])=>name)
 console.log(failed.length?'INCOMPLETE':'PASS', (results.size-failed.length)+'/'+results.size,'suites including Python labs')

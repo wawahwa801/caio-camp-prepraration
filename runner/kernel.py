@@ -9,6 +9,7 @@ import sys
 import traceback
 
 sys.path.insert(0, str(Path(__file__).parent))
+from replay import Replay
 from check_feedback import explain, mismatch
 from labs import check, fashion, prepare
 from extended import check_task, submission, score
@@ -52,6 +53,8 @@ def evaluate(request, scope, result, output):
         if not all(isinstance(v, str) or (type(v) in (int, float) and math.isfinite(v))
                    for v in parameters.values()):
             raise ValueError('Use strings or finite numbers for parameters')
+        if replay:
+            replay.metric(name, value)
         result.update(metric=dict(name=str(name), value=float(value), baseline=float(baseline),
                                   direction=direction), parameters=parameters, seed=seed, split=split)
 
@@ -62,9 +65,20 @@ def evaluate(request, scope, result, output):
     capture_csv = bool(ids) or project == 'mixed-practice'
     previous_csv = csv_path.stat().st_mtime_ns if capture_csv and csv_path.is_file() else None
     before = checkpoint.stat().st_mtime_ns if checkpoint.exists() else None
+    replay = Replay(request['line']) if 'line' in request else None
     result['_program'] = True
     if not request['notebook']:
-        exec(compile(request['source'], 'main.py', 'exec'), scope)
+        program = compile(request['source'], 'main.py', 'exec')
+        if replay:
+            sys.settrace(replay.trace)
+        try:
+            exec(program, scope)
+        finally:
+            if replay:
+                result['replay'] = replay.finish(scope)
+                result.pop('_program', None)
+        if replay:
+            return
     else:
         cells = request['source'].split(CELL)
         if len(cells) > 64:
@@ -153,7 +167,7 @@ def execute(request, scope):
                 if [row[1:] for row in submitted] != [[str(y)] for y in predicted]:
                     raise ValueError('Checkpoint predictions do not reproduce the submitted labels.')
                 result['checkpoint'] = base64.b64encode(path.read_bytes()).decode()
-            if not request['notebook']:
+            if 'line' not in request and not request['notebook']:
                 capture_plot(result, 500000)
         except (ImportError, OSError, MemoryError) as exc:
             result.pop('csv', None)

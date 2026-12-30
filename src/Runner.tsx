@@ -1,3 +1,5 @@
+import {lazy,Suspense} from 'react'
+const LabInspector=lazy(()=>import('./LabInspector').then(m=>({default:m.LabInspector})))
 import {TestReport} from './TestReport'
 import {sameProject,testSummary} from './mockEvidence'
 import {CsvTable} from './CsvPreview'
@@ -11,7 +13,7 @@ import './runner.css'
 
 export type Setup={packages:Record<string,string>;free:number;adult:string;fashion:string;epochs:number[]}
 export type RubricFeedback={criterion:string;line:number;quote:string;comment:string;hint?:string;check?:string}
-export async function request(body:object):Promise<Result & {feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
+export async function request(body:object):Promise<Result & {replay?:import('./LabInspector').Replay;feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
   try {
     const {token,isolatedAttempts,buildId,liveNotebook}=await (await fetch('/api/session')).json()
     if(typeof __BUILD_ID__!=='undefined'&&buildId!==__BUILD_ID__&&(!('action' in body)||body.action!=='stop'))
@@ -45,6 +47,7 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   retest?:string;deadline?:number;remaining?:string;id:string;source:string;history?:string;workspace?:string;busy:boolean
   save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
+  const [inspect,setInspect]=useState(false)
   const simulation=deadline!==undefined
   const [selectedFile,select]=useState('main.py')
   const [setup,setSetup]=useState<Setup>()
@@ -434,6 +437,9 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
         <button onClick={()=>finalScore(latest)}>Score final submission</button>:
         <b>{latest.dataset==='UCI Adult v1'?'UCI Adult':'Synthetic'} holdout macro F1 · {latest.holdout.toFixed(4)}</b>)}
     </>}
+    {!simulation&&!retest&&<details className="inspector-toggle" onToggle={e=>setInspect(e.currentTarget.open)}><summary>Inspect a run · optional</summary>
+      {inspect&&<Suspense fallback={<small>Opening inspector…</small>}><LabInspector id={id} source={source} project={project} busy={busy} setBusy={setBusy}/></Suspense>}
+    </details>}
     <Experiments entries={entries} save={record} restore={restore} busy={busy}/>
   </section>
 }
