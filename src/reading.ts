@@ -1,8 +1,9 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 
-type Place={extension?:string;unit?:string;breadth?:boolean;section:string;kind:number;index:number;top:number}
-const key=(day:string)=>'reading/1/'+day
-const parts=['.chapter>h2','.chapter>.topic-intro>p','.chapter>p','.chapter>figure','.step-heading','[data-block]','.inline-editor','.day-finish','.stage-one p','.stage-one .stage-lab']
+type Place={extension?:string;unit?:string;breadth?:boolean;reference?:boolean;example?:{index:number;top:number};section:string;kind:number;index:number;top:number}
+const key=(day:string)=>(day==='D13'?'reading/2/':'reading/1/')+day
+// Append new anchors so the stored kind numbers keep their original meanings.
+const parts=['.chapter>h2','.chapter>.topic-intro>p','.chapter>p','.chapter>figure','.step-heading','[data-block]','.inline-editor','.day-finish','.stage-one p','.stage-one .stage-lab','.question-reference[id]>.reference-body']
 const sections='.chapter,[data-step],.day-finish'
 export function savedPlace(day:string):Place|undefined{
   try{
@@ -25,14 +26,28 @@ function remember(day:string){
     const nodes=anchors()
     let best=Infinity
     for(const el of nodes){
+      // Chrome can report nonzero rectangles for descendants of closed details.
+      if(el.closest('details:not([open]),[hidden]'))continue
       const rect=el.getBoundingClientRect()
       if(!rect.height||rect.bottom<0||rect.top>innerHeight)continue
-      const distance=Math.abs(rect.top-80)
+      const reference=!!el.closest('.question-reference[id]')
+      const distance=reference&&rect.top<=80&&rect.bottom>=80?0:Math.abs(rect.top-80)
       if(distance>=best)continue
       best=distance
       const kind=parts.findIndex(p=>el.matches(p))
       const name=section(el)||day
-      place={extension:el.closest('.lesson-extension')?.id,unit:el.closest('details.stage-one[id]')?.id,breadth:!!el.closest(".breadth"),section:name,kind,index:nodes.filter(x=>x.closest('details.stage-one[id]')===el.closest('details.stage-one[id]')&&x.matches(parts[kind])&&(section(x)||day)===name).indexOf(el),top:rect.top}
+      const unit=el.closest('details.stage-one[id]')
+      const peers=nodes.filter(x=>x.closest('details.stage-one[id]')===unit&&x.matches(parts[kind])&&(section(x)||day)===name)
+      place={extension:el.closest('.lesson-extension')?.id,unit:unit?.id,breadth:!!el.closest(".breadth"),
+        reference,section:name,kind,index:peers.indexOf(el),top:rect.top}
+      // The copy notice and code wrapping can change the height of earlier examples.
+      if(reference){
+        const examples=el.querySelectorAll('.syntax-guide li')
+        for(let index=0;index<examples.length;index++){
+          const {top,bottom}=examples[index].getBoundingClientRect()
+          if(top<=80&&bottom>=0)place.example={index,top}
+        }
+      }
     }
     if(!place)return
   }
@@ -84,7 +99,7 @@ export function useReading(day:string,enabled:boolean,route:string,reveal:(day:s
     const place:Place=saved
     setArrived(true)
     restored.current=route
-    if(place.section.includes('-'))reveal(day)
+    if(place.section.includes('-')||place.reference)reveal(day)
     if(place.extension){
       const panel=document.getElementById(place.extension)
       if(panel instanceof HTMLDetailsElement&&panel.classList.contains('lesson-extension'))panel.open=true
@@ -105,8 +120,11 @@ export function useReading(day:string,enabled:boolean,route:string,reveal:(day:s
       const exact=nodes.filter(x=>x.closest("details.stage-one[id]")?.id===place.unit&&x.matches(parts[place.kind]))[place.index]
       for(let parent=exact?.parentElement;parent;parent=parent.parentElement)
         if(parent instanceof HTMLDetailsElement)parent.open=true
-      const node=exact?.offsetHeight?exact:nodes.find(n=>n.offsetHeight)
-      if(node)window.scrollBy(0,node.getBoundingClientRect().top-(node===exact?Math.min(place.top,innerHeight/2):80))
+      // The examples mount after the parent details receives its toggle event.
+      const example=place.example&&exact?.querySelectorAll('.syntax-guide li')[place.example.index]
+      const node=example??(exact?.offsetHeight?exact:nodes.find(n=>!n.closest('details:not([open]),[hidden]')&&n.offsetHeight))
+      const top=example&&place.example?place.example.top:node===exact?place.top:80
+      if(node)window.scrollBy(0,node.getBoundingClientRect().top-Math.min(top,innerHeight/2))
     }
     const observer=new ResizeObserver(align)
     function stop(){

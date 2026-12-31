@@ -34,7 +34,9 @@ async function originalIds(){
     const {output}=await build({logLevel:'silent',root:fileURLToPath(new URL('.',import.meta.url)),
       build:{ssr:'src/course.ts',write:false}})
     const {lessons}=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
-    known=new Set(lessons.map(l=>l.problem.id).filter(id=>!id.includes('.P')))
+    // Preserve original paper IDs so archived responses never land on the new D13 lesson.
+    const retired=JSON.parse(await readFile(new URL('./src/curriculum/retiredScientific.json',import.meta.url),'utf8'))
+    known=new Set([...lessons.map(l=>l.problem.id),...Object.keys(retired)].filter(id=>!id.includes('.P')))
   }
   return known
 }

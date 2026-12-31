@@ -44,11 +44,6 @@
     "hint": "Trace the path from test labels to the chosen pipeline.",
     "answer": "The selection itself carries information from the test results. Repeating training changes randomness while retaining the choice. Freeze the procedure and evaluate on untouched data, or label the old result exploratory if none remain."
   },
-  "D13.P6": {
-    "prompt": "A claim is true for n = 1. You can prove P(n) implies P(n+2). What additional fact would establish it for every positive integer? Prove why one starting value is insufficient.",
-    "hint": "Draw the directed edges between successive reachable indices.",
-    "answer": "Add P(2). Repeated steps from 1 reach every odd positive integer and from 2 reach every even one. Without the second base, the claim “n is odd” satisfies the premise and the step but fails at 2."
-  },
   "D14.P6": {
     "prompt": "Can adding a single point join two DBSCAN clusters while leaving the distance threshold fixed? Give coordinates with at least three neighbours including the point itself required for core status.",
     "hint": "Make two dense groups slightly less than two radii apart.",
@@ -123,5 +118,10 @@
     "prompt": "For f(x) = |x| at zero, a centred difference gives zero at every positive step size. A student argues that convergence as the step shrinks proves differentiability. Find the gap.",
     "hint": "Compute the left and right slopes separately.",
     "answer": "The symmetric numerator is h−h = 0 for every positive h. On the right, the one-sided slope is 1. On the left it is −1. A derivative would force both to agree, so the symmetric check alone cannot prove differentiability. Probe both sides when the graph may have a corner."
+  },
+  "D13.P8": {
+    "prompt": "A store predicts returns at checkout. A purchase from last week can be returned for 30 days. Can it already count as a confirmed non-return in a customer history?",
+    "hint": "When does the absence of an event become an observed outcome?",
+    "answer": "No. A later return is still possible. For a completed-window rate, include only purchases whose entire observation window closed before this checkout. Track the number of eligible purchases and define a fallback for new customers."
   }
 }

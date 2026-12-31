@@ -1,6 +1,6 @@
 # Stage 3 · Priority review for Canadian team selection
 
-Open **Syllabus → Camp preparation** to choose the next required question or an optional review. Use **Complete syllabus** to inspect coverage, open a lesson, or add a concept note. **Back to syllabus** restores the previous results. A topic note appears in **Notes** under Syllabus and uses the existing local backup. Copy ungraded reasoning there if you want to keep it. The exercise bank and the original five timed papers remain the sources of scored work.
+Open **Syllabus → Camp preparation** to choose the next required question or an optional review. Use **Complete syllabus** to inspect coverage, open a lesson, or add a concept note. **Back to syllabus** restores the previous results. A topic note appears in **Notes** under Syllabus and uses the existing local backup. Copy ungraded reasoning there if you want to keep it. The exercise bank and the four timed papers remain the sources of scored work.
 
 ## Scope and time
 
@@ -18,7 +18,7 @@ The Website plan keeps five priorities. Draw the 225 minutes from existing revie
 
 ## Phase B additions
 
-Syllabus links cover 185 distinct exercises, including 109 required tasks. A related exercise can assess just one operation. The scope text distinguishes the ungraded parts. Nine optional seven-minute examples and four eight-minute cases fit into spare review time individually. They add no scheduled minutes. The [verification report](RELEASE-CHECKS.md) records the five flexible tasks without fixed topical links and the review of the 15 webinar titles.
+Syllabus links cover 189 distinct exercises, including 109 required tasks. A related exercise can assess just one operation. The scope text distinguishes the ungraded parts. Nine optional seven-minute examples and four eight-minute cases fit into spare review time individually. They add no scheduled minutes. The [verification report](RELEASE-CHECKS.md) records the five flexible tasks without fixed topical links and the review of the 15 webinar titles.
 
 ## Source and coverage
 
@@ -45,10 +45,10 @@ The audit describes instructional availability. The guide does not verify unaide
 
 Run `npm run test:stage3` with Chrome installed and a spare local port if the guide is open. The browser test runs in a disposable profile with nonlocal requests blocked. The wider regression checks use the existing local Python environment.
 
-- Production TypeScript and Vite build, curriculum and Timeline checks. The 58 teaching sections retain the reviewed fingerprints, 415 inventory rows, 190 Timeline placements and twelve demonstrations. Course checks preserve 300 exercises, 38 labs, 116 scheduled entries, 184 supplemental entries and five original simulations.
+- Production TypeScript and Vite build, curriculum and Timeline checks. The 58 teaching sections retain the reviewed fingerprints, 415 inventory rows, 190 Timeline placements and twelve demonstrations. Course checks preserve 300 exercises, 40 labs, 116 scheduled entries, 184 supplemental entries and four timed simulations.
 - Chapter, Stage 1, breadth, alignment, keyboard, navigation and editor browser suites. Checks include all 300 offline exercise routes, masked attention, diagrams, math rendering, draft recovery, reading position, retakes and separate variant archives.
-- Stage 3 browser checks cover 346 unique rows, 273 distinct lesson and problem destinations, 13 added activities, separate chaining and Markov searches, coverage and personal filters, note persistence, focus return and narrow layouts. Link checks establish that destinations render and open. The assignment of teaching depth is an editorial judgment.
-- Integration and expiry tests exercise all five original deadlines, lockout, archived regrading and frozen drafts. Backup, recovery, study and review tests exercise rollback, interruption, retry state and existing records. Local lab checks exercise validators, damaged checkpoints, stopped runs, restart, missing data, missing optional AI, failed dataset integrity checks and offline fallback. The D05/D06 regression fixture now selects the scheduled IDs explicitly so optional entries cannot displace the D06 starters.
+- Stage 3 browser checks cover 346 unique rows, 282 distinct lesson and problem destinations, 13 added activities, separate chaining and Markov searches, coverage and personal filters, note persistence, focus return and narrow layouts. Link checks establish that destinations render and open. The assignment of teaching depth is an editorial judgment.
+- Integration and expiry tests exercise all four current deadlines, lockout, archived regrading and frozen drafts. Backup, recovery, study and review tests exercise rollback, interruption, retry state and existing records. Local lab checks exercise validators, damaged checkpoints, stopped runs, restart, missing data, missing optional AI, failed dataset integrity checks and offline fallback. The D05/D06 regression fixture now selects the scheduled IDs explicitly so optional entries cannot displace the D06 starters.
 - Tested with desktop Chrome on macOS, narrow emulation and a 200% CSS zoom check. Native mobile devices, other browsers, screen readers, full-scale model training, live official submissions and independent human marking were not tested. Vite warns about the main bundle size. No new service or model account is needed.
 
 ## Personal readiness

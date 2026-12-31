@@ -4,7 +4,7 @@ Run `node teaching-audit.mjs` to check this inventory or append `--write` to ref
 
 ## Teaching sequence
 
-Start with the main question, follow the worked example and try the short task before opening **Check your approach**. Use **Quick review** at the top for revision. Expand **Another example** to predict an outcome and examine a changed assumption. Before reading the changed case, identify which premise of the explanation it alters. The last column lists ungraded extensions available after solution comparison. The original problem and its marks remain intact.
+Follow the worked example, then attempt **Try it**. Use **Get a starting hint** for a first step or **Check your approach** for the reasoning. All 58 sections let you open these independently. Use **Quick review** at the top for revision. Expand **Another example** to predict an outcome and examine a changed assumption. Before reading the changed case, identify which premise of the explanation it alters. The last column lists ungraded extensions available after solution comparison. The original problem and its marks remain intact.
 
 | Day | Starting knowledge | Main explanations | Optional predictions | Second cases after Solution |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Start with the main question, follow the worked example and try the short task b
 | D10 | Matrix multiplication / Chain rule | Why stack two layers? / Derive one entry before writing the matrix | Turn raw scores into a loss you can debug / Backpropagation as a chain of exchange rates | D10.P1 |
 | D11 | D05 training / Controlled experiments | What survives between batches? / Turn a training curve into a testable hypothesis | Three switches that are easy to confuse / Averaging batches can quietly change the objective | D11.P2 |
 | D12 | D06 pipelines / Validation folds | Choose the baseline before the model / Decide what earns a place in the final pipeline | A valid file can contain the wrong answers | D12.P5 |
-| D13 | Implication / Proof structure | Discover the invariant by stopping halfway / Separate the missing idea from the marks it affected | Find a proof by asking what survives a move | D13.P6 |
+| D13 | D06 · training and validation rows / Clean numeric columns and a validation split | Turn a messy export into one trustworthy row per prediction / Choose a transformation that matches the pattern | Why can cleaner data give a worse estimate? | D13.P8 |
 | D14 | Squared distance / Bayes and weighted sums / Neighborhoods / Matrix products | Why the two updates belong together / Use Bayes to divide one observation between two groups / Can a cluster bend around another one? / Choose an axis by the variation it preserves | A cluster depends on the ruler / PCA as the best shadow | D14.P6, D14.P7 |
 | D15 | Weighted averages / Bellman targets | Write the recurrence in the order decisions happen / Learn action values from one transition at a time | A Bellman sweep is a dynamic programming layer | D15.P7 |
 | D16 | D10 derivatives / Centered differences | Build the forward pass so you can reverse it / Decide whether a mismatch is a bug | How a shared bias collects gradients / Build a second opinion for your gradient | D16.P6, D16.P3 |
@@ -33,7 +33,7 @@ Start with the main question, follow the worked example and try the short task b
 | D23 | Prior mock records / Paired predictions | Translate the brief into a test you can run / Which change deserves the credit? | Can you explain the improvement? | D23.P2 |
 | D24 | D18 dot products / Matrix factors and rates | Build one attention row, then stack the rows / What can a recommendation score conceal? | Read each matrix axis as a question / From a score to a generated sequence | D24.P6 |
 | D25 | Error log / Ranked mistakes | Repair causes in the order they cost you marks / Choose a retest that separates two rules | Find the earliest wrong assumption | — |
-| D26 | D13 triage / Submitted argument | Plan for the parts you can still solve / Audit the first implication you cannot defend | Work backwards from the word unique | D26.P4 |
+| D26 | D01 · written reasoning / Submitted argument | Plan for the parts you can still solve / Audit the first implication you cannot defend | Work backwards from the word unique | D26.P4 |
 | D27 | Review history / Saved artifacts | Recall the condition that makes a formula true / Rehearse one complete handoff | Reconstruct a formula when memory fails | D27.P1 |
 
 ## Pairs to inspect for repetition
@@ -43,7 +43,6 @@ The ten highest overlaps use intersection divided by union of distinct English w
 | Questions | Word overlap |
 |---|---|
 | D10.P1 and D16.2 | 42% |
-| D13.1 and D26.1 | 37% |
 | D02.1 and D10.P1 | 31% |
 | D02.P4 and D16.P3 | 31% |
 | D08.2 and D08.P3 | 29% |
@@ -52,10 +51,11 @@ The ten highest overlaps use intersection divided by union of distinct English w
 | D14.P2 and D14.P7 | 26% |
 | D05.1 and D24.1 | 26% |
 | D16.1 and D26.5 | 26% |
+| D14.2 and D14.P3 | 26% |
 
 ## Planned workload
 
-The 116 scheduled exercises total 91 h 35 min. Across both banks, there are 82 h 40 min of required work. The supplemental bank, including 15 required exercises, totals 48 h 55 min. Treat these as estimates. Reading and solving can overlap.
+The 116 scheduled exercises total 91 h 35 min. Across both banks, there are 82 h 40 min of required work. The supplemental bank, including 15 required exercises, totals 49 h 00 min. Treat these as estimates. Reading and solving can overlap.
 
 Practice hub offers D04.P7, D07.P4, D09.P5, D14.P9 as a 1 h 05 min diagnostic with two required and two enrichment exercises. Replace familiar review with a single item when time is tight.
 

@@ -47,9 +47,9 @@ try{
  await planner.getByText(/D01 stays on your backlog/).waitFor()
  await click('Resume D02',planner)
  await page.waitForURL('**/D02.1')
- for(const day of ['D13','D12']){
+ for(const day of ['D26','D12']){
    await page.locator('nav a.day').filter({hasText:day}).click()
-   await click(day==='D13'?'Start theory simulation':'Start practical simulation')
+   await click(day==='D26'?'Start theory simulation':'Start practical simulation')
    await click('Submit simulation')
    const mock=page.locator('.mock-session')
    const question=mock.locator('section').filter({hasText:day+'.1'}).first()

@@ -95,8 +95,8 @@ const sequences:Record<string,[string,string,string[][]]>={
     ['Image batch','8 × 1 × 28 × 28'],['Flatten pixels','8 × 784'],['Linear + ReLU','8 × 64'],['Class logits','8 × 10']]],
   'D12-2':['From model to valid submission','Keep IDs attached to predictions. Check uniqueness and order again after reading the file back.',[
     ['Sample IDs','8, 3'],['Model output','3 → 0.7, 8 → 0.2'],['Join by ID','8 → 0.2, 3 → 0.7'],['Reload CSV','IDs match 8, 3']]],
-  'D13-1':['Trace a running minimum','Each update preserves the same claim. The stored value is the smallest number in the prefix read so far.',[
-    ['Read 7','minimum = 7'],['Read 3','min(7, 3) = 3'],['Read 5','min(3, 5) = 3'],['Read 2','min(3, 2) = 2']]],
+  'D13-1':['Keep the evidence of a missing value','Only the training rows determine the fill. A flag distinguishes an estimate from a measured distance.',[
+    ['Training text','2 km, ?, 6000 m'],['Parse in km','2, missing, 6'],['Missing flag','0, 1, 0'],['Fill with median','2, 4, 6']]],
   'D16-1':['Stabilize a row of logits','Subtracting the same maximum from every score preserves the ratios between exponential weights. No large exponential needs to be evaluated.',[
     ['Raw scores','1000, 1000, 1000'],['Subtract max','0, 0, 0'],['Exponentiate','1, 1, 1'],['Divide by sum','1/3, 1/3, 1/3']]],
   'D21-2':['Filter the second observation','The observation probability is 0.52 + 0.07 = 0.59. Divide both weights by that same total to get the new state probabilities.',[

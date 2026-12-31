@@ -31,7 +31,7 @@ try{
   assert.equal(cleaned['v1/mock/D12'],runs)
   assert.equal(catchUpDay(required,new Map([['v1/session/D01','90']]),90),'D02')
   assert.equal(catchUpDay(required,values,0),undefined)
-  assert.equal(catchUpDay(required.filter(t=>t.day.id>='D12'),values,260),'D14')
+  assert.equal(catchUpDay(required.filter(t=>t.day.id>='D12'),values,260),'D13')
   assert.equal(required.reduce((n,t)=>n+t.minutes,0),4960)
   assert.equal(days.reduce((n,d)=>n+plannedMinutes(d.id,values),0),5610)
   for(const [id,min] of [['D25',120],['D27',90]]){

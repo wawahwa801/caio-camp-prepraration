@@ -1,3 +1,4 @@
+import {WorkedSolution} from './WorkedSolution'
 import {useRef,useState,useEffect,useMemo} from 'react'
 import {alternative,blocks,blockFor,category,draw,evidence,examined,priorities,sessions,type Question,type Mix,type Task} from './practicePlan'
 import {categories} from './mix.mjs'
@@ -7,7 +8,7 @@ import {PythonEditor} from './PythonEditor'
 import {request} from './Runner'
 import {practicalEvidence} from './alignment'
 import type {Review} from './study'
-import {formulas} from './notebookData'
+import {formulas,inRetest} from './notebookData'
 import './practice.css'
 
 type Props={
@@ -49,7 +50,7 @@ export default function Practice({items,values,reviews,edit,close,review,problem
  const unresolved=reviews.filter(r=>r.due)
  const needs=tasks.filter((t,i)=>t.rating==='Review'&&tasks.findIndex(x=>x.id===t.id&&x.rating)===i)
  const state=(id:string)=>evidence(id,reviews,tasks,values)
- const relevant=[...new Set([...unresolved.map(r=>r.problemId),...needs.map(t=>t.id),'D05.2','D05.3','D10.2','D14.2'])].filter(id=>formulas[id])
+ const relevant=[...new Set([...unresolved.map(r=>r.problemId),...needs.map(t=>t.id),'D05.2','D05.3','D10.2','D14.2'])].filter(id=>formulas[id]&&!inRetest(values,id))
  const mix=active?.mix
  const repeat=(t:Task)=>t.repeat||examined(t.id,values,reviews)
  function patch(i:number,fields:Partial<Task>){
@@ -72,15 +73,14 @@ export default function Practice({items,values,reviews,edit,close,review,problem
      <small>{minutes(mix)} min estimated</small><p>{mix.done?'Compare each response with the rubric. Your self-checks stay separate from lesson marks.':'Write down why your method fits before solving. Save and leave at any point. Submitting freezes your work and reveals the reference solutions.'}</p>
      {mix.tasks.map((t,i)=>{
       const q=lookup(t.id)
-      if(!q)return <p key={t.id}>This exercise is unavailable in the current bank.</p>
+      if(!q)return <section key={t.id}><h3>{t.id} · Retired exercise</h3><p>{t.reason}</p><pre>{t.answer||"Skipped"}</pre></section>
       return <section key={t.id}>
        <h3>{mix.done?q.id+' · '+q.title:'Question '+(i+1)}{(mix.done?t.repeat:repeat(t))?' · Previously encountered':''}</h3>
        <p><LessonText text={q.prompt}/></p>
        {mix.done?<>
         <h4>Your reasoning and response</h4><p>{t.reason||'No method recorded'}</p><pre>{t.answer||'Skipped'}</pre>
-        <h4>Reference solution</h4><LessonText text={q.lesson.solution}/>
+        <h4>Reference solution</h4><WorkedSolution text={q.lesson.solution} mistake={q.lesson.mistake}/>
         <ul>{q.rubric.map(c=><li key={c.id}><LessonText text={c.criterion}/></li>)}</ul>
-        <p>Check for this mistake · <LessonText text={q.lesson.mistake}/></p>
         <label>Self-check for question {i+1}<select value={t.rating??''} onChange={e=>patch(i,{rating:e.target.value as Task['rating']||undefined})}>
          <option value="">Pending</option><option value="Review">Needs review</option>
          {t.answer.trim()&&<option value="Solved">Solved{t.help?' with help':''}</option>}
@@ -127,7 +127,7 @@ export default function Practice({items,values,reviews,edit,close,review,problem
     <h3>Blind practice</h3>
     <p>Choose a single coding problem or a three-question set. Times are estimates. New items come first. Previously attempted items are marked. Each set and your drafts stay in local backups. These checks never change course grades.</p>
     {draft?<button onClick={()=>change(draft.key)}>Resume set {draft.mix.order}</button>:
-     <div className="controls">{Object.entries(preview).map(([mode,plan])=><div key={mode}><button onClick={()=>{
+     <div className="set-options">{Object.entries(preview).map(([mode,plan])=><div key={mode}><button onClick={()=>{
        const id='v1/mix/'+crypto.randomUUID()
        save(id,{...plan,order:(history[0]?.mix.order??0)+1,tasks:plan.tasks.map(t=>({...t,repeat:t.repeat||seen(t.id)}))});change(id)
      }}>{mode==='Single coding'?'One coding problem':mode+' set'}</button> <small>{minutes(plan)} min</small></div>)}</div>}

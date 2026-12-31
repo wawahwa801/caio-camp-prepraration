@@ -27,14 +27,14 @@ const links = {
   D10:{P6:"softmax",P7:"backpropagation",P4:"sigmoid",P5:"Saturation",P2:"backpropagation",P3:"bias shapes",1:'Affine layers,ReLU,backpropagation',2:'softmax,cross-entropy,Logit derivative'},
   D11:{P5:"batch normalization",P6:"controlled runs",P3:"gradient accumulation",P4:"recovery,phase checkpoint",P2:"batch normalization,dropout",1:'dropout,batch normalization',2:'Blank loop',3:'Optimizer comparison,controlled runs'},
   D12:{P1:"Task contract,metric direction",P2:"split",P3:"missingness",P4:"Fold dispersion",P5:"refit,holdout",P6:"export",1:'Task contract,split',2:'missingness',3:'Model comparison,metric direction',4:'isolated improvements',5:'refit,export'},
-  D13:{P1:"invariants",P2:"lemmas",P3:"partial proofs",P4:"time allocation",P5:"Unseen replacement",P6:"missed marks"},
-  D14:{P8:"SSE,centroids",P9:"mixture weights,EM iterations",P6:"DBSCAN,noise",P7:"covariance,SVD",P3:"density,Latent assignment",P4:"scaling,boundary",P5:"PCA,reconstruction",1:'Distance,SSE,centroids,initialization',2:'mixture weights,responsibility,EM iterations',3:'Clustering comparison',4:'Centering,eigenvectors,PCA,reconstruction',5:'likelihood,local optima'},
-  D15:{P7:"States,policy",P8:"Q-learning",P5:"transitions,rewards",P6:"exploration,Return curves",P4:"Policy iteration",1:'discount,Bellman,value iteration',2:'Q-learning',3:'gridworld',4:'learning curve'},
+  D13:{6:"Prediction time,Duplicate records",7:"Units and missing values",8:"Rates and transformations,Cyclic time",9:"Interactions,Paired validation",10:"Paired validation",P7:"Categorical encoding",P8:"Prediction time",P9:"Units and missing values"},
+  D14:{P10:"SSE,centroids",P8:"SSE,centroids",P9:"mixture weights,EM iterations",P6:"DBSCAN,noise",P7:"covariance,SVD",P3:"density,Latent assignment",P4:"scaling,boundary",P5:"PCA,reconstruction",1:'Distance,SSE,centroids,initialization',2:'mixture weights,responsibility,EM iterations',3:'Clustering comparison',4:'Centering,eigenvectors,PCA,reconstruction',5:'likelihood,local optima'},
+  D15:{P9:"Bellman",P7:"States,policy",P8:"Q-learning",P5:"transitions,rewards",P6:"exploration,Return curves",P4:"Policy iteration",1:'discount,Bellman,value iteration',2:'Q-learning',3:'gridworld',4:'learning curve'},
   D16:{P6:"NumPy graph",P7:"Three classes",P4:"stable softmax,mean loss",P5:"Minibatch SGD and loss curves",P3:"ReLU kink",1:'NumPy graph',2:'full gradients',3:'Three classes,training',4:'coordinate checks,ReLU kink'},
   D17:{P6:"sharing",P7:"confusion",P4:"Sliding filter",P5:"Normalization,augmentation",P3:"transfer",1:'channels,padding,stride,sharing',2:'pooling',3:'checkpoint',4:'MLP comparison',5:'confusion'},
   D18:{P6:"n-grams",P7:"Embeddings",P4:"Tokenization",P5:"failure analysis,Embeddings",P3:"n-grams,smoothing,language models",1:'counts,TF-IDF',2:'attention',3:'sparse classifiers',5:'context'},
   D19:{P1:"Image split",P2:"text split",P3:"baseline,class balance",P4:"checkpoint",P5:"error analysis",P6:"Technical report",1:'class balance',2:'baseline',3:'Controlled comparison',4:'error analysis',5:'artifact'},
-  D20:{P6:"union bound",P7:"shift",P5:"Population risk,empirical risk",P3:"Calibration and discrimination",P4:"VC dimension",1:'Hoeffding,union bound,PAC',2:'Shattering,VC dimension',3:'capacity',4:'shift',5:'calibration'},
+  D20:{P8:"Population risk",P6:"union bound",P7:"shift",P5:"Population risk,empirical risk",P3:"Calibration and discrimination",P4:"VC dimension",1:'Hoeffding,union bound,PAC',2:'Shattering,VC dimension',3:'capacity',4:'shift',5:'calibration'},
   D21:{P7:"factorization",P8:"HMM prediction",P5:"Elimination order",P6:"Underflow",P3:"Blankets",P4:"colliders,d-separation",1:'factorization',2:'chains,forks,colliders,d-separation',3:'HMM prediction,emission,normalization,likelihood',4:'elimination'},
   D22:{P8:"Weighted A*",P9:"expectimax",P5:"beam search",P6:"MCTS",P7:"optimization heuristics",P3:"IDA*",P4:"Delete relaxation",1:'A*,Dijkstra',2:'expectimax',3:'seeded maze',5:'planning'},
   D23:{P1:"metric",P2:"risks,split",P3:"output contract",P4:"Baseline",P5:"residuals",P6:"Failure classification",1:'metric,split,output contract,risks',2:'Baseline',3:'isolated changes',4:'subgroups',5:'artifact'},
@@ -72,7 +72,7 @@ for(const [day,{lines,blocks,pass}] of Object.entries(inventory)){
       '#### '+b.heading,'',...lesson.split('\n\n').flatMap((p,j)=>[...(b.signposts[j]?['##### '+b.signposts[j],'']:[]),p,'']),
       '**Predict**　'+b.prediction.question,'',b.prediction.options.join(' / '),'',
       '**Example**　'+example,'','**Common mistake**　'+b.prediction.repair,'',
-      '**Outcome and check**　'+practice,'','**Check your approach**　'+b.check,'',b.bridge,'')
+      '**Try it**　'+practice,'','**Starting hint**　'+b.practiceHint,'','**Check your approach**　'+b.check,'',b.bridge,'')
     if(demos[anchor]) report.push('Python demonstration in [demos.json](src/curriculum/demos.json) under `'+anchor+'`.','')
     report.push('| Day | Block | Concept or skill | Priority | Practice | Review |','|---|---|---|---|---|---|')
     for(const topic of [...topics,'Apply the section check',...(i===blocks.length-1?['Meet the day pass condition']:[])]){

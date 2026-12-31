@@ -5,10 +5,6 @@ export const rehearsal:Record<string,string[]> = {
     'In one fold, observed training amounts [1,3,5] give fill value 3. Including a validation amount 99 would shift it to 4. Fit the whole pipeline on the training indices, transform validation once, then discard that fit. Compare candidates on identical indices. Keep the final file sealed.',
     'Offline option: Quick creates the income table locally. A tiny trial with labels [0,1,0] predicts 0 for an unseen row using training majority. Keep IDs for export only. Full uses the separately prepared Adult data.'
   ],
-  D13:[
-    'Write the claim, assumptions, intermediate equality and a check. For example, minimize (t−3)²+2 over real t. A square is nonnegative, so the loss is at least 2. Equality holds exactly at t=3. Substitution confirms the value, and the equality condition proves uniqueness.',
-    'For partial credit, mark the first unproved implication. A value that works need not be optimal until you rule out better choices. Use the local practice set when the official paper is unavailable. Keep its score separate.'
-  ],
   D19:[
     'For a topic classifier, keep messages made from one sentence template together. Fit on templates A and B and evaluate on C. Freeze the vocabulary, model and labels. In a copy, replace one seeded token out of twenty with a blank. Keep the original rows paired.',
     'With a balanced binary sample, ten correct out of ten gives macro F1 of 1. If one positive now fails, class F1 scores are 8/9 and 10/11. Their mean is about .899, a drop of .101. This measures sensitivity to the chosen corruption. A different deployment shift needs a new test. Quick supplies local messages.'
@@ -46,9 +42,9 @@ export const resourceGuide:Record<string,[string,string,string]> = {
   R8:['Training loop and validation','Public tutorial','D05.2 and D11.2'],
   R9:['Supervised learning and preprocessing','Public guide','D06.2 pipeline and D12 Quick'],
   R10:['Pipelines, Cross-Validation and Data Leakage','Interactive page, lesson access unverified','D06.1–3'],
-  R11:['Creating features and PCA','Interactive page, lesson access unverified','D06.5 indicator experiment'],
-  R12:['Scientific round, Question 1 onward','Public PDF','D13 local practice set'],
-  R13:['Syllabus and course materials','Stanford login required for linked course documents','D13, D14.4 and D26.4'],
+  R11:['Creating features and PCA','Interactive page, lesson access unverified','D06.5 and D13.8–9 feature experiments'],
+  R12:['Scientific round, Question 1 onward','Public PDF','D01.3 and D26 local theory practice'],
+  R13:['Syllabus and course materials','Stanford login required for linked course documents','D14.4 and D26.4'],
   R14:['Neural networks and backpropagation','Public video index','D10.1–3'],
   R15:['Attention scoring and masking, §10.2','Public textbook','D18.2 and D24.1'],
   R16:['Cross-validation iterators and multiple metrics','Public guide','D06.2–3 matched folds'],
@@ -69,7 +65,6 @@ const pages:Record<string,[number,string]>={
   'D01.2':[167,'A*'],'D02.P3':[88,'§4.4.5 Logistic cost'],'D20.P4':[217,'§12.3 VC dimension'],'D02.2':[88,'§4.4.5 Logistic cost'],'D02.3':[143,'Ridge regression'],
   'D20.2':[217,'§12.3 VC dimension'],'D26.5':[228,'Gradient derivation'],'D26.6':[211,'True and training error'],'D03.1':[92,'§4.6.4 Kernel methods'],'D03.P1':[148,'§7.7 Valid kernels'],
   'D08.2':[169,'Minimax'],'D08.3':[171,'Backtracking'],'D08.P4':[171,'Backtracking'],'D08.P8':[171,'Backtracking'],
-  'D13.2':[184,'Markov decision processes'],'D13.3':[123,'K-means'],
   'D26.2':[269,'Conditional probability'],'D26.3':[167,'A*']
 }
 export function readingAt(id:string,ref:string){

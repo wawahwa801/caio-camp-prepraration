@@ -21,12 +21,12 @@ IDs follow the [October 2026 CAIO syllabus](https://www.iaiocanada.com/participa
 
 ## Optional rehearsal contracts
 
-The official Question Bank stays first. The local variants are independent alternatives. Select **Alternative practice and seen tasks**. Starting a timer requires confirmation. The same local backup system stores each attempt under its own day and deadline. Reloading an active attempt restores its remaining time. Keep using the same profile and origin. A practical retake uses a new dataset edition with the same task contract. Repeated runs of that edition use identical data. Archived attempts without an edition use their original scoring rules. The original five papers and their 26 questions remain intact.
+The official Question Bank stays first. The local variants are independent alternatives. Select **Alternative practice and seen tasks**. Starting a timer requires confirmation. The same local backup system stores each attempt under its own day and deadline. Reloading an active attempt restores its remaining time. Keep using the same profile and origin. A practical retake uses a new dataset edition with the same task contract. Repeated runs of that edition use identical data. Archived attempts without an edition use their original scoring rules. The four active papers on D12, D19, D23 and D26 contain 21 questions. The five former D13 paper questions are archived separately.
 
 | Day | Time | Alternative |
 | --- | ---: | --- |
 | D12 | 270 min | Regression warm-up on synthetic trips. Preserve T1–T8 in order, predict minutes and minimize mean absolute error. |
-| D13 | 270 min | Use fresh official questions where available. Record seen identifiers manually. The original local paper remains available. |
+| D13 | 270 min | Regular lesson on cleanup and feature design. Previous paper records remain readable. |
 | D19 | 300 min | Train on 96 synthetic grayscale images. Export 24 ordered predictions and two class centroids. The runner reloads the checkpoint and verifies predictions before accepting the CSV. Accuracy uses a separate local scorer. |
 | D23 | 270 min | A second chronological delivery dataset with its own training seed, future rows and targets. The original sensor submission and the untimed teaching example remain separate. |
 | D26 | 300 min | Each paper has six prompts. Retakes rotate through five sets covering different proof, inference, search, evaluation and synthesis problems. Families repeat after five attempts. Solutions appear after submission. Prefer an unseen official set when available. |

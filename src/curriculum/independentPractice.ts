@@ -15,7 +15,9 @@ export const independentPractice:Exercise[] = [
     example: "A four-minute lemma and a six-minute application together require ten minutes.",
     prompt: "You have 15 minutes. A earns 3 marks in 6 minutes. B earns 5 in 9 minutes but requires A. C earns 6 in 10 minutes independently. Assuming full credit only for completed parts, maximize marks and justify the choice.",
     hints: ["Can B fit without its prerequisite?", "List the feasible pairs."],
-    solution: "A and B take exactly 15 minutes and earn 8. A with C takes 16, and B with C would also require A. The best single part is C for 6. Therefore A then B is optimal.",
+    solution: String.raw`A and B take exactly 15 minutes and earn 8. A with C takes 16, and B with C would also require A.
+
+The best single part is C for 6. Therefore A then B is optimal.`,
     criteria: ["Feasible bundles", "Optimal schedule and comparison"],
     mistake: "Comparing marks per minute alone ignores dependencies.",
     exit: "How would 16 minutes change the choice?",
@@ -34,7 +36,9 @@ export const independentPractice:Exercise[] = [
     example: "Testing 1 and 2 cannot show that all integers are positive.",
     prompt: "A student tests t=1,2,3 and concludes t²≥t for all real t. Find a counterexample, then repair the claim by giving the exact real solution set.",
     hints: ["Try a fraction between zero and one.", "Factor the difference and check signs."],
-    solution: "At .5 the square is .25, which is smaller. Testing three integers cannot cover the reals. The product t(t−1) is nonnegative when both factors are nonpositive or both nonnegative. Thus t≤0 or t≥1, including both endpoints.",
+    solution: String.raw`At .5 the square is .25, which is smaller. Testing three integers cannot cover the reals.
+
+The product t(t−1) is nonnegative when both factors are nonpositive or both nonnegative. Thus t≤0 or t≥1, including both endpoints.`,
     criteria: ["Counterexample and inference gap", "Sign analysis with endpoints"],
     mistake: "Assuming integer inputs changes the claim.",
     exit: "Would the original statement hold for every integer?",
@@ -53,7 +57,9 @@ export const independentPractice:Exercise[] = [
     example: "Two runs named best.csv cannot tell you which seed produced the better score.",
     prompt: "An experiment notebook says “accuracy .84” and only the latest predictions remain. Two runs used different splits and both overwrote predictions.csv. Explain what cannot be inferred and design a rerun that supports comparison.",
     hints: ["Can a score identify its input rows?", "Which files must be unique to each run?"],
-    solution: "The note cannot identify the surviving run or isolate the effect of a model change. Freeze the input version and split IDs. Save a folder per run with code version, seed, settings, predictions and metric. Rerun both recipes on identical folds and recompute the logged scores from their saved predictions.",
+    solution: String.raw`The note cannot identify the surviving run or isolate the effect of a model change. Freeze the input version and split IDs.
+
+Save a folder per run with code version, seed, settings, predictions and metric. Rerun both recipes on identical folds and recompute the logged scores from their saved predictions.`,
     criteria: ["Missing evidence", "Controlled rerun and reproducibility check"],
     mistake: "A seed alone cannot recover overwritten data.",
     exit: "How would you verify the files after a restart?",
@@ -72,7 +78,9 @@ export const independentPractice:Exercise[] = [
     example: "Take f(x)=x² at x=2. With h=.5 the secant slope is (6.25−2.25)/1=4. A forward step alone gives (6.25−4)/.5=4.5.",
     prompt: "For f(x)=x³ at x=1 calculate centred slopes at steps .2 and .1. Give the ratio of the first absolute error to the second using the exact derivative.",
     hints: ["Expand the two cubes.", "Cancel the matching even powers of the step."],
-    solution: "The difference of the cubes is 6h+2h³. Division by 2h gives 3+h². Estimates are 3.04 and 3.01. The derivative is 3, so .04/.01=4. Halving the step quarters this error.",
+    solution: String.raw`The difference of the cubes is 6h+2h³. Division by 2h gives 3+h². Estimates are 3.04 and 3.01.
+
+The derivative is 3, so .04/.01=4. Halving the step quarters this error.`,
     criteria: ["Two estimates", "Exact derivative and error ratio"],
     mistake: "Dividing by h doubles the estimate.",
     exit: "Would the same cancellation occur in a forward difference?",
@@ -91,7 +99,9 @@ export const independentPractice:Exercise[] = [
     example: "A row sampled half as often as desired needs double weight.",
     prompt: "Two rows have gradients 2 and 10. Training wants their ordinary mean but samples them with probabilities .75 and .25. Find the full gradient, expected sampled gradient and two multipliers that remove the bias.",
     hints: ["Give each row desired probability .5.", "Check the expected corrected contributions separately."],
-    solution: "The full gradient is 6. The sampler averages .75×2+.25×10=4. Multiply by .5/.75=2/3 on the first row and .5/.25=2 on the second. Their expected contributions become 1 and 5, recovering 6.",
+    solution: String.raw`The full gradient is 6. The sampler averages .75×2+.25×10=4. Multiply by .5/.75=2/3 on the first row and .5/.25=2 on the second.
+
+Their expected contributions become 1 and 5, recovering 6.`,
     criteria: ["Full and sampled gradients", "Correction factors and verification"],
     mistake: "A smaller learning rate cannot restore the missing relative weight.",
     exit: "What fails if one row is never sampled?",
@@ -110,7 +120,9 @@ export const independentPractice:Exercise[] = [
     example: "A coordinate with gradient 6x retains .4 of its old value at rate .1.",
     prompt: "For L=x²+4y² start at (2,2) with learning rate .2. Find both coordinates after each of two gradient steps. Explain the sign changes.",
     hints: ["Compute the multiplier for each coordinate.", "Use the new point for the second step."],
-    solution: "Gradients are 2x and 8y. The multipliers are .6 and −.6, giving (1.2,−1.2) and (.72,.72). The steeper coordinate crosses zero each step. Both magnitudes shrink, so the loss still falls.",
+    solution: String.raw`Gradients are 2x and 8y. The multipliers are .6 and −.6, giving (1.2,−1.2) and (.72,.72).
+
+The steeper coordinate crosses zero each step. Both magnitudes shrink, so the loss still falls.`,
     criteria: ["Two simultaneous updates", "Oscillation and convergence explanation"],
     mistake: "A negative multiplier need not cause divergence.",
     exit: "Which rate would put y at zero immediately?",
@@ -129,7 +141,9 @@ export const independentPractice:Exercise[] = [
     example: "A negative example with coefficient .5 and similarity 4 contributes −2.",
     prompt: "At a query the similarities are [3,2,100], labels [+1,−1,+1], coefficients [.4,.4,0] and bias −.1. Find the positive contribution, negative contribution and decision score. Can changing only the third similarity flip the decision?",
     hints: ["Which coefficient is zero?", "Add the bias exactly once."],
-    solution: "The nonzero terms are .4×3=1.2 and −.4×2=−.8. The third term vanishes. Adding −.1 gives .3, a positive decision. Any finite third similarity is multiplied by zero.",
+    solution: String.raw`Each contribution is coefficient times label times similarity. The first two are $0.4(1)(3)=1.2$ and $0.4(-1)(2)=-0.8$. The third coefficient is zero, so even a similarity of 100 contributes nothing.
+
+Add the bias to get 1.2 − 0.8 − 0.1 = 0.3. The sign is positive. No finite change to the third similarity alone can change the decision.`,
     criteria: ["Signed terms", "Score and invariance argument"],
     mistake: "A large similarity alone need not influence the classifier.",
     exit: "What bias would create a tie?",
@@ -148,7 +162,9 @@ export const independentPractice:Exercise[] = [
     example: "Radius 3 gives squared radius 9 at every angle.",
     prompt: "Every point at radius 1 is negative and every point at radius 2 is positive. Prove one affine score in the original plane cannot strictly separate them. Construct a scalar feature and affine score that can.",
     hints: ["Take two opposite points from each circle.", "Average their scores before considering the squared radius."],
-    solution: "Opposite points on either circle have mean affine score equal to the bias. Strict separation would force that same bias below and above zero. Map (x,y) to x²+y² and subtract 2.5. The scores are −1.5 and 1.5 everywhere on the respective circles.",
+    solution: String.raw`Opposite points on either circle have mean affine score equal to the bias. Strict separation would force that same bias below and above zero.
+
+Map (x,y) to x²+y² and subtract 2.5. The scores are −1.5 and 1.5 everywhere on the respective circles.`,
     criteria: ["Contradiction by opposite points", "Feature and verified scores"],
     mistake: "Checking one ray alone misses the opposite side.",
     exit: "What other thresholds work?",
@@ -167,7 +183,11 @@ export const independentPractice:Exercise[] = [
     example: "A tenth of a sample with success rate .8 contributes .08 to overall success.",
     prompt: "A accounts for 20% of rows and succeeds 90% of the time. B supplies the rest and succeeds 40% of the time. Find both success masses and the overall rate. Explain why averaging .9 and .4 fails. Let X indicate success. Give its distribution and explain why adding the two success masses is valid. What if five of 100 rows appear in both groups and all five succeed?",
     hints: ["The group proportions sum to one.", "Imagine exactly 100 cases."],
-    solution: "A contributes .2×.9=.18 and B contributes .8×.4=.32. There are 50 successes per 100 cases, giving .5 overall. The simple mean .65 would give the smaller group equal weight. X is Bernoulli(.5). The original groups are disjoint. With the same success counts but five shared successes, subtract their intersection once. The union has 18 + 32 − 5 = 45 successes per 100 rows.",
+    solution: String.raw`Imagine 100 rows. A supplies 20 and succeeds on 18. B supplies 80 and succeeds on 32. The success masses are 0.18 and 0.32. Their sum is 0.50 because the groups are disjoint.
+
+The success indicator is Bernoulli with probability 0.50. The unweighted average 0.65 would treat the two groups as equally large.
+
+With five shared successes the sum counts those five twice. Keeping the same counts, the union contains 18 + 32 − 5 = 45 successful rows. That is 45% of the original 100 rows.`,
     criteria: ["Two weighted masses", "Marginal and weighting explanation"],
     mistake: "Conditional rates use separate denominators.",
     exit: "Which group supplies most successes?",
@@ -186,7 +206,9 @@ export const independentPractice:Exercise[] = [
     example: "Two independent draws with success chance .6 both succeed with probability .36.",
     prompt: "Two equally likely boxes give red with probabilities .9 and .1. Pick one box and draw twice with replacement. Find the first red probability, both-red probability and probability of another red given the first. Are the draws marginally independent?",
     hints: ["The second draw uses the same box.", "Compare the joint mass to the product of the marginals."],
-    solution: "The marginal is (.9+.1)/2=.5. Both red has probability (.81+.01)/2=.41. The conditional chance is .41/.5=.82. Since .41 differs from .25, the observations are dependent before the box is revealed.",
+    solution: String.raw`The marginal is (.9+.1)/2=.5. Both red has probability (.81+.01)/2=.41. The conditional chance is .41/.5=.82.
+
+Since .41 differs from .25, the observations are dependent before the box is revealed.`,
     criteria: ["Classwise products and marginal", "Conditional probability and independence test"],
     mistake: "Redrawing the box changes the experiment.",
     exit: "What if the boxes have identical compositions?",
@@ -205,7 +227,9 @@ export const independentPractice:Exercise[] = [
     example: "The expression w + detach(w) evaluates to 2w but automatic differentiation returns 1.",
     prompt: "At w=3 a program sets h=2w and loss=h²+detach(h). Find the forward loss, the reported derivative and the derivative after removing detach. Explain a finite difference discrepancy.",
     hints: ["Only one use of h is detached.", "A numerical perturbation recomputes the entire forward pass."],
-    solution: "At h=6 the loss is 36+6=42. The square contributes 2×6×2=24. The detached term contributes no automatic gradient. Without detach it contributes 2 more, giving 26. Perturbing w changes both numerical terms, so finite differences see 26.",
+    solution: String.raw`At h=6 the loss is 36+6=42. The square contributes 2×6×2=24. The detached term contributes no automatic gradient.
+
+Without detach it contributes 2 more, giving 26. Perturbing w changes both numerical terms, so finite differences see 26.`,
     criteria: ["Forward value and path derivatives", "Explanation of the numerical discrepancy"],
     mistake: "Detaching one use does not detach the other use.",
     exit: "What happens if both uses are detached?",
@@ -224,7 +248,9 @@ export const independentPractice:Exercise[] = [
     example: "Ten examples at batch size four make groups of 4, 4 and 2.",
     prompt: "A validation dataset has 103 examples in fixed order and batch size 16. Give the batch count and last size when retaining all rows, then the number evaluated with drop_last enabled. All positives are in the last seven rows. Explain the risk.",
     hints: ["Divide 103 by 16.", "Which class vanishes after truncation?"],
-    solution: "Six full batches cover 96 examples. Retaining the seven leftovers gives seven batches. Dropping them evaluates 96 and removes every positive. Positive recall has zero denominator, so this evaluation cannot establish minority performance.",
+    solution: String.raw`Six full batches cover 96 examples. Retaining the seven leftovers gives seven batches. Dropping them evaluates 96 and removes every positive.
+
+Positive recall has zero denominator, so this evaluation cannot establish minority performance.`,
     criteria: ["Batch accounting", "Consequence for recall"],
     mistake: "A fixed drop can change the class distribution.",
     exit: "Would shuffling restore full coverage with drop_last enabled?",
@@ -243,7 +269,9 @@ export const independentPractice:Exercise[] = [
     example: "Creating a fresh CPU offset inside an accelerator layer can fail at addition.",
     prompt: "A model and its input are on an accelerator. Forward adds a fresh CPU vector of length ten to ten output logits per row. Targets stay on CPU. Explain the first failure, the next likely failure and a portable repair for training and validation.",
     hints: ["Which operation uses the CPU vector first?", "Derive new tensors from an existing tensor’s device."],
-    solution: "The addition mixes accelerator logits and a CPU vector. Build the offset with logits.new_zeros(10) or move it to logits.device. Cross-entropy would then mix scores with CPU targets. Assign targets=targets.to(logits.device), preserving integer class indices. Use one device choice throughout both loops and verify a batch on CPU too.",
+    solution: String.raw`The addition mixes accelerator logits and a CPU vector. Build the offset with logits.new_zeros(10) or move it to logits.device. Cross-entropy would then mix scores with CPU targets.
+
+Assign targets=targets.to(logits.device), preserving integer class indices. Use one device choice throughout both loops and verify a batch on CPU too.`,
     criteria: ["Both device conflicts in order", "Portable fix and validation check"],
     mistake: "Calling to(device) without retaining the returned tensor can leave the input unchanged.",
     exit: "Why might this pass on a CPU-only machine?",
@@ -262,7 +290,9 @@ export const independentPractice:Exercise[] = [
     example: "At momentum .5 a previous velocity of 4 contributes 2 to the next velocity.",
     prompt: "Use v′=.5v+g and w′=w−.1v′. A saved run has w=2, v=4 and the next gradient is 3. Find the resumed velocity, resumed weight and weight after restoring only w with v reset to zero. What must be saved?",
     hints: ["The two runs share the same next gradient.", "Compare the missing velocity contribution."],
-    solution: "Restoring both gives v′=2+3=5 and w′=1.5. Resetting v gives v′=3 and w′=1.7. Save parameters and optimizer state. For a repeatable continuation also retain the training position, random state and any scheduler state.",
+    solution: String.raw`Restoring both gives v′=2+3=5 and w′=1.5. Resetting v gives v′=3 and w′=1.7. Save parameters and optimizer state.
+
+For a repeatable continuation also retain the training position, random state and any scheduler state.`,
     criteria: ["Both updates", "Required checkpoint contents"],
     mistake: "Matching predictions at reload does not imply matching future updates.",
     exit: "When would resetting this buffer have no effect?",
@@ -281,7 +311,9 @@ export const independentPractice:Exercise[] = [
     example: "Two positive groups cannot populate three disjoint validation folds.",
     prompt: "A sample has 12 positives and 48 negatives. Give a balanced four-fold allocation for independent rows. Then suppose all positives come from only three people and each person must stay in one fold. Prove what must fail and suggest a repair.",
     hints: ["Divide each class separately.", "Count the independent sources of positive examples."],
-    solution: "Each fold could have 3 positives and 12 negatives. With three positive people and four disjoint folds at least one fold has no positive person. Keep people together, try three grouped folds with one positive person each and report actual class counts. Exact balance may still be impossible.",
+    solution: String.raw`Each fold could have 3 positives and 12 negatives. With three positive people and four disjoint folds at least one fold has no positive person.
+
+Keep people together, try three grouped folds with one positive person each and report actual class counts. Exact balance may still be impossible.`,
     criteria: ["Independent allocation", "Impossibility and grouped repair"],
     mistake: "Splitting visits to force balance leaks identities.",
     exit: "How many positive groups are necessary for five folds?",
@@ -300,7 +332,11 @@ export const independentPractice:Exercise[] = [
     example: "With minimum 4 a split into 3 and 12 is invalid.",
     prompt: "At a node of 30 records, a tree can split into 2 and 28 or 12 and 18. Minimum leaf size is 5. Which split is eligible? Explain why a forest can still miss rare cases and design a comparison against size 1.",
     hints: ["Eligibility is checked inside each tree.", "Track rare-class recall on identical validation rows."],
-    solution: "Only 12 and 18 qualify. Averaging many trees cannot guarantee discovery of a rare pattern when a useful small leaf is repeatedly forbidden. Compare sizes 1 and 5 on the same folds with matched seeds, other settings fixed, and report minority recall and false positives.",
+    solution: String.raw`Both children must contain at least five records. The 2-and-28 split fails because of its smaller child. The 12-and-18 split passes.
+
+A rare pattern may need a two-record leaf to separate it. Building more trees cannot remove a rule forbidding that split in every tree.
+
+Compare leaf sizes 1 and 5 on identical folds with matched seeds and other settings fixed. Report minority recall and false positives. A smaller leaf can recover rare cases and also fit noise.`,
     criteria: ["Eligibility and reasoning", "Controlled validation design"],
     mistake: "Eligibility alone does not guarantee a split will be selected.",
     exit: "What minimum size makes neither split eligible?",
@@ -319,7 +355,11 @@ export const independentPractice:Exercise[] = [
     example: "A difference of 100 in a column with scale 50 becomes a difference of 2.",
     prompt: "The query is (0,0). Training examples A=(1,30) and B=(4,0) have different labels. Compute both raw squared distances and A’s squared distance after dividing the second axis by 30. Which label wins before and after? How should the scaling be selected? For regression let A and B have prices 10 and 18. Predict by one neighbour after scaling. Now append three unscaled features, each 3 for A and 0 for the query and B. What changes?",
     hints: ["Compare squared distances without taking roots.", "Keep test rows out of scale selection."],
-    solution: "The raw distances squared are 901 and 16, so B wins. Scaling makes A’s squared distance 1+1=2 and leaves B at 16, so A wins. Compare candidate scaling rules inside matched training folds, fitting each scaler only on its training partition. The first estimate is 10. The extra coordinates add 27 to the squared distance of A, taking it to 29 while B stays at 16. The estimate switches to 18. Many irrelevant differences can outweigh useful proximity.",
+    solution: String.raw`The squared distances are $1^2+30^2=901$ for A and $4^2=16$ for B. B is closer. After dividing the second axis by 30, A moves to (1,1), with squared distance 2. B is unchanged, so A wins and the one-neighbor price is 10.
+
+Each extra feature adds $3^2=9$ to A’s squared distance and zero to B’s. The new totals are 29 and 16. The prediction switches to B’s label and price 18.
+
+Scaling and feature selection both define what close means. Compare alternatives on matching validation folds and learn any scale factors from each training fold alone.`,
     criteria: ["Distance calculation and labels", "Leakage-free selection"],
     mistake: "Rescaling only the query leaves incompatible units.",
     exit: "What if all distances are multiplied by the same positive factor?",
@@ -338,7 +378,9 @@ export const independentPractice:Exercise[] = [
     example: "Prediction 8 plus one quarter of correction −4 gives 7.",
     prompt: "Targets are [4,10] and both current predictions are 6. A tree fits the two residuals exactly. With learning rate .5 compute both new predictions and their mean squared error. Which settings would you log to reproduce the change?",
     hints: ["Use target minus prediction.", "Average the two squared errors after updating."],
-    solution: "Residuals are −2 and 4. Adding half gives predictions 5 and 8. Squared errors are 1 and 4 so MSE is 2.5, down from 10. Record initial predictions, split, tree settings, learning rate, seed and stage count.",
+    solution: String.raw`Residuals are −2 and 4. Adding half gives predictions 5 and 8. Squared errors are 1 and 4 so MSE is 2.5, down from 10.
+
+Record initial predictions, split, tree settings, learning rate, seed and stage count.`,
     criteria: ["Signed corrections and updated predictions", "Loss calculation and experiment record"],
     mistake: "Adding prediction minus target would move away from the data.",
     exit: "What would one full step do here?",
@@ -357,7 +399,9 @@ export const independentPractice:Exercise[] = [
     example: "A true disjunction can have a false second member when its first is true.",
     prompt: "A proposed rule infers B∨C from A∨B and A∨C. Refute the rule with an assignment. Change one literal in a premise to obtain a sound resolution step and prove it.",
     hints: ["Set B and C false.", "Resolution needs opposite signs on the eliminated variable."],
-    solution: "Take A true and B,C false. Both premises hold but the conclusion fails. Replace the second premise by ¬A∨C. If A is true then C holds, and if A is false then B holds. Thus B∨C follows in either case.",
+    solution: String.raw`Take A true and B,C false. Both premises hold but the conclusion fails. Replace the second premise by ¬A∨C.
+
+If A is true then C holds, and if A is false then B holds. Thus B∨C follows in either case.`,
     criteria: ["Valid countermodel", "Corrected premises and case proof"],
     mistake: "Repeated literals with the same sign cannot be resolved away.",
     exit: "Can a single countermodel refute universal validity?",
@@ -376,7 +420,9 @@ export const independentPractice:Exercise[] = [
     example: "From ¬R(x)∨S(x) and R(b), use x=b to obtain S(b).",
     prompt: "Lines 1–3 are ¬P(x)∨Q(x), ¬Q(y)∨R(y) and P(a). Variables are universal. Derive R(a) with numbered parents and substitutions. A peer used y=b on line 2 for distinct b. Explain why that step fails. Read the first two clauses as implications. Trace the forward agenda from P(a) and backward goals from R(a). Would R(a) alone establish P(a)?",
     hints: ["Derive Q(a) first.", "The predicate name and argument must both match. An agenda starts with facts. A goal stack starts with the requested conclusion."],
-    solution: "Line 4 resolves 1 and 3 with x=a to obtain Q(a). Line 5 resolves 2 and 4 with y=a to obtain R(a). Binding y=b produces ¬Q(b), which does not complement Q(a) for distinct constant symbols. Forward, remove P(a), enqueue Q(a), then enqueue R(a). Backward, R(a) requires Q(a), which requires the known P(a). With only R(a), set P and Q false and R true everywhere to refute the converse.",
+    solution: String.raw`Line 4 resolves 1 and 3 with x=a to obtain Q(a). Line 5 resolves 2 and 4 with y=a to obtain R(a). Binding y=b produces ¬Q(b), which does not complement Q(a) for distinct constant symbols.
+
+Forward, remove P(a), enqueue Q(a), then enqueue R(a). Backward, R(a) requires Q(a), which requires the known P(a). With only R(a), set P and Q false and R true everywhere to refute the converse.`,
     criteria: ["Parent lines and substitutions", "Final clause and failure diagnosis. Trace both directions and give a countermodel."],
     mistake: "Matching predicate names alone ignores arguments.",
     exit: "Which extra clause immediately yields a contradiction?",
@@ -395,7 +441,9 @@ export const independentPractice:Exercise[] = [
     example: "With priorities 5 and 5, preferring smaller h chooses the node closer by the heuristic.",
     prompt: "S has edges to A and B costing 1 each. Each leads to G at cost 2. Let h(A)=h(B)=2 and h(G)=0. Test goals on pop and ignore equal-cost duplicates. Compare alphabetical ties against smaller h then alphabetical. Give both pop orders and returned costs. Now increase S→A to 9 and change h(A) to 1. Compare greedy best-first with A*, using alphabetical ties and the same goal test.",
     hints: ["After A expands, B and G have equal f.", "Compare the names and then the remaining cost estimates. Recompute each queue separately after changing the edge."],
-    solution: "Both pop S then A. Now B and G have f=3. Alphabetical order yields S,A,B,G. Smaller h yields S,A,G because G has h=0. Both return cost 3 through A. The extra expansion changes work without changing the cost. Greedy orders by h alone, so S,A,G costs 11. A* compares f(A)=10 and f(B)=3, then takes G via B for 3. Underestimating the remaining cost cannot compensate for ignoring the expensive prefix.",
+    solution: String.raw`Both pop S then A. Now B and G have f=3. Alphabetical order yields S,A,B,G. Smaller h yields S,A,G because G has h=0. Both return cost 3 through A. The extra expansion changes work without changing the cost.
+
+Greedy orders by h alone, so S,A,G costs 11. A* compares f(A)=10 and f(B)=3, then takes G via B for 3. Underestimating the remaining cost cannot compensate for ignoring the expensive prefix.`,
     criteria: ["Both traces", "Cost and tie explanation. Compare heuristic-only and total-cost queues."],
     mistake: "Testing a goal on discovery obscures the comparison.",
     exit: "Could swapping A and B change the cost here?",
@@ -414,7 +462,9 @@ export const independentPractice:Exercise[] = [
     example: "If X<Y and Y becomes {2}, X=2 loses support.",
     prompt: "Let X,Y,Z initially have domains {1,2,3}, {2,3,4}, {3}. Constraints are X<Y and Y<Z. Revise X against Y, then Y against Z. Which arc needs revisiting and what are the final domains?",
     hints: ["Was 4 initially available to support X=3?", "Check support again after Y shrinks."],
-    solution: "All X values initially have support, including 3 via 4. Revising Y against 3 leaves only 2. Requeue X against Y, deleting 2 and 3 from X. The remaining singletons X=1,Y=2,Z=3 support each other in both directions.",
+    solution: String.raw`All X values initially have support, including 3 via 4. Revising Y against 3 leaves only 2.
+
+Requeue X against Y, deleting 2 and 3 from X. The remaining singletons X=1,Y=2,Z=3 support each other in both directions.`,
     criteria: ["First revisions", "Requeued arc and final support"],
     mistake: "A single forward pass can leave unsupported values.",
     exit: "Would an empty domain certify inconsistency?",
@@ -433,7 +483,9 @@ export const independentPractice:Exercise[] = [
     example: "One win, one tie and one loss give AUC 1.5/3=.5.",
     prompt: "Positive scores are .8 and .4. Negatives score .8, .3 and .1. Find strict wins, ties and ROC AUC. Would squaring every score change it?",
     hints: ["There are six pairs.", "Squaring is strictly increasing on these nonnegative scores."],
-    solution: "The .8 positive beats .3 and .1 and ties .8. The .4 positive beats .3 and .1 but loses to .8. Four wins and one tie yield 4.5/6=.75. Squaring preserves every order and tie in this sample.",
+    solution: String.raw`Two positives and three negatives give six comparisons. The 0.8 positive beats 0.3 and 0.1 and ties 0.8. The 0.4 positive beats those same two lower scores and loses to 0.8.
+
+Count one point per win and half per tie. AUC is (4 + 0.5)/6 = 0.75. Squaring is strictly increasing on these nonnegative scores, so every win and tie stays the same.`,
     criteria: ["Pair counts", "AUC and transformation argument"],
     mistake: "A tied pair is neither a full win nor a full loss.",
     exit: "What happens if every score is identical?",
@@ -452,7 +504,9 @@ export const independentPractice:Exercise[] = [
     example: "If labels arrive two days later, a day 3 label first appears on day 5.",
     prompt: "Features exist daily from day 1. Each day t label arrives at the start of day t+3. For forecasts issued after arrivals on days 8 and 10, give the last legal labelled training day each time. Explain why using all previous feature rows for supervised fitting fails.",
     hints: ["Require t+3 no later than the issue day.", "Repeat the calculation separately for each forecast."],
-    solution: "At day 8 the last label is for day 5. At day 10 it is for day 7. Refit on labelled prefixes 1–5 and 1–7. Using day 7’s label on day 8 would leak two days of future information even though its features are already known.",
+    solution: String.raw`At day 8 the last label is for day 5. At day 10 it is for day 7. Refit on labelled prefixes 1–5 and 1–7.
+
+Using day 7’s label on day 8 would leak two days of future information even though its features are already known.`,
     criteria: ["Both cutoffs", "Availability-based leakage explanation"],
     mistake: "Chronological row order alone does not address label delay.",
     exit: "How would a one-day delay change both cutoffs?",
@@ -471,7 +525,9 @@ export const independentPractice:Exercise[] = [
     example: "With equal class sizes, recalls .6 and .8 give accuracy .7.",
     prompt: "A classifier has positive recall .6 and negative recall .95 in two periods. Positive prevalence drops from .4 to .1. Compute both accuracies and the balanced accuracy. Did either class improve?",
     hints: ["Use prevalence as the positive weight.", "Balanced accuracy uses equal class weights."],
-    solution: "The original accuracy is .4×.6+.6×.95=.81. Later it is .1×.6+.9×.95=.915. Balanced accuracy stays (.6+.95)/2=.775. Neither class improved. The easier negative class became more common.",
+    solution: String.raw`Use each class’s share of the population as its weight. Initially the correct fraction is $0.4(0.6)+0.6(0.95)=0.81$. Later it is $0.1(0.6)+0.9(0.95)=0.915$.
+
+Balanced accuracy gives the two recalls equal weight. It stays at (0.6 + 0.95)/2 = 0.775. Neither class improved. The class the model already handled better became more common.`,
     criteria: ["Weighted rates", "Balanced rate and causal caution"],
     mistake: "An aggregate rise can reflect a changed denominator mix.",
     exit: "What if the two recalls were equal?",
@@ -490,7 +546,9 @@ export const independentPractice:Exercise[] = [
     example: "Odds 3 give probability .75 and slope .1875.",
     prompt: "For a logit ln 9 find the probability, sigmoid slope and slope at logit zero. Explain which input is more sensitive to a small change.",
     hints: ["The odds at zero are one.", "Compare the products p(1−p)."],
-    solution: "Odds 9 imply p=9/10=.9. The slope is .9×.1=.09. At zero the probability is .5 and the slope is .25. Equal small logit changes have a larger first-order effect near zero.",
+    solution: String.raw`Odds 9 imply p=9/10=.9. The slope is .9×.1=.09. At zero the probability is .5 and the slope is .25.
+
+Equal small logit changes have a larger first-order effect near zero.`,
     criteria: ["Odds conversion and slopes", "Sensitivity interpretation"],
     mistake: "Using probability itself as the slope misses saturation.",
     exit: "What slope occurs at −ln 9?",
@@ -509,7 +567,9 @@ export const independentPractice:Exercise[] = [
     example: "Two factors of .3 pass only .09 of the incoming signal.",
     prompt: "Three consecutive hidden layers each have weight 2 and sigmoid slope .1 at the example. The downstream gradient is 5. Compute the gradient after one layer and after all three. Compare with three active ReLUs at the same weights.",
     hints: ["Each sigmoid layer multiplies by .2.", "An active ReLU has derivative 1."],
-    solution: "One layer gives 5×.2=1. Three give 5×.2³=.04. Three active ReLUs give 5×2³=40. The example illustrates how the product of slopes and weights controls attenuation or growth. Inactive ReLUs would block the path.",
+    solution: String.raw`One layer gives 5×.2=1. Three give 5×.2³=.04. Three active ReLUs give 5×2³=40.
+
+The example illustrates how the product of slopes and weights controls attenuation or growth. Inactive ReLUs would block the path.`,
     criteria: ["Layerwise products", "ReLU comparison and qualification"],
     mistake: "The activation derivative alone omits the weight multiplier.",
     exit: "What happens if one intermediate derivative is zero?",
@@ -528,7 +588,9 @@ export const independentPractice:Exercise[] = [
     example: "A buffer of 4 followed by gradient −1 holds 3 unless cleared.",
     prompt: "Start w=1 with an empty buffer. Two batches give constant gradients 2 then −1. Plain SGD uses rate .1 and steps after each batch. Compute the final weight with correct clearing, the second stale buffer and the final weight without clearing.",
     hints: ["Both paths first reach .8.", "The second incoming gradient is added to the retained first one."],
-    solution: "Both first steps subtract .2. Clearing yields .8−.1×(−1)=.9. Without clearing the buffer holds 2−1=1 and the second update gives .8−.1=.7. The old gradient was applied twice.",
+    solution: String.raw`Both runs start by subtracting 0.1 × 2, leaving w = 0.8. Clearing the gradient buffer lets the second batch supply −1 on its own. Subtracting a negative update raises the weight to 0.9.
+
+Without clearing, the old 2 and the new −1 sum to 1. Now the second step subtracts 0.1 and leaves w = 0.7. The first gradient influenced both steps.`,
     criteria: ["Correct two-step path", "Stale total and final comparison"],
     mistake: "A step does not automatically reset the gradient.",
     exit: "When is retaining gradients intentional?",
@@ -547,7 +609,9 @@ export const independentPractice:Exercise[] = [
     example: "If labels follow a different permutation than inputs, both arrays can have valid shapes.",
     prompt: "Training loss stays flat. Hypotheses are a zero learning rate or mismatched labels after shuffling. Design two independent checks and predict the observations that distinguish them. Explain why memorizing a tiny batch alone is insufficient.",
     hints: ["Test a known nonzero gradient.", "Compare labels by immutable sample ID."],
-    solution: "With plain SGD and no regularization, record a nonzero gradient and parameter change. Zero rate leaves the parameter fixed. Separately carry IDs through shuffling and compare targets with the original mapping. Mismatches identify pairing errors even if updates work. A sufficiently flexible model can memorize the wrong fixed labels. Both faults can coexist.",
+    solution: String.raw`With plain SGD and no regularization, record a nonzero gradient and parameter change. Zero rate leaves the parameter fixed. Separately carry IDs through shuffling and compare targets with the original mapping.
+
+Mismatches identify pairing errors even if updates work. A sufficiently flexible model can memorize the wrong fixed labels. Both faults can coexist.`,
     criteria: ["Independent checks", "Predictions and memorization caveat"],
     mistake: "A low tiny-batch loss cannot verify the labels.",
     exit: "How would you confirm the fix on fresh rows?",
@@ -566,7 +630,9 @@ export const independentPractice:Exercise[] = [
     example: "With minimum four, a point seeing only itself and two neighbours cannot propagate expansion.",
     prompt: "Two dense groups have no core-to-core edge between them. A point p sees itself and one core from each group within radius ε, and nothing else. With minimum count four, classify p and decide whether it merges the groups. What changes at minimum three?",
     hints: ["Check the count before tracing paths.", "A border point may be reached from either side."],
-    solution: "At four, p has only three neighbours including itself. It is a border point and cannot join the two core components. Its assignment can depend on traversal order. At three it becomes core and connects the two original cores, merging their groups.",
+    solution: String.raw`At four, p has only three neighbours including itself. It is a border point and cannot join the two core components.
+
+Its assignment can depend on traversal order. At three it becomes core and connects the two original cores, merging their groups.`,
     criteria: ["Neighbour count and border ambiguity", "Changed threshold and connectivity"],
     mistake: "A chain through a noncore point need not join clusters.",
     exit: "What if p reaches no core at all?",
@@ -585,7 +651,11 @@ export const independentPractice:Exercise[] = [
     example: "Two observations at (7, .01) and (7, −.01) become identical if you keep only the first coordinate. The tiny second coordinate can carry a perfect sign rule.",
     prompt: "A centered matrix of nine rows has singular values 6, 4 and 2. A team keeps two PCs because it wants at least 90% of variance. Compute the largest sample covariance eigenvalue, retained fraction and total squared reconstruction error. Labels depend on the sign of PC3. Two rows have identical PC1 and PC2 scores and opposite nonzero PC3 scores. Can the reduced classifier be perfect? Design a leakage-free comparison.",
     hints: ["Use divisor eight for sample covariance.", "The scaling cancels in a fraction."],
-    solution: "The sample eigenvalues divide squared singular values by 8. The largest is 36/8 = 4.5. We keep 52/56 = 13/14, above 90%, and discard squared error 4. The pair becomes indistinguishable, forcing at least one error. Compare two versus three PCs with the same classifier and validation folds, fitting centering and PCA inside each training fold. Keep a final test set sealed.",
+    solution: String.raw`There are nine centered rows, so the sample covariance divisor is 8. The largest eigenvalue is $6^2/8=4.5$. The common divisor cancels in the retained fraction, giving $(36+16)/(36+16+4)=13/14$, about 92.9%.
+
+Discarding PC3 leaves total squared reconstruction error 2² = 4. Yet the two specified rows now look identical. A classifier using only those two retained coordinates must make the same prediction for both and miss at least one.
+
+Compare two and three components on the same folds. Fit centering, PCA and the classifier within each training fold. Score held-out labels to see whether that small direction carries predictive information.`,
     criteria: ["Eigenvalue, retained fraction and discarded squared error", "Collision argument and fold-safe validation"],
     mistake: "Raw singular values are lengths rather than variances.",
     exit: "Could the third direction be useful even if it explained only 1%?",
@@ -604,7 +674,9 @@ export const independentPractice:Exercise[] = [
     example: "A terminal branch contributes only its immediate reward.",
     prompt: "Discount is .5. One action reaches a state valued 8 with probability .75 and reward 2, or terminates with reward −2 otherwise. Another action terminates for 3. Find the first branch return, the stochastic action value and the optimal backup.",
     hints: ["The high branch is worth its reward plus half of 8.", "Compare the expected action values after averaging."],
-    solution: "The high branch gives 2+.5×8=6. The other gives −2. Their weighted average is .75×6+.25×(−2)=4. Compare 4 against 3, so the backup is 4. Maximizing within the random outcomes would falsely give control over chance.",
+    solution: String.raw`The high branch gives 2+.5×8=6. The other gives −2. Their weighted average is .75×6+.25×(−2)=4.
+
+Compare 4 against 3, so the backup is 4. Maximizing within the random outcomes would falsely give control over chance.`,
     criteria: ["Branch values and expectation", "Maximization at the action level"],
     mistake: "A terminal state carries no future reward.",
     exit: "At what probability of the high branch would the actions tie?",
@@ -623,7 +695,9 @@ export const independentPractice:Exercise[] = [
     example: "With two actions and ε=.2, the best action occurs with probability .8+.1=.9.",
     prompt: "Four actions have a unique greedy choice. At ε=.2, find the greedy choice probability, total nongreedy probability and expected nongreedy count in 200 decisions. Explain why evaluating the same learner at ε=0 can change its return curve.",
     hints: ["A quarter of random draws hit the best action.", "Expected counts multiply probability by opportunities."],
-    solution: "The best choice gets .8+.2/4=.85. The other actions share .15, so the expected count is 30. Evaluation at zero removes exploratory choices. Different observed returns may reflect this policy change even when the learned values are frozen.",
+    solution: String.raw`The best choice gets .8+.2/4=.85. The other actions share .15, so the expected count is 30. Evaluation at zero removes exploratory choices.
+
+Different observed returns may reflect this policy change even when the learned values are frozen.`,
     criteria: ["Probabilities and count", "Training versus evaluation interpretation"],
     mistake: "Counting every exploratory draw as nongreedy overstates deviations.",
     exit: "What if exploration excludes the best action?",
@@ -642,7 +716,9 @@ export const independentPractice:Exercise[] = [
     example: "Three equal shifted scores give loss ln 3.",
     prompt: "Logits are [1000,1000,0] and the last class is true. Derive a stable loss expression. Explain why taking the logarithm of an already computed softmax probability can fail. Compare with predicting the first class as the true label.",
     hints: ["Write all shifted logits first.", "Cancel the shift algebraically before taking any tiny logarithm."],
-    solution: "Subtract 1000 to get [0,0,−1000]. The last-class loss is ln(2+exp(−1000))+1000, approximately 1000.6931. The probability can round to zero, making a direct logarithm fail. For the first label the loss is ln(2+exp(−1000)), smaller by exactly 1000.",
+    solution: String.raw`Subtract 1000 to get [0,0,−1000]. The last-class loss is ln(2+exp(−1000))+1000, approximately 1000.6931.
+
+The probability can round to zero, making a direct logarithm fail. For the first label the loss is ln(2+exp(−1000)), smaller by exactly 1000.`,
     criteria: ["Stable derivation", "Underflow mechanism and label comparison"],
     mistake: "Subtracting the maximum alone does not prevent underflow of small probabilities.",
     exit: "Why is the shifted exponential sum at least one?",
@@ -661,7 +737,9 @@ export const independentPractice:Exercise[] = [
     example: "An easy batch followed by a difficult batch can produce a jump even with frozen weights.",
     prompt: "Two training steps report batch losses .2 then .9. A fixed validation probe falls from .6 to .5. Can you infer divergence? Design a comparison that separates data difficulty from the update itself.",
     hints: ["The batches differ in both inputs and model version.", "Evaluate both batches with both saved versions."],
-    solution: "The two numbers alone cannot establish divergence. Score both batches under both checkpoints in evaluation mode with identical preprocessing. Compare before and after within a batch to isolate the update and compare batches at a fixed checkpoint to isolate difficulty. The probe improved, though one probe cannot establish a durable trend.",
+    solution: String.raw`The two numbers alone cannot establish divergence. Score both batches under both checkpoints in evaluation mode with identical preprocessing.
+
+Compare before and after within a batch to isolate the update and compare batches at a fixed checkpoint to isolate difficulty. The probe improved, though one probe cannot establish a durable trend.`,
     criteria: ["Limits of the evidence", "Crossed comparison with controlled settings"],
     mistake: "Comparing only consecutive training numbers confounds two causes.",
     exit: "Which curve should determine checkpoint selection?",
@@ -680,7 +758,9 @@ export const independentPractice:Exercise[] = [
     example: "The row [2,7] with filter [−1,1] gives 5.",
     prompt: "Input rows are [1,3,2] and [4,2,5]. Both rows of a 2×2 filter are [−1,1]. Use stride one, no padding and no bias. Give both outputs under cross-correlation and the second output after a 180-degree kernel rotation.",
     hints: ["Subtract the left column sum from the right column sum.", "A half turn reverses both row filters."],
-    solution: "The first patch gives (3−1)+(2−4)=0. The second gives (2−3)+(5−2)=2. Rotation gives two copies of [1,−1], negating both results. The second becomes −2.",
+    solution: String.raw`The filter subtracts the left pixel from the right in each row. In the first window the changes are 3 − 1 = 2 and 2 − 4 = −2. They cancel to zero.
+
+One column to the right the changes are 2 − 3 = −1 and 5 − 2 = 3, totaling 2. Rotating the filter reverses both differences, so the second output becomes −2.`,
     criteria: ["Patch arithmetic", "Orientation and sign reversal"],
     mistake: "Confusing cross-correlation and mathematical convolution can reverse an edge.",
     exit: "Would a symmetric kernel change on rotation?",
@@ -699,7 +779,9 @@ export const independentPractice:Exercise[] = [
     example: "A mirrored letter may cease to represent its original character.",
     prompt: "An image dataset labels left-facing and right-facing arrows. Training randomly mirrors every image with probability one half while keeping its label. Explain the conflict, give two repairs and specify how to normalize validation inputs.",
     hints: ["What happens to direction in a mirror?", "When may validation pixels contribute to fitted statistics?"],
-    solution: "The same visual direction can acquire opposite labels, teaching an invalid invariance. Remove horizontal flips or exchange left and right labels on each flip. Estimate channel statistics from training only. Apply the frozen transform to unflipped validation images to measure the deployment task.",
+    solution: String.raw`The same visual direction can acquire opposite labels, teaching an invalid invariance. Remove horizontal flips or exchange left and right labels on each flip.
+
+Estimate channel statistics from training only. Apply the frozen transform to unflipped validation images to measure the deployment task.`,
     criteria: ["Concrete conflict and two repairs", "Leakage-free normalization"],
     mistake: "Keeping all labels fixed is unsafe for directional classes.",
     exit: "Which small translations would preserve the labels?",
@@ -718,7 +800,9 @@ export const independentPractice:Exercise[] = [
     example: "Lowercasing maps Cat and CAT to cat, while a trailing comma may still matter.",
     prompt: "Training lowercases, replaces punctuation with spaces and splits on whitespace. Vocabulary order is [red,blue,UNK]. Encode “RED, blue-red!” as counts. Compare with inference that lowercases and splits only on whitespace. Map each unknown token to UNK.",
     hints: ["The hyphen is a separator during training.", "Which punctuation remains in the second pipeline?"],
-    solution: "Training produces red, blue, red and counts [2,1,0]. The second pipeline produces “red,” and “blue-red!” as two punctuation-bearing tokens. Both are unknown, giving [0,0,2]. Save the normalization recipe with the vocabulary and test a punctuation-heavy string after reload.",
+    solution: String.raw`Training produces red, blue, red and counts [2,1,0]. The second pipeline produces “red,” and “blue-red!” as two punctuation-bearing tokens.
+
+Both are unknown, giving [0,0,2]. Save the normalization recipe with the vocabulary and test a punctuation-heavy string after reload.`,
     criteria: ["Both token sequences and counts", "Reproducibility fix"],
     mistake: "A saved vocabulary cannot restore missing preprocessing rules.",
     exit: "What happens if the hyphen is deleted instead of replaced by a space?",
@@ -737,7 +821,9 @@ export const independentPractice:Exercise[] = [
     example: "If one vector occurs twice with opposite labels, one error is unavoidable.",
     prompt: "A mean-embedding classifier maps six sentences to vector u with four positives and two negatives. Four others map to v with one positive and three negatives. Assume the classifier can choose either label independently per vector. Give the minimum error count and maximum accuracy. Suggest a feature that could break word-order collisions.",
     hints: ["Choose the majority label separately at each vector.", "Count minority examples before dividing by the total."],
-    solution: "Label u positive and v negative. The groups contribute two and one errors, so three are unavoidable and seven of ten are correct. Maximum accuracy is .7. Ordered bigrams or position-aware encodings can distinguish some permutations but cannot guarantee perfect labels.",
+    solution: String.raw`Label u positive and v negative. The groups contribute two and one errors, so three are unavoidable and seven of ten are correct.
+
+Maximum accuracy is .7. Ordered bigrams or position-aware encodings can distinguish some permutations but cannot guarantee perfect labels.`,
     criteria: ["Per-vector choices and lower bound", "Accuracy and justified feature change"],
     mistake: "A more flexible classifier cannot recover distinctions erased by the same input vector.",
     exit: "What if the two groups have equal class counts?",
@@ -756,7 +842,9 @@ export const independentPractice:Exercise[] = [
     example: "A rule that errs only on a region with probability .15 has zero-one population risk .15.",
     prompt: "A fixed classifier errs exactly on region R, whose population probability is .12. In 50 independent observations, nine fall in R. Find population risk, empirical risk and empirical minus population risk. Explain why the sign need not persist.",
     hints: ["Use zero-one loss.", "Which frequency can vary between samples?"],
-    solution: "The risks are .12 and 9/50=.18, so the observed gap is .06. Sampling can overrepresent or underrepresent R. The fixed rule can therefore show either sign across samples without any training change.",
+    solution: String.raw`The risks are .12 and 9/50=.18, so the observed gap is .06. Sampling can overrepresent or underrepresent R.
+
+The fixed rule can therefore show either sign across samples without any training change.`,
     criteria: ["Correct probabilities", "Signed gap and sampling explanation"],
     mistake: "A positive sample gap alone does not prove a distribution shift.",
     exit: "What if only three rows land in R?",
@@ -775,7 +863,9 @@ export const independentPractice:Exercise[] = [
     example: "A sensor table on fault and alarm has four binary combinations. Seeing the alarm leaves two likelihoods, one for each fault state. Dropping the whole table would ignore the alarm.",
     prompt: "Binary H connects to binary A,B,C by pair factors. Sum out H and A, keeping B,C. Count the entries in each product before summation for H first and A first. Which fits an eight-entry limit per product? Now observe A=1. Can H go first? Explain why simply deleting the factor on H,A would give the wrong posterior.",
     hints: ["List the factors involving the variable being removed.", "Eliminating A first creates a unary factor on H."],
-    solution: "H first forms H,A,B,C with 16 entries and then A,B,C with 8. A first uses 4 entries then 8 for H,B,C. Only A first fits. With A=1, the restricted H,A factor is a two-entry likelihood over H. Multiply it with H,B and H,C using 8 entries, then sum H to get 4 entries and normalize over B,C. Deleting the likelihood generally changes the weights on H and loses the evidence.",
+    solution: String.raw`H first forms H,A,B,C with 16 entries and then A,B,C with 8. A first uses 4 entries then 8 for H,B,C. Only A first fits. With A=1, the restricted H,A factor is a two-entry likelihood over H.
+
+Multiply it with H,B and H,C using 8 entries, then sum H to get 4 entries and normalize over B,C. Deleting the likelihood generally changes the weights on H and loses the evidence.`,
     criteria: ["Product counts and feasible order", "Restricted likelihood, revised peak and normalization"],
     mistake: "Counting only the reduced tables misses the requested product size.",
     exit: "When would the observed likelihood cancel during normalization?",
@@ -794,7 +884,9 @@ export const independentPractice:Exercise[] = [
     example: "Normalizers .5 and .4 give joint likelihood .2.",
     prompt: "A normalized forward pass reports successive normalizers .2, .5 and .1. Compute sequence likelihood. Derive the log likelihood of 200 independent repetitions of that whole sequence with a reset each time. Explain why summing the normalized final vector fails.",
     hints: ["Use the probability chain rule for one sequence.", "Take logs before raising a tiny probability to a large power."],
-    solution: "One sequence has likelihood .2×.5×.1=.01. Independent repetitions give .01^200, or 10 to the power −400. The natural log likelihood is 200 ln(.01)=−400 ln 10. A normalized state vector always sums to one and discards this scale unless the constants are saved.",
+    solution: String.raw`One sequence has likelihood .2×.5×.1=.01. Independent repetitions give .01^200, or 10 to the power −400. The natural log likelihood is 200 ln(.01)=−400 ln 10.
+
+A normalized state vector always sums to one and discards this scale unless the constants are saved.`,
     criteria: ["Likelihood and logarithmic form", "Normalization and underflow explanation"],
     mistake: "Multiplying hundreds of tiny factors can round a positive result to zero.",
     exit: "What does a zero normalizer mean in exact arithmetic?",
@@ -813,7 +905,9 @@ export const independentPractice:Exercise[] = [
     example: "Scores 1, 4 and 9 compete for two places, lower first. Even if 9 leads to a perfect next move, that branch disappears before the search sees it.",
     prompt: "S has children A,B,C scored 1,2,3 with smaller better. A and B have no children, and C leads directly to goal G. Compare beam widths two and three, testing goals on generation. Can increasing depth alone rescue width two?",
     hints: ["Which nodes survive the first pruning?", "Only one parent can generate G."],
-    solution: "Width two keeps A,B and discards C. Both survivors are dead ends so the next frontier empties. Width three retains C and generates G at depth two. Greater depth cannot restore discarded candidates, demonstrating loss of completeness.",
+    solution: String.raw`Width two keeps A,B and discards C. Both survivors are dead ends so the next frontier empties. Width three retains C and generates G at depth two.
+
+Greater depth cannot restore discarded candidates, demonstrating loss of completeness.`,
     criteria: ["Both frontier traces", "Reason depth cannot help"],
     mistake: "A surviving node need not be on a solution path.",
     exit: "Would a different ranking rescue width two?",
@@ -832,7 +926,9 @@ export const independentPractice:Exercise[] = [
     example: "With bonus 1/√N, doubling the square root of N halves the bonus.",
     prompt: "Use a simplified score mean + 1/√N. Child A has mean .7 and 100 visits. Child B has mean .5 and four visits. Calculate both scores. Recalculate B at 25 visits with its mean fixed, holding A fixed. Which child wins each comparison?",
     hints: ["Take the square root before dividing.", "Compare the scores again after reducing B’s bonus."],
-    solution: "A scores .7+.1=.8. B initially scores .5+.5=1, so B wins. At 25 visits B scores .5+.2=.7, below A. B’s estimate stayed fixed while uncertainty-driven exploration diminished.",
+    solution: String.raw`A gets a visit bonus of $1/\sqrt{100}=0.1$ and scores 0.8. B has only four visits, giving a bonus of 0.5 and a score of 1.0. B wins despite its lower mean.
+
+At 25 visits B’s bonus falls to 0.2. Its score of 0.7 now loses to A’s 0.8. Only the incentive to explore changed.`,
     criteria: ["Scores for both visit counts", "Selection and explanation"],
     mistake: "Selecting by mean alone ignores the exploration term.",
     exit: "How should a program handle an unvisited child before division?",
@@ -851,7 +947,9 @@ export const independentPractice:Exercise[] = [
     example: "A peak of 7 between heights 4 and 5 traps a strict improving search.",
     prompt: "Five states form a line with scores [2,8,5,6,10]. Maximize by moving to the highest strictly better adjacent state. Trace starts at positions 1 and 4 using one-based indexing. What is the chance of finding the global maximum with one uniform start and with two independent starts?",
     hints: ["Trace the middle position carefully.", "Use the probability that both starts miss."],
-    solution: "Start 1 reaches 2 and stops at score 8. Start 4 reaches 5 and stops at 10. Position 3 chooses 2 because 8 exceeds 6. Only starts 4 and 5 reach the global optimum, giving 2/5. Two starts succeed with probability 1−(3/5)²=16/25.",
+    solution: String.raw`Start 1 reaches 2 and stops at score 8. Start 4 reaches 5 and stops at 10. Position 3 chooses 2 because 8 exceeds 6.
+
+Only starts 4 and 5 reach the global optimum, giving 2/5. Two starts succeed with probability 1−(3/5)²=16/25.`,
     criteria: ["Traces and attraction regions", "Restart probability and independence"],
     mistake: "A restart can repeat the same failed region.",
     exit: "What changes if downhill moves are allowed?",
@@ -870,7 +968,9 @@ export const independentPractice:Exercise[] = [
     example: "A linear 5→2→5 map has rank at most two.",
     prompt: "A linear autoencoder uses no biases and minimizes squared reconstruction loss. Compare 4→4→4 with 4→2→4. Give a zero-loss construction for the first and prove why the second cannot reconstruct all four standard basis vectors exactly. Could it fit every vector on one plane through zero?",
     hints: ["Try identity matrices.", "Reconstructing every basis vector would force the full composite matrix to be the identity."],
-    solution: "Two identity matrices reconstruct every input but store all four coordinates. A width-two composite has rank at most two. Fixing all four independent basis vectors requires rank four, impossible. A two-dimensional subspace can be encoded using two basis coordinates and decoded by their linear combination, giving zero error on that plane.",
+    solution: String.raw`Two identity matrices reconstruct every input but store all four coordinates. A width-two composite has rank at most two. Fixing all four independent basis vectors requires rank four, impossible.
+
+A two-dimensional subspace can be encoded using two basis coordinates and decoded by their linear combination, giving zero error on that plane.`,
     criteria: ["Identity construction and rank obstruction", "Subspace construction and interpretation"],
     mistake: "Perfect training reconstruction can reflect restricted data rather than general compression.",
     exit: "How does an affine bias affect a plane away from zero?",
@@ -889,7 +989,9 @@ export const independentPractice:Exercise[] = [
     example: "A wrong numerator can spoil a ratio even when the division is correct.",
     prompt: "An answer uses 3²=6, adds 4 to obtain 10 and divides by 2 to obtain 5. A second answer uses 4²=8. Locate the first error, recover the first result and propose one targeted test for the recurring misconception.",
     hints: ["Compare squaring with doubling.", "Repeat the downstream operations after correcting the first line."],
-    solution: "Both answers double instead of squaring. Correcting 3² to 9 gives 13 and then 6.5. Addition and division were consistent with the mistaken input. Ask for both 5² and 2×5 with an explanation of repeated multiplication. Avoid diagnosing two more independent arithmetic weaknesses.",
+    solution: String.raw`Both answers double instead of squaring. Correcting 3² to 9 gives 13 and then 6.5. Addition and division were consistent with the mistaken input.
+
+Ask for both 5² and 2×5 with an explanation of repeated multiplication. Avoid diagnosing two more independent arithmetic weaknesses.`,
     criteria: ["Root cause and corrected trace", "Changed-input diagnostic"],
     mistake: "Using 2 as the retest hides the error because doubling and squaring agree.",
     exit: "Which other input makes doubling equal squaring?",
@@ -908,7 +1010,9 @@ export const independentPractice:Exercise[] = [
     example: "Four marks with a .75 success probability are worth three expected marks.",
     prompt: "You have 20 minutes. Repair A takes 12 minutes and could recover 6 marks with probability .8. B and C each take 10 minutes and recover 4 marks with probability .75 each. Tasks cannot be split and marks do not overlap. Find A’s expected gain, the best combined gain and the best choice.",
     hints: ["Which pairs fit?", "Compare the best single task against B and C together."],
-    solution: "A gives 4.8 expected marks. B and C each give 3. Neither can accompany A, but together they fit exactly and give 6. Choose B and C. The highest individual return does not guarantee the best combination.",
+    solution: String.raw`A gives 4.8 expected marks. B and C each give 3. Neither can accompany A, but together they fit exactly and give 6.
+
+Choose B and C. The highest individual return does not guarantee the best combination.`,
     criteria: ["Expected gains and feasible sets", "Optimal choice and comparison"],
     mistake: "Adding gains for overlapping marks would overstate recovery.",
     exit: "What would you choose with only 12 minutes?",
@@ -927,7 +1031,9 @@ export const independentPractice:Exercise[] = [
     example: "If the larger group has the higher mean, the pooled mean should be nearer that value.",
     prompt: "A student repeatedly averages group means equally. Design a fresh retest using group sizes 2 and 8 and means 9 and 4. Give a prediction, the correct result and a scoring rule that distinguishes reasoning from a lucky answer.",
     hints: ["Which mean should be closer to the result?", "Require the two group totals as evidence."],
-    solution: "Predict a result closer to 4. Totals are 18 and 32, giving 50/10=5. Award reasoning credit for the weighted setup and a separate result check for 5. Repeat later with reversed group sizes and new values without displaying the earlier answer.",
+    solution: String.raw`Predict a result closer to 4. Totals are 18 and 32, giving 50/10=5. Award reasoning credit for the weighted setup and a separate result check for 5.
+
+Repeat later with reversed group sizes and new values without displaying the earlier answer.`,
     criteria: ["Directional prediction and reconstruction", "Separate reasoning evidence and delayed transfer"],
     mistake: "Repeating identical numbers can reward memorization.",
     exit: "Why would equal group sizes make a weak retest?",
@@ -946,7 +1052,9 @@ export const independentPractice:Exercise[] = [
     example: "A relative path can work from the project root but fail from a different launch directory.",
     prompt: "A practice project predicts correctly in an open notebook. A fresh run cannot find scaler.bin, and the exported class names are out of order. Give a safe diagnostic sequence and two independent acceptance checks before declaring readiness.",
     hints: ["Separate missing preprocessing from output decoding.", "Check the class mapping against a known example and the required ordering."],
-    solution: "Keep a copy of the working project. Recover the fitted training scaler or reconstruct it from the original training split and recipe. Save it with an explicit project-relative path and the fitted class order. Restart cleanly and compare a known transformed row. Then reload the export and verify class columns, IDs and a known prediction. Check the actual event instructions separately.",
+    solution: String.raw`Keep a copy of the working project. Recover the fitted training scaler or reconstruct it from the original training split and recipe. Save it with an explicit project-relative path and the fitted class order.
+
+Restart cleanly and compare a known transformed row. Then reload the export and verify class columns, IDs and a known prediction. Check the actual event instructions separately.`,
     criteria: ["Independent causes and reproducible recovery", "Preprocessing and export checks"],
     mistake: "Fitting a replacement scaler on final evaluation rows introduces leakage.",
     exit: "What evidence would distinguish reversed labels from a changed model?",

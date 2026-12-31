@@ -126,13 +126,43 @@ console.log('Supplemental worked calculations passed')
 // the numerical claims used in the main lesson and the new practice responses.
 const sectionMap=new Map(Object.values(inventory).flatMap(c=>c.blocks.map(b=>[b.anchor,b])))
 assert.equal(sectionMap.size,58)
+const hints=new Set()
 for(const [id,b] of sectionMap){
+  assert.ok(b.practiceHint?.trim()&&!hints.has(b.practiceHint),id+' needs its own starting hint')
+  assert.ok(![b.check,b.practice,b.example].includes(b.practiceHint),id+' repeats the response or prompt')
+  hints.add(b.practiceHint)
   assert.ok(b.heading.trim() && b.check.length>50,id)
   assert.doesNotMatch(b.lesson+' '+b.check,/TODO|TBD|undefined placeholder/,id)
   assert.equal((b.lesson.match(/\$/g)??[]).length%2,0,id)
 }
 const slope=(f,x,h=1e-5)=>(f(x+h)-f(x-h))/(2*h)
 const response=(id,str)=>assert.ok(sectionMap.get(id).check.includes(str),id+' check '+str)
+const projects=JSON.parse(readFileSync('src/labs.json','utf8'))
+for(const id of ['D05.2','D05.3']){
+  assert.equal(projects[id].group,undefined)
+  assert.ok(sectionMap.get('D05-2').practice.includes(id))
+}
+response('D11-2','D07')
+// With lazy deletion the old entry is removed, but its edges are never expanded.
+const queue=[['S',0]],best=new Map(queue),removed=[]
+const edges={S:[['A',4],['B',1]],B:[['A',1]],A:[['G',3]]}
+while(queue.length){
+  const [state,cost]=queue.sort((a,b)=>a[1]-b[1]).shift()
+  removed.push(state+'('+cost+')')
+  if(cost!==best.get(state))continue
+  for(const [next,step] of edges[state]??[]){
+    if(cost+step>=(best.get(next)??Infinity))continue
+    best.set(next,cost+step)
+    queue.push([next,cost+step])
+  }
+}
+response('D08-1',removed.join(', '))
+for(const p of [.2,.8]){
+  const joint=[(1-p)**2,(1-p)*p,p*(1-p),p**2].map(prob=>.5*prob)
+  close(sum(joint),.5)
+  response('D21-1',joint.map(x=>x.toFixed(2)).join(', '))
+}
+response('D19-1',(300-35-60-90)+' of the 300 minutes')
 close(slope(w=>(2*w-1)**2,0),-4)
 close(slope(w=>Math.log1p(Math.exp(-2*w)),0),-1)
 const nonconvex=w=>(w*w-1)**2

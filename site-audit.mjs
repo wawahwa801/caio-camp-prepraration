@@ -30,6 +30,10 @@ if(!await run('build','npm',['run','build','--','--outDir','.audit-dist']))proce
 const results=new Map()
 async function series(names,offset){
   for(const name of names.split(' ')){
+    if(name.endsWith('.py')){
+      results.set(name,await run(name,'.venv/bin/python',['-B',name],offset))
+      continue
+    }
     const script=name+(['first-read','teaching-audit','test','runner/test'].includes(name)?'.mjs':'.test.mjs')
     results.set(name,await run(name,process.execPath,['--require','./chrome-test-exit.cjs',script],offset))
   }
@@ -37,7 +41,7 @@ async function series(names,offset){
 const [content,lessons,access,assessment,storage]=Object.values(groups)
 await series(content,0)
 await Promise.all([series(lessons+' '+storage,0),series(access+' '+assessment,1)])
-const labs='runner/replay runner/test runner/projects runner/examples runner/extended runner/adult runner/browser runner/responsiveness'
+const labs='runner/replay runner/test runner/projects runner/examples runner/extended runner/adult runner/browser runner/responsiveness runner/setup_test.py runner/reference_checks.py'
 await series(labs,2)
 const failed=[...results].filter(([,passed])=>!passed).map(([name])=>name)
 console.log(failed.length?'INCOMPLETE':'PASS', (results.size-failed.length)+'/'+results.size,'suites including Python labs')

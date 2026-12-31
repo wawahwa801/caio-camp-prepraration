@@ -1,6 +1,40 @@
 # Integrated course audit
 
-The initial study build combines all five streams. The core workflows have automated coverage. A disconnected Finder start after reboot remains open. Manual VoiceOver testing is unnecessary for this release. The current approved bank has 300 questions.
+The current guide has 300 exercises. Tests use disposable profiles and project directories. This review did not cover a disconnected Finder start after reboot, VoiceOver or physical phones.
+
+## December 31 · Lesson review and starting hints
+
+**All 56 suites passed in one run** of `npm run audit:site`. This included 8 curriculum and answer checks, 9 lesson interaction suites, 9 navigation and access suites, 12 practice and assessment suites, 8 persistence and integration suites and 10 Python lab suites. All 300 exercise routes worked offline.
+
+Build `1f5136b135489f6e` adds a separate starting hint to every ungraded **Try it** section. The [lesson review](LESSON-AUDIT.md) covers 58 sections across 27 days. Seven prompts, 25 answer checks and the transition into Day 13 changed. The graded problem IDs, marks and schedule stayed the same in this teaching pass.
+
+- The browser walkthrough opened all 58 starting hints by keyboard and confirmed the answers stayed closed. A second pass opened both controls at 320, 390 and 1,280 CSS pixels. All 174 combinations fit the page.
+- The structural reading checklist scored 580/580. The timeline test reconstructs the D08 priority queue, both halves of the D21 switch distribution and the remaining time in D19. The [chapter inventory](CHAPTERS.md) includes the prompts, hints and explanations.
+- A clean export of the staged project used the installed dependencies and passed TypeScript with unused declarations checked. All 28 production files matched the audited build byte for byte. Keep the same Chrome profile when reopening **Start CAIO.command**. If the previous build is running, save work and stop that guide first.
+
+## December 31 · Retests, imports and lesson navigation
+
+**All 56 suites passed together** with `npm run audit:site`. The build passed, followed by 8 curriculum and answer suites, 9 lesson interaction suites, 9 navigation and access suites, 12 practice and assessment suites, 8 persistence and integration suites and 10 Python lab suites. The audit now includes the setup recovery and independent Python reference checks.
+
+Build `e235f833eddcd5c9` follows the [initial audit](SITE-AUDIT-2026-12-31.md). The initial results apply to the earlier build. Use **Home → Release and setup** to check which version is running. Save your work before stopping an older guide in its Terminal window. Reopen **Start CAIO.command** to rebuild.
+
+- An independent retest opens a separate scratchpad. A desktop attempt with text and a drawing survived a phone-width reload. The submitted copy stayed in Review after a draft edit. The original pad returned when the retest ended. Search and Notes hid the question’s built-in formula and Python examples during the retest. Personal notes remained editable.
+- D19.3 rejected a scores-only program in a clean project and after a valid save. A fresh save passed. This checks that the file changed during the test and is nonempty. Model selection and quality still require review.
+- All 33 extended lab fixtures passed. Runner tests now extract code using the same worked-step parser as the lesson. The D25.3 baseline supplies a Python boolean. Prediction expectations use section IDs. An independent retry sample now includes every day.
+- The importer recognized all 116 scheduled IDs in both the original and current papers. Repeated imports kept the archived D13 responses separate and flagged conflicts.
+- Search results now show section headings for lesson passages. **Clear filters** keeps the query and restores personal note results. Escape closes the dialog even when the search contains text.
+- The reading checklist reached 580/580 after five new Day 13 headings. The current-edition check now flags any section exceeding 140 words between headings. A temporary copy with the old spacing reproduced the failure.
+- Chrome checks at 320, 390 and 1,280 CSS pixels covered all 27 days. All 900 formula instances rendered. No page overflow, duplicate IDs, page exceptions, failed responses or external requests were observed. These checks used desktop Chrome at different widths.
+- The largest JavaScript file fell from 544.15 to 479.75 kB minified. A separate build using a copy of the working files and the installed dependencies matched all 28 output files. This comparison included the new source files still outside the Git index. Include them when packaging this version.
+- The full training run and offline editor restart with the cached FashionMNIST data passed separately. Learner records and the running guide were left alone.
+
+## December 31 · Day 13 replacement
+
+Day 13 is now a regular 270-minute lesson on data cleanup and feature engineering. The bank contains 300 exercises, 114 required, with 40 Python labs and 147 numerical checks. The current mock days are D12, D19, D23 and D26. Earlier entries below describe the versions tested at the time.
+
+- Browser checks covered all 300 routes, the interaction chart, both lesson sections at mobile width, four mock deadlines and archived regrading.
+- Recovery used a synthetic old D13 bookmark, grade, draft, official record and paper. The new lesson started at zero and retained the archived records unchanged.
+- The integrated lab checks accepted the two reference solutions and rejected flags computed after filling and predictions from a pooled fit. Independent checks used direct conversion and least squares. The paired MAE gains were 0.5, 2 and 0.5 minutes.
 
 ## December 30 · Optional study tools, IDE replay and interactive models
 

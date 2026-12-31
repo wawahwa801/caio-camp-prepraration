@@ -1,3 +1,4 @@
+import {WorkedSolution} from './WorkedSolution'
 import {CsvPreview} from './CsvPreview'
 import {Diagnostic} from './Diagnostic'
 import {LessonText} from './LessonText'
@@ -147,7 +148,7 @@ export function Simulation({initial,questions,save,exit,grade}:{
       {questions.map(q=><section key={q.id}><h2>{q.id} · {q.title}</h2><p><LessonText text={q.prompt}/></p>
         <Diagnostic id={q.id} go={exit}/><h3>Your answer</h3><blockquote>{record.answers[q.id]||'No written answer submitted.'}</blockquote>
         {reports[q.id]&&<>{bundle(q.id)}<p>{record.artifact?.[q.id]}</p></>}
-        <details><summary>Reference and marking criteria</summary><p>{markingGuide}</p><p><LessonText text={q.lesson.solution}/></p><p>Common mistake: <LessonText text={q.lesson.mistake}/></p>
+        <details><summary>Reference and marking criteria</summary><p>{markingGuide}</p><WorkedSolution text={q.lesson.solution} mistake={q.lesson.mistake}/>
           {q.rubric.map(c=><label key={c.id}><LessonText text={c.criterion}/> <select value={record.credit?.[q.id]?.[c.id]??''} onChange={e=>{
             const marks={...record.credit?.[q.id],[c.id]:Number(e.target.value)}
             commit({credit:{...record.credit,[q.id]:marks},confirmed:{...confirmed,[q.id]:false}})

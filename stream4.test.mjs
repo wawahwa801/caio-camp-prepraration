@@ -5,6 +5,8 @@ import {join} from 'node:path'
 import {mkdtemp,rm,readFile,realpath} from 'node:fs/promises'
 import {once} from 'node:events'
 import {build} from 'vite'
+import katex from 'katex'
+import {parser} from '@lezer/python'
 import {chromium} from 'playwright-core'
 import {origin,serve} from './server.mjs'
 import {importProfile} from './private-import.mjs'
@@ -40,6 +42,37 @@ for(const change of [{task:'D05.4'},{source:'pass '},{dataset:'old version'},{ac
 console.log('All twelve delay boundaries, two overrides and project identity checks passed')
 const {variant,correctRetry}=await load('study')
 const {pages,formulas}=await load('notebookData')
+const {cards}=await load('referenceCards')
+const {syntax}=await load('pythonReference')
+const {labs}=await load('labs')
+const {solutionSteps}=await load('solutionSteps')
+for(const {solution,problem:{id}} of lessons){
+  const steps=solutionSteps(solution)
+  assert.ok(steps.length>=2,id+' missing reasoning')
+  assert.equal(steps.some(step=>step.code),!!labs[id],id+' code coverage')
+  for(const {explanation,code} of steps){
+    assert.ok(explanation.trim()&&!explanation.includes('~~~'),id)
+    const math=explanation.split('$')
+    assert.equal(math.length%2,1,id+' unmatched math delimiter')
+    for(let i=1;i<math.length;i+=2)katex.renderToString(math[i],{output:'mathml',strict:'error',throwOnError:true})
+    if(code)parser.parse(code).iterate({enter(n){assert.ok(!n.type.isError,id+' '+code)}})
+  }
+}
+console.log('All worked solutions have separate steps, valid equations and complete Python blocks')
+assert.deepEqual(Object.keys(cards).sort(),lessons.map(l=>l.problem.id).sort())
+for(const [id,{math,reading}] of Object.entries(cards)){
+  assert.ok(reading.length>45&&formulas[id].includes(math),id)
+  katex.renderToString(math,{output:'mathml',strict:'error',throwOnError:true})
+}
+for(const id of Object.keys(labs))assert.ok(syntax[id]?.length>=2,id)
+for(const [id,examples] of Object.entries(syntax)){
+  assert.ok(cards[id],id)
+  for(const [example,description] of examples){
+    assert.ok(description.length>20,id)
+    parser.parse(example).iterate({enter(n){assert.ok(!n.type.isError,id+' '+example)}})
+  }
+}
+console.log('Question references rendered and Python patterns parsed for every lab')
 const topics=lessons.map(l=>({...l.problem,title:l.title}))
 assert.equal(Object.keys(formulas).length,300)
 for(const note of pages(topics,new Map())){
@@ -56,9 +89,10 @@ for(const note of pages(topics,new Map())){
   assert.equal(prompts.size,10,id)
 }
 const samples={'D01.1':60,'D02.2':-3,'D03.1':64,'D04.3':.4,'D05.1':44,'D06.5':33,'D07.1':6,
-  'D08.2':3,'D09.P1':.2,'D10.2':.75,'D11.P1':3,'D12.3':13,'D13.3':8/3,'D14.3':.5,'D15.5':3,
+  'D08.2':3,'D09.P1':.2,'D10.2':.75,'D11.P1':3,'D12.3':13,'D13.7':4,'D14.P10':8/3,'D14.3':.5,'D15.5':3,
   'D16.4':8,'D17.P2':56,'D18.4':10,'D19.4':8,'D20.P2':19,'D21.1':.375,'D22.4':2,
   'D23.1':60,'D24.4':6,'D25.3':9,'D26.2':2.25,'D27.3':48}
+assert.deepEqual(new Set(Object.keys(samples).map(id=>id.slice(0,3))),new Set(lessons.map(l=>l.problem.id.slice(0,3))))
 for(const [id,value] of Object.entries(samples)) assert.equal(variant(id,0).answer,value,id)
 console.log('300 seeded pages, 3,000 variants and independent examples across 27 days passed')
 

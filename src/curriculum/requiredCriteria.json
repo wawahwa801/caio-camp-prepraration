@@ -131,22 +131,6 @@
     "Rebuild the chosen preprocessing and model from a clean session.",
     "Read back the frozen CSV and verify ID order and allowed labels."
   ],
-  "D13.1": [
-    "Express the squared residual in matrix form.",
-    "Explain exactly when a nonzero direction leaves predictions unchanged."
-  ],
-  "D13.2": [
-    "Separate immediate rewards from discounted continuations.",
-    "Substitute the fixed point into every competing action."
-  ],
-  "D13.3": [
-    "Compare squared distances to both initial centres.",
-    "Recompute the within-cluster total around the updated means."
-  ],
-  "D13.4": [
-    "State the sampling assumptions behind the mean and variance.",
-    "Show where independence removes the covariance terms."
-  ],
   "D14.1": [
     "Identify initial centres and give a deterministic tie rule.",
     "Verify the final assignments against the recomputed centres."
@@ -418,5 +402,21 @@
   "D27.3": [
     "Identify the first unresolved step from the earlier derivation.",
     "Annotate assumptions and check the corrected argument independently."
+  ],
+  "D13.6": [
+    "Specify the prediction unit and the unseen population.",
+    "Check both parcel uniqueness and the absence of courier overlap."
+  ],
+  "D13.7": [
+    "Inspect the starter values and preserve valid zero distances.",
+    "Verify the median numerically and check the key order."
+  ],
+  "D13.8": [
+    "Use planned quantities with consistent units and natural logarithms.",
+    "Explain which comparisons each transformed input makes easier."
+  ],
+  "D13.9": [
+    "Identify the depot groups and keep the target out of the feature matrix.",
+    "Interpret the paired gains and one limit of this synthetic experiment."
   ]
 }

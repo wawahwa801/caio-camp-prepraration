@@ -26,7 +26,13 @@ try {
     grade:{attemptId:'sample',max:2,credit:{steps:1}},selfAssessed:true,skill:'Batch count',
     fix:'Round up',cause:'Dropped last batch',checks:[{prompt:'33 rows in batches of 8',answer:5,draft:'4'}],
     days:1,due:new Date(86400000).toISOString()}
-  await run({action:'save',expected:initial.revision,records:{...initial.records,
+  const archived={
+    'v1/mock/D13':JSON.stringify({version:1,day:'D13',finishedAt:200,deadline:200,answers:{'D13.1':'A saved proof'}}),
+    'v1/D13/official':'A separate paper score',
+    'v1/D13.P3/Learn':'An old draft',
+    'v1/study/D13.1/sample':JSON.stringify({...review,problemId:'D13.1',attempt:{...review.attempt,problemId:'D13.1',response:{answer:'Earlier answer'}},grade:{...review.grade,credit:{steps:2}}})
+  }
+  await run({action:'save',expected:initial.revision,records:{...initial.records,...archived,
     'v1/mock/D26/100':mock(100),'v1/mock/D26':mock(200),'v1/study/D05.2/sample':JSON.stringify(review)}})
   browser=await chromium.launch({channel:'chrome',headless:true})
   const errors=[]
@@ -91,6 +97,20 @@ try {
   await Promise.all([page.waitForEvent('load'),click('Apply preview and reload')])
   assert.equal(await answer().inputValue(),'browser version')
   assert.equal((await run({action:'current'})).records[key],'browser version')
+  await page.goto(origin+'/#/day/13/foundations/D13.1')
+  await page.waitForURL('**/D13.6')
+  assert.equal(await answer().inputValue(),'')
+  assert.equal(await page.locator('nav a.day').filter({hasText:'D13'}).locator('.day-meter').getAttribute('data-percent'),'0%')
+  const archive=page.locator('.scientific-archive')
+  await archive.locator(':scope > summary').click()
+  await archive.getByText('A separate paper score').waitFor()
+  for(const [label,answer] of [['Submitted','A saved proof'],['D13.1 ·','Earlier answer'],['D13.P3 ·','An old draft']]){
+    await archive.locator('summary').filter({hasText:label}).click()
+    await archive.getByText(answer).waitFor()
+  }
+  await verified()
+  const final=await run({action:'current'})
+  for(const [k,v] of Object.entries(archived))assert.equal(final.records[k],v)
   assert.deepEqual(errors,[])
   console.log('Private search, fresh browser recovery, folder failure, merge preview and rollback passed')
 } finally {

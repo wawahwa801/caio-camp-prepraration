@@ -104,12 +104,12 @@
     "reason": "A fold is the part held out while the other parts train the model. Keeping those IDs lets you compare two models on exactly the same held-out examples. A row number can change when a file is sorted."
   },
   "D13-1": {
-    "question": "A proof says “if the list is nonempty, it has a first element”. What does it say about an empty list?",
-    "reason": "The claim only promises an element when the condition holds. It gives no permission to read an empty list. Write the condition next to the first line that relies on it."
+    "question": "The complete export contains yesterday’s arrival time. Can the dispatcher use it to predict that same trip at departure?",
+    "reason": "Rewind the row to departure. The arrival has yet to happen. You can use it later to calculate the label, but feeding it into the prediction would reveal the outcome."
   },
   "D13-2": {
-    "question": "If part B relies on part A and your proof of A is incomplete, what can you still justify?",
-    "reason": "Write “assuming A” and show each step from A to B. You have established the implication. Keep the missing proof of A visible so that a later correction can be checked separately."
+    "question": "How many stops per kilometre are there on a 4 km route with 10 stops?",
+    "reason": "Divide the number of stops by the number of kilometres. The rate is 2.5 stops per kilometre. Multiplying by 4 km returns the original ten stops, which checks both the direction and the units."
   },
   "D14-1": {
     "question": "The points 1 and 5 share a centre at 2. What cost does this centre incur?",

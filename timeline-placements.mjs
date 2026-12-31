@@ -12,7 +12,8 @@ export const timelinePlacements=[
   [123,'**2*','ReLU|Saturated'],
   [129,'**1*','gradients|initialization'],
   [141,'11122222*','metric|standard deviation'],
-  [152,'212**','invariant|unseen'],
+  // Revised Day 13 uses the former paper slot for tabular practice.
+  [152,'1122*','imputation|interaction'],
   [159,'1234**22*','squared|responsibilities|DBSCAN|eigenbasis'],
   [170,'11222***','discounted|Q-learning'],
   [180,'**1112222*','row maximum|Shuffle'],

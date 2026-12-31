@@ -132,17 +132,22 @@ function LessonSection({section,hidden,controls,readThrough,quotes}:{quotes:High
     <Diagram anchor={anchor}/>
     {anchor!=='D03-2'&&<Illustration anchor={anchor}/>}
     <Explorer anchor={anchor}/>
+    {anchor==='D13-2'&&<InteractionDemo/>}
     {anchor==='D14-3'&&<ClusterPlots/>}
     {traces[anchor]&&<details><summary>Check the trace</summary><pre>{traces[anchor]}</pre></details>}
     {code&&<CodeBlock anchor={anchor} code={code} controls={controls}/>}
     <p className="practice-step"><b>Try it</b>{part('practice',practice)}</p>
+    <details className="practice-hint">
+      <summary>Get a starting hint</summary>
+      <p>{section.practiceHint}</p>
+    </details>
     <details className="practice-check">
       <summary>Check your approach</summary>
       <p>{part('check',section.check)}</p>
       {anchor==='D03-2'&&<Illustration anchor={anchor}/>}
     </details>
     {anchor==='D02-2'&&<div className="practice-step">
-      <b>Before the D13 and D26 proofs</b>
+      <b>Before the D26 proofs</b>
       <p>{part('curvature','Two coefficients enter a prediction only through their sum. Move by (1, −1). Does the fit change? What happens if the objective adds λ times the squared length of the coefficient vector?')}</p>
       <details><summary>Check the flat direction</summary>
         <p>{part('curvature-proof','The sum stays fixed. The loss cannot choose between (2, 0) and (1, 1). Their squared lengths are 4 and 2, so a positive penalty prefers the second. More generally, the squared-loss curvature in direction v is proportional to ‖Xv‖². A positive penalty adds 2λ‖v‖², making it positive for every nonzero direction when all coefficients are penalized.')}</p>
@@ -166,3 +171,18 @@ function LessonSection({section,hidden,controls,readThrough,quotes}:{quotes:High
   </section>
 }
 export const TeachingStep=memo(LessonSection)
+
+function InteractionDemo(){
+  const [extra,setExtra]=useState(6)
+  const rows:[string,number][]=[['Dry, off peak',10],['Rain, off peak',12],['Dry, peak',15],['Rain, peak',17+extra]]
+  return <figure className="interaction-demo">
+    <figcaption>How much does rain cost at rush hour?</figcaption>
+    <label>Extra delay when both conditions hold
+      <input type="range" min="0" max="12" step="1" value={extra} onChange={e=>setExtra(Number(e.target.value))}/>
+    </label>
+    {rows.map(([label,n])=><div className="delay-row" key={label}>
+      <span>{label}</span><span className="delay-track"><span style={{width:n/29*100+'%'}}/></span><b>{n} min</b>
+    </div>)}
+    <p aria-live="polite">{17+extra} minutes with both conditions. Rain adds 2 minutes off peak and {2+extra} at peak. {extra===0?'The additive model fits all four trips.':'The additive model misses the extra '+extra+' minutes.'}</p>
+  </figure>
+}

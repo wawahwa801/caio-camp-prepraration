@@ -33,6 +33,27 @@ sample = pd.read_csv("sample_submission.csv")
 # Keep test sealed until export. Use ID only to preserve row order.
 `
 const starters:Record<string,string>={
+  'D13.7':`import pandas as pd
+
+raw = pd.DataFrame({
+    "parcel": list("ABBCDEFGHI"),
+    "distance": [" 1500 m ", "3 KM", "3 KM", "?", "0m", "-2 km", "90 km", "invalid", " 500M", "?"],
+    "split": ["train"] * 6 + ["valid"] * 4,
+})
+print(raw)
+`,
+  'D13.9':`import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+
+trips = pd.DataFrame({
+    "depot": list("ABC") * 4,
+    "rain": [0, 0, 1, 1] * 3,
+    "rush": [0, 1, 0, 1] * 3,
+    "minutes": [11, 16, 15, 25, 12, 17, 13, 26, 13, 15, 14, 27],
+})
+print(trips)
+`,
   'D12.1':frame+`for df in (dev, test):
     df['sector'] = df.sector.astype('str').astype(object)
 from sklearn.model_selection import train_test_split
@@ -114,7 +135,9 @@ const reading:Record<string,keyof typeof readings>={
   'D11.P3':'R8','D14.P6':'R20','D14.P7':'R13','D27.P2':'R2',
   'D04.P3':'R13','D11.P2':'R8','D14.P4':'R20','D14.P5':'R13','D20.P3':'R16','D24.P4':'R9',
   'D01.1':'R4','D01.2':'R4','D01.3':'R12','D03.3':'R18','D09.2':'R17','D11.2':'R8','D12.2':'R17',
-  'D12.3':'R16','D13.3':'R4','D13.4':'R13','D13.5':'R13','D18.3':'R9','D13.1':'R13','D13.2':'R4','D14.1':'R20','D14.3':'R20',
+  'D13.6':'R17','D13.7':'R9','D13.9':'R16','D13.10':'R16',
+  'D13.P7':'R9','D13.P8':'R17','D13.P9':'R9','D14.P10':'R20','D20.P8':'R13',
+  'D12.3':'R16','D18.3':'R9','D14.1':'R20','D14.3':'R20',
   'D14.P1':'R20','D14.4':'R13','D16.4':'R24','D17.5':'R8','D18.4':'R15','D19.4':'R16',
   'D19.2':'R9','D20.3':'R16','D20.4':'R16','D23.3':'R16','D24.5':'R9','D26.4':'R13'
 }
@@ -136,7 +159,6 @@ export function expand(row:Exercise) {
   return lesson(id,title,Number(time.split('–')[0]),label,row.difficulty,{
     step:row.step,walkthrough:row.walkthrough,
     objective:row.objective,prerequisites:row.prerequisites,refresher:({
-      'D13.1':'A direction v with Av = 0 leaves every prediction unchanged. Check whether any nonzero direction can do that.',
       'D26.1':'The data term can be flat in a direction v. Compare the curvature contributed by the squared length penalty in that same direction.',
       'D21.2':'In A → C ← B, the arrows meet at C. In the D04 lamp example, knowing one cause changed your belief about the other after you saw the light.'
     } as Record<string,string>)[id]??plan.refresher,explanation,example,hints,solution,mistake,exit,prompt,starter,

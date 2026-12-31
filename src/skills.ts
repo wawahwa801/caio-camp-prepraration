@@ -1,9 +1,9 @@
 // Shared concepts drive discovery. Only closely related exercises share a repair ID.
 const groups:Record<string,string[]>={
   'signed-margin':['D03.2','D03.P2'],
-  'validation-split':['D06.1','D09.2','D12.1','D20.4'],
+  'validation-split':['D06.1','D09.2','D12.1','D13.6','D20.4'],
   'training-loop':['D05.2','D11.2'],
-  'preprocessing':['D06.2','D12.2'],
+  'preprocessing':['D06.2','D12.2','D13.7'],
   'submission-checks':['D06.4','D12.5','D23.5','D27.2'],
   'backpropagation':['D10.1','D16.2','D26.5'],
   'attention':['D18.2','D24.1','D24.4'],

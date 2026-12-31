@@ -60,11 +60,16 @@ def evaluate(request, scope, result, output):
 
     scope.update(report=report, fashion_pool=lambda: fashion(Path(data), request['mode']),
                  save_checkpoint=save_checkpoint, resume_checkpoint=resume_checkpoint)
-    checkpoint = Path('model.pt')
+    checkpoint = Path('model.joblib' if project == 'D19.3' else 'model.pt')
     csv_path = Path('submission.csv')
     capture_csv = bool(ids) or project == 'mixed-practice'
     previous_csv = csv_path.stat().st_mtime_ns if capture_csv and csv_path.is_file() else None
-    before = checkpoint.stat().st_mtime_ns if checkpoint.exists() else None
+    def checkpoint_version():
+        if checkpoint.is_file():
+            info = checkpoint.stat()
+            return info.st_ino, info.st_size, info.st_mtime_ns
+
+    before = checkpoint_version()
     replay = Replay(request['line']) if 'line' in request else None
     result['_program'] = True
     if not request['notebook']:
@@ -98,7 +103,13 @@ def evaluate(request, scope, result, output):
     if request['action'] == 'test':
         result['_checking'] = True
         if project in ('D05.3', 'D17.3'):
-            assert checkpoint.exists() and checkpoint.stat().st_mtime_ns != before, 'Save a fresh model.pt'
+            assert checkpoint.is_file() and checkpoint_version() != before, 'Save a fresh model.pt'
+        if project == 'D19.3':
+            current = checkpoint_version()
+            if not current or current == before:
+                mismatch('Model checkpoint', 'model.joblib written by this test',
+                         'Earlier checkpoint' if current else 'No file',
+                         'Save the selected estimator with joblib.dump in this program and run Test again.')
         if project == 'D06.4':
             if not csv_path.is_file():
                 mismatch('Submission file', 'submission.csv', 'No file', 'Write submission.csv from the tested program before it finishes.')

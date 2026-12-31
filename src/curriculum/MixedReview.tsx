@@ -19,7 +19,7 @@ const sets:Record<string,Round[]>={
      review:'D22 · Expected cost and decision criteria'},
     {question:'An engineer says A is optimal because every schedule must pay a toll of 3. Identify exactly what the engineer has proved, assuming all other charges are nonnegative.',
      solution:'If the objective is mean cost and each route incurs that toll, the optimum lies between 3 and 4 inclusive. A supplies the upper bound. To establish optimality, rule out every feasible mean below 4. A lower bound of 3 leaves a gap.',
-     review:'D01 and D13 · Direction of a bound'},
+     review:'D01 and D20 · Direction of a bound'},
     {question:'The planner finds a route of cost 4. It discards a pending route that has cost 1 so far and is estimated to need another 4. What must be true about the estimate for this deletion to be justified?',
      solution:'You need a certified lower bound on the remaining cost. Then every completion costs at least 5. If the estimate could be too large, the route might cost 1 + 2 = 3. A typical travel time alone cannot prove safe pruning.',
      review:'D08 and D22 · Admissibility'}

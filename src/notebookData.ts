@@ -1,10 +1,17 @@
 import {conceptOf} from './concepts'
 import {references} from './reviewSkills'
+import {cards} from './referenceCards'
 import type {Highlight} from './study'
 
 export type Topic={id:string;title:string;url:string}
 export type Page={title:string;folder:string;text:string}
 export type Note=Page&{key:string;topic?:Topic;privateKey?:string}
+
+export function inRetest(values:Map<string,string>,id:string){
+  const raw=values.get('v1/'+id+'/Assessment')
+  if(!raw?.includes('"retest"'))return false
+  try{return !!JSON.parse(raw).retest}catch{return true}
+}
 
 export function pages(items:Topic[],values:Map<string,string>){
   const notes:Note[]=[]
@@ -18,7 +25,7 @@ export function pages(items:Topic[],values:Map<string,string>){
   for(const topic of items){
     const key='v1/notebook/lesson-'+topic.id.replace('.','-')
     const meta=load(key,{folder:topic.id.split('.')[0],title:topic.title,text:''})
-    notes.push({...meta,key,topic,text:values.get('v1/'+topic.id+'/Notes')??formulas[topic.id]??''})
+    notes.push({...meta,key,topic,text:values.get('v1/'+topic.id+'/Notes')??(inRetest(values,topic.id)?'':formulas[topic.id]??'')})
   }
   for(const [key,text] of values){
     if(key.startsWith('v1/private/')){
@@ -65,7 +72,8 @@ export function download(notes:Note[],quotes:Highlight[],values:Map<string,strin
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 
-export const formulas:Record<string,string>={
+// Kept for jumps from highlights made against the first edition.
+export const earlierFormulas:Record<string,string>={
   ...references,
   'D05.1':String.raw`Affine layer with bias: $P=(d_{in}+1)d_{out}$.`,
   'D05.2':String.raw`Gradient descent: $w_{t+1}=w_t-\eta\nabla L(w_t)$.`,
@@ -78,3 +86,7 @@ export const formulas:Record<string,string>={
   'D06.4':String.raw`One prediction per ID: $N_{pred}=N_{test}$ with identical ID order.`,
   'D06.5':String.raw`Missing in either feature: $|A\cup B|=|A|+|B|-|A\cap B|$.`
 }
+
+export const formulas=Object.fromEntries(Object.entries(cards).map(([id,{math,reading}])=>[
+  id,(id==='D05.1'?'Affine layer with bias · ':'')+'$'+math+'$\n\n'+reading
+]))

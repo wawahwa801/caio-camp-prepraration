@@ -23,12 +23,52 @@ try{
  await p.waitForURL('**/D01.1')
  const day=id=>p.locator('nav a.day').filter({hasText:id}).click()
  const cards=JSON.parse(readFileSync('src/curriculum/reasoning.json'))
- const correct=['Rise','Only the last two','No, the distance shrinks','No, examine their difference','A good part is more likely',String((0+9+9+0)/4),'Hold out entire machines','Two teams with disjoint members','No, remove A next','The alert rule at 90% accuracy','Down, toward the target','No, the model can still behave as if training','0.6, the prediction keyed by 17','Parity of the lit count','Yes, the point moves to B','The line pointing along (2,1)','2',String(2*2*3),'Two','It stays at one',String((2+10*3)/4),'Hold out template families','20%',String((.5*(.9**2+.1**2)).toFixed(2)),'The real route takes at least five steps','New features and the old classifier','2 × 3','2/3','Refit preprocessing inside each training split','Add t to a and subtract t from b',String(4/2),'No, the boundary stayed put','Certain','Only the direction m','No, only score differences matter',String((2+4+12)/3),'Sum down each column','1 then 0','0.6']
- assert.equal(Object.keys(cards).length,correct.length)
+ const correct={
+  'D01-1':'Rise',
+  'D02-1':'Only the last two',
+  'D02-2':'No, the distance shrinks',
+  'D03-1':'No, the boundary stayed put',
+  'D03-2':'No, examine their difference',
+  'D04-1':'A good part is more likely',
+  'D04-2':'Certain',
+  'D05-1':String((0+9+9+0)/4),
+  'D05-3':'Only the direction m',
+  'D06-1':'Hold out entire machines',
+  'D07-1':'Two teams with disjoint members',
+  'D08-1':'No, remove A next',
+  'D09-1':'The alert rule at 90% accuracy',
+  'D10-1':'No, only score differences matter',
+  'D10-2':'Down, toward the target',
+  'D11-1':'No, the model can still behave as if training',
+  'D11-2':String((2+4+12)/3),
+  'D12-2':'0.6, the prediction keyed by 17',
+  'D13-1':'Dispatches with recorded distances',
+  'D14-1':'Yes, the point moves to B',
+  'D14-4':'The line pointing along (2,1)',
+  'D15-1':'2',
+  'D16-1':'Sum down each column',
+  'D16-2':String(2*2*3),
+  'D17-1':'Two',
+  'D18-1':'It stays at one',
+  'D18-2':String((2+10*3)/4),
+  'D19-1':'Hold out template families',
+  'D20-1':'20%',
+  'D20-2':'1 then 0',
+  'D21-1':String((.5*(.9**2+.1**2)).toFixed(2)),
+  'D21-2':'0.6',
+  'D22-1':'The real route takes at least five steps',
+  'D23-2':'New features and the old classifier',
+  'D24-1':'2 × 3',
+  'D24-2':'2/3',
+  'D25-1':'Refit preprocessing inside each training split',
+  'D26-1':'Add t to a and subtract t from b',
+  'D27-1':String(4/2)
+ }
+ assert.deepEqual(Object.keys(cards).sort(),Object.keys(correct).sort())
  assert.equal(new Set(Object.keys(cards).map(k=>k.slice(0,3))).size,27)
  await p.setViewportSize({width:390,height:800})
- for(const [i,[anchor,card]] of Object.entries(cards).entries()){
-  assert.equal(card.choices[card.correct],correct[i],anchor)
+ for(const [anchor,card] of Object.entries(cards)){
+  assert.equal(card.choices[card.correct],correct[anchor],anchor)
   await day(anchor.slice(0,3))
   const panel=p.locator('#'+anchor+' > .reasoning.prediction')
   await panel.waitFor({state:"attached"})

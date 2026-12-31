@@ -6,6 +6,10 @@ The review covers 58 main sections on D01–D27. D00 is a separate preparation a
 
 Use **Show all worked steps as I read** for continuous reading. With it off, choose a next step or reveal the reasoning immediately. A wrong choice explains the misconception and lets the learner try again. These choices carry no marks.
 
+The replacement Day 13 lesson initially exceeded the 140-word limit between headings in both sections. New headings mark conflicting rows, fold-specific medians, pipeline checks, capacity thresholds and interaction choices. Both sections now meet the limit. The final column below includes this revision.
+
+Each **Try it** now has an optional starting hint. The browser checks open the hint by keyboard while keeping the answer hidden, close it, then open the answer separately. This extra support leaves the original ten-point scale unchanged.
+
 ## Ten checks for a first reading
 
 Award one point per section for each support. Average the 58 totals with equal weight. The initial snapshot was taken from the working tree before this revision. This is a purpose-built checklist for this pass, separate from earlier editorial reviews. It rewards the features targeted in this revision. A perfect result does not establish correctness of every claim, independent transfer or actual learning.
@@ -26,7 +30,7 @@ Award one point per section for each support. Average the 58 totals with equal w
 
 The first five checks look for an opening question with context, a prerequisite with a reason, an opening self-check, a worked example of at least ten words and independent practice with a way to check it. The pace limits are 60 words per core paragraph and 140 words between signposts. The last three checks look for a prediction, corrective reasoning and a link to what follows. The baseline credits 13 existing anticipation questions and nine transitions by editorial inspection. The remaining checks use text and component structure. These are proxies. For example, a long equation may count as a single word.
 
-Run `node first-read.mjs` to score the current edition or pass an archived curriculum directory to compare a snapshot. Run `npm run test:lessons` for the build, structural checks and browser exercises. The browser checks include both choices, reset and continuous reading. The question boxes below are reviewed separately to avoid counting repeated explanations as more instruction.
+Run `node first-read.mjs` to score the current edition or pass an archived curriculum directory to compare a snapshot. A section longer than 140 words between headings fails the current edition check even if the overall average stays high. Run `npm run test:lessons` for the build, structural checks and browser exercises. The browser checks include both choices, reset and continuous reading. The question boxes below are reviewed separately to avoid counting repeated explanations as more instruction.
 
 ## What to keep inside a question
 
@@ -55,14 +59,14 @@ The columns list the mean before and after revision, one point to check for tran
 | D10 | 6.50 | 10.00 | Keep the probabilities and the hidden value. They are exactly the quantities the backward pass needs. | 6 | 0 | 4 |
 | D11 | 6.50 | 10.00 | A scaling mistake changes the effective step size. Eliminate it before comparing optimizers. | 4 | 1 | 4 |
 | D12 | 5.50 | 10.00 | Once the baseline works, preserve its predictions and change only one part of the recipe. | 0 | 7 | 4 |
-| D13 | 5.50 | 10.00 | Use that distinction during marking. Identify exactly where a claim outruns the available evidence. | 5 | 4 | 2 |
-| D14 | 5.50 | 10.00 | A point near the dividing line changes groups abruptly. How could you keep track of uncertainty about that assignment? | 10 | 1 | 3 |
-| D15 | 5.50 | 10.00 | The table used every transition. Now learn from just the one transition a robot actually sees. | 9 | 2 | 2 |
+| D13 | — | 10.00 | The same measurements lead from a cleaned table to a feature comparison on new depots. | 2 | 4 | 2 |
+| D14 | 5.50 | 10.00 | A point near the dividing line changes groups abruptly. How could you keep track of uncertainty about that assignment? | 11 | 1 | 3 |
+| D15 | 5.50 | 10.00 | The table used every transition. Now learn from just the one transition a robot actually sees. | 10 | 2 | 2 |
 | D16 | 6.50 | 10.00 | A shared shift should leave loss unchanged. Use this as a quick check before testing each derivative. | 7 | 2 | 3 |
 | D17 | 5.50 | 10.00 | Reusing weights lets a feature appear in many places. Whether a transformed image keeps its label is a separate question. | 4 | 5 | 3 |
 | D18 | 5.00 | 10.00 | Counts tell you how often a word appears. To distinguish its meanings, look at the words around it. | 7 | 2 | 3 |
 | D19 | 6.00 | 10.00 | Preserve the class order with the model so you can repeat this check after reloading. | 0 | 8 | 3 |
-| D20 | 5.50 | 10.00 | More candidate models cost more evidence. How can you describe the flexibility of a family with infinitely many settings? | 7 | 2 | 3 |
+| D20 | 5.50 | 10.00 | More candidate models cost more evidence. How can you describe the flexibility of a family with infinitely many settings? | 8 | 2 | 3 |
 | D21 | 5.50 | 10.00 | Carry the normalized posterior forward. In a hidden chain it becomes the starting belief for the next prediction. | 10 | 0 | 3 |
 | D22 | 5.00 | 10.00 | Before comparing speed, establish whether the search preserves every route required for a valid plan. | 9 | 2 | 3 |
 | D23 | 6.50 | 10.00 | Keep site IDs for evaluation even if the model never sees them. They let you inspect where errors concentrate. | 0 | 9 | 2 |

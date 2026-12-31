@@ -12,7 +12,11 @@ export const tabular = [
     example:'Training values [2, 4, missing] give a median of 3. Including validation value 100 gives 4 and changes a training row before validation even starts.',
     prompt:'Audit this workflow. Impute and one-hot encode all rows, split, run GridSearchCV, evaluate candidates on test, then choose the winner. Explain each risk. Put these actions in order and describe where transformations fit. A = final test evaluation, B = CV search over pipelines, C = reserve holdout, D = select and refit.',
     hints:['Mark the first time information crosses each split boundary.','Separate the outer holdout from the validation fold inside each search trial. Which score can guide selection?'],
-    solution:'C → B → D → A. Reserve the holdout first. Within each CV training fold learn both fill values and category vocabulary, then apply them unchanged to its validation rows. GridSearchCV can perform this with a pipeline. Choose by CV, refit on all development rows and score the frozen choice once on holdout. Comparing test results to select a model would bias that final estimate.',
+    solution:String.raw`The order is C → B → D → A. Reserve the holdout before learning any fill values or category lists. Even unlabeled test features can reveal which values to expect.
+
+Search over complete pipelines. On each fold, fit the imputer and encoder on its training rows, then transform the validation rows with those same fitted objects.
+
+Select using cross-validation, refit the chosen pipeline on all development rows and score the holdout once. Comparing candidates on the holdout turns that score into part of the selection process.`,
     mistake:'Splitting before preprocessing still leaks if you fit once on all development rows before CV.',
     criteria:{impute:'Identify which held-out values affect fill statistics.',encode:'Explain how global category discovery leaks information.',order:'Reserve holdout first and refit the full pipeline within CV.',selection:'Select by CV and use the holdout only once.'},
     exit:'If the imputer never saw a label, how could it still leak?',reading:'R17'
@@ -28,8 +32,8 @@ export const tabular = [
     prompt:'Inspect the supplied independent mixed-type rows. Build median then StandardScaler and most-frequent then OneHotEncoder branches. Handle new categories. Use logistic regression and five shuffled stratified folds with seed 42. Record a majority baseline, fold macro F1 scores, mean and spread. Keep test sealed.',
     starter:folds,
     hints:['Which columns are numeric quantities and which are codes?','Pass an unfitted ColumnTransformer and estimator together to cross_validate. Use the same split list for the baseline.'],
-    solution:`After checking that the inferred types match the feature meanings, append this to the starter.
-
+    solution:String.raw`Check the printed columns against their meaning. Send continuous features through median filling and scaling. Fill categorical gaps with the most frequent training value, then encode them. An unseen category produces zeros in its indicator columns.
+~~~python
 from sklearn.dummy import DummyClassifier
 num = X.select_dtypes(include="number").columns
 cat = X.columns.difference(num)
@@ -38,12 +42,17 @@ pre = ColumnTransformer([
     ("categories", make_pipeline(SimpleImputer(strategy="most_frequent"),
         OneHotEncoder(handle_unknown="ignore", sparse_output=False)), cat)
 ])
+~~~
+
+The two models share the starter’s five splits. Fitting the whole pipeline inside each fold keeps its validation rows out of the imputer, scaler and vocabulary.
+~~~python
 for clf in [DummyClassifier(strategy="most_frequent"), LogisticRegression(max_iter=1000)]:
     scores = cross_validate(make_pipeline(pre, clf), X, y, cv=splits,
                             scoring=metric, n_jobs=1, error_score="raise")["test_score"]
     print(type(clf).__name__, scores, scores.mean(), scores.std(ddof=1))
+~~~
 
-Here test_score means the held-out fold. Use dense encoding only for small vocabularies.`,
+Here test_score means validation macro F1 for a fold. Compare the five paired scores, their means and their sample standard deviations. The dummy model shows what predicting the training majority can accomplish without learning any feature patterns.`,
     mistake:'Calling fit_transform before cross_validate shares the validation statistics.',
     criteria:{inspect:'Justify feature roles, excluded columns and stratification.',numeric:'Fit median and scaling inside each training fold.',category:'Fit mode and encoding inside folds and handle unknowns.',score:'Report the seeded five folds, baseline, mean and spread.'},
     exit:'What changes if each customer appears on three rows?',reading:'R16'
@@ -59,8 +68,8 @@ Here test_score means the held-out fold. Use dense encoding only for small vocab
     prompt:'Reuse D06.2 preprocessing, baseline, seed and folds. Compare logistic regression, random forest and gradient boosting on macro F1. Record training score, validation score and fit seconds per fold. Choose a model and explain what you would do within one standard error.',
     starter:comparison,
     hints:['Materialize split indices once. Decide which direction wins before running.','Request training scores in cross_validate. Compute a cutoff from the leading model and compare cost and class errors among qualifying candidates.'],
-    solution:`Reuse pre from D06.2 and the starter splits. Leave all preprocessing inside the fitted object.
-
+    solution:String.raw`Rebuild the preprocessing object pre from D06.2 in the current script. Reuse the starter’s splits and majority baseline. Each estimator receives the same training and validation IDs, so differences are easier to attribute to the model.
+~~~python
 models = [LogisticRegression(max_iter=1000),
           RandomForestClassifier(random_state=42, n_jobs=1),
           GradientBoostingClassifier(random_state=42)]
@@ -70,8 +79,11 @@ for clf in models:
     v = result["test_score"]
     print(type(clf).__name__, result["train_score"], v, result["fit_time"],
           v.mean(), v.std(ddof=1) / len(v)**0.5)
+~~~
 
-Subtract the leader’s standard error from its mean. Among candidates at or above that cutoff, prefer a simpler, stable, cheaper model if its class errors are acceptable. Inspect out-of-fold confusion matrices before deciding. There is no predetermined winner.`,
+The last two numbers are the mean validation score and its estimated standard error. For example, a leader at 0.81 with standard error 0.02 sets a cutoff of 0.79. A simpler model at 0.80 qualifies for consideration.
+
+Check training gaps, class errors and fit time before choosing. A training advantage alone gives no reason to prefer a more expensive model.`,
     mistake:'Different random splits can make the easiest validation sample look like the strongest model.',
     criteria:{controls:'Reuse all fold indices, metric, baseline and seed.',models:'Compare all three pipelines without test access.',log:'Report train and validation scores and fit times per fold.',choice:'Apply a justified uncertainty rule and discuss class errors or stability.'},
     exit:'Why might the fastest qualifying model still be a poor choice?',reading:'R16'
@@ -87,8 +99,9 @@ Subtract the leader’s standard error from its mean. Among candidates at or abo
     prompt:'Use the chosen pipeline to produce submission.csv with exactly ID,target. Preserve unique source IDs and order, even with missing features and unseen categories. Verify row count, IDs, header and complete predictions. Demonstrate a failed check on a corrupted copy.',
     starter:submission,
     hints:['Capture IDs before transforming any features. Which operation might remove rows?','Compare the entire ordered ID sequence with the original, then read the file back with explicit ID type.'],
-    solution:`Read test.csv with dtype={"ID": str} to preserve leading zeros. Keep the starter feature order and use the selected pipeline as chosen.
-
+    solution:String.raw`Recreate pre and your chosen estimator in this fresh script. The example uses logistic regression. The starter preserves IDs as strings, including leading zeros, and orders feature columns to match training.
+~~~python
+chosen = make_pipeline(pre, LogisticRegression(max_iter=1000))
 chosen.fit(X, y)
 out = pd.DataFrame({"ID": ids.to_numpy(), "target": chosen.predict(features)})
 def check(frame):
@@ -97,11 +110,21 @@ def check(frame):
     assert frame.ID.notna().all() and frame.ID.is_unique
     assert frame.ID.tolist() == ids.tolist()
     assert frame.target.notna().all()
+    assert frame.target.isin([0, 1]).all()
 check(out)
 out.to_csv("submission.csv", index=False)
 check(pd.read_csv("submission.csv", dtype={"ID": str}))
+~~~
 
-On a separate copy, reverse rows. The ordered comparison fails even though length and uniqueness pass.`,
+Checking the reloaded file catches serialization errors. The ordered list comparison also catches an error that uniqueness and row count miss. Reverse a copy and confirm that the checker rejects it.
+~~~python
+try:
+    check(out.iloc[::-1].copy())
+except AssertionError:
+    print("Reversed IDs rejected")
+else:
+    raise AssertionError("The order check missed a reversal")
+~~~`,
     mistake:'Dropping incomplete test rows or writing the DataFrame index breaks the submission.',
     criteria:{fit:'Refit only on eligible training rows and apply the frozen pipeline.',coverage:'Predict every row with missing and unseen inputs.',ids:'Check count, ID presence, uniqueness and exact order.',file:'Verify schema and predictions after export and reject a damaged copy.'},
     exit:'Which check would catch an accidental CSV index column?',reading:'R9'
@@ -117,7 +140,13 @@ On a separate copy, reverse rows. The ordered comparison fails even though lengt
     prompt:'Design a comparison of complete-case deletion, median/mode imputation and imputation with indicators. Specify training and validation populations, fallback predictions, controls and a plausible predictive missingness mechanism. Defer this study before cutting export checks.',
     fields:{protocol:'text',mechanism:'text'},
     hints:['Which strategy could improve its score by avoiding the hardest validation rows?','Drop rows only on the training side. Specify how that model will handle incomplete validation records.'],
-    solution:'Freeze the D06.2 splits, seed, classifier and macro F1. In each fold train A on complete training rows, using its training majority class as a declared fallback for incomplete validation rows. Check that complete cases support training. For B fit medians and modes on training rows. For C add flags derived before those same fills. Score all three on every validation ID. Report fallback frequency, paired scores and incomplete-row errors. A compares a deletion-plus-fallback policy. B versus C isolates the flags. A skipped optional survey item could signal low engagement, but a changed form could erase that signal.',
+    solution:String.raw`Freeze the splits, random seed, classifier and macro F1 metric. In each training fold fit model A on complete cases. Check that enough examples of each class remain. For an incomplete validation row, use the majority label from complete training cases as a declared fallback.
+
+For B, learn medians and modes on all training rows. For C, mark which entries were missing before applying the same fills. This makes B versus C a direct test of the flags.
+
+Score every validation ID under all three policies. Report paired scores, fallback frequency and errors on incomplete rows. Dropping difficult validation rows would give A an unfair advantage.
+
+A skipped survey item could indicate low engagement. A redesigned form could remove that signal, so test whether the advantage survives a change of form.`,
     mistake:'Filtering validation to complete cases only for A prevents a fair comparison.',
     criteria:{controls:'Fix outer splits, model, metric and seed.',variants:'Define all three training rules with fold-local statistics.',coverage:'Score identical validation IDs and define a fallback.',interpret:'Explain a predictive mechanism and a limitation.'},
     exit:'Which pair isolates the value of adding indicators?',reading:'R17'

@@ -15,7 +15,9 @@ export const appliedPractice:Exercise[] = [
     example: "At 3 minutes per job, 11 minutes buys three complete jobs.",
     prompt: "A rover has 53 energy units. It must return with 8 and spends 6 per scan. A solution says “6s + 8 ≤ 53, so s ≤ 8.5, hence 8.” Identify the first bad step, prove the maximum and assign one mark each for model, division and conclusion.",
     hints: ["Subtract the reserve first.", "Compare 7 scans with 8."],
-    solution: "The model reserves 8 correctly. Dividing 45 by 6 gives 7.5, so only 7 whole scans fit. They use 42 and leave 11. Eight leave 5, below the reserve. Give 1/3 for the model.",
+    solution: String.raw`The model reserves 8 correctly. Dividing 45 by 6 gives 7.5, so only 7 whole scans fit.
+
+They use 42 and leave 11. Eight leave 5, below the reserve. Give 1/3 for the model.`,
     criteria: ["Resource inequality and integer boundary", "Check both neighbouring counts and mark the work"],
     mistake: "Rounding up violates the reserve.",
     exit: "How much energy would eight scans require?",
@@ -34,7 +36,9 @@ export const appliedPractice:Exercise[] = [
     example: "After a=3 and b=a+1, changing a to 9 leaves b at 4.",
     prompt: "Cells read A “x=4”, B “y=3*x”, C “print(y+x)”. Run A,B, edit A to x=7, then run A,C. Predict the display and the fresh top-to-bottom result. Identify the stale dependency and design a check before export.",
     hints: ["Editing a cell does not rerun its dependents.", "Compare the two values of y."],
-    solution: "B stored 12. Running A again changes only x, so C prints 19. A clean run computes y=21 and prints 28. Restart and run all cells in order, asserting y==3*x before export. This catches the stale value even if C runs without an exception.",
+    solution: String.raw`B stored 12. Running A again changes only x, so C prints 19. A clean run computes y=21 and prints 28.
+
+Restart and run all cells in order, asserting y==3*x before export. This catches the stale value even if C runs without an exception.`,
     criteria: ["Trace both execution orders", "Identify the stale value and give an executable check"],
     mistake: "Treating an assignment as a live formula hides the error.",
     exit: "What happens if B runs before A in a fresh session?",
@@ -53,7 +57,11 @@ export const appliedPractice:Exercise[] = [
     example: "For a=3t and b=1−t, a+b changes by 2 per unit t.",
     prompt: "A sensor uses a=t² and b=2t+1. Its residual is r=a−b and its loss is r². At t=2 compute r, the contributions to dL/dt via a and b, and the total derivative. Check by expanding the residual first.",
     hints: ["Both paths start with 2r.", "The b path includes a minus sign."],
-    solution: "Here a=4 and b=5, so r=−1. The a path gives (−2)(4)=−8. The b path gives (−2)(−1)(2)=4. Their sum is −4. Directly, r=t²−2t−1 has slope 2 at 2, giving 2r·2=−4.",
+    solution: String.raw`Substitute t = 2 to get a = 4, b = 5 and r = −1. The loss sends the signal 2r = −2 into the residual.
+
+Along a the slope is 2t = 4, so that path contributes −8. Along b, subtraction introduces a minus sign. The contribution is (−2)(−1)(2) = 4.
+
+Both paths start from t, so add them to obtain −4. Check it directly with $r=t^2-2t-1$. Its slope at 2 is 2, and $2(-1)(2)=-4$.`,
     criteria: ["Signed local derivatives on both paths", "Combine the paths and verify directly"],
     mistake: "Multiplying parallel paths confuses them with a chain.",
     exit: "At what t do the two local residual slopes cancel?",
@@ -72,7 +80,9 @@ export const appliedPractice:Exercise[] = [
     example: "A mean of 5 stays 5 after duplication, while a fixed fee divided by row count halves.",
     prompt: "The target is mean squared error plus 0.2w². Code returns (sum_squared_errors + 0.2*w*w)/N. At w=5 and N=10 the mean data gradient is −1. Find the intended total gradient, the coded gradient and the coded gradient after duplicating all rows. Repair the expression.",
     hints: ["Differentiate the penalty before reducing.", "Duplication doubles the data sum but leaves w fixed."],
-    solution: "The penalty derivative is 0.4w=2. The intended gradient is −1+2=1. The code divides the penalty too, giving −1+2/10=−0.8 and then −1+2/20=−0.9. Return sum_squared_errors/N + 0.2*w*w. The repaired update direction is invariant to duplication.",
+    solution: String.raw`The penalty derivative is 0.4w=2. The intended gradient is −1+2=1. The code divides the penalty too, giving −1+2/10=−0.8 and then −1+2/20=−0.9.
+
+Return sum_squared_errors/N + 0.2*w*w. The repaired update direction is invariant to duplication.`,
     criteria: ["Differentiate and locate the reduction", "Verify both batch sizes and correct the code"],
     mistake: "Scaling a penalty by batch size can reverse the update.",
     exit: "What if the code used a summed data objective deliberately?",
@@ -91,7 +101,9 @@ export const appliedPractice:Exercise[] = [
     example: "The vector for {a,c} over a,b,c is (1,0,1).",
     prompt: "A library scores two reading lists by the size of their intersection. Over a,b,c take A={a,b}, B={b,c}, C={a,b,c}. Write the feature rows and Gram matrix. Prove that the score gives a positive semidefinite matrix for any finite collection of lists.",
     hints: ["Which products of indicators are one?", "Rewrite the quadratic form as a squared length."],
-    solution: "Rows are (1,1,0), (0,1,1), (1,1,1). Dot products count shared items, giving rows [2,1,2], [1,2,2], [2,2,3]. Use the union as the universe for any finite collection of finite lists. For every coefficient vector v, vᵀXXᵀv equals the squared length of Xᵀv and is nonnegative.",
+    solution: String.raw`Rows are (1,1,0), (0,1,1), (1,1,1). Dot products count shared items, giving rows [2,1,2], [1,2,2], [2,2,3]. Use the union as the universe for any finite collection of finite lists.
+
+For every coefficient vector v, vᵀXXᵀv equals the squared length of Xᵀv and is nonnegative.`,
     criteria: ["Consistent indicator rows and overlaps", "General quadratic-form proof"],
     mistake: "Symmetry alone does not prove positive semidefiniteness.",
     exit: "How does repeating a title affect a set?",
@@ -110,7 +122,9 @@ export const appliedPractice:Exercise[] = [
     example: "Doubling every coordinate multiplies squared distances by four.",
     prompt: "With K(x,z)=exp(−γ‖x−z‖²), γ>0, convert metres to centimetres in every coordinate. Derive the new γ preserving all entries. Then prove that changing only the first of two coordinates cannot generally be corrected by one γ.",
     hints: ["A unit change acts twice in a square.", "Compare unit displacements along each axis."],
-    solution: "All differences multiply by 100 and their squares by 10000. Thus γ′=γ/10000 preserves each exponent. If only axis one changes, a displacement (1,0) requires γ′=γ/10000 while (0,1) requires γ′=γ. For positive γ these contradict each other. Restore common units or scale each axis separately.",
+    solution: String.raw`All differences multiply by 100 and their squares by 10000. Thus γ′=γ/10000 preserves each exponent. If only axis one changes, a displacement (1,0) requires γ′=γ/10000 while (0,1) requires γ′=γ.
+
+For positive γ these contradict each other. Restore common units or scale each axis separately.`,
     criteria: ["Equate exponents under uniform rescaling", "Use two incompatible directional constraints"],
     mistake: "A single multiplier cannot undo unequal axis scales.",
     exit: "What happens if all observed points share the same second coordinate?",
@@ -129,7 +143,11 @@ export const appliedPractice:Exercise[] = [
     example: "If 6 of 20 late trains ran north, the north share among late trains is 0.3.",
     prompt: "Of 80 parcels, 50 went by rail. Twelve were late, including 9 rail parcels. Draw the two-by-two count table. Give the count of on-time nonrail parcels, P(late given rail) and P(rail given late). Explain why the rates differ. Are rail and lateness independent? Compare the conditional and marginal rates.",
     hints: ["Find the late nonrail cell first.", "Which total belongs to each condition?"],
-    solution: "Rail has 9 late and 41 on time. Nonrail has 3 late and 27 on time. The rail denominator is 50, giving 9/50=.18. The late denominator is 12, giving 9/12=.75. The numerator counts the same nine parcels. Among rail deliveries 9/50 = .18 are late. Across all deliveries 12/80 = .15 are late. Learning the route changes the rate, so the events are dependent in this table.",
+    solution: String.raw`Fill the rail row first. Of 50 rail parcels, 9 were late and 41 on time. The other 30 parcels account for 12 − 9 = 3 late and 30 − 3 = 27 on time.
+
+Restricting to rail gives $P(\text{late}\mid\text{rail})=9/50=0.18$. Restricting to late parcels gives $P(\text{rail}\mid\text{late})=9/12=0.75$. The same nine parcels sit in two different comparison groups.
+
+Overall, 12/80 = 0.15 were late. Conditioning on rail changes this rate to 0.18, so the events are dependent in this table.`,
     criteria: ["Complete both margins", "Use the correct reference populations"],
     mistake: "Reversing a condition changes its denominator.",
     exit: "What fraction of all parcels were late and sent by rail?",
@@ -148,7 +166,9 @@ export const appliedPractice:Exercise[] = [
     example: "Evidence with likelihood ratio 2 changes prior odds 3 to posterior odds 6.",
     prompt: "Classes are equally likely. An alarm fires with probability .8 in class A and .2 in B. Another column is an exact copy. For a firing alarm, calculate correct posterior odds A to B, the naive two-column odds and both probabilities of A. Explain which independence assertion fails.",
     hints: ["A copy fires with certainty once the original fires.", "Convert odds o to o/(1+o)."],
-    solution: "True joint firing probabilities remain .8 and .2, giving odds 4 and probability .8. Multiplying separate likelihoods gives .64/.04=16 and 16/17. Even within a class, knowing the first result determines the copy. Remove the duplicate or model their joint distribution.",
+    solution: String.raw`True joint firing probabilities remain .8 and .2, giving odds 4 and probability .8. Multiplying separate likelihoods gives .64/.04=16 and 16/17.
+
+Even within a class, knowing the first result determines the copy. Remove the duplicate or model their joint distribution.`,
     criteria: ["Compute true and assumed likelihood ratios", "Convert both odds and diagnose dependence"],
     mistake: "Duplicating a column adds apparent certainty without information.",
     exit: "When would multiplying the two likelihoods be justified?",
@@ -167,7 +187,9 @@ export const appliedPractice:Exercise[] = [
     example: "A (3,1) column plus a (2,) row produces a (3,2) table.",
     prompt: "Predictions [[1],[4]] have shape (2,1). Targets [1,4] have shape (2,). Trace (pred−target)**2 under broadcasting. Find its element count, mean and intended pairwise mean. Give a repair that works for a batch of one.",
     hints: ["Treat targets as a row.", "Compare diagonal and off-diagonal errors."],
-    solution: "Subtraction produces [[0,−3],[3,0]]. Squaring gives [[0,9],[9,0]], four values averaging 4.5. Paired errors are both zero. Use pred.squeeze(1) and assert matching shapes. An unqualified squeeze also removes a singleton batch axis.",
+    solution: String.raw`Subtraction produces [[0,−3],[3,0]]. Squaring gives [[0,9],[9,0]], four values averaging 4.5. Paired errors are both zero.
+
+Use pred.squeeze(1) and assert matching shapes. An unqualified squeeze also removes a singleton batch axis.`,
     criteria: ["Expand both axes", "Compute the loss and preserve the batch axis"],
     mistake: "A scalar mean can conceal a whole table of errors.",
     exit: "Which axis would you add to targets instead?",
@@ -186,7 +208,9 @@ export const appliedPractice:Exercise[] = [
     example: "A registered bias appears in named_parameters even before any backward pass.",
     prompt: "A PyTorch module stores self.layers=[nn.Linear(3,2)] and has a separate registered head. Both run in forward. The optimizer uses model.parameters(). The first layer gets gradients but stays fixed. Diagnose, repair and test the update.",
     hints: ["Inspect named_parameters().", "When were the optimizer groups constructed?"],
-    solution: "A plain list does not register the layer. Autograd can follow its operations, but the optimizer only receives registered parameters. Use nn.ModuleList, rebuild the optimizer, verify membership by identity and compare a cloned weight before and after an SGD step with a known nonzero gradient and positive learning rate.",
+    solution: String.raw`A plain list does not register the layer. Autograd can follow its operations, but the optimizer only receives registered parameters.
+
+Use nn.ModuleList, rebuild the optimizer, verify membership by identity and compare a cloned weight before and after an SGD step with a known nonzero gradient and positive learning rate.`,
     criteria: ["Separate graph tracking from registration", "Repair registration and verify an actual update"],
     mistake: "Checking only grad misses optimizer membership.",
     exit: "Would saving state_dict include the original list layer?",
@@ -205,7 +229,9 @@ export const appliedPractice:Exercise[] = [
     example: "Under [small,large], the second coordinate always represents large.",
     prompt: "Training uses categories [bus,rail] with weights [−2,3]. A test encoder refits to [rail,walk]. Show the wrong rail score without bias, then give correct rail and walk vectors and scores using the training encoder with unknowns ignored. Propose a regression test.",
     hints: ["The same row number need not mean the same feature.", "Unknowns set every indicator in this block to zero."],
-    solution: "Refitting maps rail to [1,0], scoring −2. Reuse the fitted encoder. Rail becomes [0,1] scoring 3, and walk becomes [0,0] scoring 0. Test a batch containing both and assert column names, order and exact vectors after reload.",
+    solution: String.raw`Refitting maps rail to [1,0], scoring −2. Reuse the fitted encoder. Rail becomes [0,1] scoring 3, and walk becomes [0,0] scoring 0.
+
+Test a batch containing both and assert column names, order and exact vectors after reload.`,
     criteria: ["Show the coordinate swap", "Freeze the mapping and test unknowns"],
     mistake: "Equal column counts cannot detect semantic drift.",
     exit: "How might an explicit unknown category help?",
@@ -224,7 +250,9 @@ export const appliedPractice:Exercise[] = [
     example: "For [3,5], the ordinary mean is 4. Encode the row with response 5 using (8−5)/(2−1)=3. Changing that response to 50 would leave its own encoding unchanged.",
     prompt: "A store has responses [2,5,11]. Compute the ordinary store mean and the leave-one-out encoding for each row. For a singleton store explain how to choose a fallback and how to transform validation rows without their labels.",
     hints: ["Start with the group sum.", "An empty remainder has no mean."],
-    solution: "The full mean is 18/3=6. Subtracting each response and dividing by two gives 8, 6.5 and 3.5. For singletons use a prior from other training rows or a fixed prior. Fit the validation lookup using the training partition alone. An unseen store receives the training prior.",
+    solution: String.raw`The full mean is 18/3=6. Subtracting each response and dividing by two gives 8, 6.5 and 3.5. For singletons use a prior from other training rows or a fixed prior.
+
+Fit the validation lookup using the training partition alone. An unseen store receives the training prior.`,
     criteria: ["Remove each row from both totals", "Handle singletons and protect validation labels"],
     mistake: "An ordinary singleton mean reveals the answer.",
     exit: "Why recompute the lookup inside each fold?",
@@ -243,7 +271,9 @@ export const appliedPractice:Exercise[] = [
     example: "If X is true, both clauses (X or Y) and (X or Z) pass. If X is false, both Y and Z must hold. This matches X or (Y and Z).",
     prompt: "A station runs (R) only if it has mains (M) or both batteries (A and B). Give CNF, prove equivalence by cases on R and M, and refute replacing both batteries with either battery.",
     hints: ["Begin with R implies a condition.", "Set R true and M false."],
-    solution: "Write ¬R∨M∨(A∧B). Distribution gives (¬R∨M∨A)∧(¬R∨M∨B). If R is false or M true, both forms hold. Otherwise both require A and B. With R,A true and M,B false the weaker version passes a station lacking its second battery.",
+    solution: String.raw`Write ¬R∨M∨(A∧B). Distribution gives (¬R∨M∨A)∧(¬R∨M∨B). If R is false or M true, both forms hold. Otherwise both require A and B.
+
+With R,A true and M,B false the weaker version passes a station lacking its second battery.`,
     criteria: ["Encode the direction and distribute", "Exhaust the cases and refute the weaker rule"],
     mistake: "Only if introduces a necessary condition.",
     exit: "Does the rule require a powered station to run?",
@@ -262,7 +292,9 @@ export const appliedPractice:Exercise[] = [
     example: "If x=a, then f(x) becomes f(a). In a pair (x,f(x)) both occurrences must change, giving (a,f(a)).",
     prompt: "Unify P(x,f(x)) with P(g(y),y) over finite terms. Derive the residual equation and prove impossibility by counting nodes. Then replace the second occurrence of y in the second atom by a fresh z and give a unifier.",
     hints: ["Substitute x=g(y) throughout.", "Each unary function adds one node."],
-    solution: "The first coordinates force x=g(y). The second require f(g(y))=y. If y has k nodes, the left has k+2, a contradiction. In P(g(y),z), take x=g(y) and z=f(g(y)), leaving y free. Both atoms now coincide.",
+    solution: String.raw`The first coordinates force x=g(y). The second require f(g(y))=y. If y has k nodes, the left has k+2, a contradiction.
+
+In P(g(y),z), take x=g(y) and z=f(g(y)), leaving y free. Both atoms now coincide.`,
     criteria: ["Propagate the binding", "Use a size contradiction and check the fresh variable"],
     mistake: "Skipping the occurs check admits a cyclic expression.",
     exit: "What if f and g are interpreted functions instead of term constructors?",
@@ -281,7 +313,9 @@ export const appliedPractice:Exercise[] = [
     example: "For h(u)=7, h(v)=4 and h(w)=2 the two corrections are 4−7 and 2−4. Their sum is 2−7, independent of the middle estimate.",
     prompt: "Use c′(u,v)=c(u,v)+h(v)−h(u). Prove consistency is equivalent to nonnegative c′. Show that paths sharing endpoints keep their cost order. On S→A→G with costs 3,4 and h=6,4,0 give both reduced costs.",
     hints: ["Rearrange the consistency inequality.", "Write out all terms of a two-edge path."],
-    solution: "Consistency says h(u)≤c+h(v), precisely c′≥0. Summing gives original cost plus h(end)−h(start), constant for fixed endpoints. The edges become 3+4−6=1 and 4+0−4=0. Their sum 1 agrees with 7−6.",
+    solution: String.raw`Consistency says h(u)≤c+h(v), precisely c′≥0. Summing gives original cost plus h(end)−h(start), constant for fixed endpoints.
+
+The edges become 3+4−6=1 and 4+0−4=0. Their sum 1 agrees with 7−6.`,
     criteria: ["Show both directions of equivalence", "Telescope the sum and check the example"],
     mistake: "Different destinations need not share a correction.",
     exit: "What would a negative reduced edge imply?",
@@ -300,7 +334,9 @@ export const appliedPractice:Exercise[] = [
     example: "If B=A names a set, clearing A clears what B sees.",
     prompt: "X and Y each start with {1,2} and must differ. Code saves old=domainY, removes 1 after X=1, then restores domainY=old. On trying X=2, what remains after removing 2? Identify the lost solution and give two safe restoration strategies.",
     hints: ["Track the shared set after the first removal.", "Save values or record deletions."],
-    solution: "Both names see {2} after removing 1. Reassignment restores nothing. Removing 2 leaves an empty set, losing (2,1). Copy the set before mutation or trail actual deletions and undo them on return. Assert the parent domain equals {1,2} before each branch.",
+    solution: String.raw`Both names see {2} after removing 1. Reassignment restores nothing. Removing 2 leaves an empty set, losing (2,1).
+
+Copy the set before mutation or trail actual deletions and undo them on return. Assert the parent domain equals {1,2} before each branch.`,
     criteria: ["Trace the aliased state", "Recover the lost assignment with two valid repairs"],
     mistake: "A shallow copy of a dictionary can still share its sets.",
     exit: "Why undo only values actually removed?",
@@ -319,7 +355,9 @@ export const appliedPractice:Exercise[] = [
     example: "A point (.6,.4) sits below the diagonal. The forecast exceeds the observed rate by .2, so the signed gap is positive despite the low position on the plot.",
     prompt: "Of 30 forecasts at .2, nine are positive. Of 70 at .8, 49 are positive. Give both plotted heights, expected calibration error (weighted absolute gap) and the signed gap (forecast minus outcome). Explain cancellation.",
     hints: ["Use each bin size as its denominator.", "Keep the signs for the last calculation only."],
-    solution: "Points are (.2,.3) and (.8,.7). Each absolute gap is .1, so the weighted absolute error is .1. The signed average is .3(−.1)+.7(.1)=.04. Underprediction offsets some overprediction.",
+    solution: String.raw`The plotted heights are the observed positive fractions. They are 9/30 = 0.3 and 49/70 = 0.7. Plot (0.2,0.3) and (0.8,0.7).
+
+Both predictions miss by 0.1 in absolute value. Weighting by the bin sizes still gives 0.1. Keeping signs instead gives 0.3 × (−0.1) + 0.7 × 0.1 = 0.04. Underprediction in the first bin cancels some overprediction in the second.`,
     criteria: ["Normalize within bins", "Weight by frequency and compare signs"],
     mistake: "Counting bins equally distorts the signed average.",
     exit: "What would equally sized bins do to the signed gap?",
@@ -338,7 +376,9 @@ export const appliedPractice:Exercise[] = [
     example: "Folds {1,2} and {2,3} count row 2 twice.",
     prompt: "IDs 1–8 have validation pairs [1,2],[3,4],[5,6],[6,8]. Write the coverage vector, repair one slot and explain why checking only total prediction count fails. State a training-side assertion too.",
     hints: ["Which ID never appears?", "Check the complement of each held-out set."],
-    solution: "Counts are [1,1,1,1,1,2,0,1]. Replace the second 6 by 7. Eight predictions hid one missing and one repeated row. Assert every training set equals the universe minus its validation set and regenerate affected predictions.",
+    solution: String.raw`Counts are [1,1,1,1,1,2,0,1]. Replace the second 6 by 7. Eight predictions hid one missing and one repeated row.
+
+Assert every training set equals the universe minus its validation set and regenerate affected predictions.`,
     criteria: ["Count each ID", "Repair membership and check disjoint training sets"],
     mistake: "A correct file length can conceal a duplicate.",
     exit: "What changes for repeated k-fold validation?",
@@ -357,7 +397,9 @@ export const appliedPractice:Exercise[] = [
     example: "Two equal logits receive half each in a two-class row.",
     prompt: "Rows are examples with logits [0,ln 3] and [0,0]. Code applies softmax down columns. Find the two incorrect row sums, the correct first-row second-class probability and a test using an unrelated extra example.",
     hints: ["Exponentiated rows are [1,3] and [1,1].", "A row prediction should survive a batch change."],
-    solution: "Columns normalize to [.5,.5] and [.75,.25]. Row sums are 1.25 and .75. Normalize each row instead to get [1/4,3/4] and [.5,.5]. Append a third zero row and assert the original probabilities stay fixed.",
+    solution: String.raw`Columns normalize to [.5,.5] and [.75,.25]. Row sums are 1.25 and .75. Normalize each row instead to get [1/4,3/4] and [.5,.5].
+
+Append a third zero row and assert the original probabilities stay fixed.`,
     criteria: ["Trace both axes", "Check normalization and batch independence"],
     mistake: "Column sums of one can hide invalid class probabilities.",
     exit: "What happens with a single example and the wrong axis?",
@@ -376,7 +418,11 @@ export const appliedPractice:Exercise[] = [
     example: "In x+3x, increasing x by .1 adds .1 through one path and .3 through the other. The combined change .4 gives slope 4.",
     prompt: "Let y=x+ReLU(wx−1), L=y²/2 and w=2. At x=2 find y, dL/dx and dL/dw. Recompute dL/dx at x=−1. Explain why a closed gate can still pass a gradient.",
     hints: ["Check the gate at each input.", "The direct branch has slope one."],
-    solution: "At 2 the gate input is 3, giving y=5. The input derivative is 5(1+2)=15 and the weight derivative is 5·2=10. At −1 the gate closes, y=−1 and the direct branch gives −1.",
+    solution: String.raw`At x = 2 the gate input is 2 × 2 − 1 = 3. ReLU passes it through and y = 2 + 3 = 5. The derivative of the loss with respect to y is therefore 5.
+
+For x, add the direct path’s slope of one and the active branch’s slope of two. That gives 5 × 3 = 15. Only the active branch uses w, so the weight derivative is 5 × 2 = 10.
+
+At x = −1 the gate input is −3 and that branch contributes nothing. The direct path still has slope one. Since y = −1, the input derivative is −1.`,
     criteria: ["Separate the two paths", "Evaluate active and inactive cases"],
     mistake: "Dropping the skip derivative erases a valid signal.",
     exit: "What is the weight gradient with the closed gate?",
@@ -395,7 +441,9 @@ export const appliedPractice:Exercise[] = [
     example: "A half-weight update from 2 toward 6 yields 4.",
     prompt: "Start at running mean 2 and use new=.75 old+.25 batch. Training batch means are 6 then 10. Validation accidentally updates with 20. Give all three states, the correct frozen validation state and a test for this defect.",
     hints: ["Use each new state as the next old one.", "Snapshot buffers before validation."],
-    solution: "Training gives 3 then 4.75. The stray update gives .75(4.75)+5=8.5625. Evaluation should retain 4.75. Set eval mode and compare cloned buffers before and after. Disabling gradients alone does not freeze these statistics.",
+    solution: String.raw`Training gives 3 then 4.75. The stray update gives .75(4.75)+5=8.5625. Evaluation should retain 4.75.
+
+Set eval mode and compare cloned buffers before and after. Disabling gradients alone does not freeze these statistics.`,
     criteria: ["Apply the recurrence in order", "Distinguish evaluation mode from gradient control"],
     mistake: "Reusing the initial state misses accumulated history.",
     exit: "How would you restore the clean state?",
@@ -414,7 +462,9 @@ export const appliedPractice:Exercise[] = [
     example: "A score of .8 against .7 on the same split gives a gain of .1.",
     prompt: "A scores .60,.90 on seeds 1,2. B scores .85,.95 on seeds 2,3. Compare the naive mean gain with the matched gain. Propose the minimum additional runs for a complete three-seed comparison and explain the limits.",
     hints: ["Only one seed overlaps.", "List the missing method and seed pairs."],
-    solution: "A averages .75 and B .90, suggesting +.15. On seed 2 B loses .05. Run A on 3 and B on 1 with identical splits and budgets, then report the three paired differences. One match cannot establish a stable advantage.",
+    solution: String.raw`A averages .75 and B .90, suggesting +.15. On seed 2 B loses .05.
+
+Run A on 3 and B on 1 with identical splits and budgets, then report the three paired differences. One match cannot establish a stable advantage.`,
     criteria: ["Align seeds and compute both comparisons", "Complete the design and qualify the claim"],
     mistake: "Different seed mixes confound a method effect.",
     exit: "Which validation split should each pair share?",
@@ -433,7 +483,9 @@ export const appliedPractice:Exercise[] = [
     example: "A 10-unit loss with probability .2 costs 2 in expectation.",
     prompt: "A missed breakdown costs 12 and a needless inspection costs 3. Correct actions cost zero. At risk .25 find expected costs of skipping and inspecting. Derive the risk threshold for inspection and state what to do at equality.",
     hints: ["Only a healthy machine makes inspection needless.", "Solve 3(1−p)≤12p."],
-    solution: "Skipping costs 12(.25)=3. Inspecting costs 3(.75)=2.25. Inspect when 3≤15p, so the threshold is .2. Both actions tie at equality. A fixed tie rule makes repeated evaluations comparable.",
+    solution: String.raw`Skipping costs 12(.25)=3. Inspecting costs 3(.75)=2.25. Inspect when 3≤15p, so the threshold is .2.
+
+Both actions tie at equality. A fixed tie rule makes repeated evaluations comparable.`,
     criteria: ["Build the two conditional risks", "Solve the crossing and handle equality"],
     mistake: "Using .5 ignores asymmetric costs.",
     exit: "Which way does the threshold move if misses cost more?",
@@ -452,7 +504,9 @@ export const appliedPractice:Exercise[] = [
     example: "A shares a driver with B and B shares a route with C, so keep all three together.",
     prompt: "Routes log (driver,vehicle) pairs (a,1),(a,2),(b,2),(c,3),(d,3),(e,4). Neither driver nor vehicle may cross the split. List indivisible components, exhibit a 3/3 split and prove why grouping by driver alone can fail.",
     hints: ["Start at vehicle 2.", "Follow shared vehicles between different drivers."],
-    solution: "Rows 1–3 form one component, 4–5 another and 6 a singleton. Use rows 1–3 versus 4–6. A link forces the same side, hence so does a chain. Driver grouping alone could separate a from b despite shared vehicle 2.",
+    solution: String.raw`Rows 1–3 form one component, 4–5 another and 6 a singleton. Use rows 1–3 versus 4–6.
+
+A link forces the same side, hence so does a chain. Driver grouping alone could separate a from b despite shared vehicle 2.`,
     criteria: ["Build the overlap graph", "Justify indivisibility and a feasible split"],
     mistake: "Checking one identifier misses indirect dependence.",
     exit: "What if one component contained five rows?",
@@ -471,7 +525,9 @@ export const appliedPractice:Exercise[] = [
     example: "A missing value filled with 5 becomes (5,1), distinct from an observed (5,0).",
     prompt: "Readings are [0, missing, 4, missing]. Fill with zero and append a missing flag. Write the four feature rows, evaluate score 2x−3flag for each and show why x alone cannot reproduce the scores.",
     hints: ["Generate the flag on the raw column.", "Compare the first two input rows after filling."],
-    solution: "Rows are (0,0),(0,1),(4,0),(0,1), giving 0,−3,8,−3. A function of x alone would need two different values at x=0, impossible. Building the flag after filling would lose the distinction.",
+    solution: String.raw`Rows are (0,0),(0,1),(4,0),(0,1), giving 0,−3,8,−3. A function of x alone would need two different values at x=0, impossible.
+
+Building the flag after filling would lose the distinction.`,
     criteria: ["Construct the augmented representation", "Prove the collision and compute scores"],
     mistake: "Zero can be a valid measurement.",
     exit: "Would adding a constant bias alone resolve the collision?",
@@ -490,7 +546,9 @@ export const appliedPractice:Exercise[] = [
     example: "Losses 2 and 8 average 5 but the worst is 8.",
     prompt: "Region losses for A are [1,1,10], for B [5,4,6]. Regions have equal weight. Compute both means and ranges. Which model minimizes mean loss? Which survives a hard per-region cap of 7? Explain the disagreement.",
     hints: ["Range equals maximum minus minimum.", "Test every region against the cap."],
-    solution: "A has mean 4 and range 9. B has mean 5 and range 2. A wins on the average, but its loss 10 violates the cap. Only B satisfies the contract. Apply hard constraints before ranking feasible models.",
+    solution: String.raw`A has mean 4 and range 9. B has mean 5 and range 2. A wins on the average, but its loss 10 violates the cap.
+
+Only B satisfies the contract. Apply hard constraints before ranking feasible models.`,
     criteria: ["Compute both summaries", "Apply the constraint before selection"],
     mistake: "A good aggregate score does not certify every region.",
     exit: "How would a cap of 10 affect selection?",
@@ -509,7 +567,9 @@ export const appliedPractice:Exercise[] = [
     example: "A scaler fit on validation rows has used their feature distribution.",
     prompt: "A team tunes on train T and validation V, refits on T∪V, reports its new V score as independent, then predicts an unlabelled test set. Identify the invalid claim. Design a workflow with a sealed labelled audit set H and a final refit.",
     hints: ["Did the reported model train on V?", "Freeze choices before H is opened."],
-    solution: "The refit trained directly on V, so the new V score measures in-sample performance. Tune on T,V, lock choices, refit on T∪V and evaluate once on H. A later refit on all labelled data can serve predictions, but H measured the preceding model. Save both versions.",
+    solution: String.raw`The refit trained directly on V, so the new V score measures in-sample performance. Tune on T,V, lock choices, refit on T∪V and evaluate once on H.
+
+A later refit on all labelled data can serve predictions, but H measured the preceding model. Save both versions.`,
     criteria: ["Track row access through refit", "Distinguish the audited and deployed models"],
     mistake: "A fresh prediction call does not make a training row unseen.",
     exit: "Can H guide another round without changing its role?",
@@ -528,124 +588,150 @@ export const appliedPractice:Exercise[] = [
     example: "One template row with three matching predictions emits three rows.",
     prompt: "The template IDs are [c,a,b]. Predictions are (a,.2),(b,.5),(a,.4). Trace a left join preserving template order. Explain why taking the first three rows is wrong and give a validation sequence before writing the file.",
     hints: ["A missing match still emits a row.", "Require one prediction per template ID."],
-    solution: "The result is (c,missing),(a,.2),(a,.4),(b,.5). Truncating drops b and retains two a rows. Reject duplicates and mismatched ID sets, regenerate c and resolve a at the source. Join one-to-one, then verify order, finite values and count after reading back.",
+    solution: String.raw`The result is (c,missing),(a,.2),(a,.4),(b,.5). Truncating drops b and retains two a rows.
+
+Reject duplicates and mismatched ID sets, regenerate c and resolve a at the source. Join one-to-one, then verify order, finite values and count after reading back.`,
     criteria: ["Trace all emitted pairs", "Reject ambiguity and preserve template order"],
     mistake: "Sorting alone cannot reconstruct missing predictions.",
     exit: "Which assertion detects an unexpected extra ID?",
   },
   {
-    id: "D13.P1",
+    id: "D13.P7",
     difficulty: "Intermediate",
+    step: "Unknown categories",
+    walkthrough: "Train on bus and bike. Store columns in that order. Bike becomes (0,1). During inference, a new van cannot silently take the first column because that weight already means bus.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Trace a fitted vocabulary across a split without changing the design matrix.",
+    title: "Encode a depot that never appeared in training",
     label: "Extension",
     time: "15",
-    title: "Rule out a board transformation",
-    step: "invariants",
-    prerequisites: "Entry · even and odd counts",
-    objective: "Use a parity invariant to prove impossibility and test its converse.",
-    explanation: "An invariant survives every allowed move.",
-    walkthrough: "Count the change for each possible local configuration.",
-    example: "Start with five counters. Adding two gives seven and removing two gives three. Both results stay odd. The count changed, but its parity survived.",
-    prompt: "Four lights start off in a line. A move toggles two adjacent lights. Prove that exactly three lit lights are unreachable. Is every pair of lit positions reachable? Give a construction.",
-    hints: ["A move sees zero, one or two lit endpoints.", "Toggle every edge between the target positions once."],
-    solution: "The count changes by +2, 0 or −2, so remains even by induction. Three is impossible. For any pair i<j toggle edges from i to j along the line. Internal lights flip twice and both endpoints once, leaving precisely that pair lit.",
-    criteria: ["Exhaust local cases and induct", "Construct a path for arbitrary endpoints"],
-    mistake: "An invariant by itself proves only necessity.",
-    exit: "Does the construction work on a connected tree?",
+    prompt: "Training depots are N,N,N,E,E,W. Pool training categories seen fewer than twice into OTHER. Encode validation W, S, N and a blank using columns N, E, OTHER, MISSING. Explain why a new column for S at validation is a bug and what happens if MISSING was never active in training.",
+    solution: String.raw`The counts are 3, 2 and 1. W is rare. Freeze N and E as the only named categories.
+
+W and S both become (0,0,1,0). N becomes (1,0,0,0). The blank becomes (0,0,0,1).
+
+The fitted model has no weight for an extra S column. It also has no evidence for a distinct missing effect if the missing column was always zero. Test a fallback such as pooling missing with OTHER, while monitoring missing rates.`,
+    explanation: "One-hot encoding makes each known category a separate yes/no column. The order of these columns is part of the fitted model.",
+    example: "With a dedicated other column, an unseen label activates that column. A separate missing token can represent an unrecorded vehicle.",
+    hints: ["Learn the rare list only from training counts.", "Distinguish a known rare depot, an unseen depot and a missing observation."],
+    mistake: "Fitting a second encoder can reorder columns even if the widths happen to match.",
+    exit: "Which entries change if the rare threshold becomes three?",
+    criteria: ["Map the four validation values with fixed columns.", "Explain the limits of unseen levels and inactive columns."]
   },
   {
-    id: "D13.P2",
+    id: "D13.P8",
     difficulty: "Advanced",
+    step: "As-of aggregation",
+    walkthrough: "At 09:10 a courier has one completed 8-minute delivery and a second parcel in transit. The historical mean is eight even if the other parcel was booked yesterday.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Compute a historical feature from outcomes available at a precise cutoff.",
+    title: "Rebuild a courier’s history as of dispatch",
     label: "Extension",
     time: "20",
-    title: "Prove a median minimizes travel",
-    step: "lemmas",
-    prerequisites: "Entry · absolute distance",
-    objective: "Pair outer observations to establish an absolute-loss minimizer.",
-    explanation: "A point between two endpoints minimizes their combined distance.",
-    walkthrough: "Pair smallest with largest before treating the middle observation.",
-    example: "Distances from t to 2 and 8 sum to at least 6.",
-    prompt: "For a≤b≤c≤d≤e prove that the sum of distances to t is uniquely minimized at c. Apply the same argument to four sorted observations and identify every minimizer, including ties.",
-    hints: ["Pair a with e and b with d.", "Which term is unpaired?"],
-    solution: "The two pairs contribute at least e−a and d−b, attaining both at c. The remaining distance to c vanishes only there, proving uniqueness. For four points pair (a,d),(b,c). Both bounds hold with equality exactly on [b,c], a singleton if b=c.",
-    criteria: ["Establish pairwise lower bounds", "Intersect equality sets and settle uniqueness"],
-    mistake: "A lower bound needs an attaining point.",
-    exit: "Why does the derivative at a data point need care?",
+    prompt: "At 10:00, courier J has two completed trips of 10 and 20 minutes, a third dispatched at 09:45 finishing at 10:05 and a new parcel leaving now. Compute the count and mean duration available at dispatch, then again at 10:06 if the new parcel is still in transit. Explain why sorting by departure and shifting one row can leak and propose a validation split for next-week predictions.",
+    solution: String.raw`At 10:00 only two outcomes are available. Count 2 and mean $(10+20)/2=15$ minutes.
+
+At 10:06 the third duration of 20 minutes is known. Count 3 and mean $50/3\approx16.6667$ minutes. The new parcel still contributes nothing.
+
+A shift by departure includes the earlier unfinished trip. Instead join completed history strictly before each dispatch. Train on earlier weeks with known labels and replay the following week chronologically, updating history only as outcomes arrive.`,
+    explanation: "An earlier order can still be in transit when a new one leaves. A history feature must check when each earlier outcome became observable.",
+    example: "With no completed history, use a fallback estimated from earlier training records and keep a cold-start flag.",
+    hints: ["Filter by completion time first.", "Decide whether you can know a trip’s duration while it is moving."],
+    mistake: "Subtracting one row removes the current target but can still include several unfinished trips.",
+    exit: "How should ties be handled if timestamps are rounded to a minute?",
+    criteria: ["Compute both historical summaries.", "Enforce the observation cutoff in training and replay."]
   },
   {
-    id: "D13.P3",
-    difficulty: "Advanced",
-    label: "Extension",
-    time: "20",
-    title: "Repair a strict inequality claim",
-    step: "partial proofs",
-    prerequisites: "Entry · sums of squares",
-    objective: "Separate a valid bound from an incorrect equality condition.",
-    explanation: "A sum of squares can vanish only when every term vanishes.",
-    walkthrough: "Expand around a shared mean and cancel the centered terms.",
-    example: "The variance of a constant sequence is zero.",
-    prompt: "A proof claims that the mean of xᵢ² strictly exceeds the square of the mean whenever at least one xᵢ is nonzero. Refute it, derive the exact nonnegative gap for n≥1 and characterize strictness.",
-    hints: ["Try a constant nonzero sequence.", "Expand the average of (xᵢ−m)² for mean m."],
-    solution: "For (2,2) both sides equal 4. Expanding the mean squared deviation gives mean(x²)−2m·m+m²=mean(x²)−m². Every summand is nonnegative. The gap vanishes precisely when every xᵢ=m, so strictness requires two distinct values.",
-    criteria: ["Give a counterexample and expand", "Prove both directions of the equality condition"],
-    mistake: "Nonzero observations can still have zero spread.",
-    exit: "Can strictness hold for one observation?",
-  },
-  {
-    id: "D13.P4",
+    id: "D13.P9",
     difficulty: "Intermediate",
+    step: "Robust summaries",
+    walkthrough: "A sensor reporting metres in a kilometre field can make an ordinary trip look extreme. Check the source units before learning a threshold.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Distinguish a measurement fault from a legitimate extreme before clipping.",
+    title: "Detect a broken distance sensor",
     label: "Extension",
     time: "15",
-    title: "Budget a two-stage proof",
-    step: "time allocation",
-    prerequisites: "Entry · discrete choices",
-    objective: "Allocate review time between independent proof improvements.",
-    explanation: "Later marks may require earlier steps.",
-    walkthrough: "Tabulate each cumulative time and gain before pairing choices.",
-    example: "A 2-mark setup followed by a 3-mark consequence earns 5 together.",
-    prompt: "You have 20 minutes. Proof A offers 3 marks in 8 minutes, then 4 more in another 8. Proof B offers 4 marks in 10 minutes, then 2 more in another 4. Steps are indivisible and ordered. List all optimal schedules up to order and prove optimality.",
-    hints: ["Tabulate cumulative choices for B.", "Consider 0, 8 and 16 minutes on A."],
-    solution: "With no A, B earns at most 6. With 8 on A, the remaining 12 allow B’s first step, giving 7. With 16 on A, only 4 remain, so A alone earns 7. Both A steps or the first step of each are optimal.",
-    criteria: ["Respect dependent steps", "Enumerate all feasible maxima"],
-    mistake: "A second step cannot earn marks without its setup.",
-    exit: "Which allocation wins at 22 minutes?",
+    prompt: "Training distances in km read 1, 2, 3, 4, 990. Compute the mean and median. Compare two investigations of 990. The original record says 990 metres, or it confirms a genuine long-haul trip. Give a correction for the first, a feature experiment for the second and a test for harm to long routes.",
+    solution: String.raw`The mean is $1000/5=200$ km and the median is 3 km. Their disagreement raises a question about the last record, without proving an error.
+
+If the source confirms metres, convert to 0.99 km and log the fix. If the trip really covered 990 km, retain it. Compare raw distance against a log transform or a training-only cap plus a flag.
+
+Use identical splits and report both overall MAE and MAE on a predefined long-route group. A rare group may need more observations before drawing a conclusion.`,
+    explanation: "Clipping limits a measurement to a chosen interval. It can reduce sensitivity to errors but also flatten the distinction between genuinely long routes.",
+    example: "If the training cap is 30 km, a 40 km trip and a 400 km trip both become 30. A separate flag can preserve the fact that they exceeded the cap.",
+    hints: ["A unit correction is a fixed rule. A learned cap depends on the sample.", "Track error in the tail as well as overall error."],
+    mistake: "An outlier score alone cannot tell you whether a value is false.",
+    exit: "Why can clipping fail for extrapolation?",
+    criteria: ["Calculate and interpret the two summaries.", "Separate source repair from a validated transform."]
   },
   {
-    id: "D13.P5",
-    difficulty: "Advanced",
+    id: "D15.P9",
+    difficulty: 'Intermediate',
+    step: "Terminal contribution",
+    walkthrough: "A machine pays 2 now and continues with probability ¼. At discount .8, stopping forever contributes zero future value. Repeating gives V=2+.8(¼V+¾×0), hence V=2.5. Compare with an immediate exit worth 2.2 and check the assumed action wins.",
+    prerequisites: "Entry · weighted averages and equations",
+    objective: "Solve a discounted return equation and verify the maximizing action.",
+    title: "Solve a Bellman fixed point",
     label: "Extension",
     time: "20",
-    title: "Prove a transfer problem from scratch",
-    step: "Unseen replacement",
-    prerequisites: "Entry · division with remainder",
-    objective: "Derive an unfamiliar collision bound by grouping remainders.",
-    explanation: "Differences of integers with the same remainder are divisible by the modulus.",
-    walkthrough: "Count categories before selecting a witness pair.",
-    example: "Both 8 and 13 leave remainder 3 on division by 5.",
-    prompt: "Show that any seven distinct integer timestamps contain two whose difference is divisible by six. Prove the count is sharp and generalize to modulus m≥2.",
-    hints: ["There are six possible remainders.", "For sharpness put one integer in each category."],
-    solution: "Seven timestamps occupy six remainder classes, so two coincide modulo six. Subtract their representations 6q+r and 6p+r to obtain 6(q−p). The set 0 through 5 has no pair. For m use m+1 timestamps and m classes, with 0 through m−1 showing sharpness.",
-    criteria: ["Find a repeated class and subtract", "Show sharpness and generalize"],
-    mistake: "A single example of collision does not establish necessity.",
-    exit: "What if three equal remainders are required?",
+    prompt: "Markov decision process: state S has action a leading terminal with reward 4; action b gives reward 1 and transitions back to S with probability .5 or terminal with probability .5. γ=.5. Find V*(S), optimal action, and justify your Bellman equation.",
+    solution: String.raw`Stopping pays 4 immediately. Looping always pays 1, but only half the transitions return to S. The future contribution is discounted by another half.
+
+$V=\max(4,1+0.5\times0.5V)$. If stopping is optimal then V = 4. Substituting that value gives a loop return of 1 + 1 = 2.
+
+The comparison confirms the assumption. Choose action a and receive 4. A loop-only policy would satisfy $V=1+V/4$, giving just 4/3.`,
+    explanation: "A state value is the best expected discounted return from that state. Add immediate reward once. Average the next-state values using transition probabilities, discount that average and maximize over actions. Check that the maximizing action agrees with your candidate.",
+    example: "If quitting pays 2 and looping pays 1.5 with discount .5, looping forever solves V=1.5+.5V=3. This exceeds the quit value.",
+    hints: ["Assign zero future value to a terminal state.","Substitute each candidate back into the maximum."],
+    mistake: "Discounting the immediate reward shifts the entire return.",
+    exit: "How could a higher discount change the decision?",
+    criteria: ["Action values and probabilities","Fixed point and policy"]
   },
   {
-    id: "D13.P6",
-    difficulty: "Intermediate",
+    id: "D14.P10",
+    difficulty: 'Intermediate',
+    step: "Assignment before averaging",
+    walkthrough: "Points 0,2,8 start with centers 0 and 6. Nearest-center groups are {0,2} and {8}. New centers 1 and 8 cost 1+1+0=2. Recheck assignments since moving the boundary can move points too.",
+    prerequisites: "Entry · distances and means",
+    objective: "Reassign points, update centers and explain the effect of initialization on distortion.",
+    title: "Minimize clustering distortion",
     label: "Extension",
-    time: "15",
-    title: "Recover a missing base case",
-    step: "missed marks",
-    prerequisites: "Entry · induction",
-    objective: "Diagnose an induction proof that skips a boundary.",
-    explanation: "A conditional step transports truth only from an established case.",
-    walkthrough: "Check the first input where the step is defined.",
-    example: "A step valid from 3 onwards cannot connect 2 to 3.",
-    prompt: "A student proves 2ⁿ≥n² for all positive integers by checking n=1 and using 2n²≥(n+1)² for n≥3. Identify every failed case and give a valid proof on the eventual range.",
-    hints: ["Evaluate 2, 3 and 4.", "Rewrite the step difference as (n−1)²−2."],
-    solution: "At 2 equality holds, but at 3 we have 8<9. The step cannot bridge the early cases. Start at 4 where 16=16. For n≥4, 2n²−(n+1)²=(n−1)²−2>0. Doubling the induction hypothesis now proves the next case. Only 3 fails.",
-    criteria: ["Check all early inputs", "Restart and justify the induction step"],
-    mistake: "One valid base cannot bypass a gap in the step.",
-    exit: "Where is equality attained?",
+    time: "20",
+    prompt: "Clustering: points (0,0),(0,2),(6,0),(6,2). Run one K-means iteration for k=2 from centers (0,0) and (6,0): assignments, new means, and within-cluster squared-error objective. Then discuss local minima and initialization.",
+    solution: String.raw`The two points at x = 0 are nearer the left center and the two at x = 6 are nearer the right. Within each pair, the average height is (0 + 2)/2 = 1.
+
+The updated centers are (0,1) and (6,1). Every point is now exactly one unit from its center, giving SSE = 4.
+
+The update reduces the initial sum of 8. Starting with a top and a bottom center can instead group points horizontally, leaving much larger errors. Try several starts and compare the final objectives.`,
+    explanation: "K-means alternates nearest-center assignment and replacing each center with its assigned mean. The mean minimizes squared distances because deviations about the mean sum to zero. Each step can only preserve or lower the objective.",
+    example: "For points 1 and 5, center 1 costs 16. Moving to the mean 3 costs 4+4=8.",
+    hints: ["Compare squared distances before moving centers.","Recompute distortion using the updated centers."],
+    mistake: "A decreasing objective does not certify global optimality.",
+    exit: "Which alternative initialization could yield a different partition?",
+    criteria: ["Assignments and updated means","SSE and initialization"]
+  },
+  {
+    id: "D20.P8",
+    difficulty: 'Advanced',
+    step: "From variance to a tail bound",
+    walkthrough: "A nonnegative variable Y contributes at least t each time Y≥t, so E[Y]≥tP(Y≥t). Apply this to squared deviation with t equal to the squared tolerance. For four independent observations of variance 1 the average has variance 4/16. If all four copy one draw, covariance terms remain and variance stays 1.",
+    prerequisites: "Entry · variance of independent sums",
+    objective: "Derive a sample mean tail bound and pinpoint where independence enters.",
+    title: "Bound a sample mean",
+    label: "Extension",
+    time: "20",
+    prompt: "Theory/proof: assume independent Bernoulli variables X1,...,Xn with P(Xi=1)=p. Show E[mean]=p, Var(mean)=p(1−p)/n and derive Chebyshev bound for P(|mean−p|≥ε). State what independence is used for.",
+    solution: String.raw`Each binary observation has mean p and variance $p(1-p)$. Linearity of expectation gives $E[\bar X]=np/n=p$ even without independence.
+
+For the variance, independence removes cross-covariance terms. Scaling by 1/n squares that factor, so $\operatorname{Var}(\bar X)=np(1-p)/n^2=p(1-p)/n$.
+
+Chebyshev bounds a deviation of at least ε by the variance divided by $\epsilon^2$. Thus $P(|\bar X-p|\ge\epsilon)\le p(1-p)/(n\epsilon^2)$ for ε > 0. Cap the bound at one if necessary.`,
+    explanation: "A Bernoulli variable satisfies X²=X, hence variance p−p². Expectations add without independence. Variance of a sum also includes twice every pairwise covariance. Apply Markov’s inequality to the squared deviation to obtain Chebyshev.",
+    example: "For 25 fair independent bits the mean has variance .01. A deviation of at least .2 has probability at most .01/.04=.25.",
+    hints: ["Track the square of the averaging factor.","Identify exactly where all covariance terms vanish."],
+    mistake: "The variance of a scaled variable uses the square of the scale.",
+    exit: "Would pairwise independence suffice here?",
+    criteria: ["Expectation and covariance argument","Deviation inequality"]
   },
   {
     id: "D14.P8",
@@ -661,7 +747,11 @@ export const appliedPractice:Exercise[] = [
     example: "Moving three identical points two units from their center costs 12.",
     prompt: "Two one-dimensional groups have (size,mean,SSE) equal to (2,1,2) and (6,5,6). Compute the pooled mean, increase in SSE and pooled SSE. Explain why the cross term disappears.",
     hints: ["Use total sum divided by total count.", "Deviations from a group mean sum to zero."],
-    solution: "Mean=(2+30)/8=4. Shifts add 2·9+6·1=24. Total error is 2+6+24=32. In each group write x−4=(x−m)+(m−4). Summing the cross term gives 2(m−4)Σ(x−m)=0.",
+    solution: String.raw`The pooled mean weights each group by its size, giving $(2(1)+6(5))/8=4$. The two groups move their reference points by 3 and 1 respectively.
+
+For a group with mean m, write $x-4=(x-m)+(m-4)$. Squaring and summing cancels the cross term because $\sum(x-m)=0$.
+
+The extra error is $2(3^2)+6(1^2)=24$. Add the original within-group errors to get 2 + 6 + 24 = 32.`,
     criteria: ["Weight the centers and compute shifts", "Expand the squares and cancel cross terms"],
     mistake: "A simple mean of means ignores group size.",
     exit: "Can merging reduce total SSE?",
@@ -680,7 +770,11 @@ export const appliedPractice:Exercise[] = [
     example: "Weights .2 and .8 on 0 and 10 give mean 8.",
     prompt: "Locations 0,4,10 have component A responsibilities 1,.5,0 and B receives the remainder. Find A’s effective count, updated A mixture weight and both updated centers. Check that they recover the overall mean.",
     hints: ["Compute the B column explicitly.", "Mix the new centers using the updated weights."],
-    solution: "A count is 1.5 and B count is 1.5. A weight is 1.5/3=.5. A center is 2/1.5=4/3. B center is 12/1.5=8. Their equal-weight mean is 14/3, matching the data mean.",
+    solution: String.raw`The responsibilities for A sum to 1 + 0.5 + 0 = 1.5. The complementary weights for B also sum to 1.5. A’s mixture weight is therefore 1.5/3 = 0.5.
+
+The middle point contributes half its location to each sum. A gets 0 + 2 = 2, so its center is 2/1.5 = 4/3. B gets 2 + 10 = 12, giving center 8.
+
+The equally weighted centers average to 14/3, exactly the mean of 0, 4 and 10. This checks that each point’s total weight stayed one.`,
     criteria: ["Build the complement and effective counts", "Normalize means and check the pooled value"],
     mistake: "Dividing the center sum by all rows shrinks it.",
     exit: "What goes wrong for a zero-count component?",
@@ -699,7 +793,9 @@ export const appliedPractice:Exercise[] = [
     example: "A lift on floor 2 can have different destinations in its queue.",
     prompt: "A robot sees only its location. At the dock, crossing gives +5 if charged and −4 otherwise, then ends. Waiting ends for +1. Earlier actions determine charge. Show why location alone fails, propose a state and derive the optimal action if charge is hidden with probability p of being charged.",
     hints: ["Compare arriving after charging and after draining.", "Set expected crossing reward against 1."],
-    solution: "At the same dock, crossing can deterministically yield +5 or −4 depending on history. Add a charge bit. Cross when charged and wait otherwise. With belief p the crossing value is 9p−4. Cross for p>5/9, wait below it and allow either at equality.",
+    solution: String.raw`At the same dock, crossing can deterministically yield +5 or −4 depending on history. Add a charge bit. Cross when charged and wait otherwise.
+
+With belief p the crossing value is 9p−4. Cross for p>5/9, wait below it and allow either at equality.`,
     criteria: ["Exhibit conflicting histories", "Repair the state and solve the belief threshold"],
     mistake: "A common location need not imply a common reward distribution.",
     exit: "When could the charge bit be omitted?",
@@ -718,7 +814,9 @@ export const appliedPractice:Exercise[] = [
     example: "With reward 3 and discount .5, ending the task gives target 3. Pausing a continuing task at a state worth 8 gives 3+.5×8=7. Use the last state before any reset.",
     prompt: "Current Q=4, reward=2, rate=.25, discount=.9. The final observation has estimated max Q=10. Compute the target and updated Q for true termination and for a time-limit truncation of a continuing task. Identify a reset bug.",
     hints: ["Use Q+rate(target−Q).", "The next episode starts at a different observation."],
-    solution: "Termination gives target 2 and Q=3.5. Truncation retains continuation, giving 2+.9·10=11 and Q=5.75. Use the actual final observation for that estimate. Bootstrapping from a reset observation links unrelated episodes.",
+    solution: String.raw`Termination gives target 2 and Q=3.5. Truncation retains continuation, giving 2+.9·10=11 and Q=5.75.
+
+Use the actual final observation for that estimate. Bootstrapping from a reset observation links unrelated episodes.`,
     criteria: ["Choose the correct continuation mask", "Perform both updates and separate reset state"],
     mistake: "A time limit need not end the underlying process.",
     exit: "What if the remaining horizon is part of the task?",
@@ -737,7 +835,9 @@ export const appliedPractice:Exercise[] = [
     example: "A copied array preserves its values after the original is overwritten.",
     prompt: "For y=x² and L=sum(y), code sets cache=x, runs x **= 2 on a float array, then returns 2*cache as the gradient. Starting at [−2,3], give the loss, wrong gradient and correct gradient. Repair the cache and propose a test.",
     hints: ["The cache aliases the same storage.", "Differentiate before substituting the squared values."],
-    solution: "The overwritten array is [4,9], giving loss 13 and reported gradient [8,18]. At the original input the derivative is [−4,6]. Use cache=x.copy() before mutation or compute y out of place. Check the first derivative with fresh copies at −2±h and expect −4.",
+    solution: String.raw`The overwritten array is [4,9], giving loss 13 and reported gradient [8,18]. At the original input the derivative is [−4,6].
+
+Use cache=x.copy() before mutation or compute y out of place. Check the first derivative with fresh copies at −2±h and expect −4.`,
     criteria: ["Trace shared memory", "Repair and verify the derivative independently"],
     mistake: "Testing only the forward result misses corrupted gradients.",
     exit: "Why is +1 a weak test input?",
@@ -756,7 +856,9 @@ export const appliedPractice:Exercise[] = [
     example: "Rows [0,1] paired with columns [1,0] select two entries.",
     prompt: "P has rows [.1,.2,.7] and [.6,.3,.1]. Labels are [2,0]. Write P[:,labels] and the intended P[arange(2),labels]. Give the erroneous element count and both correct target probabilities. Why can an average hide the bug?",
     hints: ["A colon retains every row.", "The intended result is a vector."],
-    solution: "Selecting columns gives [[.7,.1],[.1,.6]], four entries. Pairing (0,2) and (1,0) gives [.7,.6]. A mean over either output is scalar, concealing the extra off-target terms. Assert shape (2,) before reducing.",
+    solution: String.raw`Selecting columns gives [[.7,.1],[.1,.6]], four entries. Pairing (0,2) and (1,0) gives [.7,.6].
+
+A mean over either output is scalar, concealing the extra off-target terms. Assert shape (2,) before reducing.`,
     criteria: ["List the two selection patterns", "Check element count and class correspondence"],
     mistake: "A scalar reduction discards shape evidence.",
     exit: "Which labels make all selected columns identical?",
@@ -775,7 +877,9 @@ export const appliedPractice:Exercise[] = [
     example: "Four positions using one scalar and one bias still have just two parameters.",
     prompt: "A 5×5 single-channel image uses a 3×3 valid stride-one filter with one output channel and bias. Find output locations, convolution parameters, parameters with independent weights and bias per location, and savings from sharing.",
     hints: ["Count allowed top-left corners.", "Each independent patch map needs nine weights and a bias."],
-    solution: "Three starts per axis give 9 outputs. Shared weights require 9+1=10 parameters, independent maps need 9·10=90. Sharing saves 80. Both compute nine patch responses, so fewer parameters need not mean fewer dot products.",
+    solution: String.raw`Three starts per axis give 9 outputs. Shared weights require 9+1=10 parameters, independent maps need 9·10=90. Sharing saves 80.
+
+Both compute nine patch responses, so fewer parameters need not mean fewer dot products.`,
     criteria: ["Count locations and one map", "Distinguish reuse from independent storage"],
     mistake: "Multiplying by positions overcounts shared weights.",
     exit: "What changes with two output channels?",
@@ -794,7 +898,9 @@ export const appliedPractice:Exercise[] = [
     example: "A perfect classifier can appear wrong under a reversed decoder.",
     prompt: "True rows are cat,dog. Predicted columns use checkpoint order dog,cat. Counts are [[2,18],[15,5]]. A report assumes cat,dog for both. Give the naive accuracy, corrected matrix, corrected accuracy and dog recall. How can you verify the order without using accuracy?",
     hints: ["Read checkpoint metadata.", "Move the cat column first."],
-    solution: "The naive diagonal gives 7/40=.175. Reordering columns yields [[18,2],[5,15]], accuracy 33/40=.825 and dog recall 15/20=.75. Compare saved class_to_idx with the evaluation decoder and test known index mappings. Choosing the permutation that maximizes test accuracy biases evaluation.",
+    solution: String.raw`The naive diagonal gives 7/40=.175. Reordering columns yields [[18,2],[5,15]], accuracy 33/40=.825 and dog recall 15/20=.75.
+
+Compare saved class_to_idx with the evaluation decoder and test known index mappings. Choosing the permutation that maximizes test accuracy biases evaluation.`,
     criteria: ["Reindex only the predicted axis", "Recompute metrics and verify metadata"],
     mistake: "Swapping both axes leaves the diagonal unchanged.",
     exit: "Which counts determine dog precision?",
@@ -813,7 +919,9 @@ export const appliedPractice:Exercise[] = [
     example: "The sequence a b a yields (a,b) and (b,a).",
     prompt: "Messages are “ice melts”, “water freezes” and “ice melts slowly”. List bigrams and counts without boundary tokens. A program joins all messages first. Identify its extra pairs and propose a count invariant. A search for melting ice returns messages 1 and 2. Only messages 1 and 3 are relevant. Find precision and recall before and after appending message 3. Explain the change.",
     hints: ["Each nonempty message contributes length minus one.", "Trace the last word into the next first word. Precision divides hits by retrieved items. Recall divides hits by all relevant items."],
-    solution: "Counts are ice→melts twice, water→freezes once and melts→slowly once. Joining adds melts→water and freezes→ice. Generate per message and check the total against Σ max(length−1,0)=4. This also handles empty messages. One hit among two results and two relevant items gives precision and recall both 1/2. Adding the missed hit gives precision 2/3 and recall 1. Message 2 remains a false positive.",
+    solution: String.raw`Counts are ice→melts twice, water→freezes once and melts→slowly once. Joining adds melts→water and freezes→ice. Generate per message and check the total against Σ max(length−1,0)=4.
+
+This also handles empty messages. One hit among two results and two relevant items gives precision and recall both 1/2. Adding the missed hit gives precision 2/3 and recall 1. Message 2 remains a false positive.`,
     criteria: ["Count directed adjacent pairs", "Identify both artifacts and test totals. Compute both retrieval metrics for each list."],
     mistake: "Concatenation invents transitions.",
     exit: "How would explicit end markers change counts?",
@@ -832,7 +940,9 @@ export const appliedPractice:Exercise[] = [
     example: "A single token padded to length five still represents that token.",
     prompt: "A row holds vectors (2,0),(0,4),(6,6),(6,6) with mask [1,1,0,0]. Compute both coordinates of the naive and masked means. Explain why masking only the numerator fails. Give an all-padding policy.",
     hints: ["Multiply vectors by the mask first.", "The denominator is the mask sum."],
-    solution: "The raw sum is (14,16), giving (3.5,4). The valid sum is (2,4), giving (1,2). Keeping denominator 4 instead gives (.5,1). Flag empty rows and return a documented zero vector or reject them before division.",
+    solution: String.raw`The raw sum is (14,16), giving (3.5,4). The valid sum is (2,4), giving (1,2). Keeping denominator 4 instead gives (.5,1).
+
+Flag empty rows and return a documented zero vector or reject them before division.`,
     criteria: ["Mask features and count tokens", "Explain scaling and handle zero valid tokens"],
     mistake: "A zero padding vector still changes an unmasked average.",
     exit: "Should more padding change the representation?",
@@ -851,7 +961,9 @@ export const appliedPractice:Exercise[] = [
     example: "Two crops of one photo belong to one source group.",
     prompt: "Train contains oak1, pine2_rot, ash3. Validation contains oak1_crop, pine2, elm4. Suffixes mark transformed copies. Identify every overlapping family, build a three-record split per side with no overlap and give a safer augmentation order.",
     hints: ["Remove transformation suffixes.", "Each side can take one pair and one singleton."],
-    solution: "Oak1 and pine2 occur on both sides. Train on oak1, oak1_crop, ash3 and validate on pine2, pine2_rot, elm4 for a disjoint split of existing files. Prefer splitting originals first, augmenting training only and evaluating untouched validation originals. Assert source sets are disjoint.",
+    solution: String.raw`Oak1 and pine2 occur on both sides. Train on oak1, oak1_crop, ash3 and validate on pine2, pine2_rot, elm4 for a disjoint split of existing files.
+
+Prefer splitting originals first, augmenting training only and evaluating untouched validation originals. Assert source sets are disjoint.`,
     criteria: ["Recover family identities", "Construct a valid split and safer generation order"],
     mistake: "File names can differ while originals coincide.",
     exit: "Why might validation copies distort uncertainty?",
@@ -870,7 +982,9 @@ export const appliedPractice:Exercise[] = [
     example: "If every urgent example starts with a site prefix, a prefix-only model may look strong.",
     prompt: "Tickets from sites A and B start with site tags. Urgency is 90% at A and 10% at B, with 100 tickets each. A rule predicts urgent only at A. Derive its accuracy and its accuracy when both rates become 50%. Design a controlled test of template dependence.",
     hints: ["Count correct decisions separately by site.", "Use the same held-out records for both versions."],
-    solution: "At A the rule gets 90 urgent cases and at B 90 ordinary cases, so 180/200=.9. With balanced within-site labels it gets half. Compare a tag-only baseline, full text and tag-stripped text on the same held-out templates with fixed splits. Report per-site scores and inspect residual tags.",
+    solution: String.raw`At A the rule gets 90 urgent cases and at B 90 ordinary cases, so 180/200=.9. With balanced within-site labels it gets half.
+
+Compare a tag-only baseline, full text and tag-stripped text on the same held-out templates with fixed splits. Report per-site scores and inspect residual tags.`,
     criteria: ["Derive both accuracy figures", "Design a matched shortcut ablation"],
     mistake: "A random row split can reward template memorization.",
     exit: "What other tokens might identify a site?",
@@ -889,7 +1003,9 @@ export const appliedPractice:Exercise[] = [
     example: "Two fair independent binary labels match half the time.",
     prompt: "Class proportions are .6,.3,.1. A baseline independently samples from these proportions. Find expected accuracy, expected correct count in 200 trials and the accuracy of a constant majority prediction. Can the random baseline exceed the best constant in expectation for any distribution? Prove it.",
     hints: ["Sum the squares.", "Each probability is bounded by the largest."],
-    solution: "Matching probability is .36+.09+.01=.46, giving 92 expected matches. Constant majority gives .6. If M is the largest probability, Σpᵢ²≤ΣMpᵢ=M. Equality holds when every positive probability equals M.",
+    solution: String.raw`Matching probability is .36+.09+.01=.46, giving 92 expected matches. Constant majority gives .6.
+
+If M is the largest probability, Σpᵢ²≤ΣMpᵢ=M. Equality holds when every positive probability equals M.`,
     criteria: ["Sum independent matches", "Compare to the maximum and prove the bound"],
     mistake: "Expected counts need not occur in a particular run.",
     exit: "Which distributions give equality?",
@@ -908,7 +1024,9 @@ export const appliedPractice:Exercise[] = [
     example: "Saving a pointer to a list does not freeze its contents.",
     prompt: "An improving epoch scores .86 and stores best=model.state_dict(). Training continues in place and ends at .77. Reloading best gives .77. Explain a plausible cause, give two fixes and specify a test that would detect it before export.",
     hints: ["Inspect whether tensors share storage.", "Save an independent snapshot when the score improves."],
-    solution: "State dictionaries can reference live tensor storage. Later updates overwrite the apparent winner. Use deepcopy(model.state_dict()) or serialize immediately on improvement. Restore in a fresh model, use evaluation mode and the same deterministic validation data, and compare against .86 within tolerance.",
+    solution: String.raw`State dictionaries can reference live tensor storage. Later updates overwrite the apparent winner. Use deepcopy(model.state_dict()) or serialize immediately on improvement.
+
+Restore in a fresh model, use evaluation mode and the same deterministic validation data, and compare against .86 within tolerance.`,
     criteria: ["Explain the shared storage", "Offer two independent snapshots and verify reload"],
     mistake: "A saved score alone cannot reconstruct weights.",
     exit: "Which additional state would exact training resumption require?",
@@ -927,7 +1045,9 @@ export const appliedPractice:Exercise[] = [
     example: "Three losses and one recovery produce a net loss of two.",
     prompt: "A model gets 80 of 100 originals and 70 corrupted copies right. Both predictions are correct on 62 IDs. Find original-only successes, corruption-only successes, failures on both and the fraction changing correctness. Explain why the net drop understates churn.",
     hints: ["Subtract the common cell from each margin.", "Switches include both directions."],
-    solution: "Original only gives 80−62=18. Corrupted only gives 70−62=8. Neither gives 100−62−18−8=12. The switch fraction is .26. The net drop of .10 subtracts recoveries, hiding 8 changes in each direction that cancel in the aggregate.",
+    solution: String.raw`Original only gives 80−62=18. Corrupted only gives 70−62=8. Neither gives 100−62−18−8=12. The switch fraction is .26.
+
+The net drop of .10 subtracts recoveries, hiding 8 changes in each direction that cancel in the aggregate.`,
     criteria: ["Complete the paired table", "Distinguish gross change from net change"],
     mistake: "Subtracting accuracies cannot count all switches.",
     exit: "Would equal accuracies guarantee identical errors?",
@@ -946,7 +1066,9 @@ export const appliedPractice:Exercise[] = [
     example: "A ten-item batch completed in 50 ms processes 200 items per second.",
     prompt: "Model A completes one image in 8 ms. B accepts only full batches of 16 and completes a batch in 64 ms. With continuous supply find both throughputs and their ratio B/A. Can B meet a 20 ms request deadline if all outputs return together? Draft a precise claim.",
     hints: ["Count completed images per second.", "Consider even the last image added to a batch."],
-    solution: "A processes 1000/8=125 images/s. B processes 16000/64=250 images/s, twice A. B requires at least 64 ms after launch so it misses the deadline even without queueing. Report double throughput at batch 16 under continuous supply and disclose the latency failure.",
+    solution: String.raw`A processes 1000/8=125 images/s. B processes 16000/64=250 images/s, twice A. B requires at least 64 ms after launch so it misses the deadline even without queueing.
+
+Report double throughput at batch 16 under continuous supply and disclose the latency failure.`,
     criteria: ["Normalize units and compare rates", "State the workload and latency limitation"],
     mistake: "Dividing batch time by batch size hides individual waiting.",
     exit: "What measurement is missing for bursty arrivals?",
@@ -965,7 +1087,9 @@ export const appliedPractice:Exercise[] = [
     example: "Allocating half the remaining budget each time never exceeds the starting amount.",
     prompt: "For fixed tests indexed k≥1 assume failure probability at most δ/2ᵏ where 0<δ<1. Prove the chance any of the first m fails is at most δ(1−2⁻ᵐ). Extend to all tests and explain why dependence is allowed. Replace the budget for test k by δ/[k(k+1)]. Derive the bound for m tests and the limit without assuming independence.",
     hints: ["Bound the union by a sum.", "Finite unions grow to the full event. Try subtracting successive reciprocals."],
-    solution: "The event indicator of any failure is bounded by the sum of failure indicators. Taking expectations and summing the geometric series gives δ(1−2⁻ᵐ). These events increase with m, so continuity from below gives a limit at most δ. No product of probabilities or independence is needed. Use 1/[k(k+1)] = 1/k − 1/(k+1). Cancellation leaves δ(1−1/(m+1)), tending to δ. Only the union bound and continuity from below were used.",
+    solution: String.raw`The event indicator of any failure is bounded by the sum of failure indicators. Taking expectations and summing the geometric series gives δ(1−2⁻ᵐ). These events increase with m, so continuity from below gives a limit at most δ.
+
+No product of probabilities or independence is needed. Use 1/[k(k+1)] = 1/k − 1/(k+1). Cancellation leaves δ(1−1/(m+1)), tending to δ. Only the union bound and continuity from below were used.`,
     criteria: ["Apply the finite union bound and geometric sum", "Justify the limit without independence. Prove the changed budget also works."],
     mistake: "Giving every test the full budget loses the joint guarantee.",
     exit: "How much budget remains after three tests?",
@@ -984,7 +1108,9 @@ export const appliedPractice:Exercise[] = [
     example: "A group moving from .2 to .4 receives weight 2.",
     prompt: "A survey is 80% coastal and 20% inland. Deployment reverses these shares. Conditional losses are .1 and .4 respectively and stay fixed. Find the two importance weights, source loss and weighted target loss. State what fails if no inland data were collected.",
     hints: ["Target shares go in the numerator.", "Check that weighted shares sum to one."],
-    solution: "Weights are .2/.8=.25 and .8/.2=4. Source loss is .08+.08=.16. Reweighting gives .02+.32=.34. The weighted shares sum to .2+.8=1. A missing inland group leaves a zero denominator and no estimate of its conditional loss.",
+    solution: String.raw`Weights are .2/.8=.25 and .8/.2=4. Source loss is .08+.08=.16. Reweighting gives .02+.32=.34. The weighted shares sum to .2+.8=1.
+
+A missing inland group leaves a zero denominator and no estimate of its conditional loss.`,
     criteria: ["Compute weights and weighted risk", "Check normalization and support"],
     mistake: "Reweighting cannot create observations in an absent group.",
     exit: "What if conditional losses change as well?",
@@ -1003,7 +1129,9 @@ export const appliedPractice:Exercise[] = [
     example: "A ternary variable with a binary parent requires two rows of two parameters.",
     prompt: "A is binary, B has three values, C is binary. Edges are A→B and A→C. Write the joint factorization. Find free parameters for each node, the unrestricted joint total and the saving. Which independence permits the saving?",
     hints: ["A has one unconditioned row.", "A full joint has twelve cells summing to one."],
-    solution: "Use P(A)P(B given A)P(C given A). A needs 1 parameter, B needs 2(3−1)=4 and C needs 2(2−1)=2. The full joint needs 12−1=11. The saving is 4 because B and C are independent given A.",
+    solution: String.raw`Use P(A)P(B given A)P(C given A). A needs 1 parameter, B needs 2(3−1)=4 and C needs 2(2−1)=2.
+
+The full joint needs 12−1=11. The saving is 4 because B and C are independent given A.`,
     criteria: ["Factorize and count normalized rows", "Compare with the unrestricted joint and name the assumption"],
     mistake: "Counting table cells ignores normalization.",
     exit: "What changes if B also points to C?",
@@ -1022,7 +1150,11 @@ export const appliedPractice:Exercise[] = [
     example: "Starting in the second state must reproduce the second row.",
     prompt: "Transition rows are [.9,.1] and [.4,.6]. Code computes T @ p for column belief p=[1,0]. Give both erroneous entries and both correct predicted entries. Explain why normalizing the wrong result is insufficient.",
     hints: ["Multiplying by the first basis column extracts a column.", "The next belief should match the first row."],
-    solution: "The code gives [.9,.4], summing to 1.3. Use Tᵀ @ p to obtain [.9,.1]. Normalizing the wrong column gives [9/13,4/13], still the wrong transition. Test every basis state against its own row.",
+    solution: String.raw`The starting belief places all mass on state one. Its destination distribution should therefore equal the first row of the transition matrix, (0.9,0.1).
+
+Multiplying T by the column p selects the first column, (0.9,0.4), which sums to 1.3. Use $T^\top p$ instead so each source row distributes its mass across destinations.
+
+Normalizing the incorrect result gives (9/13,4/13). It sums to one but still uses a transition out of the wrong source state.`,
     criteria: ["Trace the basis vector", "Correct orientation and disprove normalization as a fix"],
     mistake: "Unit mass alone cannot verify transition semantics.",
     exit: "When would a transpose leave every prediction unchanged?",
@@ -1041,7 +1173,9 @@ export const appliedPractice:Exercise[] = [
     example: "At weight 2 a node with g=3 and h=4 has priority 11.",
     prompt: "Use g+2h with admissible h, h(goal)=0 and nonnegative costs. Assume a node on an optimal path with correct g remains open just before a goal pop, possibly the goal itself. Prove cost ≤2C* for optimum C*. Trace S→G cost 7 versus S→A→G costs 1,4 with h(A)=4 and h(S)=0.",
     hints: ["For the witness h≤C*−g.", "A popped goal has minimum priority."],
-    solution: "The witness priority is at most g+2(C*−g)=2C*−g≤2C*. The popped goal has priority equal to its cost and no greater than the witness. In the example A has priority 9 while G has 7. G wins despite optimum 5, within the bound 10.",
+    solution: String.raw`The witness priority is at most g+2(C*−g)=2C*−g≤2C*. The popped goal has priority equal to its cost and no greater than the witness.
+
+In the example A has priority 9 while G has 7. G wins despite optimum 5, within the bound 10.`,
     criteria: ["Use the stated frontier invariant", "Prove the bound and trace the suboptimal choice"],
     mistake: "Admissibility of h does not imply admissibility of 2h.",
     exit: "What bound follows with weight 3?",
@@ -1060,7 +1194,9 @@ export const appliedPractice:Exercise[] = [
     example: "A fixed decision must use the same action in every outcome.",
     prompt: "Sun and rain are equally likely. Route A pays 10 in sun and 0 in rain. B pays 6 in either state. Compute the best fixed value, value with a perfect forecast and maximum forecast fee. Prove that free perfect information cannot hurt.",
     hints: ["Compare maximum of averages to average of maxima.", "A contingent policy may ignore the forecast."],
-    solution: "A averages 5 and B gives 6. With a forecast choose A in sun and B in rain for (10+6)/2=8. Pay at most 2. Every fixed policy is also feasible after observing the state, so maximizing over contingent policies cannot reduce value.",
+    solution: String.raw`A averages 5 and B gives 6. With a forecast choose A in sun and B in rain for (10+6)/2=8. Pay at most 2.
+
+Every fixed policy is also feasible after observing the state, so maximizing over contingent policies cannot reduce value.`,
     criteria: ["Order chance and decision nodes", "Price the forecast and prove weak dominance"],
     mistake: "Choosing after seeing the outcome overstates a fixed policy.",
     exit: "When would the forecast be worthless?",
@@ -1079,7 +1215,9 @@ export const appliedPractice:Exercise[] = [
     example: "One unit of absolute error over total demand 20 contributes .05.",
     prompt: "A challenge uses sum of absolute errors divided by sum of actual demand. Truth is [0,2,8], prediction [1,1,6]. Give numerator, denominator and score. Explain why averaging per-row percentages or dropping the zero row changes the task. Handle an all-zero evaluation set.",
     hints: ["The first error contributes to the numerator.", "Check denominator validity before division."],
-    solution: "Errors are 1,1,2. Total 4 over demand 10 gives .4. Individual percentages divide by zero on the first row. Dropping it instead yields .3, erasing a real error. For zero total demand flag the score as undefined unless the contract specifies a fallback.",
+    solution: String.raw`Errors are 1,1,2. Total 4 over demand 10 gives .4. Individual percentages divide by zero on the first row. Dropping it instead yields .3, erasing a real error.
+
+For zero total demand flag the score as undefined unless the contract specifies a fallback.`,
     criteria: ["Apply the global reduction", "Explain zero rows and guard an undefined ratio"],
     mistake: "Adding an arbitrary epsilon changes the official metric.",
     exit: "Does changing both units by the same positive factor matter?",
@@ -1098,7 +1236,9 @@ export const appliedPractice:Exercise[] = [
     example: "Intervals [0,4) and [4,8) meet without sharing a sample.",
     prompt: "An audio model uses windows [s,s+6) starting at s=0,2,4,6,8,10,12. Validation begins at 10 with starts 10 and 12. Identify training candidates that overlap validation, give the retained starts and derive a general cutoff for length L at boundary b.",
     hints: ["Compare the end time with the first validation start.", "Equality is safe for half-open windows."],
-    solution: "Starts 6 and 8 end at 12 and 14 and overlap validation. Keep 0,2,4, whose windows end no later than 10. In general require s+L≤b or s≤b−L. Verify the largest training endpoint against the smallest validation start.",
+    solution: String.raw`Starts 6 and 8 end at 12 and 14 and overlap validation. Keep 0,2,4, whose windows end no later than 10.
+
+In general require s+L≤b or s≤b−L. Verify the largest training endpoint against the smallest validation start.`,
     criteria: ["Represent endpoints and find the overlap", "Derive and test a general cutoff"],
     mistake: "Splitting by start time alone leaves duplicated samples.",
     exit: "What if labels use a further two seconds of future audio?",
@@ -1117,7 +1257,9 @@ export const appliedPractice:Exercise[] = [
     example: "A 2×2 matrix can be read across rows or down columns.",
     prompt: "A prediction matrix has one row per station, A=[1,2,3] and B=[4,5,6], with columns for hours 1–3. Submission order is hour first, then station. Give the correct sequence, identify the first wrong key under row-major flattening and write a general zero-based index rule.",
     hints: ["Hour 1 needs both stations.", "Each hour occupies a block of station count S."],
-    solution: "The sequence is [1,4,2,5,3,6]. Row-major output puts 2 into the second slot (hour 1,B), which needs 4. For hour index h and station index s use offset hS+s. Transpose before row-major flattening and verify by restoring the labelled grid.",
+    solution: String.raw`The sequence is [1,4,2,5,3,6]. Row-major output puts 2 into the second slot (hour 1,B), which needs 4.
+
+For hour index h and station index s use offset hS+s. Transpose before row-major flattening and verify by restoring the labelled grid.`,
     criteria: ["Associate cells with keys", "Locate the first mismatch and generalize indexing"],
     mistake: "A correct row count cannot verify order.",
     exit: "How would the offset change for station-first order?",
@@ -1136,7 +1278,9 @@ export const appliedPractice:Exercise[] = [
     example: "With cycle length two and last values 7,8, the next three predictions are 7,8,7.",
     prompt: "Demand repeats on a three-day cycle. Observations through day 6 are [3,5,7,4,6,9]. At day 6 predict days 7–10 by repeating the latest cycle. Actuals later become [5,5,9,6]. Find all predictions and MAE. Why is using actual day 7 to forecast day 10 invalid here?",
     hints: ["Repeat days 4–6.", "All four predictions must be made at day 6."],
-    solution: "Repeat [4,6,9] to obtain [4,6,9,4]. Errors are 1,1,0,2, so MAE=1. Day 7 is unseen when issuing the entire forecast. Using its actual would change to a rolling forecast and give access to extra data.",
+    solution: String.raw`Repeat [4,6,9] to obtain [4,6,9,4]. Errors are 1,1,0,2, so MAE=1. Day 7 is unseen when issuing the entire forecast.
+
+Using its actual would change to a rolling forecast and give access to extra data.`,
     criteria: ["Select the last observed cycle", "Compute error and respect the issue date"],
     mistake: "A lag can still reference the future on a long horizon.",
     exit: "When would using actual day 7 be valid?",
@@ -1155,7 +1299,9 @@ export const appliedPractice:Exercise[] = [
     example: "Residuals 2 and −2 sum to zero despite nonzero error.",
     prompt: "For six chronological residuals actual minus prediction [−3,−2,−1,1,2,3], write the running sums. Find the overall mean, early and late three-row means and MAE. Interpret the direction change and propose a follow-up check. The sum of squared deviations of the targets from their mean is 14. Compute MSE and R². Explain the sign and discuss constant targets.",
     hints: ["Negative means prediction was too high.", "Take absolute values before averaging for MAE. Use total squared errors in both parts of the R² ratio."],
-    solution: "Running sums are −3,−5,−6,−5,−3,0. The mean is 0, early mean −2, late mean 2 and MAE 2. The model goes from overprediction to underprediction. Check rolling means on another chronological block before inferring persistent drift. Squared errors sum to 28, so MSE is 28/6 = 14/3 and R² is 1−28/14 = −1. The predictions have twice the squared error of the observed mean. Constant targets make the raw ratio undefined.",
+    solution: String.raw`Running sums are −3,−5,−6,−5,−3,0. The mean is 0, early mean −2, late mean 2 and MAE 2. The model goes from overprediction to underprediction. Check rolling means on another chronological block before inferring persistent drift.
+
+Squared errors sum to 28, so MSE is 28/6 = 14/3 and R² is 1−28/14 = −1. The predictions have twice the squared error of the observed mean. Constant targets make the raw ratio undefined.`,
     criteria: ["Trace cumulative residuals", "Interpret signs and propose out-of-time verification. Include squared loss and the constant-target boundary."],
     mistake: "Zero average residual need not mean accurate predictions.",
     exit: "What if residuals were defined in the opposite direction?",
@@ -1174,7 +1320,9 @@ export const appliedPractice:Exercise[] = [
     example: "A 1.5 m input should export as 150 cm. Getting 15,000 suggests that two parts of the pipeline each converted it once.",
     prompt: "A model trained in metres produces [1.2,.5,2] locally and the server expects centimetres [120,50,200]. An upload sends the raw outputs. Give a minimal diagnostic, locate the repair, and design tests catching both omitted and repeated conversions. Why avoid retraining first?",
     hints: ["Compare each nonzero pair as a ratio.", "Specify the unit at each interface."],
-    solution: "All reference values equal 100 times the model values. Verify the units in the contract and convert once at the export boundary. For a fixed output 1.2 assert 120 after reload, rejecting 1.2 and 12000. Test zero too. Retraining confounds a reproducible formatting defect with model quality.",
+    solution: String.raw`All reference values equal 100 times the model values. Verify the units in the contract and convert once at the export boundary.
+
+For a fixed output 1.2 assert 120 after reload, rejecting 1.2 and 12000. Test zero too. Retraining confounds a reproducible formatting defect with model quality.`,
     criteria: ["Trace the units through export", "Check both failure directions on a fixed fixture"],
     mistake: "A zero-only test cannot expose a scale factor.",
     exit: "How would you handle a contract specifying millimetres?",
@@ -1193,7 +1341,9 @@ export const appliedPractice:Exercise[] = [
     example: "One head with three tokens stores nine scores per example.",
     prompt: "A batch of two uses four heads, 128 tokens and two bytes per score. Assume full square score matrices materialized once. Give the score count, storage in KiB and storage at 256 tokens. Why is this a partial memory estimate?",
     hints: ["One KiB is 1024 bytes.", "Both sequence dimensions double."],
-    solution: "Shape (2,4,128,128) has 131072 scores. At two bytes each this is 256 KiB. Doubling length quadruples storage to 1024 KiB. This excludes projections, other activations, gradients and optimizer state and assumes dense storage.",
+    solution: String.raw`Shape (2,4,128,128) has 131072 scores. At two bytes each this is 256 KiB. Doubling length quadruples storage to 1024 KiB.
+
+This excludes projections, other activations, gradients and optimizer state and assumes dense storage.`,
     criteria: ["Identify four axes and convert bytes", "Scale both token axes and state limits"],
     mistake: "Multiplying by length once misses the key axis.",
     exit: "Does masking values automatically shrink a dense array?",
@@ -1212,7 +1362,9 @@ export const appliedPractice:Exercise[] = [
     example: "A neighbor average can carry information about a hidden center token.",
     prompt: "An encoder first computes hᵢ=xᵢ₋₁+xᵢ+xᵢ₊₁ on token values [2,3,7,1,4], then masks h₃ to predict x₃. Show the leaked value in h₂ and h₄. Repair the order with a zero mask and propose a test using a different hidden token.",
     hints: ["Compute both neighboring sums.", "Change only x₃ and inspect the visible representation."],
-    solution: "Both sums include 7. They are 12 and 12, and subtracting the known neighbors reveals 7. Mask x₃ before mixing, keeping its original value as a separate target. The visible sums become 5 and 5. Replacing 7 by 9 must now leave the model inputs unchanged.",
+    solution: String.raw`Both sums include 7. They are 12 and 12, and subtracting the known neighbors reveals 7. Mask x₃ before mixing, keeping its original value as a separate target.
+
+The visible sums become 5 and 5. Replacing 7 by 9 must now leave the model inputs unchanged.`,
     criteria: ["Trace two leakage paths", "Correct the order and test invariance"],
     mistake: "Masking one output cannot undo earlier information sharing.",
     exit: "How could a cached embedding defeat the fix?",
@@ -1231,7 +1383,9 @@ export const appliedPractice:Exercise[] = [
     example: "With mean 3 and item offset .2 the baseline is 3.2.",
     prompt: "Scores equal 3+bᵢ+uᵀvᵢ. Item A has offset .4 and vector (1,0), B offset .1 and vector (0,2). For a new visitor use u=(0,0). Compute both scores and repeat for u=(0,.3). Explain the ranking change and how to evaluate cold start.",
     hints: ["Compute each item contribution before adding the baseline.", "An unseen user must be absent from training."],
-    solution: "The fallback gives 3.4 and 3.1, so A wins. With the learned vector the contributions are 0 and .6, giving 3.4 and 3.7, so B wins. Hold out entire visitors and evaluate their first recommendations without fitting on their later choices.",
+    solution: String.raw`The fallback gives 3.4 and 3.1, so A wins. With the learned vector the contributions are 0 and .6, giving 3.4 and 3.7, so B wins.
+
+Hold out entire visitors and evaluate their first recommendations without fitting on their later choices.`,
     criteria: ["Compute offsets and interactions", "Interpret ranking and specify a user-level holdout"],
     mistake: "Using the last stored user vector silently personalizes to a stranger.",
     exit: "What if the item is new too?",
@@ -1250,7 +1404,9 @@ export const appliedPractice:Exercise[] = [
     example: "Two errors in ten attempts give a lower rate than one in two.",
     prompt: "Skill A failed 6 of 30 attempts and B failed 3 of 5. Compute failure rates and projected errors over ten new attempts per skill assuming unchanged rates. Rank by raw count and projected count. Explain a limitation.",
     hints: ["Use each skill’s own denominator.", "Expected counts scale with future exposure."],
-    solution: "A has rate .2 and B .6, projecting 2 and 6 errors. A has more past failures, but B has more expected failures at equal exposure. Five trials give a noisy estimate and difficulty may differ. Recheck on a balanced set before a large change.",
+    solution: String.raw`A has rate .2 and B .6, projecting 2 and 6 errors. A has more past failures, but B has more expected failures at equal exposure.
+
+Five trials give a noisy estimate and difficulty may differ. Recheck on a balanced set before a large change.`,
     criteria: ["Normalize by exposure", "Reverse the ranking and qualify projection"],
     mistake: "A raw tally can penalize heavily practised skills.",
     exit: "How would unequal future exposure affect the ranking?",
@@ -1269,7 +1425,9 @@ export const appliedPractice:Exercise[] = [
     example: "Doubling 5 and adding 5 both give 10 on that one input.",
     prompt: "A learner says a 10% increase on 100 gives 110. They might always add 10 or multiply by 1.1. Build two fresh questions distinguishing the rules, give all predicted answers and explain how to score a correct number with wrong reasoning.",
     hints: ["Choose values away from 100.", "Ask for the increase and the final amount."],
-    solution: "Use 50 and 200. Adding 10 predicts 60 and 210. Multiplication predicts 55 and 220 because the increases are 5 and 20. Award arithmetic and reasoning separately. Require the learner to explain why the increment changes with the base before closing the issue.",
+    solution: String.raw`Use 50 and 200. Adding 10 predicts 60 and 210. Multiplication predicts 55 and 220 because the increases are 5 and 20.
+
+Award arithmetic and reasoning separately. Require the learner to explain why the increment changes with the base before closing the issue.`,
     criteria: ["Construct separating inputs", "Predict both rules and separate scoring evidence"],
     mistake: "Repeating the ambiguous example cannot diagnose the rule.",
     exit: "Where do both rules agree algebraically?",
@@ -1288,7 +1446,9 @@ export const appliedPractice:Exercise[] = [
     example: "A wrong vote among five requires at least three wrong voters.",
     prompt: "Three binary classifiers make 4, 5 and 7 errors on the same 20 examples. Prove an upper bound on majority errors. Show it is attainable by giving counts of examples missed by exactly each pair. State whether independence is needed.",
     hints: ["There are 16 individual mistakes.", "Solve a+b=4, a+c=5 and b+c=7."],
-    solution: "Each majority failure consumes at least two errors, so at most 8 occur. Assign one example to pair AB, three to AC and four to BC with these sets disjoint. The individual totals are 4,5,7. All other examples are correct for everyone. Exactly 8 majority mistakes occur without any independence assumption.",
+    solution: String.raw`Each majority failure consumes at least two errors, so at most 8 occur. Assign one example to pair AB, three to AC and four to BC with these sets disjoint.
+
+The individual totals are 4,5,7. All other examples are correct for everyone. Exactly 8 majority mistakes occur without any independence assumption.`,
     criteria: ["Double-count the mistakes", "Construct a sharp witness and check margins"],
     mistake: "Adding error counts directly counts some examples twice.",
     exit: "How does the bound change for five voters?",
@@ -1307,7 +1467,9 @@ export const appliedPractice:Exercise[] = [
     example: "Two sets covering 14 targets include one covering at least 7.",
     prompt: "A collection of finite sets has an optimal pair covering M>0 elements. Greedy selects a largest set then a distinct set adding the most new elements. Prove coverage at least 3M/4. Handle the case where a chosen set belongs to the optimal pair.",
     hints: ["First pick size s is at least M/2.", "At least M−s optimal elements remain."],
-    solution: "The optimal sets have total size at least M, hence s≥M/2. At least M−s elements of their union remain outside the first pick. One optimal set adds at least (M−s)/2. If already selected it adds zero, and the other covers the entire remainder. Greedy reaches at least s+(M−s)/2≥3M/4.",
+    solution: String.raw`The optimal sets have total size at least M, hence s≥M/2. At least M−s elements of their union remain outside the first pick. One optimal set adds at least (M−s)/2.
+
+If already selected it adds zero, and the other covers the entire remainder. Greedy reaches at least s+(M−s)/2≥3M/4.`,
     criteria: ["Use averaging on the first pick", "Bound the remaining marginal gain including overlap"],
     mistake: "Counting a covered element again overstates the gain.",
     exit: "Can the first pick include elements outside the optimal union?",
@@ -1326,7 +1488,9 @@ export const appliedPractice:Exercise[] = [
     example: "Project (3,4) and (3,7) onto the horizontal axis. Both become (3,0). No inverse can tell which input produced that point.",
     prompt: "Let u be a real unit column vector and P=I−uuᵀ. A solution says P²=I so P is its own inverse. Expand P², compute Pu and show that P preserves any vector orthogonal to u. Explain the geometry.",
     hints: ["Replace uᵀu by 1.", "Compare the parallel and perpendicular components."],
-    solution: "P²=I−2uuᵀ+u(uᵀu)uᵀ=I−uuᵀ=P. Also Pu=u−u=0. If an inverse existed it would send zero back to nonzero u, impossible for a linear map. For uᵀv=0 we have Pv=v. This is orthogonal projection onto the perpendicular subspace.",
+    solution: String.raw`P²=I−2uuᵀ+u(uᵀu)uᵀ=I−uuᵀ=P. Also Pu=u−u=0. If an inverse existed it would send zero back to nonzero u, impossible for a linear map.
+
+For uᵀv=0 we have Pv=v. This is orthogonal projection onto the perpendicular subspace.`,
     criteria: ["Expand with valid matrix dimensions", "Use a null vector and characterize the fixed space"],
     mistake: "Idempotence and self-inversion are different properties.",
     exit: "What happens to P after three applications?",
@@ -1345,7 +1509,11 @@ export const appliedPractice:Exercise[] = [
     example: "Two fair bits may always agree or always disagree.",
     prompt: "Events A and B have probabilities .7 and .6. A proof multiplies them to get .42. Derive sharp lower and upper bounds on their intersection, construct both endpoint tables and identify the extra premise justifying .42.",
     hints: ["The union has probability at most one.", "Write every cell in terms of the intersection t."],
-    solution: "In order both, A only, B only, neither the cells are t,.7−t,.6−t,t−.3. Nonnegativity requires .3≤t≤.6. Endpoints give [.3,.4,.3,0] and [.6,.1,0,.3], both valid. Independence additionally gives .7·.6=.42.",
+    solution: String.raw`Let t be the probability of both events. Subtract it from each marginal to get 0.7 − t for A alone and 0.6 − t for B alone. The remaining mass for neither is t − 0.3.
+
+Every cell must be nonnegative. The neither cell requires t ≥ 0.3 and the B-only cell requires t ≤ 0.6.
+
+In the order both, A only, B only, neither, the endpoints give (0.3,0.4,0.3,0) and (0.6,0.1,0,0.3). Both tables have the requested marginals, proving the bounds are attainable. Multiplying to get 0.42 needs independence.`,
     criteria: ["Derive feasible cells", "Exhibit both endpoints and supply the missing premise"],
     mistake: "Multiplication assumes a relationship absent from the margins.",
     exit: "What upper bound holds for any two events?",
@@ -1364,7 +1532,9 @@ export const appliedPractice:Exercise[] = [
     example: "If 2⁻ᵏ≤.3, test k=1 and 2. The values .5 and .25 show that larger k helps. Use this direction to check your algebra.",
     prompt: "An error is exactly 5(.8)ᵏ for integer k≥0. A student writes k≤ln(.1)/ln(.8) for error at most .5. Correct the inequality, find the smallest valid k and verify minimality numerically. What if the formula is only an upper bound?",
     hints: ["The logarithm of .8 is negative.", "Evaluate the neighboring integer powers."],
-    solution: "Divide by 5 and take logs to get k ln(.8)≤ln(.1). Division reverses the sign, giving k≥10.318… . The first integer is 11. Errors at 10 and 11 are about .537 and .429. Monotone decay proves minimality. For an upper bound, 11 suffices but the true error might pass earlier.",
+    solution: String.raw`Divide by 5 and take logs to get k ln(.8)≤ln(.1). Division reverses the sign, giving k≥10.318… . The first integer is 11.
+
+Errors at 10 and 11 are about .537 and .429. Monotone decay proves minimality. For an upper bound, 11 suffices but the true error might pass earlier.`,
     criteria: ["Track the negative divisor", "Check adjacent integers and distinguish a guarantee"],
     mistake: "Rounding to the nearest integer can miss a tolerance.",
     exit: "What changes for a factor greater than one?",
@@ -1383,7 +1553,9 @@ export const appliedPractice:Exercise[] = [
     example: "A sum of 5 could come from (1,4) or (2,3).",
     prompt: "A compressor stores the maximum of each disjoint pair of real values. Prove there is no universal exact decoder. Would storing the maximizing index too suffice? Give a second collision and specify enough additional information for exact recovery, including ties.",
     hints: ["Keep the larger value in place.", "Vary only the discarded value."],
-    solution: "Pairs (2,5) and (5,2) both compress to 5. Even with the index, (1,5) and (3,5) give the same (5,second). A decoder would have to output both inputs for one code. Store the other value and maximizing index alongside the max, breaking ties by choosing the first. Fill both positions directly.",
+    solution: String.raw`Pairs (2,5) and (5,2) both compress to 5. Even with the index, (1,5) and (3,5) give the same (5,second). A decoder would have to output both inputs for one code.
+
+Store the other value and maximizing index alongside the max, breaking ties by choosing the first. Fill both positions directly.`,
     criteria: ["Construct collisions before and after adding indices", "Prove impossibility and give a complete reconstruction rule"],
     mistake: "An index locates the winner but says nothing about the loser.",
     exit: "Can a known binary alphabet change the answer?",
@@ -1402,7 +1574,11 @@ export const appliedPractice:Exercise[] = [
     example: "For values 1 and 4 the single unordered squared difference is 9.",
     prompt: "Prove Σᵢ<ⱼ(xᵢ−xⱼ)²=nΣᵢ(xᵢ−m)² where m is the sample mean. Explain the factor of two and check on [0,1,2].",
     hints: ["Start with all ordered pairs including the zero diagonal.", "The sum of all xᵢxⱼ equals the square of the total."],
-    solution: "The ordered sum expands to 2nΣxᵢ²−2(Σxᵢ)². Diagonal terms vanish and each unordered pair appears twice. Halving gives nΣxᵢ²−n²m²=nΣ(xᵢ−m)². For [0,1,2], 1+4+1=6 and 3(1+0+1)=6.",
+    solution: String.raw`Sum over all ordered pairs first. Expanding the square gives $\sum_{i,j}(x_i-x_j)^2=2n\sum_i x_i^2-2(\sum_i x_i)^2$ because each individual square occurs n times in each position.
+
+The diagonal contributes zero and each unordered pair appears twice. Divide by two and substitute $\sum_i x_i=nm$ to get $n\sum_i x_i^2-n^2m^2=n\sum_i(x_i-m)^2$.
+
+For (0,1,2), the pair differences give 1 + 4 + 1 = 6. The mean is 1, so the right side is 3 × (1 + 0 + 1) = 6 as well.`,
     criteria: ["Expand and count ordered pairs", "Center the expression and check a concrete list"],
     mistake: "Forgetting the second ordering doubles the answer.",
     exit: "What does the identity imply for identical observations?",
@@ -1421,7 +1597,9 @@ export const appliedPractice:Exercise[] = [
     example: "A failed validation should leave the old deliverable readable.",
     prompt: "A script overwrites a valid 40-row CSV. A forced stop after row 17 leaves a partial file. Design a same-directory replacement workflow. Name checks before replacement and two interruption points to rehearse with disposable files. What happens to the previous valid result at each point?",
     hints: ["Write a temporary file beside the destination.", "Close and reopen it before publishing."],
-    solution: "Keep the verified CSV untouched. Write and close a temporary sibling, reopen it and verify schema, 40 expected IDs in order, uniqueness and valid predictions. Use atomic replacement on a supporting filesystem. A stop mid-write or after validation before replacement leaves the old file intact. After replacement readers see the complete new file. Test with copies and keep a backup for later rollback.",
+    solution: String.raw`Keep the verified CSV untouched. Write and close a temporary sibling, reopen it and verify schema, 40 expected IDs in order, uniqueness and valid predictions. Use atomic replacement on a supporting filesystem.
+
+A stop mid-write or after validation before replacement leaves the old file intact. After replacement readers see the complete new file. Test with copies and keep a backup for later rollback.`,
     criteria: ["Stage and validate a complete file", "Test both interruption points and state which version survives"],
     mistake: "Renaming before validation can publish a complete but wrong file.",
     exit: "Why keep a separate backup after successful replacement?",

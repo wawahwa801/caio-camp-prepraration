@@ -12,7 +12,15 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Without notes, derive the gradient of L(w,b)=(1/3) Σ_i (wx_i+b−y_i)^2 on the points (0,1),(1,2),(2,2). Evaluate the gradients at w=0,b=0. Explain your sign convention.",
-    solution: "Let e_i=wx_i+b−y_i. At (0,0), e=(-1,-2,-2). dL/dw=(2/3)Σ e_i x_i=(2/3)(0−2−4)=−4. dL/db=(2/3)Σe_i=(2/3)(−5)=−10/3. Negative gradients mean increasing w,b locally decreases loss.",
+    solution: String.raw`Use prediction minus target for the residual, $e_i=wx_i+b-y_i$. At the origin every prediction is zero, so the residuals are −1, −2 and −2.
+
+Differentiating a square gives $2e_i$ times the rate at which the residual changes. Increasing the slope by one changes prediction i by $x_i$. The first point has x = 0, so it contributes nothing to this derivative.
+
+$\frac{\partial L}{\partial w}=\frac23\sum_i e_i x_i=\frac23(0-2-4)=-4$.
+
+Increasing the bias by one moves every prediction up by one. Thus $\frac{\partial L}{\partial b}=\frac23(-1-2-2)=-\frac{10}{3}$.
+
+Both signs make sense. All three predictions are too low, and subtracting these negative derivatives increases both parameters.`,
     explanation: "Squaring removes the sign of an error. Differentiating brings the signed residual back. Each weight derivative also picks up the input multiplying that weight, whereas changing the intercept shifts every prediction equally.",
     example: "For x=3 and prediction 4 against target 6, e=−2. The derivatives of e² are 2e·3=−12 and 2e=−4.",
     hints: ["Make a row for each residual.","Sum e and ex separately before averaging."],
@@ -31,7 +39,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "Trace A* on S→A cost 2, S→B cost 1, A→G cost 5, B→C cost 2, C→G cost 2. Heuristics h(S)=3,h(A)=5,h(B)=3,h(C)=1,h(G)=0. Break ties alphabetically. List pop order and optimal path; state whether h is consistent.",
-    solution: "f(S)=3; expand S: f(A)=2+5=7, f(B)=1+3=4. Pop B; discover C with g=3,f=4. Pop C; discover G with g=5,f=5. Pop G, stop. Pop order S,B,C,G. Optimal path S→B→C→G, total 5. h(A)=5 equals true remaining cost 5; h(B)=3 ≤ true remaining 4; h(C)=1 ≤ true remaining 2; h(S)=3 ≤ true 5. Consistency holds on S→A:3≤2+5; S→B:3≤1+3; A→G:5≤5; B→C:3≤2+1; C→G:1≤2.",
+    solution: String.raw`Order the queue by $f=g+h$, where g is the cost already paid and h estimates what remains. Pop S at 3. A enters at 2 + 5 = 7 and B at 1 + 3 = 4.
+
+Pop B. Reaching C costs 1 + 2 = 3, so C enters at 3 + 1 = 4. Pop C and reach G for 3 + 2 = 5. G now ranks ahead of A, so pop G and stop.
+
+The pop order is S, B, C, G. Following the parent links gives S → B → C → G for cost 5. The alternative through A costs 7.
+
+Consistency means $h(u)\le c(u,v)+h(v)$ on every edge. From S the checks are 3 ≤ 7 and 3 ≤ 4. From A, B and C they are 5 ≤ 5, 3 ≤ 3 and 1 ≤ 2. All five pass.`,
     explanation: "A* orders pending states by f=g+h, the cost already paid plus an estimate of what remains. Replace a path only on strict improvement. Stop when the goal leaves the queue. Consistency limits the drop in h across every edge to its cost.",
     example: "If a cost-3 edge takes h from 6 to 2, the estimate falls by 4. That edge violates consistency by 1.",
     hints: ["Keep separate g and f columns.","Compare both branches after each pop and test each edge inequality."],
@@ -50,7 +64,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Open one official IAIO scientific problem you have NOT seen. Work strictly for 25 minutes. Write: (i) the exact part attempted; (ii) partial result; (iii) missing lemma or concept; (iv) how you would verify. Create a 0–3 confidence rubric. Use R12 or this offline alternative. For any random variable with finite second moment, prove the constant minimizing E[(X−c)²] is E[X]. Record the chosen part and confidence in your answer.",
-    solution: "This diagnostic has no fixed numeric answer. High-quality solution: explicit definitions, at least one proved intermediate relation or calculation, precise blocker rather than 'don't know', and a verification plan (small cases, dimensions, counterexample, independent method). Log the official source/problem number and score your proof: 0 no progress, 1 correct setup, 2 correct meaningful subproblem, 3 complete justified solution. Offline proof. Set μ=E[X]. Expanding around μ gives Var(X)+2(μ−c)E[X−μ]+(μ−c)²=Var(X)+(μ−c)². Only c=μ makes the square vanish.",
+    solution: String.raw`For the offline proof, let $\mu=E[X]$. Split the error into a random part and a constant part by writing $X-c=(X-\mu)+(\mu-c)$.
+
+Expand the square. The cross term has expectation $2(\mu-c)E[X-\mu]=0$ because deviations from the mean average to zero.
+
+This leaves $E[(X-c)^2]=\operatorname{Var}(X)+(\mu-c)^2$. Changing c cannot change the variance. The square is smallest only at $c=\mu$. Moving one unit away raises the loss by exactly one.
+
+For an official problem, record the problem number, part attempted, strongest justified step and first missing fact. Say how you would check that fact. Score 0 for no progress, 1 for a correct setup, 2 for a proved intermediate result and 3 for a complete argument.`,
     explanation: "Start with a precise claim, identify the quantifiers and write the smallest useful consequence of the assumptions. A counterexample refutes a universal claim. One successful example alone cannot prove it.",
     example: "To challenge the claim that every mean is a possible outcome, use an equally likely 0 or 2. The mean is 1, which never occurs. A single counterexample finishes this argument.",
     hints: ["Record the exact statement before attempting a proof.","Identify the first unsupported implication and a way to test it."],
@@ -69,7 +89,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "For X=[[1,1],[1,2],[1,3]], y=[1,2,2], w=[0,0], L(w)=||Xw−y||²/3. Compute ∇L and one gradient step with η=0.05. Interpret w as intercept and slope.",
-    solution: "Xᵀy=[5,11]. ∇L=(2/3)Xᵀ(Xw−y)=(-10/3,-22/3). One step: w_new=(1/6,11/30)≈(0.1667,0.3667). With intercept and slope, predictions become (0.5333,0.9,1.2667).",
+    solution: String.raw`The first column of X is all ones, so its weight is the intercept. The second column contains 1, 2 and 3, so its weight is the slope. At zero weights the residual vector is (−1, −2, −2).
+
+The derivative of each squared error supplies a factor of two. Average over three rows and multiply by the transposed design matrix to collect contributions to each weight.
+
+$\nabla L=\frac23X^\top(Xw-y)=\frac23(-5,-11)=(-10/3,-22/3)$. The −11 comes from −1 − 4 − 6.
+
+Subtract 0.05 times the gradient. The new intercept is 1/6 and the slope is 11/30. Substituting x = 1, 2, 3 gives approximately 0.5333, 0.9000 and 1.2667.`,
     explanation: "For residual vector r=Xw−y, changing coordinate j perturbs r along column j of X. The derivative of the mean square is 2 times that column dotted with r, divided by the row count. Stack these derivatives and subtract a scaled gradient.",
     example: "With one row [1,4], target 3 and zero weights, the gradient is [−6,−24]. At step size .01 the new prediction is .06+4(.24)=1.02.",
     hints: ["Check which dimension the transpose must return.","Subtract the scaled gradient from the old vector simultaneously."],
@@ -88,7 +114,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "For binary logistic regression with a single example x=(2,−1), y=1, w=(0,0), b=0, derive cross-entropy gradients with respect to w,b, and calculate one η=0.2 update. Check whether loss decreases.",
-    solution: "z=0,p=σ(0)=0.5. BCE gradients dL/dw=(p−y)x=(-1,0.5); dL/db=p−y=−0.5. Update w=(0.2,−0.1),b=0.1. New z=0.2·2 + (−0.1)(−1)+0.1=0.6, p≈0.6457. Loss drops from −ln .5≈0.6931 to −ln .6457≈0.4375.",
+    solution: String.raw`The score $z=w^\top x+b$ starts at zero. Its sigmoid is 0.5. Because y = 1, the loss is $-\ln p$.
+
+Differentiate through the sigmoid. Multiplying $-1/p$ by $p(1-p)$ gives $p-1=-0.5$. Each weight changes z in proportion to its feature, while the bias changes z one for one.
+
+Thus $\nabla_w L=-0.5(2,-1)=(-1,0.5)$ and $\partial L/\partial b=-0.5$. Subtract 0.2 times each derivative to get w = (0.2, −0.1) and b = 0.1.
+
+The new score is 0.4 + 0.1 + 0.1 = 0.6. The probability of the correct class rises to 0.6457 and the loss falls from about 0.6931 to 0.4375.`,
     explanation: "Write p=1/(1+exp(−z)) and loss −y ln p−(1−y) ln(1−p). Its derivative in p is (p−y)/(p(1−p)). Multiplication by the sigmoid derivative cancels the denominator. Differentiate z=w·x+b last.",
     example: "At p=.8 with y=0, increasing the logit increases loss at rate .8. A feature of −3 therefore has weight derivative −2.4.",
     hints: ["Compute the initial logit first.","Recompute the probability using both the new weight and bias."],
@@ -107,7 +139,15 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Derive the L2-regularized linear-regression gradient for L=||Xw−y||²/n + λ||w||², and prove convexity for λ≥0. What changes if the intercept is not regularized? Provide a numerical gradient check idea.",
-    solution: "∇L=(2/n)Xᵀ(Xw−y)+2λw. Hessian H=(2/n)XᵀX+2λI, positive semidefinite since vᵀHv=(2/n)||Xv||²+2λ||v||²≥0. If intercept excluded, replace λI by diagonal regularizer diag(0,λ,...). Numerically check coordinate j by [L(w+εe_j)−L(w−εe_j)]/(2ε), ε≈1e−5; compare to analytic j-th gradient.",
+    solution: String.raw`Let $r=Xw-y$. Changing weight j changes each residual by the corresponding entry in column j. Differentiating the mean squared residual and the penalty separately gives $\nabla L=\frac2n X^\top r+2\lambda w$.
+
+Differentiate again to get the Hessian $H=\frac2n X^\top X+2\lambda I$. To test convexity, measure the curvature along an arbitrary direction v.
+
+$v^\top Hv=\frac2n\|Xv\|^2+2\lambda\|v\|^2\ge 0$. Both terms are nonnegative for λ ≥ 0, so the loss is convex.
+
+To leave the intercept unpenalized, use $D=\operatorname{diag}(0,1,\ldots,1)$ in place of I. The gradient penalty becomes $2\lambda Dw$ and the same nonnegativity argument applies.
+
+Check coordinate j by moving just that weight up and down by $h=10^{-5}$. Compare the loss difference divided by 2h with gradient entry j. Include the intercept in this check.`,
     explanation: "A twice differentiable loss is convex if its curvature along every line is nonnegative. Test that with vᵀHv. Ridge adds quadratic curvature in penalized directions. L1 instead has a corner at zero and uses subgradients there.",
     example: "For f(u,v)=(u+v)² the direction (1,−1) is flat. Adding u²+v² raises curvature even along this direction.",
     hints: ["Differentiate the squared penalty coordinate by coordinate.","Rewrite the Hessian quadratic form as norms and zero the intercept penalty if excluded."],
@@ -126,7 +166,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Use the polynomial kernel K(x,z)=(1+x·z)^2 with x1=(1,0), x2=(0,1), x3=(1,1). Compute the 3×3 Gram matrix and explain why a Gram matrix must be PSD.",
-    solution: "Dot products are [[1,0,1],[0,1,1],[1,1,2]]. Apply (1+t)² entrywise to obtain K=[[4,1,4],[1,4,4],[4,4,9]]. PSD means cᵀKc≥0 for every c because K represents inner products φ(x_i)·φ(x_j). One feature map here is (1,√2x₁,√2x₂,x₁²,√2x₁x₂,x₂²). Explicitly, cᵀKc=‖Σᵢ cᵢφ(xᵢ)‖²≥0 for every real c. One successful matrix check alone would not establish a valid kernel.",
+    solution: String.raw`Compute every pairwise dot product. The third vector has two nonzero entries, so its dot product with itself is 2. The table is [[1,0,1],[0,1,1],[1,1,2]].
+
+Apply the kernel to each entry separately. The values 0, 1 and 2 become 1, 4 and 9, giving K = [[4,1,4],[1,4,4],[4,4,9]].
+
+To see why this works for any points, expand the square. For a point (u,v), take $\phi(u,v)=(1,\sqrt2u,\sqrt2v,u^2,\sqrt2uv,v^2)$. Its inner product with a second mapped point reproduces the kernel.
+
+For any real coefficients c, $c^\top Kc=\|\sum_i c_i\phi(x_i)\|^2$. A squared length cannot be negative. That is precisely the positive semidefinite condition.`,
     explanation: "A dot product multiplies matching coordinates and adds. A kernel replaces that product with an inner product in a feature space, allowing a linear separator there to curve in the original plane. In a Gram matrix, diagonal entries are squared feature lengths. Predict which diagonal will be largest before calculating.",
     example: "For u=(2,0), v=(1,−1), u·v=2. The linear Gram matrix is [[4,2],[2,2]]. Its quadratic form is the squared length of au+bv.",
     hints: ["Compute the dot-product grid before the nonlinear transformation.","Expand the squared norm of a weighted sum of feature vectors."],
@@ -145,7 +191,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "A linear SVM score uses candidate dual coefficients α=(0.5,1,0.5), labels y=(+1,−1,+1), points x1=(2,0),x2=(0,1),x3=(0,2). Compute w=Σα_i y_i x_i and the unnormalized score w·(1,1)+b for b=0.2. Distinguish the score from probability.",
-    solution: "Contributions: (1,0)+(0,−1)+(0,1)=(1,0), so w=(1,0). Score at (1,1) is 1+0.2=1.2; predict positive for sign>0. An SVM decision value is not intrinsically a calibrated probability.",
+    solution: String.raw`Apply the label signs before adding. The three weighted points are (1,0), (0,−1) and (0,1). The vertical contributions cancel, leaving w = (1,0).
+
+At (1,1) the dot product is 1. Add the bias 0.2 to get a score of 1.2, so the predicted class is positive.
+
+The sign identifies the side of the boundary. A score above one is possible because the SVM score has no probability scale. A probability estimate would need calibration.`,
     explanation: "A hard margin separator forbids violations. A soft margin trades a wide margin against violations. In the dual representation only examples with nonzero coefficients contribute. Their labels give the direction. The decision score changes sign at the boundary. Dividing it by ‖w‖ gives signed distance for a linear separator.",
     example: "With w=(3,4), b=−1 and input (1,0), the score is 2 and the signed distance is 2/5. Neither is a class frequency.",
     hints: ["Write one signed vector per example.","Add the intercept once after taking the dot product."],
@@ -164,7 +214,23 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Compare SVC(C=0.1,1,100; gamma='scale',0.1,10) on sklearn.datasets.make_moons(n_samples=500,noise=.25,random_state=0). Use a stratified split and pipeline StandardScaler→SVC. Draw validation score table and explain high gamma / high C risks.",
-    solution: "Reference approach: X,y=make_moons(...); train_test_split(...,stratify=y,random_state=42); for each (C,gamma), fit make_pipeline(StandardScaler(),SVC(C=C,gamma=g)); compute accuracy/F1. No single numeric winning model is predetermined; compare held-out or CV scores, report train–validation gap. Very high gamma can fit local noise; high C penalizes margin violations more, potentially increasing variance.",
+    solution: String.raw`Use the starter’s fixed split for all nine settings. Put scaling inside the pipeline so the validation points never influence the training means or scales.
+~~~python
+for c, g in grid:
+    model = make_pipeline(StandardScaler(), SVC(C=c, gamma=g))
+    model.fit(train, yt)
+    scores[c, g] = model.score(valid, yv)
+    print(c, g, model.score(train, yt), scores[c, g])
+~~~
+
+Read the validation table by holding one parameter fixed. A larger gamma makes each point influence a narrower region. Larger C makes margin violations more costly. Together these can fit small irregularities in the training sample.
+~~~python
+print("C      scale   0.1    10")
+for c in (0.1, 1, 100):
+    print(c, *(round(scores[c, g], 3) for g in ("scale", 0.1, 10)))
+~~~
+
+On the starter split, C = 100 with gamma set to scale scored 0.91. At the same C with gamma = 10, training accuracy reached 0.9875 but validation fell to 0.83. A rising training score alongside falling validation accuracy is evidence of overfitting. Keep a separate test set for a final estimate if you choose settings from this table.`,
     explanation: "The radial kernel exp(−γ‖x−z‖²) makes distant examples less similar. Large γ shortens the range of influence. C weights training violations, so increasing C can favor tight boundaries. Scale on training rows and change only these two settings.",
     example: "At squared distance 2, γ=.5 gives similarity e⁻¹≈.368. With γ=2 it falls to e⁻⁴≈.018.",
     hints: ["Use one split for all nine fits.","Record both training and validation accuracy in each cell and compare gaps."],
@@ -183,7 +249,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Spam prior P(S)=0.3. Given spam, P('free')=.8 and P('win')=.7; given not spam, probabilities .1 and .2. Under conditional independence, compute P(S|'free','win').",
-    solution: "Unnormalized spam=.3·.8·.7=.168; not spam=.7·.1·.2=.014. Posterior=.168/(.168+.014)=12/13≈0.9231. Independence is assumed only conditional on each class.",
+    solution: String.raw`Imagine 1,000 messages. About 300 are spam. Within that class the words are conditionally independent, so the expected count containing both words is $300(0.8)(0.7)=168$.
+
+Repeat for the 700 ordinary messages. Only $700(0.1)(0.2)=14$ contain both words. These are the false alarms.
+
+Now restrict attention to the 182 matches. The fraction that are spam is $\frac{168}{168+14}=\frac{12}{13}\approx 0.9231$. The denominator counts both ways the evidence could arise.`,
     explanation: "Bayes’ rule turns a likelihood into a posterior by multiplying by the class prior and dividing by total evidence. Under conditional independence, multiply feature likelihoods within a class. Sum joint masses across mutually exclusive classes.",
     example: "For two equally likely sources with hit rates .6 and .2, joint masses are .3 and .1. Among hits the first source accounts for .3/.4=.75.",
     hints: ["Write one product per class.","Include both products in the denominator. Report a fraction or a decimal within 0.0001."],
@@ -202,7 +272,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "A categorical variable has 4 outcomes. For class A with 10 observations, counts for outcomes (5,3,2,0). Compute add-one-smoothed probabilities and explain the 4 in the denominator. Then determine whether independence implies conditional independence.",
-    solution: "Smoothed probabilities (6/14,4/14,3/14,1/14). Denominator N+K=10+4=14; probability mass sums to 14/14. Ordinary independence does not generally imply conditional independence, e.g. collider conditioning can induce dependence.",
+    solution: String.raw`Give one extra observation to each possible outcome. The counts become 6, 4, 3 and 1. The denominator is 10 + 4 = 14 because four outcomes each received one extra count.
+
+The probabilities are 6/14, 4/14, 3/14 and 1/14. They sum to one, and the unseen outcome now has positive probability.
+
+Independence can disappear after conditioning. Flip two independent fair coins and learn that exactly one is heads. Seeing the first coin now determines the second, even though it told you nothing before.`,
     explanation: "An unseen outcome would zero an entire product of likelihoods. Add α pseudo-observations to every category, then divide by the increased total. The same defined vocabulary must be used in each class.",
     example: "With counts [2,0] and α=1 the probabilities are 3/4 and 1/4. Conditioning two fair independent bits on equality makes the second predictable from the first.",
     hints: ["Count how many pseudo-observations you introduced.","For independence, condition on a common effect of two independent inputs."],
@@ -221,7 +295,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Bayesian network A→C←B with independent priors P(A=1)=P(B=1)=0.5. P(C=1|A,B) is .9 when both 1, .8 when exactly one 1, and .1 when both 0. Find P(A=1|C=1) and P(A=1,B=1|C=1). Explain explaining-away.",
-    solution: "P(C=1)=.25(.9+.8+.8+.1)=.65. P(A=1,C=1)=.25(.9+.8)=.425, so P(A=1|C=1)=.425/.65=17/26≈.6538. Both posterior=.25·.9/.65=9/26≈.3462. Given C, A and B become dependent: learning B is present can reduce the explanatory need for A. Indeed P(A=1|B=1,C=1)=.9/(.9+.8)=9/17, below 17/26.",
+    solution: String.raw`Each parent combination has prior probability 1/4. Weight the four combinations by their chance of producing C = 1. The total evidence is $(0.9+0.8+0.8+0.1)/4=0.65$.
+
+Two combinations have A = 1. Their combined weight is $(0.9+0.8)/4=0.425$. Divide by 0.65 to get $P(A=1\mid C=1)=17/26\approx0.6538$.
+
+Only one combination has both causes. Its posterior probability is $0.225/0.65=9/26\approx0.3462$.
+
+Once B is known to be present, the probability of A drops to $0.9/(0.9+0.8)=9/17$. B already helps explain the observed effect. This is explaining away.`,
     explanation: "When two independent causes share an effect, observing the effect reweights their joint table. Compute each prior pair times its likelihood. To marginalize, sum all cells consistent with the query. To condition, divide by the retained total.",
     example: "Two fair coins trigger a light if either is heads. Given the light, three pairs remain equally likely. The first is heads with probability 2/3, falling to 1/2 if the second is known heads.",
     hints: ["Build all four joint masses for the observed child.","Compare the posterior of A before and after learning B=1."],
@@ -240,7 +320,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Convert (P→Q)∧(Q→R)∧P∧¬R to CNF and give a resolution refutation with explicit clauses. Which conclusion is entailed by the first three clauses? Trace the same result forwards from P and backwards from the goal R. Which fact closes the backward search?",
-    solution: "CNF clauses C1=¬P∨Q,C2=¬Q∨R,C3=P,C4=¬R. Resolve C1,C3→Q, then C2,Q→R, then R,C4→empty clause. Thus first three entail R, contradicting ¬R. Forward chaining adds Q and then R. Backward chaining asks what can establish R, reducing it to Q and then P. P is an available fact, so the search closes. Neither direction licenses inferring P from R alone.",
+    solution: String.raw`Replace each implication by a disjunction. The four clauses are $\neg P\lor Q$, $\neg Q\lor R$, P and $\neg R$. The last clause temporarily denies the goal.
+
+Resolve P with the first clause to obtain Q. Resolve Q with the second to obtain R. Resolving R with its negation leaves the empty clause, a contradiction. The first three clauses therefore entail R.
+
+Forward reasoning follows P → Q → R. Backward reasoning starts at R, asks for Q, then asks for P. The given fact P ends the search.`,
     explanation: "A clause is an OR of literals. CNF joins clauses by AND. Replace A→B with ¬A∨B. To test entailment add the negated query and resolve complementary literals until an empty clause proves inconsistency.",
     example: "Resolving U∨V with ¬U gives V. If ¬V is also present the next resolution leaves no literal, a contradiction.",
     hints: ["Number the clauses and start with a unit clause.","Write both parent numbers beside each resolvent."],
@@ -259,7 +343,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "Test whether (P∨Q)→(P∧Q) is valid, satisfiable, or neither. Supply truth values for at least one satisfying and one falsifying assignment. Explain difference between validity and satisfiability.",
-    solution: "Rewrite ¬(P∨Q)∨(P∧Q). At P=F,Q=F it is true (false antecedent). At P=T,Q=F it is false (true antecedent, false consequent). So satisfiable but not valid. Valid means true under all assignments; satisfiable means under at least one.",
+    solution: String.raw`An implication fails only when its premise is true and its conclusion false. Set P true and Q false. Then the OR is true and the AND is false, so this assignment disproves validity.
+
+Set both true. Both sides are now true, so the implication holds. That one witness establishes satisfiability.
+
+The formula is satisfiable but invalid. Satisfiability asks for at least one successful assignment. Validity requires every assignment to succeed.`,
     explanation: "A model is an assignment making the formula true. One model proves satisfiability. Validity requires every assignment, so one countermodel disproves it. An implication fails precisely when a true premise leads to a false conclusion.",
     example: "P→¬P has a model at P=false and fails at P=true. By contrast P∨¬P holds in both rows.",
     hints: ["Check the row where both inputs are false.","Try changing exactly one input and reevaluate both halves."],
@@ -278,7 +366,11 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "First-order logic: from ∀x(Student(x)→Studies(x)) and Student(Ada), prove Studies(Ada) by unification/resolution. Then explain why ∃x Student(x) alone cannot entail Student(Ada).",
-    solution: "Convert implication to ¬Student(x)∨Studies(x); instantiate x=Ada (substitution {x/Ada}); combine with Student(Ada) to derive Studies(Ada). Existential statement asserts some witness, not Ada specifically; countermodel with Bob student and Ada not student.",
+    solution: String.raw`Rewrite the universal rule as $\neg Student(x)\lor Studies(x)$. Match Student(x) to the known fact Student(Ada). The substitution is x ↦ Ada.
+
+Apply that same substitution throughout the clause. Resolving with Student(Ada) removes the negative literal and leaves Studies(Ada). Adding its negation would produce the empty clause.
+
+An existential statement only promises some student. In a class where Ben is the sole student, the existential statement holds and Student(Ada) fails. This counterexample shows why the named fact matters.`,
     explanation: "A universal variable can be replaced by the same term throughout a clause. Unification finds a substitution that makes predicates match. An existential premise guarantees a witness without specifying which named object it is.",
     example: "From ¬Bird(t)∨Animal(t) and Bird(Rio), substitute t=Rio to derive Animal(Rio). A claim that some bird exists cannot identify Rio.",
     hints: ["Replace the implication before resolving.","Build a two-object world for the existential claim."],
@@ -297,7 +389,17 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "A* graph: S→A(1), S→B(4), A→C(2), A→G(8), B→G(2), C→G(2). h(S)=4,h(A)=3,h(B)=1,h(C)=1,h(G)=0. Trace g,f and chosen path; is h consistent on every edge? First check admissibility. Use alphabetical f ties, reopen on lower g and stop on goal pop. On the same graph compare the first path found by BFS, recursive DFS and iterative deepening. Use alphabetical successors and test the goal on visit. Use path-local cycle checks for depth-limited runs. Which searches minimize edges?",
-    solution: "Expand S: A g1 f4, B g4 f5. Expand A: C g3 f4, G g9 f9. Expand C: G updated g5 f5. Tie B and G at f5: choose B first alphabetically; B→G would give g6, no update. Pop G g5. Path S-A-C-G cost5. h(A)=3≤2+h(C)=3, yes; h(S)=4≤1+h(A)=4; h(B)=1≤2, all other edges consistent. True remaining costs for S,A,B,C,G are 5,4,2,2,0, all at least h. The remaining checks are S→B 4≤5, A→G 3≤8, B→G 1≤2 and C→G 1≤2. BFS visits S,A,B,C,G with discovery marking. Its first goal path S–A–G costs 9. DFS follows S–A–C–G for 5. Depth limits 0 and 1 fail. At 2 the C branch stops, then A reaches G for 9. BFS and iterative deepening minimize edges here. Unequal edge costs explain the difference from A*.",
+    solution: String.raw`Work backward from G. The cheapest remaining costs at S, A, B, C and G are 5, 4, 2, 2 and 0. Each heuristic is at most that cost, so it is admissible.
+
+For consistency check $h(u)\le c(u,v)+h(v)$. The edges from S give 4 ≤ 4 and 4 ≤ 5. From A they give 3 ≤ 3 and 3 ≤ 8. From B and C both checks are 1 ≤ 2. All pass.
+
+Track each entry as (cost paid, estimated total). S puts A (1,4) and B (4,5) on the queue. A adds C (3,4) and G (9,9). C improves G to (5,5). Finding G earlier was no reason to stop.
+
+B wins the alphabetical tie at 5. Its route to G costs 6, so keep the cheaper entry. The pop order is S, A, C, B, G. Following the winning parents gives S → A → C → G for 5.
+
+Breadth-first search visits S, A, B, C, G with discovery marking. It returns S → A → G for 9. Depth-first search follows S → A → C → G for 5.
+
+Iterative deepening fails at limits 0 and 1. At limit 2 it stops at C before finding G directly from A. It agrees with breadth-first search on the fewest edges. Unequal edge costs make that route more expensive.`,
     explanation: "First ask whether h ever exceeds the true remaining cost. Then check consistency locally. Maintain a best-cost map, reopen on strict improvement, skip stale entries and break equal f alphabetically. Only a goal popped with its current best cost ends the search.",
     example: "A pending goal costing 11 must be replaced if a state at cost 4 offers a cost-3 edge to it. Ignore the later stale entry for 11.",
     hints: ["List g and h separately on every insertion.","Compare the two tied states before declaring the path final."],
@@ -316,7 +418,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "Minimax: root MAX has left MIN subtree leaves [4,7,5] and right MIN subtree leaves [3,9,2]. Evaluate root. With left-to-right alpha-beta, identify which right-subtree leaves are pruned and why. A one-ply cutoff estimates left at 4 and right at 6. Which move does it pick and how much true value is lost? Locate the horizon effect.",
-    solution: "Left MIN returns min(4,7,5)=4; root α=4. Right MIN sees first leaf 3, β=3≤α=4, so remaining leaves 9 and 2 are pruned. The cutoff establishes an upper bound of 3 on the right. Full evaluation gives min(3,9,2)=2, so the exact root is max(4,2)=4. At the cutoff MAX chooses right. The unseen reply 2 makes its true value 2, losing 4 − 2 = 2. The horizon hides a refutation just beyond the evaluation depth. Alpha-beta pruning instead uses a proved bound.",
+    solution: String.raw`Each child is a MIN node. The left returns 4 and the right returns 2, so MAX takes max(4,2)=4 by moving left.
+
+For pruning, the finished left branch guarantees MAX at least 4. The first right leaf is 3, so MIN can already hold that branch to at most 3. The leaves 9 and 2 cannot improve MAX’s decision and can be skipped.
+
+A one-ply cutoff sees estimates 4 and 6 and chooses right. Its real payoff is 2, losing 4 − 2 = 2. The opponent’s damaging reply lies beyond the search horizon.`,
     explanation: "Back up leaf utilities from the perspective of MAX. MIN chooses the smallest value. Alpha bounds what MAX can already secure. Beta bounds what MIN will allow. Once beta is at most alpha the branch cannot improve MAX’s decision.",
     example: "If a completed move secures 6 and a competing MIN node exposes 5, unseen siblings can only lower that minimum. The competing move cannot win.",
     hints: ["Evaluate the entire first subtree.","Compare the first right leaf to the root’s current guarantee."],
@@ -335,7 +441,11 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "CSP with variables A,B,C domains {1,2,3}, constraints A<B, B<C, A≠C. Apply arc-consistency reasoning to find surviving domains and solutions. Then explain MRV after the first propagation.",
-    solution: "A<B and B<C imply strict chain of three distinct values in {1,2,3}; unique solution A=1,B=2,C=3. One simultaneous pass using the original domains leaves A in {1,2}, B in {2}, C in {2,3}. MRV selects B if forced values are still unassigned. Propagating B=2 leaves A=1 and C=3. If the first propagation runs all the way to a fixed point, every domain is already a singleton.",
+    solution: String.raw`Start with {1,2,3} for each variable. A cannot be 3 because B must be larger. C cannot be 1 because B must be smaller.
+
+B needs both a smaller and a larger neighbor. Only 2 has both. After one simultaneous pass the domains are A ∈ {1,2}, B ∈ {2} and C ∈ {2,3}.
+
+The minimum remaining values rule picks B if forced values still count as unassigned. Propagating B = 2 leaves A = 1 and C = 3. This unique solution also satisfies A ≠ C. At a full propagation fixed point, all three choices are already forced.`,
     explanation: "A value has support if a neighbor has at least one compatible value. Revise each directed arc, removing unsupported values. When a domain shrinks, revisit affected arcs. After propagation, minimum remaining values (MRV) chooses the smallest unresolved domain.",
     example: "With X in {2,4}, Y in {1,3} and X<Y, only 2 has a larger neighbor and only 3 has a smaller one. Both become forced.",
     hints: ["Check both directions of each inequality.","After shrinking the middle domain, revisit the endpoints."],
@@ -354,7 +464,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Dataset has 70 positives and 30 negatives; model predicts every sample positive. Compute accuracy, positive-class precision, recall, F1, and macro F1 (take negative-class F1=0). Why does accuracy mislead?",
-    solution: "TP=70,FP=30,FN=0,TN=0. Accuracy=.70, precision=.70, recall=1, positive F1=2(.7)(1)/(1.7)=14/17≈.8235. Negative F1=0 (undefined precision set to 0). Macro F1=(.8235+0)/2≈.4118. It ignores all negatives despite 70% accuracy.",
+    solution: String.raw`Every example is predicted positive. That gives 70 true positives, 30 false positives, zero false negatives and zero true negatives. Accuracy is 70/100 = 70%.
+
+Precision asks how many positive predictions were right, so it is 70/100. Recall asks how many actual positives were found, so it is 70/70 = 1.
+
+Positive F1 is $2(70)/(140+30)=140/170\approx0.8235$. Negative F1 is zero. Giving each class equal weight yields macro F1 = 70/170 ≈ 0.4118.
+
+The model never recognizes a negative. Its apparent 70% accuracy comes entirely from class prevalence.`,
     explanation: "Read a confusion matrix one class at a time. Precision divides true positives by predicted positives. Recall divides them by actual positives. F1=2TP/(2TP+FP+FN). Macro averaging gives each class one vote regardless of size.",
     example: "With TP=4, FP=1 and FN=3, precision is .8, recall is 4/7 and F1 is 8/12. Reversing the class roles changes the counts.",
     hints: ["Build the two-by-two table including zero cells.","Compute a second F1 with the negative class treated as positive."],
@@ -373,7 +489,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "A repeated-patient dataset contains 10 visits per person. Explain why random row splitting can overestimate performance, propose correct validation, and distinguish distribution shift from leakage. On three unseen patients a regressor has residuals 0, 0, 6. Compute MAE and MSE. What would RMSE emphasize?",
-    solution: "Random splitting puts visits from the same person in train and validation; a model can memorize patient-specific signals. Use GroupKFold or group-based holdout keyed by patient (or time-split for forecasting). Leakage is inappropriate use of unavailable information; distribution shift is difference in future/test distribution, which may occur even with no leakage. MAE is (0 + 0 + 6)/3 = 2. MSE is 36/3 = 12. RMSE is √12 in the target units. Squaring before averaging gives the one large miss more influence. Compare metrics on the same held-out patients.",
+    solution: String.raw`A random split can show the model nine visits from a person before asking it to predict their tenth. Recognizing that patient gives an advantage that disappears on a new patient.
+
+For new-patient deployment, split by patient ID and check that the sets of IDs are disjoint. Fit preprocessing within each training fold. Shared patients can leak identity across the split. A different patient population at another hospital can cause distribution shift even with perfect separation.
+
+Absolute errors average to $(0+0+6)/3=2$. Squared errors average to $(0+0+36)/3=12$. RMSE is $\sqrt{12}\approx3.46$ in the original units. Squaring gives that single large miss more influence.`,
     explanation: "Start with the unit that will be new at deployment. Split by that unit before fitting transformations. Leakage provides information that would be unavailable then. Shift means the distribution changes, even if every feature was legal.",
     example: "For photographs of ten objects from different angles, a random image split tests familiar objects. Holding out entire objects measures transfer to unseen ones.",
     hints: ["Identify the repeated unit.","Contrast a new person with a later visit by a known person."],
@@ -392,7 +512,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Construct three cases: (i) overfit deep tree, (ii) underfit linear model, (iii) miscalibrated classifier. For each, specify telltale train/validation metrics and one corrective experiment. Why should threshold tuning use validation only?",
-    solution: "(i) train F1≈1, val much lower → depth/leaf regularization. (ii) both train and val low → add nonlinear features/model capacity. (iii) accuracy high but reliability curve/Brier poor → calibrate via Platt/isotonic on held-out folds. Picking thresholds on test data leaks test outcomes into decisions, making final estimate optimistic.",
+    solution: String.raw`An overfit tree might score 100% on training rows and 68% on validation. Limit its depth on the same folds. A smaller gap with better validation performance supports the explanation.
+
+An underfit linear model might score 61% and 60% when the classes follow a curved boundary. Try a quadratic feature. Improvement on both sets suggests the original representation missed structure.
+
+A classifier can rank cases well yet be overconfident. If only 65% of held-out examples scored near 0.9 are positive, compare calibration before and after fitting a calibrator on separate development data.
+
+Treat the decision threshold as another model choice. Use validation data to choose it for the intended cost, then freeze it before final testing.`,
     explanation: "A large training advantage can indicate excess flexibility. Poor performance on both splits suggests insufficient signal or capacity. Calibration asks whether a predicted probability agrees with observed frequency. Ranking can remain good even with distorted probabilities.",
     example: "Among 50 predictions near .9 only 30 are correct. Observed accuracy is .6, a .3 confidence gap. A threshold change alone cannot repair those probabilities.",
     hints: ["Sketch separate training and validation scores for each hypothesis.","Use reliability bins for the third case and hold out threshold selection from final evaluation."],
@@ -411,7 +537,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Single hidden ReLU neuron: h=max(0,w1x+b1), output z=w2h+b2, L=(z−y)^2/2. For x=2,y=1,w1=1,b1=0,w2=3,b2=0 compute all four partial gradients.",
-    solution: "h=2,z=6,e=z−y=5. dL/dw2=e·h=10; dL/db2=e=5; dL/dh=e·w2=15; ReLU derivative=1; dL/dw1=15·x=30,dL/db1=15.",
+    solution: String.raw`Run the network forward. The hidden input is $1(2)+0=2$, so ReLU passes it through and h = 2. The output is $3(2)+0=6$. Compared with y = 1, the error is 5.
+
+Reverse the last operation first. The derivative of half the squared error is the error itself, so $\partial L/\partial z=5$. The output weight multiplies h and the bias adds directly. Their gradients are $5h=10$ and 5.
+
+The hidden unit influences z through a weight of 3. The gradient arriving at h is $5(3)=15$. The ReLU input was positive, so its derivative is one and the full 15 passes through.
+
+The first weight multiplies x = 2. Hence $\partial L/\partial w_1=15(2)=30$ and $\partial L/\partial b_1=15$. Both bias gradients equal the signals arriving at their respective layers.`,
     explanation: "Cache each preactivation on the forward pass. On the backward pass multiply the arriving derivative by the local derivative. A positive ReLU transmits the derivative unchanged. A negative preactivation blocks it. Each bias adds directly to its unit.",
     example: "For h=ReLU(−2) and z=5h+3, changing the hidden weight slightly leaves h at zero. The output bias still changes z at unit rate.",
     hints: ["Start at the scalar residual.","Use the old output weight when passing the derivative back to the hidden unit."],
@@ -430,7 +562,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "30",
     prompt: "For softmax logits z=(0,ln2,0), target class 2 (1-indexed), compute probabilities, cross-entropy, and gradient ∂L/∂z. Explain why it sums to zero.",
-    solution: "Exp logits=(1,2,1), so p=(1/4,1/2,1/4). Target y=(0,1,0), L=−ln(1/2)=ln2. Gradient p−y=(.25,−.5,.25), which sums to 0 because Σp=Σy=1.",
+    solution: String.raw`Exponentiate the logits to get (1,2,1). Divide by their sum, 4, giving probabilities (1/4,1/2,1/4).
+
+The correct class is the middle one. Cross-entropy is $-\ln(1/2)=\ln 2\approx0.6931$.
+
+Write the loss as $\ln\sum_j e^{z_j}-z_2$. The first term differentiates to the probability vector. The second subtracts one from the middle entry. The gradient is (1/4, −1/2, 1/4).
+
+The entries sum to zero because the probability mass is one and we subtracted one. Equivalently, shifting every logit by the same amount leaves all probabilities unchanged.`,
     explanation: "Subtracting a common constant keeps softmax unchanged and avoids overflow. Write the one-hot loss as log Σexp(z) minus the target logit. The first term contributes the probability vector, the second removes one unit at the target.",
     example: "At equal binary logits the probabilities are (.5,.5). With first-class target the derivative is (−.5,.5), orthogonal to a uniform logit shift.",
     hints: ["Exponentiate before normalizing.","Check the sum of the probability vector and the sum of the target vector."],
@@ -449,7 +587,11 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Show using chain rule why a sigmoid network with large positive preactivations can suffer vanishing gradients. Compare ReLU's derivative regions and name one limitation of ReLU.",
-    solution: "σ'(z)=σ(z)(1−σ(z))≤1/4 and approaches 0 for |z| large. Multiplying many such derivatives across layers can shrink gradients dramatically. ReLU'(z)=1 for z>0,0 for z<0, helping on active units but leading to dying ReLU for permanently nonpositive preactivations.",
+    solution: String.raw`A sigmoid has derivative $\sigma(z)(1-\sigma(z))$. For large positive z its output is near one, making the second factor close to zero.
+
+The chain rule multiplies these factors along a path. With unit weights and four derivatives of 0.01, only $0.01^4=10^{-8}$ of the original signal reaches the earlier layer.
+
+ReLU has slope one above zero and zero below it. Positive units pass the signal through, but a unit that stays negative on every example can receive no gradient and stop learning.`,
     explanation: "A scalar chain passes back a product of weights and activation slopes. Saturation makes the local slope small. Repeated multiplication can overwhelm useful signals, although large weights may counteract decay. ReLU changes which paths transmit gradients.",
     example: "Four unit weights with local slopes .1 transmit only .0001 of an upstream derivative. Four active ReLUs with the same weights transmit all of it.",
     hints: ["Express the sigmoid slope in terms of its output.","Bound the product for unit weights and compare negative ReLU inputs."],
@@ -468,7 +610,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Given training loop forward→loss→backward→step but no zero_grad, explain exact failure. Why are model.eval() and torch.no_grad() different? When does CrossEntropyLoss expect integer class labels?",
-    solution: "Without clearing gradients, parameter.grad accumulates across batches; optimizer uses sum of stale/current grads. model.eval() changes behavior of dropout/batch normalization; torch.no_grad() disables autograd graph recording. For standard single-label multiclass CrossEntropyLoss with logits [B,C], targets are integer LongTensor indices [B] in 0..C−1.",
+    solution: String.raw`Backward adds to each stored gradient. If the first batch gave 3 and the next gives −1, the second step sees 2 unless you clear the buffer. That can even reverse the intended update. Clear gradients before each independent update.
+
+Evaluation mode changes layers such as dropout and batch normalization. Disabling gradient recording reduces the memory needed for inference. Use both during validation because each controls a different behavior.
+
+For one class index per example, pass raw scores of shape (B,C) and long integer targets of shape (B,) between 0 and C−1. A distribution over classes instead uses floating-point targets with the same shape as the scores.`,
     explanation: "Parameters, gradient buffers and module mode are separate state. Backward adds to buffers, an optimizer reads them, and mode switches affect layers such as dropout. Recording a computation graph is controlled separately from layer behavior.",
     example: "If the previous derivative was 3 and the current one is −1, accumulation leaves 2. The optimizer can move opposite the intended new gradient.",
     hints: ["Track one gradient buffer over two batches.","Describe dropout behavior and graph recording separately."],
@@ -487,7 +633,26 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "35",
     prompt: "Write from memory a PyTorch loop training nn.Linear(10,2) on tensors X∈R^(100×10), y∈{0,1}^100 for three epochs; add validation accuracy. Explain all tensor shapes.",
-    solution: "Template: model=nn.Linear(10,2); opt=torch.optim.Adam(model.parameters(),lr=1e−3); loss_fn=nn.CrossEntropyLoss(); for epoch in range(3): model.train(); for xb,yb in DataLoader(TensorDataset(Xtr,ytr),batch_size=16,shuffle=True): opt.zero_grad(); logits=model(xb); loss=loss_fn(logits,yb); loss.backward(); opt.step(); model.eval(); with torch.no_grad(): acc=(model(Xval).argmax(1)==yval).float().mean().item(). Shapes [B,10]→[B,2], labels [B].",
+    solution: String.raw`The starter reserves 20 examples for validation. Each of the 80 training rows contains ten inputs. A single linear layer turns each row into two competing class scores.
+~~~python
+model = torch.nn.Linear(10, 2)
+opt = torch.optim.SGD(model.parameters(), lr=0.1)
+loss_fn = torch.nn.CrossEntropyLoss()
+for epoch in range(3):
+    model.train()
+    opt.zero_grad()
+    loss = loss_fn(model(X_train), y_train)
+    loss.backward()
+    opt.step()
+
+    model.eval()
+    with torch.no_grad():
+        pred = model(X_valid).argmax(dim=1)
+        accuracies.append((pred == y_valid).float().mean().item())
+print(accuracies)
+~~~
+
+Each full-batch update compares (80,2) scores with 80 integer labels and produces one scalar loss. Validation turns (20,2) scores into 20 class indices. Averaging the 20 correctness flags produces one accuracy per epoch.`,
     explanation: "Partition examples before training. For each batch, map rows to one score vector per example, reduce to a scalar loss and take one update. Use a separate validation pass that counts matches across all rows including a small final batch.",
     example: "A batch of 7 examples with 4 features and 5 classes needs [7,5] logits and [7] integer indices. Three correct predictions contribute 3 to the numerator.",
     hints: ["Sketch the two passes and mark where parameters may change.","Trace one incomplete batch through the layer and argmax."],
@@ -506,7 +671,11 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "30",
     prompt: "Design reproducible comparison of Adam lr=1e−3 vs SGD lr=.1 on identical data and architecture. Specify controlled variables, statistics and checkpointing; no fixed winner can be assumed.",
-    solution: "Hold split, data transforms, initialization seeds, epochs, batch size, and architecture fixed. Train 3–5 independent seeds per optimizer to estimate variability. Track validation loss, macro F1, wall time and train curves. Save best validation-loss state_dict; select based on validation not test. Describe observed tradeoffs instead of asserting either optimizer always wins.",
+    solution: String.raw`For each seed, save one initial network and give both optimizers independent copies. Reuse the same split, preprocessing, architecture, batch order and number of updates. Reset each optimizer’s internal state.
+
+Run Adam at 0.001 and SGD at 0.1. Record training and validation loss at the same intervals. Save an independent copy of each run’s weights whenever its validation loss improves.
+
+Compare the two best validation scores within each seed, then report the average difference and its spread. Inconsistent signs suggest an uncertain advantage. Freeze the chosen recipe before the final test.`,
     explanation: "SGD follows the current gradient. Adam rescales updates with moving moment estimates. Their learning rates need not share a useful scale. Pair runs by split and seed so changes in initialization do not masquerade as optimizer effects.",
     example: "Paired accuracy gains of .03, −.02 and .02 average .01. Reporting only the first seed triples the estimated gain.",
     hints: ["List all sources of randomness before picking seeds.","Choose one validation rule and reset all optimizer state per run."],
@@ -525,7 +694,20 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "Problem statement: select Full for the prepared UCI Adult split, or Quick for the synthetic alternative. Predict income >50K. Define positive class, target distribution, missing-value count, ID assumptions, one leakage risk, and a reproducible train/validation split. Make a majority-class baseline. Use macro F1 (maximize) with balanced accuracy as a secondary metric. Carry the same project into D12.2–5. Quick mode generates 200 rows indexed i=0…199, age=20+i mod 41, sector=i mod 3 as text, sector missing every 11th row and label 1 if age>40 XOR i divisible by 7. Use ID=i only for export. Report synthetic results separately.",
-    solution: "Reference: inspect X.shape, y.value_counts(normalize=True), X.isna().sum(), duplicated rows; replace '?' sentinels with NaN if needed. Use train_test_split(X,y,test_size=.2,stratify=y,random_state=42) or official split if provided. Baseline=DummyClassifier(strategy='most_frequent'); score it using balanced accuracy and macro F1, not just raw accuracy. Report split sizes; no universal target score.",
+    solution: String.raw`Class 1 means income above 50,000 dollars. Keep ID only for matching predictions to rows. In the synthetic data, the label depends partly on the row number, so letting the model use ID could reward a shortcut that disappears in real data.
+
+Use the starter’s stratified split with seed 42. Report the counts from your selected mode. Learn the majority label on the training portion alone and predict it for every validation row.
+~~~python
+from sklearn.metrics import f1_score, balanced_accuracy_score
+print(dev.target.value_counts(), dev.isna().sum())
+assert dev.ID.is_unique
+majority = y_train.mode().iloc[0]
+baseline_pred = [majority] * len(y_valid)
+print(f1_score(y_valid, baseline_pred, average="macro"))
+print(balanced_accuracy_score(y_valid, baseline_pred))
+~~~
+
+With both classes represented, the baseline has recall one for the majority and zero for the minority. Its balanced accuracy is therefore 0.5. Record macro F1 as the primary comparison and keep Quick and Full results separate.`,
     explanation: "Define which label counts as positive and what one row represents. A majority predictor measures what class imbalance buys for free. Balanced accuracy averages recall across classes. Keep the final holdout separate from any folds used to choose models.",
     example: "A 90:10 split rewards constant majority guesses with 90% accuracy but recalls 1 and 0, giving balanced accuracy .5.",
     hints: ["Count missing sentinels as well as nulls.","Write down the split seed and baseline predictions before tuning."],
@@ -544,7 +726,32 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "55",
     prompt: "Implement a ColumnTransformer for numeric and categorical features; missing-value imputation and OneHotEncoder(handle_unknown='ignore'); one model Pipeline. Ensure preprocessing is fitted only on train folds. Predict on untouched validation rows.",
-    solution: "Reference structure: num=X.select_dtypes(include='number').columns; cat=X.columns.difference(num); pre=ColumnTransformer([('num',make_pipeline(SimpleImputer(strategy='median'),StandardScaler()),num),('cat',make_pipeline(SimpleImputer(strategy='most_frequent'),OneHotEncoder(handle_unknown='ignore')),cat)]); model=make_pipeline(pre,LogisticRegression(max_iter=1500)); fit(Xtr,ytr); predict(Xva). Use training-fold-only fitting and assert len(pred)==len(Xva).",
+    solution: String.raw`Keep the D12.1 split. Continuous columns need numerical fills, while categorical columns need a vocabulary learned from training. Select the columns by meaning, then check the inferred types.
+~~~python
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+
+nums = X_train.select_dtypes(include="number").columns
+cats = X_train.columns.difference(nums)
+numeric = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
+categorical = make_pipeline(
+    SimpleImputer(strategy="most_frequent"),
+    OneHotEncoder(handle_unknown="ignore", sparse_output=False))
+pre = ColumnTransformer([("num", numeric, nums), ("cat", categorical, cats)])
+~~~
+
+Fit both branches and the classifier together. At prediction time an unfamiliar category gets an all-zero indicator block. The feature width stays fixed, which lets the trained classifier accept that row.
+~~~python
+pipeline = make_pipeline(pre, LogisticRegression(max_iter=1000))
+pipeline.fit(X_train, y_train)
+pred = pipeline.predict(X_valid)
+assert len(pred) == len(X_valid)
+~~~
+
+Keep the complete pipeline for cross-validation. Each fold must learn fresh fill values and categories from its own training rows.`,
     explanation: "Use column names to route quantities and categories separately. Each transformer learns only from the fit call. A pipeline makes a fresh copy inside each validation fold. At prediction, reuse the stored medians and vocabulary.",
     example: "If training sizes are S and M, a new XL can map to two zero indicators. Adding a third column during prediction would violate the fitted model’s width.",
     hints: ["Decide which values need imputation before encoding.","Check row count and transformed width on a deliberately unseen level."],
@@ -563,7 +770,26 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Compare logistic regression, random forest, and HistGradientBoosting (choose encoding compatible with each) with identical stratified folds, balanced accuracy, and macro F1. State a model-selection rule before viewing results.",
-    solution: "Reference procedure: fixed StratifiedKFold(n_splits=5,shuffle=True,random_state=42); cross_validate each pipeline on training set for scoring={'bal':'balanced_accuracy','macro':'f1_macro'}, return_train_score=True. Record mean, SD, wall time. Note HistGradientBoosting may require dense encodings or preprocessing decisions; adapt pipeline appropriately. Prefer a simple robust model if differences are within uncertainty.",
+    solution: String.raw`Commit to the highest mean macro F1, breaking ties by balanced accuracy. Build the folds once from D12.1 training data. Reuse the dense preprocessing from D12.2 so histogram boosting also receives a supported input.
+~~~python
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.model_selection import StratifiedKFold, cross_validate
+splitter = StratifiedKFold(5, shuffle=True, random_state=42)
+folds = list(splitter.split(X_train, y_train))
+models = {"linear": LogisticRegression(max_iter=1000),
+          "forest": RandomForestClassifier(random_state=42),
+          "boost": HistGradientBoostingClassifier(random_state=42)}
+comparison = {}
+for name, clf in models.items():
+    run = cross_validate(make_pipeline(pre, clf), X_train, y_train,
+                         cv=folds, scoring=["f1_macro", "balanced_accuracy"])
+    f1 = run["test_f1_macro"]
+    bal = run["test_balanced_accuracy"]
+    comparison[name] = list(zip(f1, bal))
+    print(name, f1.mean(), bal.mean())
+~~~
+
+Compare the same row of each list to see how the models behave on exactly the same cases. A single excellent fold can hide an unstable result. Keep the separate validation set for a final check.`,
     explanation: "A linear model adds feature effects. Forests average trees grown on randomized samples. Histogram boosting bins features and adds trees to reduce current errors. Use the same validation rows so paired differences reflect the whole pipeline choice.",
     example: "Means .781 and .783 with fold swings of .04 are weak evidence for a costly upgrade. A predeclared tolerance of .005 could favor the faster candidate.",
     hints: ["Choose a primary metric and tie rule before fitting.","Check dense versus sparse input requirements and log fold-level differences."],
@@ -582,7 +808,28 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Improve the best model with TWO isolated experiments (e.g., missingness indicators, hyperparameters, threshold, handling imbalance). Log hypothesis, CV scores, runtime, and whether change improves minority recall. Never use final validation outcomes to repeatedly choose designs.",
-    solution: "Answer is an experiment log, not a fixed accuracy: E1 hypothesis → controlled modification → same CV folds → Δmacro F1/Δbal accuracy → interpretation; E2 likewise. For threshold experiments, use out-of-fold probabilities on train only via cross_val_predict(method='predict_proba') to avoid tuning on held-out evaluation. Note calibration and class balance impacts.",
+    solution: String.raw`Start from the D12.3 winner. Test two hypotheses independently. Missingness may carry signal, and grouping rare categories may reduce noise. Clone the same base pipeline twice so the second trial cannot inherit the first change.
+~~~python
+from sklearn.base import clone
+from sklearn.metrics import make_scorer, recall_score
+import numpy as np
+winner = max(comparison, key=lambda k: tuple(np.mean(comparison[k], axis=0)))
+base = make_pipeline(pre, models[winner])
+minority = y_train.value_counts().idxmin()
+metrics = {"f1": "f1_macro", "recall": make_scorer(recall_score, pos_label=minority)}
+changes = {"indicators": {"columntransformer__num__simpleimputer__add_indicator": True},
+           "rare groups": {"columntransformer__cat__onehotencoder__min_frequency": 0.05}}
+experiments = []
+for name, setting in [("base", {}), *changes.items()]:
+    trial = clone(base).set_params(**setting)
+    run = cross_validate(trial, X_train, y_train, cv=folds, scoring=metrics)
+    row = (name, run["test_f1"].mean(), run["fit_time"].sum(), run["test_recall"].mean())
+    print(row, run["test_f1"])
+    if name != "base":
+        experiments.append(row)
+~~~
+
+Compare each trial with the unchanged base on matching folds. A flag cannot help if the numeric columns have no missing values. Report that outcome honestly. Record any minority recall cost even if macro F1 rises.`,
     explanation: "An ablation tests a single causal hypothesis about the pipeline. Return to the same baseline for each branch. For threshold selection use probabilities predicted for rows excluded from fitting, then freeze the threshold before outer evaluation.",
     example: "Baseline recall .61, indicator-only .65 and weighting-only .60 imply changes +.04 and −.01. They say nothing yet about the combination.",
     hints: ["Name the expected direction of each change.","Compare both branches to the same control and include runtime."],
@@ -601,7 +848,27 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "45",
     prompt: "Finalize chosen pipeline, output full-length predictions on a new test frame (or held-out validation frame), add assertions for row order, no NaNs, correct target classes, and serialization. Write a 100-word competition report describing decisions and known limitations. Use ID,target in original order, for example 17,0 with binary labels. Retain one row per input.",
-    solution: "Reference: final_model.fit(Xtrain_full,ytrain_full) after CV choice; pred=final_model.predict(Xtest); assert len(pred)==len(Xtest); assert pd.Series(pred).notna().all(); assert set(pred).issubset(set(ytrain_full)); save via joblib.dump(final_model,'model.joblib'); export CSV index=False, preserve original ID/order. Report data cleaning, split/metric, chosen model, validation estimate, failure modes; avoid claiming test score.",
+    solution: String.raw`Freeze the winning settings first. This example keeps the unchanged base. If a trial won, apply its settings before refitting on all development rows. Preserve the template’s ID order.
+~~~python
+import joblib
+chosen = clone(base).fit(dev[X_train.columns], dev.target)
+joblib.dump(chosen, "model.joblib")
+restored = joblib.load("model.joblib")
+out = test[["ID"]].copy()
+out["target"] = restored.predict(test[X_train.columns])
+out.to_csv("submission.csv", index=False)
+~~~
+
+Read the saved file back. A correct in-memory table cannot catch an extra index column or a broken export.
+~~~python
+check = pd.read_csv("submission.csv", dtype={"ID": str})
+assert list(check) == ["ID", "target"]
+assert len(check) == len(test) and check.ID.is_unique
+assert check.ID.tolist() == test.ID.astype(str).tolist()
+assert check.notna().all().all() and check.target.isin([0, 1]).all()
+~~~
+
+In the 100-word report, name the data mode and split, give baseline and selected macro F1, explain the deciding comparison and state one limitation. Include the minority recall result and how you verified the saved model and file. Use your measured values.`,
     explanation: "A trained estimator depends on its encoder, feature order and class mapping. Save the complete pipeline and read your exported file back. Compare IDs in sequence and validate membership in the known target set.",
     example: "Source IDs 03 and 30 become 3 and 30 under numeric inference. Reading them as strings preserves the first identifier.",
     hints: ["Keep a pristine ID vector before preprocessing.","Compare predictions before and after reloading your own saved pipeline."],
@@ -610,112 +877,172 @@ export const scheduled: Exercise[] = [
     criteria: ["Serialization and file assertions","100-word summary of decisions and limitations"]
   },
   {
-    id: "D13.1",
-    difficulty: 'Advanced',
-    step: "Unique minimum",
-    walkthrough: "For rows (1,0),(0,2) and targets (2,6), squared residuals vanish at (2,3). Moving by (a,b) raises loss by a²+4b², strictly positive for nonzero moves. This argument needs independent columns. Identical columns would allow equal and opposite changes without penalty.",
-    prerequisites: "D02.3 curvature",
-    objective: "Solve least squares and use the Hessian to justify whether the solution is unique.",
-    title: "Prove uniqueness in least squares",
+    id: "D13.6",
+    difficulty: "Intermediate",
+    step: "Prediction cutoff",
+    walkthrough: "To predict wait at check-in, cover every column the receptionist fills out afterwards. Then circle the key that links visits by the same patient. It tells you which visits should travel together during validation.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "One row describes a parcel at dispatch. Identify which fields and rows are safe for evaluation on new couriers.",
+    title: "Audit a delivery log before splitting",
     label: "Priority",
     time: "45",
-    prompt: "Optimization: let f(w)=1/2||Aw−b||² with A=[[1,1],[1,-1]] and b=(2,0). Find minimizer w*, gradient and Hessian, and show whether minimizer is unique.",
-    solution: "AᵀA=[[2,0],[0,2]] and Aᵀb=(2,2), so w*=(1,1). ∇f=Aᵀ(Aw−b); H=AᵀA=2I positive definite, hence strictly convex and unique. Aw*=(2,0)=b, minimum 0.",
-    explanation: "The gradient of half the squared residual is the transpose applied to the residual. At a stationary point the residual is orthogonal to every column. Full column rank means every nonzero direction changes the fitted vector and has positive curvature.",
-    example: "For a single column (1,2) and target (3,1), the normal equation is 5w=5. At w=1 the residual (−2,1) is orthogonal to the column.",
-    hints: ["Compute the normal matrix and right-hand side.","Test a nonzero direction against the Hessian."],
-    mistake: "Stationarity alone does not prove uniqueness.",
-    exit: "What happens if two columns coincide?",
-    criteria: ["Normal equations and solution","Hessian and uniqueness"]
+    prompt: "Predict minutes to delivery at dispatch for previously unseen couriers. The log holds parcel_id, courier_id, planned_km, booked_time, signed_time and final_speed computed from the completed trip. Two identical rows share parcel A, B has two conflicting distances and C shares A’s courier. Specify the row unit, predictors, target construction and split. Name any missing field you need to request. Explain how you handle A, B and C and how you would verify the split.",
+    solution: String.raw`Keep one row per dispatched parcel. Use planned distance and the booking time known at dispatch. Compute the training label from signed time minus dispatch time. Request the dispatch timestamp if it is absent. Booking time alone cannot give transit time.
+
+Exclude signed time and final speed from the inputs. Use parcel ID for reconciliation and courier ID for grouping. Collapse the verified copy of A. Check B against the original dispatch record or quarantine both versions and report this exclusion.
+
+Keep C as a distinct delivery. Assign A and C to the same fold. Check unique parcel IDs and disjoint courier sets on each split, then fit any learned cleanup on the training side only.`,
+    explanation: "A dispatch prediction must be reproducible from what the courier knows when leaving. The same fact can be valid for a later prediction and unavailable for this one.",
+    example: "An order was promised by 18:00. The promised deadline is available at dispatch. The signature timestamp is written later, even if both appear side by side in the export.",
+    hints: ["The target can use a future event even when the inputs cannot.", "Can two distinct parcels still share information across the boundary?"],
+    mistake: "Removing every repeated courier discards valid deliveries. A unique parcel key alone cannot prevent courier overlap.",
+    exit: "What would change if you predicted at booking instead?",
+    criteria: ["Define the prediction time and separate inputs from the outcome.", "Reconcile duplicate keys and verify disjoint courier groups."]
   },
   {
-    id: "D13.2",
-    difficulty: 'Intermediate',
-    step: "Terminal contribution",
-    walkthrough: "A machine pays 2 now and continues with probability ¼. At discount .8, stopping forever contributes zero future value. Repeating gives V=2+.8(¼V+¾×0), hence V=2.5. Compare with an immediate exit worth 2.2 and check the assumed action wins.",
-    prerequisites: "Entry · weighted averages and equations",
-    objective: "Solve a discounted return equation and verify the maximizing action.",
-    title: "Solve a Bellman fixed point",
+    id: "D13.7",
+    difficulty: "Intermediate",
+    step: "Parse, flag and fill",
+    walkthrough: "Read a value such as “ 250 m ” in two parts. Trim the spaces, recognize the unit, then parse the number. Dividing only the metre entries by 1000 leaves kilometres unchanged.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Turn mixed distance strings into comparable measurements while preserving the original row identities.",
+    title: "Repair distances without losing parcels",
     label: "Priority",
     time: "55",
-    prompt: "Markov decision process: state S has action a leading terminal with reward 4; action b gives reward 1 and transitions back to S with probability .5 or terminal with probability .5. γ=.5. Find V*(S), optimal action, and justify your Bellman equation.",
-    solution: "a yields 4. If b were chosen, Q_b=1+.5(.5V(S)+.5·0)=1+.25V. Bellman V=max(4,1+.25V). Trying V=4 gives b=2<4, consistent. Optimal value V*=4, choose action a.",
-    explanation: "A state value is the best expected discounted return from that state. Add immediate reward once. Average the next-state values using transition probabilities, discount that average and maximize over actions. Check that the maximizing action agrees with your candidate.",
-    example: "If quitting pays 2 and looping pays 1.5 with discount .5, looping forever solves V=1.5+.5V=3. This exceeds the quit value.",
-    hints: ["Assign zero future value to a terminal state.","Substitute each candidate back into the maximum."],
-    mistake: "Discounting the immediate reward shifts the entire return.",
-    exit: "How could a higher discount change the decision?",
-    criteria: ["Action values and probabilities","Fixed point and policy"]
+    prompt: "Use the starter’s raw table. Remove exact copies, trim spaces and normalize case. Parse m and km to kilometres. Treat ?, unreadable values and negative distances as missing. Keep zero. Fill with the median observed on training rows only. Set clean to a DataFrame with columns parcel, km, missing in first-seen order, using 0/1 flags before filling. Print the fill value and verify one row per parcel.",
+    solution: String.raw`Separate the suffix from the numeric text so an invalid value stays visible. Only exact copies are safe to discard here.
+
+~~~python
+rows = raw.drop_duplicates().copy()
+text = rows["distance"].str.strip().str.lower()
+parts = text.str.extract(r"^([+-]?\d*\.?\d+)\s*(km|m)$")
+scale = parts[1].map({"km": 1.0, "m": 0.001})
+km = pd.to_numeric(parts[0], errors="coerce") * scale
+km = km.mask(km < 0)
+
+# Freeze the training statistic before touching validation gaps.
+fill = km[rows["split"] == "train"].median()
+clean = rows[["parcel"]].copy()
+clean["km"] = km.fillna(fill)
+clean["missing"] = km.isna().astype(int)
+assert clean["parcel"].is_unique
+print(fill, clean)
+~~~
+
+The valid training distances are 0, 1.5 and 3 km. Their median is 1.5. The valid 90 km validation trip stays 90. It has no vote in the fill value.`,
+    explanation: "Parsing converts text into values. A flag records that a value had to be repaired. Create that flag while the gaps are still visible.",
+    example: "A training median of 2 km fills a missing entry with 2. Its flag remains 1, while a measured 2 km has flag 0.",
+    hints: ["Match km before m, or extract the whole unit separately.", "Compute a Boolean mask for training rows before taking the median."],
+    mistake: "Filling first makes every later missingness flag zero. A zero-length trip is also different from an unknown one.",
+    exit: "How would you handle a fold with no observed training distances?",
+    criteria: ["Convert valid units and retain one ordered row per parcel.", "Flag invalid values and fill with the training median alone."]
   },
   {
-    id: "D13.3",
-    difficulty: 'Intermediate',
-    step: "Assignment before averaging",
-    walkthrough: "Points 0,2,8 start with centers 0 and 6. Nearest-center groups are {0,2} and {8}. New centers 1 and 8 cost 1+1+0=2. Recheck assignments since moving the boundary can move points too.",
-    prerequisites: "Entry · distances and means",
-    objective: "Reassign points, update centers and explain the effect of initialization on distortion.",
-    title: "Minimize clustering distortion",
+    id: "D13.8",
+    difficulty: "Intermediate",
+    step: "Feature design",
+    walkthrough: "Compare a route with 8 stops in 4 km to one with 12 stops in 12 km. The second has more stops in total. The first packs twice as many into each kilometre.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Choose a rate, a nonlinear transform and a clock representation using only planned quantities.",
+    title: "Design a representation for a night route",
     label: "Core",
     time: "60",
-    prompt: "Clustering: points (0,0),(0,2),(6,0),(6,2). Run one K-means iteration for k=2 from centers (0,0) and (6,0): assignments, new means, and within-cluster squared-error objective. Then discuss local minima and initialization.",
-    solution: "Each left point closer to (0,0) and right points closer to (6,0). New centers μ1=(0,1), μ2=(6,1). SSE each point distance²=1, four points → total SSE=4. K-means alternating assignments/means reduces SSE monotonically but can reach local minima; different starts can yield different partitions.",
-    explanation: "K-means alternates nearest-center assignment and replacing each center with its assigned mean. The mean minimizes squared distances because deviations about the mean sum to zero. Each step can only preserve or lower the objective.",
-    example: "For points 1 and 5, center 1 costs 16. Moving to the mean 3 costs 4+4=8.",
-    hints: ["Compare squared distances before moving centers.","Recompute distortion using the updated centers."],
-    mistake: "A decreasing objective does not certify global optimality.",
-    exit: "Which alternative initialization could yield a different partition?",
-    criteria: ["Assignments and updated means","SSE and initialization"]
+    prompt: "At dispatch a route has 12 planned stops in 3 km, 99 parcels and departure hour 23. Compute stops per km, log1p of parcel count using natural logs, and the pair (cos, sin) for the hour on a 24-hour circle. Give decimals to four places. Compare hour 23 with 0 and 12. Give a safe policy for zero distance and explain what each transformation lets a linear model express.",
+    solution: String.raw`The rate is $12/3=4$ stops per kilometre. It gives a linear model a direct density effect. Preserve both original counts. At zero distance mark the rate missing, add an undefined-rate flag and fit a fallback on the training fold.
+
+The transformed count is $\ln(1+99)=\ln 100\approx4.6052$. This compresses large loads, so one additional parcel has less effect on the predicted time for a full truck.
+
+At 23 the angle is $23\pi/12$. The pair is approximately $(0.9659,-0.2588)$. Midnight is $(1,0)$ and noon is $(-1,0)$. Midnight is one hour away and noon is eleven. Separate weights on the two coordinates allow a smooth daily peak at a learned hour.`,
+    explanation: "A feature is one measurement fed to a model. A derived feature can reveal a useful comparison while adding no new observations.",
+    example: "With a 24-hour clock, one hour is a turn of 15 degrees. Comparing two directions on a circle respects the boundary at midnight.",
+    hints: ["Use an angle of 2π times the fraction of the day elapsed.", "Compare the shorter arc on the clock. Preserve the reason a ratio could not be computed."],
+    mistake: "A single cosine merges equal offsets on either side of midnight. A raw hour makes 23 and 0 appear far apart.",
+    exit: "When might a sharp closing-time indicator be better than a smooth daily cycle?",
+    criteria: ["Compute the rate and logged count and handle zero safely.", "Compare clock coordinates and interpret the model effects."]
   },
   {
-    id: "D13.4",
-    difficulty: 'Advanced',
-    step: "From variance to a tail bound",
-    walkthrough: "A nonnegative variable Y contributes at least t each time Y≥t, so E[Y]≥tP(Y≥t). Apply this to squared deviation with t equal to the squared tolerance. For four independent observations of variance 1 the average has variance 4/16. If all four copy one draw, covariance terms remain and variance stays 1.",
-    prerequisites: "Entry · variance of independent sums",
-    objective: "Derive a sample mean tail bound and pinpoint where independence enters.",
-    title: "Bound a sample mean",
+    id: "D13.9",
+    difficulty: "Advanced",
+    step: "Paired ablation",
+    walkthrough: "Imagine a base time of ten minutes. Rain adds two, rush adds three and the combination adds another four. An additive rule predicts fifteen in both conditions together. A product term can raise that prediction to nineteen.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Isolate the effect of an interaction using out-of-group predictions and a common error measure.",
+    title: "Test whether rain changes the rush-hour delay",
     label: "Core",
     time: "60",
-    prompt: "Theory/proof: assume independent Bernoulli variables X1,...,Xn with P(Xi=1)=p. Show E[mean]=p, Var(mean)=p(1−p)/n and derive Chebyshev bound for P(|mean−p|≥ε). State what independence is used for.",
-    solution: "Linearity E[mean]=(1/n)Σp=p. Variance of independent sum=(1/n²)ΣVar(Xi)=(1/n²)·n p(1−p)=p(1−p)/n. Chebyshev: P(|mean−p|≥ε)≤p(1−p)/(nε²). Independence removes covariance cross terms; identical marginal variance is also used.",
-    explanation: "A Bernoulli variable satisfies X²=X, hence variance p−p². Expectations add without independence. Variance of a sum also includes twice every pairwise covariance. Apply Markov’s inequality to the squared deviation to obtain Chebyshev.",
-    example: "For 25 fair independent bits the mean has variance .01. A deviation of at least .2 has probability at most .01/.04=.25.",
-    hints: ["Track the square of the averaging factor.","Identify exactly where all covariance terms vanish."],
-    mistake: "The variance of a scaled variable uses the square of the scale.",
-    exit: "Would pairwise independence suffice here?",
-    criteria: ["Expectation and covariance argument","Deviation inequality"]
+    prompt: "Use the starter table of three depots. Hold out each depot once in A, B, C order. Fit LinearRegression with an intercept on rain and rush, then on those columns plus rain × rush. Refit on the other two depots each time. Set predictions to a DataFrame indexed like trips with columns raw and product, and scores to three (raw MAE, product MAE) pairs in depot order. Print the paired gains. Explain why this result may change on real routes.",
+    solution: String.raw`Keep the same validation mask for both fits. Each cell in the output records a prediction made without that depot.
+
+~~~python
+features = trips[["rain", "rush"]].copy()
+features["product"] = features["rain"] * features["rush"]
+predictions = pd.DataFrame(index=trips.index, columns=["raw", "product"], dtype=float)
+scores = []
+for depot in ["A", "B", "C"]:
+    valid = trips["depot"] == depot
+    y = trips["minutes"]
+    errors = []
+    for name, width in [("raw", 2), ("product", 3)]:
+        X = features.iloc[:, :width]
+        model = LinearRegression().fit(X.loc[~valid], y.loc[~valid])
+        pred = model.predict(X.loc[valid])
+        predictions.loc[valid, name] = pred
+        errors.append(mean_absolute_error(y.loc[valid], pred))
+    scores.append(tuple(errors))
+    print(depot, "minutes saved in MAE", errors[0] - errors[1])
+~~~
+
+The raw MAE is 2 at each depot. With the product it falls to 1.5, 0 and 1.5. The mean gain is one minute.
+
+Check depot B by hand. In dry off-peak, dry peak, rainy off-peak and rainy peak order, its times are 12, 16, 14 and 26. The raw fit predicts 10, 18, 16 and 24. Each miss costs two minutes. Rain adds two minutes off peak but ten at peak, so the product can capture the extra eight.
+
+A runs one minute faster than B and C runs one minute slower. When A is held out, B and C average half a minute above B, putting their prediction 1.5 minutes above A. Different depot effects, noise or rare rainy rush hours could shrink or reverse the gain.`,
+    explanation: "A linear model adds the same rain penalty at every hour. A product of two binary flags allows an extra penalty only when both are on. Removing one input and measuring the effect is called an ablation.",
+    example: "Absolute errors of 2, 0, 4 and 2 minutes give a mean absolute error of 2 minutes. Lower is better.",
+    hints: ["Build the product row by row before fitting. Do not use depot as a predictor.", "Assign each held-out prediction to its original index. Score it against the matching duration."],
+    mistake: "Fitting once on all depots and scoring each slice separately still evaluates training rows.",
+    exit: "What if one training fold never contains a rainy rush hour?",
+    criteria: ["Fit both models anew with one depot held out each time.", "Align predictions and compare paired absolute errors in minutes."]
   },
   {
-    id: "D13.5",
-    difficulty: 'Advanced',
-    step: "Testing rival hypotheses",
-    walkthrough: "A drop from .9 to .6 on a new camera could reflect a watermark shortcut or blur. Mask only the watermark, then separately blur the original images. Keep labels and subjects matched. If camera and class coincide perfectly the effects cannot be separated without new data.",
-    prerequisites: "D09.3 performance diagnosis",
-    objective: "Pair competing explanations of a score gap with tests and defend a selection procedure.",
-    title: "Investigate a generalization gap",
+    id: "D13.10",
+    difficulty: "Advanced",
+    step: "Shift audit",
+    walkthrough: "A feature may help a busy site by one minute but hurt a small site by five. Report both site changes before pooling the rows.",
+    prerequisites: "D06.2 · tabular preprocessing and validation",
+    objective: "Use paired errors and deployment constraints to decide whether to ship a candidate.",
+    title: "Decide whether a feature survives deployment",
     label: "Extension",
     time: "50",
-    prompt: "Written synthesis: a classifier reaches 99% train accuracy but 70% val accuracy. Design three distinct hypotheses (capacity, leakage, shift), a diagnostic for each, and a defensible model-selection protocol. Present a 1-page answer under timed conditions.",
-    solution: "Expected: overfitting capacity → learning curves/regularize, CV gap; leakage → audit preprocessing/ID/duplicate/temporal features, pipeline split; distribution shift → compare covariates, time/group-split validation. Use untouched holdout for final check; tune on inner CV. Clearly separate causes from symptoms and quantify uncertainty.",
-    explanation: "A performance gap is an observation. Build competing explanations with different testable predictions. Compare learning curves for capacity, provenance for forbidden information and feature distributions for population changes. Keep final evaluation outside this investigation.",
-    example: "If a camera watermark identifies training classes but vanishes at deployment, masking it and splitting by camera can reveal a shortcut even with unchanged architecture.",
-    hints: ["Give each hypothesis a diagnostic that could weaken it.","Put all tuning inside the outer evaluation boundary."],
-    mistake: "Leakage can inflate validation scores and mask a gap too.",
-    exit: "Which diagnostic would you run first and why?",
-    criteria: ["Three falsifiable hypotheses","Protected evaluation and uncertainty"]
+    prompt: "An optional scanner flag known at dispatch changes MAE from 6 to 4 minutes on 90 old-site deliveries and from 8 to 11 on 10 new-site deliveries. Compute the pooled gain now and with 60% new-site traffic. Explain one failure mechanism, a paired follow-up experiment and a safe rollout decision. Would replacing the flag with a scan recorded on arrival help?",
+    solution: String.raw`Current MAE changes from $0.9(6)+0.1(8)=6.2$ to $0.9(4)+0.1(11)=4.7$. The gain is 1.5 minutes.
+
+At 60% new traffic the same rates give 7.2 and 8.2. The feature would cost one minute on average if the group errors held steady. Ten new-site examples leave considerable uncertainty.
+
+A missing scan might mean overload at old sites but missing equipment at new ones. Keep the baseline for new sites, collect more examples and compare paired errors on fresh site and time blocks with and without the flag. Arrival scans would leak future information.`,
+    explanation: "A useful validation average can conceal a failure for a group that matters. Check who contributes to the average and when each input first exists.",
+    example: "Two sites with 20 and 80 parcels and errors of 3 and 1 minutes have pooled MAE 1.4. An equal-site average gives 2.",
+    hints: ["Weight minutes by the deployment mix.", "Check whether absence means the same thing at both kinds of site."],
+    mistake: "Averaging the two site errors equally silently assumes a 50–50 traffic mix.",
+    exit: "At what new-site share do the estimated errors tie?",
+    criteria: ["Weight both errors under each traffic mix.", "Connect a shift mechanism to a deployment-safe evaluation."]
   },
   {
     id: "D14.1",
     difficulty: 'Intermediate',
     step: "Iterating to stability",
     walkthrough: "With centers 0 and 8, points 0,4,5,9 put 4 in the first group by the tie rule. New means are 2 and 7. The boundary 4.5 keeps the groups fixed on the next pass.",
-    prerequisites: "D13.3 centroid updates",
+    prerequisites: "D06.2 · scaling and distances",
     objective: "Trace two clustering iterations with explicit ties and compare starting positions.",
     title: "Iterate nearest centers",
     label: "Priority",
     time: "40",
     prompt: "K-means 1D data [0,1,8,9], k=2 initialized at centers 0 and 1. Perform assignment/update iterations until convergence, showing how poor initialization changes early behavior. Break exact ties toward smaller indexed centroid.",
-    solution: "First assignment: 0→μ1=0, 1→μ2=1, 8→μ2,9→μ2, so means 0 and 6. New assignment: 0,1→μ1;8,9→μ2, means 0.5 and 8.5. Next assignments unchanged, converge; SSE=(.5²+.5²)+(.5²+.5²)=1. Alternative starts can converge sooner; this case ultimately separates clusters.",
+    solution: String.raw`With centers 0 and 1, only 0 joins the first group. The second gets 1, 8 and 9, because even the faraway points are slightly closer to 1. The means become 0 and 6.
+
+The new midpoint is 3. The point 1 moves to the first group, giving {0,1} and {8,9}. Their means are 0.5 and 8.5.
+
+The midpoint is now 4.5. No point changes group, so the centers are stable. Starting at 0 and 9 would have produced this partition on the first pass.`,
     explanation: "In one dimension the boundary between two means is their midpoint. Assign every point using the same old centers, update both means together and repeat until memberships stabilize. Track distortion to catch implementation errors.",
     example: "Centers 2 and 10 split at 6. With data 2,4,9 the updated means are 3 and 9. The boundary remains 6, so assignments are stable.",
     hints: ["Use the midpoint to make the first partition.","Recompute the boundary after every update."],
@@ -734,7 +1061,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "45",
     prompt: "A two-component mixture has equal priors; x=1 has Gaussian likelihood density 0.2 under component A and 0.6 under B. Calculate responsibilities r_A,r_B. Given points x1=1,x2=3 with responsibilities for A (.25,.75), compute the M-step updated mean of A.",
-    solution: "r_A=(.5·.2)/(.5·.2+.5·.6)=.25; r_B=.75. New μ_A=(.25·1+.75·3)/(.25+.75)=2.5. For a full GMM, covariance and mixture priors also update from weighted counts.",
+    solution: String.raw`Multiply each density by its prior. A contributes $0.5(0.2)=0.1$ and B contributes $0.5(0.6)=0.3$. Their sum, 0.4, is the density of the observation under the mixture.
+
+Divide each contribution by 0.4. The responsibilities are 0.25 for A and 0.75 for B. They sum to one because the two components share responsibility for the point.
+
+For the mean update, read A’s weights across both points. Its effective count is 0.25 + 0.75 = 1 and its weighted sum is 0.25 × 1 + 0.75 × 3 = 2.5. The new mean is 2.5, closer to the more heavily weighted point.`,
     explanation: "In a mixture each observation may be explained by several components. Multiply density by prior and normalize across components to get responsibilities. During estimation each responsibility contributes a fractional observation to the component count.",
     example: "For prior-weighted densities .06 and .14 the first share is .3. Values 2 and 6 with weights .3 and .7 give mean 4.8.",
     hints: ["Normalize across components for a single point.","For the new mean, normalize across points for a single component."],
@@ -753,7 +1084,34 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Implement KMeans, GaussianMixture, DBSCAN on a synthetic two-moons dataset. Scale features; compare labels visually, silhouette score when meaningful, and number of discovered clusters. Explain why silhouette is inappropriate when only one cluster or all noise.",
-    solution: "Reference Python: X,_=make_moons(n_samples=500,noise=.07,random_state=42); X=StandardScaler().fit_transform(X); fit_predict KMeans(n_clusters=2,n_init=10), GaussianMixture(n_components=2), DBSCAN(eps=0.2,min_samples=5). Plot labels. KMeans/GMM tend toward centroid/elliptical assignments; DBSCAN may recover nonconvex moons given good eps. Silhouette requires at least two non-noise clusters and fewer clusters than samples; don't compare misleadingly if only noise or one cluster.",
+    solution: String.raw`Scale the coordinates once so all three methods use the same geometry. Fit each method without using the moon labels.
+~~~python
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score
+import matplotlib.pyplot as plt
+Z = StandardScaler().fit_transform(X)
+methods = {"kmeans": KMeans(2, random_state=42),
+           "gmm": GaussianMixture(2, random_state=42),
+           "dbscan": DBSCAN(eps=0.25, min_samples=5)}
+clusters = {}
+for name, method in methods.items():
+    labels = clusters[name] = method.fit_predict(Z)
+    keep = labels != -1
+    count = len(set(labels[keep]))
+    score = (silhouette_score(Z[keep], labels[keep])
+             if 1 < count < keep.sum() else None)
+    print(name, count, score, "noise", (~keep).sum())
+    plt.figure()
+    plt.scatter(*Z.T, c=labels, s=8)
+    plt.title(name)
+plt.show()
+~~~
+
+Silhouette compares the distance within a group with the distance to a competing group. One cluster has no competitor. All noise leaves no points to compare. Report excluded noise alongside the score.
+
+Inspect whether each color follows a crescent. K-means favors compact groups, a Gaussian component favors an ellipse, and DBSCAN can follow connected dense regions. A higher silhouette can still split a curved moon.`,
     explanation: "K-means uses distance to centers. A Gaussian mixture can fit tilted ellipses. DBSCAN connects dense neighborhoods and marks isolated points as noise. Silhouette compares mean distance within a cluster to the nearest alternative, so elongated clusters can score poorly.",
     example: "Within distance 2 and nearest other distance 5 give (5−2)/5=.6. A single cluster offers no other distance.",
     hints: ["Standardize once and plot all labels on identical axes.","Exclude noise explicitly and report its fraction before comparing silhouettes."],
@@ -772,7 +1130,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "PCA: covariance matrix [[3,1],[1,3]]. Find eigenvalues/eigenvectors, one-dimensional explained-variance ratio, and 1D reconstruction of x=(2,0) assuming centered data and principal unit vector with nonnegative components.",
-    solution: "Eigenvalues λ1=4 eigenvector v1=(1,1)/√2 and λ2=2 v2=(1,−1)/√2. Explained variance first=4/(4+2)=2/3. Projection coefficient x·v1=√2. Reconstruction=√2 v1=(1,1). Residual=(1,−1), squared norm2.",
+    solution: String.raw`Multiplying by (1,1) gives (4,4), so equal movement in the two coordinates has eigenvalue 4. Multiplying by (1,−1) gives (2,−2), giving eigenvalue 2.
+
+Normalize both directions by dividing by $\sqrt2$. Keep $u=(1,1)/\sqrt2$ because the larger eigenvalue accounts for $4/(4+2)=2/3$ of the variance.
+
+The scalar coordinate of (2,0) is $x^\top u=\sqrt2$. Multiply by u to reconstruct (1,1). The discarded residual (1,−1) is perpendicular to u, as a projection requires.`,
     explanation: "For centered data the variance along a unit vector v is vᵀΣv. Maximizing under the unit constraint gives an eigenvector of the largest eigenvalue. Divide that eigenvalue by the trace for retained variance. Multiply the scalar projection by v to reconstruct.",
     example: "For covariance diag(5,1), retaining the first coordinate preserves 5/6 of variance. Point (3,4) reconstructs as (3,0) with squared error 16.",
     hints: ["Try sum and difference directions for equal diagonal entries.","Normalize the leading vector before projecting twice."],
@@ -791,7 +1153,17 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "55",
     prompt: "Derive the E- and M-steps for a 1D equal-variance Gaussian mixture with unknown means and priors but fixed σ². Check two updates on x=−1,1 with equal priors, σ²=1 and means −0.5,0.5. Explain why each exact EM iteration does not decrease observed log-likelihood and why it may still find a local optimum.",
-    solution: "For positive variance and nonzero component masses, E-step r_ik=π_k exp(−(x_i−μ_k)²/(2σ²))/Σ_j π_j exp(...). M-step N_k=Σ_i r_ik, π_k=N_k/n, μ_k=Σ_i r_ik x_i/N_k. EM increases the lower bound via Jensen; E-step makes bound tight at current θ; maximizing bound in M-step cannot lower marginal log likelihood. Nonconvex likelihood allows local optima, label switching, or singularities under less constrained covariance setups. Specifically the variable part of the bound is Σᵢₖ rᵢₖ[log πₖ − (xᵢ−μₖ)²/(2σ²)]. Setting its mean derivative to zero gives Σᵢ rᵢₖ(xᵢ−μₖ)=0. The prior constraint gives Nₖ/πₖ=λ and summing gives λ=n. Assume positive effective counts. On the symmetric example the positive point assigns the right component weight sigmoid(2m) for means ±m. The negative point assigns it the complementary weight. Thus the next positive mean is 2 sigmoid(2m)−1=tanh(m) and the priors stay equal. Two iterations give means ±0.4621 then ±0.4318.",
+    solution: String.raw`For each point, give component k weight $a_{ik}=\pi_k\exp(-(x_i-\mu_k)^2/(2\sigma^2))$. The common Gaussian normalizing constant cancels. The E-step sets $r_{ik}=a_{ik}/\sum_j a_{ij}$.
+
+Hold those responsibilities fixed. The parameter-dependent part of the lower bound is $\sum_{i,k}r_{ik}[\log\pi_k-(x_i-\mu_k)^2/(2\sigma^2)]$. Setting the mean derivative to zero gives $\sum_i r_{ik}(x_i-\mu_k)=0$.
+
+With positive effective count $N_k=\sum_i r_{ik}$, this yields $\mu_k=\sum_i r_{ik}x_i/N_k$. For priors summing to one, a multiplier gives $N_k/\pi_k=\lambda$. Summing counts gives λ = n, hence $\pi_k=N_k/n$.
+
+For means ±m, the right component’s log odds at +1 are 2m. Its responsibilities at +1 and −1 are therefore $\sigma(2m)$ and $1-\sigma(2m)$, using σ here for the sigmoid. Its count stays one and both priors stay equal.
+
+The new positive mean is $2\sigma(2m)-1=\tanh(m)$. Starting from 0.5 gives means ±0.4621 and then ±0.4318.
+
+Jensen’s inequality gives a lower bound on observed log likelihood. Choosing the posterior responsibilities makes it tight at the current parameters. Maximizing that bound cannot decrease the observed likelihood. The likelihood can have several peaks, so this argument alone gives no global guarantee.`,
     explanation: "Insert positive weights q that sum to one into each log mixture. Concavity gives log Σq(a/q) ≥ Σq log(a/q). Equality holds when a/q is constant across components. Hold q fixed and maximize this bound under the prior sum constraint.",
     example: "For masses .2 and .3, weights .4 and .6 make both ratios .5. The lower bound then equals log .5 exactly.",
     hints: ["Find weights making Jensen tight.","Differentiate the weighted quadratic for each mean and use a multiplier for the priors."],
@@ -804,13 +1176,17 @@ export const scheduled: Exercise[] = [
     difficulty: 'Intermediate',
     step: "Synchronous updates",
     walkthrough: "Suppose A pays 1 to enter B, and B pays 4 to finish. At discount .5 and zero initial values, the first sweep gives (1,4). Only the next sweep uses that 4 to produce (3,4). Read from an unchanged copy during each sweep.",
-    prerequisites: "D13.2 discounted returns",
+    prerequisites: "D04.1 · conditional expectations",
     objective: "Compute two synchronous backups and solve for values that remain unchanged by another sweep.",
     title: "Sweep state values synchronously",
     label: "Priority",
     time: "35",
     prompt: "A deterministic MDP has A→B reward 0, B→terminal reward 10 and A→terminal reward 3; discount γ=.8. Starting V0=0, perform two synchronous value-iteration sweeps for A and B, then find V*.",
-    solution: "V1(B)=10; V1(A)=max(0+.8·0,3)=3. V2(B)=10; V2(A)=max(.8·10,3)=8. Fixed point V*(B)=10, V*(A)=8 (choose A→B).",
+    solution: String.raw`A synchronous sweep reads only the previous values. Initially B is worth zero, so A compares stopping for 3 with moving for $0+0.8(0)=0$. B can collect 10. The first sweep gives (3,10).
+
+Now A can see B’s reward. Its alternatives are 3 and $0+0.8(10)=8$. B still gives 10. The second sweep gives (8,10).
+
+Another sweep changes neither entry. Thus $V^*(A)=8$ and $V^*(B)=10$. The optimal route goes through B.`,
     explanation: "One Bellman sweep extends the planning horizon by one transition. Compute every new value from the same frozen old table. Terminal continuation is zero, even if entering the terminal pays a reward.",
     example: "If a detour pays 6 on its second step with discount .5, its present value is 3. An immediate 4 still wins.",
     hints: ["Write a column for each sweep.","Do not use a newly computed neighbor until the next column."],
@@ -829,7 +1205,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "Q-learning: Q(s,a)=2, reward=−1, γ=.9, α=.25, next-state max Q=6. Calculate updated Q. Repeat if terminal transition. Explain off-policy feature of Q-learning.",
-    solution: "Target nonterminal r+γmax Q'=−1+.9·6=4.4; update 2+.25(4.4−2)=2.6. Terminal target=−1 (no bootstrap), update 2+.25(−1−2)=1.25. Q-learning bootstraps with max over actions regardless of behavior action, hence off-policy.",
+    solution: String.raw`For a nonterminal step the target includes the best estimated future value. It is −1 + 0.9 × 6 = 4.4. The current estimate is 2, so the prediction error is 2.4.
+
+Move one quarter of the way toward the target. The updated value is 2 + 0.25 × 2.4 = 2.6.
+
+At termination the target is just −1. The update becomes 2 + 0.25 × (−3) = 1.25. Q-learning is off-policy because the nonterminal target uses the best next action even when exploration actually chooses another one.`,
     explanation: "A temporal difference compares a sampled target with the current estimate. Move a fraction α of that difference. A terminal observation has no future reward. Q-learning targets a greedy continuation even if data came from exploration.",
     example: "At estimate 5, target 1 and step .1, the change is −.4 and the updated value 4.6. It stays between old estimate and target.",
     hints: ["Write the two targets before applying the learning rate.","Compare the behavior action with the maximum in the target."],
@@ -848,7 +1228,36 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "75",
     prompt: "Implement value iteration in a small 3×3 gridworld with terminal goal +1, obstacle, step cost −0.04, discount .9. Define transitions precisely, stop when max change<1e−6, output policy arrows and values. For a shared reference use (0,0) start, (1,1) wall and (2,2) goal.",
-    solution: "Reference: model states as non-obstacle cells; actions up/down/left/right deterministic (invalid move stays put). Define reward on transition: goal +1 on entry, otherwise −.04, terminal V=0 thereafter. Repeatedly V_new[s]=max_a Σ_{s'}P(s'|s,a)(R+γV[s']); terminate when max abs difference<tol. policy[s]=argmax_a corresponding Q. Numerical values depend on selected obstacle/goal configuration; include coordinates and verify goal-directed behavior. For these coordinates the values by distance 0 through 4 are 0, 1, .86, .734, .6206. A shortest route goes right twice then down twice.",
+    solution: String.raw`Use (row, column) coordinates. Hitting the boundary or wall keeps you in place and still costs 0.04. Entering the goal earns 1 once. The goal itself has no remaining value.
+~~~python
+cells = {(r, c) for r in range(3) for c in range(3)} - {wall}
+def step(s, action):
+    t = (s[0] + action[0], s[1] + action[1])
+    if t not in cells:
+        t = s
+    return t, 1.0 if t == goal else -0.04
+
+values = dict.fromkeys(cells, 0.0)
+def score(s, a):
+    t, reward = step(s, a)
+    return reward + gamma * values[t]
+~~~
+
+Build a new table before replacing the old one. Otherwise a state visited late in the sweep could read a neighbor’s newly computed value.
+~~~python
+while True:
+    new = {s: max(score(s, a) for a in actions) for s in cells - {goal}}
+    new[goal] = 0.0
+    delta = max(abs(new[s] - values[s]) for s in cells)
+    values = new
+    if delta < 1e-6:
+        break
+for s in sorted(cells - {goal}):
+    best = max(actions, key=lambda a: score(s, a))
+    print(s, values[s], "↓↑→←"[actions.index(best)])
+~~~
+
+One step away the value is 1. Each extra step applies $v\mapsto-0.04+0.9v$, giving 0.86, 0.734 and 0.6206 at the start. Right twice then down twice and the reverse order are equally good.`,
     explanation: "Model each state-action pair as a next state, immediate reward and terminal flag. Apply a synchronous maximum over four action returns. At convergence, recompute the maximizing action from the final values and mark ties consistently.",
     example: "With entry reward 2, step cost −.1 and discount .5, the cell adjacent to the goal has value 2. Two steps away the value is .9.",
     hints: ["Define wall collisions and goal entry first.","Measure the largest absolute change over all free cells per sweep."],
@@ -867,7 +1276,42 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Implement tabular epsilon-greedy Q-learning on the SAME gridworld. Use 10,000 episodes, compare learned greedy policy to value-iteration optimum, and plot return moving average. Explain limitations.",
-    solution: "Reference loop for each episode: s=start; choose random action with prob ε otherwise argmax Q[s]; step environment; target=r+(0 if done else γmaxQ[s']); Q[s,a]+=α(target−Q[s,a]); update s, stop on done/max_steps. Compare choices against optimal policy on reachable states, not just one trajectory. Tune α,ε decay. Exploration and finite episodes mean exact match isn't guaranteed.",
+    solution: String.raw`Reuse step and actions from the previous part. An exploratory move samples uniformly. Otherwise the agent chooses the largest stored value. The update always uses the greedy future estimate and stops bootstrapping at the goal.
+~~~python
+import random
+import matplotlib.pyplot as plt
+rng = random.Random(42)
+Q = {(s, a): 0.0 for s in cells for a in actions}
+def greedy(s):
+    return max(actions, key=lambda a: Q[s, a])
+
+returns = []
+for episode in range(10000):
+    s, total = start, 0.0
+    for t in range(100):
+        a = rng.choice(actions) if rng.random() < 0.1 else greedy(s)
+        nxt, r = step(s, a)
+        total += gamma ** t * r
+        target = r if nxt == goal else r + gamma * Q[nxt, greedy(nxt)]
+        Q[s, a] += 0.2 * (target - Q[s, a])
+        s = nxt
+        if s == goal:
+            break
+    returns.append(total)
+~~~
+
+Switch off exploration to evaluate. Collect the greedy route with a cap so a mistaken loop cannot run forever. Smooth the training returns over 100 episodes.
+~~~python
+path = [start]
+while path[-1] != goal and len(path) <= 100:
+    s = path[-1]
+    path.append(step(s, greedy(s))[0])
+print(path)
+plt.plot([sum(returns[i-100:i]) / 100 for i in range(100, len(returns)+1)])
+plt.show()
+~~~
+
+A four-move path matches the optimal length. Tied optimal actions can produce different arrows. Training returns can stay below 0.6206 because the agent still explores. One successful path says little about states it rarely visited.`,
     explanation: "With probability ε choose uniformly, otherwise choose a maximizing action. Update only the visited state-action pair. Exploration affects observed returns even after the greedy policy is good. Evaluate the frozen greedy policy separately.",
     example: "With ε=.2 and four actions, a unique greedy action is chosen with probability .8+.2/4=.85.",
     hints: ["Reuse exactly the planner’s transition function.","Cap episode length and compare against all optimal tied actions."],
@@ -886,7 +1330,15 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "55",
     prompt: "Prove the Bellman optimality operator T is a γ-contraction in sup norm when 0≤γ<1. Explain what this implies for value iteration.",
-    solution: "For any V,W, |(TV)(s)−(TW)(s)|=|max_a q_a(V)−max_a q_a(W)|≤max_a|q_a(V)−q_a(W)|≤γ||V−W||∞ since transition probabilities sum to 1. Taking max over s gives ||TV−TW||∞≤γ||V−W||∞. For finite states and bounded rewards the space is complete. Successive differences are bounded by γᵏ times the first difference, so their geometric tail tends to zero and the iterates converge. Continuity gives a fixed point. Two fixed points at distance d satisfy d≤γd, forcing d=0. At γ=0 one sweep suffices. At γ=1 a single zero-reward self-loop can leave every value fixed.",
+    solution: String.raw`Let $d=\|V-W\|_\infty$, the largest difference at any state. For one fixed action, the immediate rewards cancel. The remaining difference is a discounted weighted average of successor differences, each bounded in magnitude by d.
+
+The weights are probabilities summing to one, so the change in any action value is at most γd. Even if the best action changes, the maximum cannot rise by more than γd. Swap V and W to get the same bound on a decrease.
+
+Take the largest change over all states. This gives $\|TV-TW\|_\infty\le\gamma d$. With γ < 1 the map contracts.
+
+For finite states and bounded rewards, successive changes shrink geometrically. Their tail tends to zero, so the iterates converge in the complete space of value vectors. Continuity makes the limit a fixed point.
+
+Two fixed points at distance d would satisfy $d\le\gamma d$, forcing d = 0. At γ = 0 one sweep suffices. At γ = 1 a zero-reward self-loop can leave every value fixed.`,
     explanation: "The sup norm is the largest absolute coordinate. An expectation cannot exceed the largest absolute input in magnitude. Two maxima differ by at most the largest paired difference. Compose these facts and track the discount factor.",
     example: "For vectors (4,1) and (3,5), the maxima differ by 1 while the largest paired difference is 4. Different maximizers cause no problem.",
     hints: ["Use the maximizing action for one vector as a candidate for the other.","Cancel identical rewards before bounding the transition average."],
@@ -905,7 +1357,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "35",
     prompt: "For x=(1,2), W=[[1,−1],[2,1]] (input-by-hidden), b=(0,0), ReLU, v=(1,−2), c=1, target y=0 and loss 0.5(z−y)^2, calculate hidden activations, output and loss.",
-    solution: "h_pre=xW=(1+4,−1+2)=(5,1); ReLU h=(5,1). z=h·v+c=5−2+1=4. L=.5·4²=8.",
+    solution: String.raw`Read each column of W as the weights feeding one hidden unit. The first receives $1(1)+2(2)=5$. The second receives $1(-1)+2(1)=1$. Both biases are zero.
+
+Both inputs are positive, so ReLU keeps h = (5,1). Cache those positive signs for the backward pass.
+
+Apply the output weights and add the bias. The score is $z=5(1)+1(-2)+1=4$. With target zero the loss is $4^2/2=8$.`,
     explanation: "With row inputs each column of the weight matrix belongs to one hidden unit. Add its bias before applying the gate. Preserve preactivations for the backward pass, combine hidden responses with output weights and evaluate the scalar loss.",
     example: "For x=(2,1) and hidden column (−1,1), the preactivation is −1 with zero bias. The unit contributes zero even if its output weight is huge.",
     hints: ["Label input rows and hidden columns.","Compute both gate inputs before clipping negatives."],
@@ -924,7 +1380,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "45",
     prompt: "For D16.1 with x=(1,2), W=[[1,−1],[2,1]], b=0, h=ReLU(xW+b), z=h·v+c, v=(1,−2), c=1 and L=z²/2, compute ∂L/∂v, ∂L/∂c, ∂L/∂b and ∂L/∂W analytically. Confirm every tensor dimension.",
-    solution: "dL/dz=z−y=4. dL/dv=4h=(20,4); dL/dc=4. dL/dh=4v=(4,−8); both preactivations positive so dL/db=(4,−8). dL/dW=outer(x,dL/db)=[[4,−8],[8,−16]] shape 2×2. All gradients match their parameter shapes.",
+    solution: String.raw`The forward pass gave h = (5,1) and z = 4. Since $L=z^2/2$, the signal entering the output layer is 4.
+
+Multiply that signal by each hidden activation to get $\nabla_v L=4(5,1)=(20,4)$. The output bias c contributes directly, so its scalar derivative is 4.
+
+Send the same signal backward through v. Both ReLU inputs were positive, so the hidden derivatives remain $4(1,-2)=(4,-8)$. That is also the two-entry bias gradient.
+
+Each row of the weight gradient multiplies this pair by one input feature. The first row uses 1 and the second uses 2. This gives [[4,−8],[8,−16]], matching the two inputs by two hidden units of W.`,
     explanation: "A weight connecting input i to hidden unit j has derivative xᵢ times the error signal arriving at j. Stack all pairs as an outer product. Apply the ReLU mask before distributing the hidden signal to weights and biases.",
     example: "Input (2,3) and hidden error (−1,4) give rows (−2,8) and (−3,12). Their arrangement identifies which input fed each unit.",
     hints: ["Start with the output residual and differentiate the dot product.","Compute the bias gradient first and reuse it for each row of W."],
@@ -943,7 +1405,50 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "85",
     prompt: "Implement from scratch in NumPy: two-layer network X→ReLU→softmax, cross-entropy, minibatches, backprop, and SGD. Train on make_blobs(n_samples=300,centers=3,n_features=2). No sklearn neural network; sklearn is allowed only for data generation and split.",
-    solution: "Reference: Z1=X@W1+b1; H=np.maximum(Z1,0); Z2=H@W2+b2; probs=softmax(Z2−Z2.max(axis=1,keepdims=True)); L=−mean(log(probs[np.arange(B),y]+1e−12)); dZ2=probs;dZ2[np.arange(B),y]−=1;dZ2/=B; dW2=H.T@dZ2;db2=dZ2.sum(0);dH=dZ2@W2.T;dZ1=dH*(Z1>0);dW1=X.T@dZ1;db1=dZ1.sum(0); update all params with lr times grads. Initialize small random weights and validate label mapping.",
+    solution: String.raw`Use one row per example. Cache the hidden input z so the reverse pass knows which units were active. Subtracting each row’s maximum leaves softmax unchanged and prevents overflow.
+~~~python
+def loss_grad(x, labels, params):
+    w, b, v, c = params
+    z = x @ w + b
+    h = np.maximum(z, 0)
+    scores = h @ v + c
+    scores -= scores.max(axis=1, keepdims=True)
+    logp = scores - np.log(np.exp(scores).sum(axis=1, keepdims=True))
+    rows = np.arange(len(labels))
+    loss = -logp[rows, labels].mean()
+    ds = np.exp(logp)
+    ds[rows, labels] -= 1
+    ds /= len(labels)
+    dz = (ds @ v.T) * (z > 0)
+    return loss, (x.T @ dz, dz.sum(0), h.T @ ds, ds.sum(0))
+~~~
+
+Subtracting one at the true class implements probability minus target. Divide once by batch size because the loss is a mean. Bias gradients sum across examples. Compute all four gradients before changing any parameter.
+~~~python
+def fit(width, rate=0.03, decay=0.0):
+    gen = np.random.default_rng(42)
+    params = (gen.normal(0, 0.1, (2, width)), np.zeros(width),
+              gen.normal(0, 0.1, (width, 3)), np.zeros(3))
+    train_loss, valid_loss = [], []
+    for epoch in range(20):
+        order = gen.permutation(len(y_train))
+        for start in range(0, len(order), 32):
+            idx = order[start:start+32]
+            _, grads = loss_grad(X_train[idx], y_train[idx], params)
+            for p, g in zip(params, grads):
+                if p.ndim == 2:
+                    g = g + decay * p
+                p -= rate * g
+        train_loss.append(loss_grad(X_train, y_train, params)[0])
+        valid_loss.append(loss_grad(X_valid, y_valid, params)[0])
+    return params, train_loss, valid_loss
+
+params, losses, validation_losses = fit(16)
+W1, b1, W2, b2 = params
+print(losses[0], losses[-1])
+~~~
+
+For width 16, the weight shapes are (2,16) and (16,3). The last loss should be below the first. A lower training loss checks learning, while the next exercise checks the derivatives themselves.`,
     explanation: "For each row subtract its maximum logit before exponentiation. Divide by that row’s exponential sum. For mean cross-entropy the score gradient is probabilities minus one-hot targets divided by batch size. Use cached activations to accumulate matrix gradients before changing any weights.",
     example: "Logits (1000,1000) become (0,0) and give (.5,.5) without overflow. With the second label and one row the derivative is (.5,−.5).",
     hints: ["Trace a [batch,features] array through both matrices.","Keep a copy of probabilities and sum bias gradients over rows."],
@@ -962,7 +1467,28 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "50",
     prompt: "Build gradient checker for W1[0,0], W2[0,1], b1[0]. Compare centered finite difference to analytic derivative. Explain failure of gradient check exactly at a ReLU kink. Use the mean cross-entropy network from D16.3. Report coordinate, analytic value, estimate and discrepancy.",
-    solution: "Numeric dL/dθ≈[L(θ+ε)−L(θ−ε)]/(2ε), ε~1e−5. Relative error |g_analytic−g_numeric|/max(1e−8,|g_analytic|+|g_numeric|) should be small (~1e−5 where differentiable). At z=0 ReLU is nondifferentiable; centered difference can disagree with chosen subgradient. Choose parameters away from kinks.",
+    solution: String.raw`Use the same parameters and rows for every evaluation. Moving one coordinate by ±ε puts the two samples 2ε apart. Restore the original coordinate before checking the next one.
+~~~python
+epsilon = 1e-5
+_, grads = loss_grad(X_train, y_train, params)
+gradients = {}
+for name, k, idx in [("W1[0,0]", 0, (0,0)), ("W2[0,1]", 2, (0,1)), ("b1[0]", 1, (0,))]:
+    p = params[k]
+    old = p[idx]
+    try:
+        p[idx] = old + epsilon
+        plus = loss_grad(X_train, y_train, params)[0]
+        p[idx] = old - epsilon
+        minus = loss_grad(X_train, y_train, params)[0]
+    finally:
+        p[idx] = old
+    analytic = grads[k][idx]
+    estimate = (plus - minus) / (2 * epsilon)
+    gradients[name] = (analytic, estimate)
+    print(name, analytic, estimate, abs(analytic - estimate))
+~~~
+
+At a ReLU input of zero, the left slope is 0 and the right slope is 1. A centered check of ReLU itself returns 0.5, whereas the code chooses slope 0. Check whether either perturbation changed a gate before blaming backpropagation.`,
     explanation: "A centered difference samples the same loss just above and below a parameter. Freeze data and randomness and restore the original value. Compare derivatives with a relative error and an absolute tolerance near zero. A gate switching sign invalidates a smoothness assumption.",
     example: "For t² at t=3, (3.01²−2.99²)/.02=6. For ReLU at zero the same symmetric estimate gives .5 although many libraries pick derivative zero.",
     hints: ["Perturb one scalar on a tiny fixed batch in float64.","Check whether either perturbation changed a gate sign."],
@@ -981,7 +1507,25 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "55",
     prompt: "Propose an experiment varying hidden units (4,16,64), weight decay, and learning rate without using test labels. Report training-vs-validation cross-entropy, plot learning curves, and write a 1-paragraph failure analysis.",
-    solution: "Use one fixed training/validation partition, run controlled sweeps over width and regularization, ideally several seeds. Track both loss and macro F1; compare underfit/overfit cases by train-val gaps. Use held-out test only once after selecting configuration. Report exact code version, parameter counts, optimizer, and seed; numerical results depend on runs.",
+    solution: String.raw`Reuse fit from D16.3. Hold data and training length fixed and start each trial from scratch. Compare widths at the same learning rate and decay, then change one of those settings at a time.
+~~~python
+import matplotlib.pyplot as plt
+curves = {}
+for width in (4, 16, 64):
+    for rate, decay in [(0.03, 0), (0.01, 0), (0.03, 0.001)]:
+        _, tr, va = fit(width, rate, decay)
+        print(width, rate, decay, tr[-1], va[-1])
+        if rate == 0.03 and decay == 0:
+            curves[width] = (tr, va)
+            plt.plot(tr, label=f"{width} train")
+            plt.plot(va, "--", label=f"{width} validation")
+plt.legend()
+plt.show()
+~~~
+
+Read the two curves together. Falling training loss with rising validation loss suggests overfitting. High losses on both can mean insufficient capacity or poor optimization. Compare the slower learning rate before attributing the result to width.
+
+In the report cite the epoch where the curves separate, compare the controlled change, and name one alternative explanation. Repeat with additional seeds before making a strong claim.`,
     explanation: "Width changes the number of hidden features. Weight decay discourages large coefficients. Step size changes optimization speed and stability. Compare loss curves at matched budgets so slow optimization is distinguishable from a generalization gap.",
     example: "Training loss .08 and validation loss .72 after both started near 1 suggest a gap. Two nearly flat losses near 1 suggest checking updates first.",
     hints: ["Start with a reproducible center configuration.","Change one factor at a time and plot both curves against epoch."],
@@ -1000,7 +1544,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "Conv2D input 32×32×3, 16 filters of 5×5, stride 2, padding 1. Calculate output height/width/channels and trainable parameters including biases.",
-    solution: "Output spatial floor((32+2·1−5)/2)+1=floor(29/2)+1=15, so 15×15×16. Params=16·(5·5·3+1)=16·76=1216.",
+    solution: String.raw`Padding adds one pixel on each side. Along one axis a filter of width 5 can start at offsets 0, 2, …, 28 within the padded length 34. That gives $\lfloor(34-5)/2\rfloor+1=15$ positions.
+
+The same count applies vertically. Each filter makes one map, giving an output of 15 × 15 × 16.
+
+One filter sees all three channels, so it learns 5 × 5 × 3 = 75 weights and one bias. Sixteen filters learn 16 × 76 = 1216 numbers. The same weights are reused at every position.`,
     explanation: "A filter spans all input channels and slides across padded spatial dimensions. A valid start must leave space for the entire filter. Count stride-sized steps plus the first placement. All placements share the same weights and filter bias.",
     example: "A length-9 signal, width 3 and stride 2 allow starts 0,2,4,6. With two input channels each filter needs 6 weights and one bias.",
     hints: ["Count legal starts along one axis.","Multiply parameters per filter by output channels only."],
@@ -1019,7 +1567,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "45",
     prompt: "Compare max-pooling vs average-pooling on matrix [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]] with nonoverlapping 2×2 windows. Show both 2×2 outputs.",
-    solution: "Max pooling selects [[6,8],[14,16]]. Mean pooling averages [[(1+2+5+6)/4=3.5,(3+4+7+8)/4=5.5],[(9+10+13+14)/4=11.5,(11+12+15+16)/4=13.5]].",
+    solution: String.raw`The upper-left window contains 1, 2, 5 and 6. Its maximum is 6 and its average is (1 + 2 + 5 + 6)/4 = 3.5. Move two columns to the right for the next window.
+
+Taking the largest entry in each of the four windows gives [[6,8],[14,16]].
+
+Averaging each window gives [[3.5,5.5],[11.5,13.5]]. Both methods reduce the spatial size in the same way. The maximum preserves a local peak, while the mean also responds to smaller entries.`,
     explanation: "Pooling processes each channel separately. Max pooling preserves the strongest activation in each window. Average pooling preserves the mean response. Nonoverlapping windows advance by their own size along both axes.",
     example: "For [[0,8],[2,2]] the maximum is 8 and the mean is 3. Moving the 8 within this window leaves both unchanged.",
     hints: ["Mark the four tiles before reducing.","Write each reduction into the corresponding output tile position."],
@@ -1038,7 +1590,46 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "85",
     prompt: "Train a small CNN for FashionMNIST with Conv2d(1,16,3,padding=1)→ReLU→MaxPool2d(2)→Conv2d(16,32,3,padding=1)→ReLU→MaxPool2d(2)→Flatten→Linear(32·7·7,10). Measure validation accuracy and model size. Include checkpointing.",
-    solution: "Reference net shapes: [B,1,28,28]→[B,16,28,28]→[B,16,14,14]→[B,32,14,14]→[B,32,7,7]→[B,1568]→[B,10]. Use CrossEntropyLoss, Adam, train()/eval(), no_grad() validation, save best val-loss state_dict. Parameter counts: conv1 16·(9+1)=160; conv2 32·(16·9+1)=4640; linear 1568·10+10=15690; total 20490.",
+    solution: String.raw`Padding preserves the spatial size in each convolution. Pooling halves it twice, from 28 to 14 to 7. After the second pool, each image has 32 × 7 × 7 = 1568 features.
+~~~python
+def make_cnn():
+    return nn.Sequential(
+        nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+        nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+        nn.Flatten(), nn.Linear(32 * 7 * 7, 10))
+~~~
+
+Train on the starter batches. Switch to evaluation mode and count hits over the full validation split. Only replace the checkpoint when accuracy improves.
+~~~python
+def train_cnn(loader, save=False):
+    torch.manual_seed(42)
+    model = make_cnn()
+    opt = torch.optim.Adam(model.parameters(), lr=0.001)
+    best = -1
+    for epoch in range(3):
+        model.train()
+        for x, y in loader:
+            opt.zero_grad()
+            loss = nn.CrossEntropyLoss()(model(x), y)
+            loss.backward()
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            hits = sum((model(x).argmax(1) == y).sum().item()
+                       for x, y in validation)
+        acc = hits / len(valid)
+        if acc > best:
+            best = acc
+            if save:
+                torch.save(model.state_dict(), "model.pt")
+    return model, best
+
+model, best = train_cnn(batches, save=True)
+model.load_state_dict(torch.load("model.pt", weights_only=True))
+print(best, sum(p.numel() for p in model.parameters()))
+~~~
+
+The two convolutions use 16 × (9 + 1) = 160 and 32 × (144 + 1) = 4640 parameters. The classifier uses 1569 × 10 = 15690. Check the printed total against 20490.`,
     explanation: "Padding can preserve spatial size while pooling halves it. The next convolution must accept the previous channel count. Flatten only after the final pool. Measure model size by summing trainable tensor elements and validate the saved checkpoint on the original split.",
     example: "A 24×24 image after two factor-two pools has side 6. With eight final channels the classifier sees 8×6×6=288 features per example.",
     hints: ["Write a shape trace for one dummy batch.","Count every filter bias and the output bias separately."],
@@ -1057,7 +1648,26 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "50",
     prompt: "Run ablation on data augmentation: baseline ToTensor vs random horizontal flips and small rotations. Use consistent split, seed, and model. For FashionMNIST, discuss why flips may sometimes change label semantics.",
-    solution: "Ablation procedure: identical validation transform (ToTensor), augment training only, keep architecture/epochs/split fixed. Flip or rotation may change semantically asymmetric items; augmentation is a hypothesis, not guaranteed improvement. Compare train/val curves, per-class confusion. Do not augment validation/test.",
+    solution: String.raw`Keep the validation loader untouched. Wrap only the training examples so the original tensor serves as the clean baseline. The two loaders below use separate generators initialized with the same seed.
+~~~python
+from torchvision import transforms as T
+augment = T.Compose([T.RandomHorizontalFlip(), T.RandomRotation(5)])
+class Augmented:
+    def __len__(self):
+        return len(train)
+    def __getitem__(self, index):
+        x, y = train[index]
+        return augment(x), y
+
+ablation = {}
+for name, data in [("baseline", train), ("augmented", Augmented())]:
+    loader = DataLoader(data, batch_size=64, shuffle=True,
+                        generator=torch.Generator().manual_seed(42))
+    _, ablation[name] = train_cnn(loader)
+print(ablation)
+~~~
+
+Compare the best clean validation accuracies using the same three-epoch budget. A flipped shoe usually remains a shoe, but a directional design or a left-versus-right label can change meaning. Inspect transformed samples and repeat across seeds before claiming a benefit.`,
     explanation: "An augmentation asserts the label should survive a transformation. Audit several transformed examples before training. Compare with identical base images, validation preprocessing and initialization. Use per-class changes to detect harm hidden by the average.",
     example: "A left-arrow icon becomes a right arrow under a horizontal flip. A color classifier might tolerate the same flip because its target ignores direction.",
     hints: ["Keep augmentation out of validation.","Inspect errors on orientation-sensitive examples in both runs."],
@@ -1076,7 +1686,24 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "50",
     prompt: "Find and repair three deliberate CNN bugs: (a) applying softmax before CrossEntropyLoss, (b) flattening to wrong dimension, (c) evaluating while dropout still enabled. Provide diagnostic assertions.",
-    solution: "(a) remove softmax; CrossEntropyLoss expects raw logits. (b) inspect tensor shapes with dummy batch or compute dimensions; assert out.shape==(B,10), use nn.LazyLinear if appropriate. (c) call model.eval() before validation and torch.no_grad(), restoring train mode when resuming. Unit-test with small batch.",
+    solution: String.raw`Rebuild the head for the 32 × 7 × 7 features. Leave the linear layer last because cross-entropy already computes the log-softmax. Feeding probabilities into it a second time changes the objective.
+~~~python
+model = make_cnn()
+model.load_state_dict(torch.load("model.pt", weights_only=True))
+model.eval()
+x, y = next(iter(validation))
+with torch.no_grad():
+    flat = model[:-1](x)
+    logits = model(x)
+    assert flat.shape == (len(y), 1568)
+    assert isinstance(model[-1], nn.Linear)
+    assert logits.shape == (len(y), 10)
+    assert torch.isfinite(logits).all()
+    assert all(not layer.training for layer in model.modules())
+    assert torch.allclose(logits, model(x))
+~~~
+
+A wrong flatten size first appears at the input to the classifier. Active dropout can change repeated predictions. Evaluation mode turns dropout off, while the no-grad block independently avoids recording derivatives.`,
     explanation: "Test model boundaries with tiny batches. The loss contract concerns raw scores, the classifier contract concerns feature width and validation concerns stochastic layer state. Isolate each with a separate test so an early failure cannot hide later defects.",
     example: "A [3,8,4,4] activation must flatten to [3,128]. A reshape to [6,64] preserves element count while silently changing the batch.",
     hints: ["Inspect the last module and the pre-classifier tensor.","Repeat a validation forward pass on identical inputs after disabling dropout."],
@@ -1095,7 +1722,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "35",
     prompt: "Two documents: D1='cat cat dog', D2='dog bird'; use raw term frequency and smoothed idf = ln((N+1)/(df+1))+1. Compute idf(cat),idf(dog),idf(bird), then tf-idf for D1. Check the cosine similarity of the two raw count vectors.",
-    solution: "N=2; df(cat)=1, df(dog)=2, df(bird)=1. idf(cat)=idf(bird)=ln(3/2)+1≈1.4055; idf(dog)=ln(3/3)+1=1. D1 raw counts cat2,dog1,bird0 → TF-IDF (2.8109,1,0), before normalization. Raw vectors (2,1,0) and (0,1,1) have dot product 1 and cosine 1/√10≈.3162.",
+    solution: String.raw`Document frequency counts documents containing a word. Cat appears twice in the first document but in only one document overall. Bird also appears in one. Dog appears in both.
+
+With N = 2 the IDFs for cat and bird are $1+\ln(3/2)\approx1.4055$. For dog the ratio is 3/3, giving IDF 1.
+
+Using (cat, dog, bird) order, D1 has counts (2,1,0). Multiply elementwise by the IDFs to get approximately (2.8109,1,0).
+
+For the requested raw cosine, D2 has counts (0,1,1). Only dog contributes to the dot product. Divide 1 by $\sqrt5\sqrt2$ to get about 0.3162.`,
     explanation: "Term frequency counts occurrences within one document. Document frequency counts documents containing at least one occurrence. Inverse document frequency downweights words found almost everywhere. Fix vocabulary order and state the normalization convention.",
     example: "If a word appears five times in one of three documents its df is 1. With add-one smoothing its idf is 1+ln(4/2), so raw weight is 5(1+ln 2).",
     hints: ["Make one presence row per document.","Multiply the resulting idf vector by the first document’s raw counts."],
@@ -1114,7 +1747,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "Attention: one query q=(1,0), keys k1=(1,0),k2=(0,1), values v1=(2,0),v2=(0,4), d_k=2. Compute scaled scores, softmax weights, final output to 3 decimals.",
-    solution: "Scores are [1/√2,0]. Let a=1/(1+exp(−1/√2))≈.669762. The weights are [a,1−a]. Compute [2a,4(1−a)] before rounding. At three decimals the scores are [.707,.000], weights [.670,.330] and output [1.340,1.321].",
+    solution: String.raw`The query matches the first key with dot product 1 and the second with 0. Divide by $\sqrt2$ to get scaled scores of approximately (0.707,0).
+
+Exponentiate both entries, then divide by their sum. The first weight is $a=e^{1/\sqrt2}/(e^{1/\sqrt2}+1)\approx0.670$. The other is 1 − a ≈ 0.330.
+
+Use the unrounded weights on the values. The first contributes only to x and the second only to y. The result is $(2a,4(1-a))\approx(1.340,1.321)$.`,
     explanation: "Queries describe what to seek. Keys determine compatibility and values carry the returned content. Scale dot products by the square root of key width, normalize across keys and take a weighted sum of values.",
     example: "Two identical key scores give equal weights. Values (6,0) and (0,2) therefore yield (3,1), regardless of the common score.",
     hints: ["Compute the two scaled dot products before exponentiating.","Keep full precision in the weights until after the weighted sum."],
@@ -1133,7 +1770,24 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "80",
     prompt: "Build text-classification pipeline with TfidfVectorizer(ngram_range=(1,2),min_df=2) + LogisticRegression(max_iter=1000) using a labeled short-text dataset (e.g. sklearn 20newsgroups subset of 4 categories). Compare with MultinomialNB using macro F1. Offline option for pipeline checks only. Pair each of orbit, recipe, stadium and violin with each of ten neutral suffix words. Label by topic and split by suffix. Report results separately from natural text.",
-    solution: "For the local split, build two separate pipelines. Start each with TfidfVectorizer(ngram_range=(1,2), min_df=2). End one with LogisticRegression(max_iter=1000) and the other with MultinomialNB(). Fit both on X_train and y_train. Store each prediction vector for X_valid in predictions under the keys 'logistic' and 'nb'. Compute macro F1 for each against y_valid and inspect the class confusion counts. The four repeated topic words can solve the synthetic task even when the held-out suffixes are new. A perfect score here checks plumbing, not general language ability. For a separate natural-text run, remove headers, footers and quotes from four 20 Newsgroups categories. Fit the vectorizer inside each training fold and compare models on the same validation rows.",
+    solution: String.raw`The starter separates suffixes before fitting. Give each classifier its own vectorizer so the validation documents cannot influence the vocabulary or IDF weights.
+~~~python
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import f1_score, confusion_matrix
+predictions = {}
+for name, clf in [("logistic", LogisticRegression(max_iter=1000)),
+                  ("nb", MultinomialNB())]:
+    vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2)
+    pipeline = make_pipeline(vec, clf).fit(X_train, y_train)
+    pred = predictions[name] = pipeline.predict(X_valid)
+    print(name, f1_score(y_valid, pred, average="macro"))
+    print(confusion_matrix(y_valid, pred))
+~~~
+
+Inspect off-diagonal entries to see which topics were confused. The repeated topic words can solve the synthetic task despite unseen suffixes. A perfect score here only establishes that the pipeline works on this controlled example.
+
+For a natural-text comparison, remove headers, footers and quotations, use identical folds for both pipelines and report those results separately.`,
     explanation: "Unigrams capture individual terms. Bigrams retain short order effects. A vocabulary learned only on training documents excludes held-out frequency information. Multinomial Bayes combines class-conditional token evidence while logistic regression directly learns class scores.",
     example: "The words in “not useful” can support conflicting labels. A bigram feature distinguishes the phrase from isolated “useful” if enough training documents contain it.",
     hints: ["Keep vectorization inside each pipeline.","Use the same folds and inspect class confusions after comparing macro F1."],
@@ -1152,7 +1806,27 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Explain the transformer dimensions for X∈R^(B×L×d_model), W_Q/W_K/W_V∈R^(d_model×d_k) and attention matrix. Implement a single-head scaled-dot-product attention in PyTorch with mask support and validate shapes.",
-    solution: "Q,K,V shapes [B,L,d_k]; scores=Q@K.transpose(-2,-1)/sqrt(d_k) shape [B,L,L]; mask disallowed positions to large negative values before softmax; output=softmax(scores,dim=-1)@V shape [B,L,d_k]. Use torch.matmul and check dimensions. With causal mask, position i cannot attend to positions j>i.",
+    solution: String.raw`Project the last dimension of X from 8 to 4. With the starter’s two sequences of five tokens, Q, K and V each have shape (2,5,4). Multiplying by the transposed keys produces five scores for every query.
+~~~python
+B, L, width = X.shape
+d = 4
+Q, K, V = [X @ torch.randn(width, d) for _ in range(3)]
+scores = Q @ K.transpose(-2, -1) / d**0.5
+allowed = torch.ones(L, L, dtype=torch.bool).tril()
+weights = scores.masked_fill(~allowed, -torch.inf).softmax(dim=-1)
+output = weights @ V
+~~~
+
+Each row can attend to itself and earlier positions. Mask before normalization so forbidden keys get no probability and each row retains at least one legal key.
+~~~python
+assert weights.shape == (B, L, L)
+assert output.shape == (B, L, d)
+assert torch.allclose(weights.sum(-1), torch.ones(B, L))
+assert (weights[:, ~allowed] == 0).all()
+assert torch.allclose(output[:, 0], V[:, 0])
+~~~
+
+The last check is especially revealing. The first token has only one visible key, so its output must equal the first value vector exactly up to rounding.`,
     explanation: "Treat batch as a stack of independent matrix products. Transpose only the final two key axes. Each score row is a query and each column a key. Mask forbidden scores before normalization, leaving at least one legal key per row.",
     example: "With three causal positions the second row may attend to columns one and two. Equal legal scores yield (.5,.5,0).",
     hints: ["Track the sequence axes separately from feature width.","Use a triangular mask and verify allowed rows sum to one."],
@@ -1171,7 +1845,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "50",
     prompt: "Write a short comparison of (i) bag-of-words, (ii) learned static embeddings, (iii) contextual self-attention for word ambiguity, computational cost, and data requirements. Provide one concrete sentence where word sense depends on context.",
-    solution: "Example 'He deposited money at the bank' vs 'They sat by the river bank'. Bag-of-words lacks word order/context; static embedding assigns bank one vector; contextual representations depend on surrounding tokens. Attention has O(L²) score matrix in naïve implementation; pretrained models need significant compute/data to train, but transfer can reduce task-level data.",
+    solution: String.raw`Compare “She deposited cash at the bank” with “She sat on the river bank.” The same word has two meanings.
+
+A bag of words gives bank the same count in both sentences. Cash and river can still help a classifier. Sparse counts are cheap to fit on a small labeled dataset but discard word order.
+
+A static embedding gives bank a single learned vector. Similar words can share useful structure, but the two uses still receive the same vector before any context model is applied.
+
+Self-attention mixes information from nearby words, so cash and river can change the representation of bank. Dense attention compares every pair of tokens, making long sequences expensive. Pretraining can reduce the amount of labeled data needed for the final task.`,
     explanation: "A bag of counts discards order. A static embedding shares one learned vector across contexts. Attention constructs position-specific representations by mixing surrounding information. Dense all-pairs scores grow quadratically in sequence length.",
     example: "“Light luggage” and “light the candle” use the same spelling in different roles. A static lookup returns the same initial vector, while the neighbors supply disambiguating evidence.",
     hints: ["Pick two contexts for the same token.","Compare what changes at inference and what must be learned in advance."],
@@ -1190,7 +1870,18 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "35",
     prompt: "Choose one fresh image or text classification dataset with fixed labels and a separate withheld split. Write a one-paragraph task specification: input shape, class counts, official metric, leakage risks, available compute, time budget. Establish a majority or simple linear baseline. For offline text practice classify messages by topic. Combine each of four topic pairs (rain/cloud, piano/drum, train/bus, plum/pear) with eight templates of your own. Use one word per message. Group by template and seal two templates. Maximize macro F1. Use ID,target for output, e.g. example_id,music (fictional ID). Label this synthetic rehearsal separately.",
-    solution: "Reference: report X/y shapes, class frequencies, duplicate/near-duplicate risks, whether train/validation can share group/source; choose macro F1 if imbalance or stated evaluation metric. Baseline image: flattened pixels+logistic regression; text: TF-IDF+LogisticRegression; split before tuning. Don't assume a specific baseline score.",
+    solution: String.raw`In the offline rehearsal, one message maps to one of four topics. There are eight messages per template. Use four templates for training, two for validation and leave the last two sealed. A random row split could let familiar wording hide poor transfer to new templates.
+
+Check the class counts and group separation before modeling. Predict the most frequent training label for everyone to establish a baseline. If several labels tie, taking the first mode makes the choice reproducible.
+~~~python
+from sklearn.metrics import f1_score
+print(train.shape, train.target.value_counts())
+assert set(train.template).isdisjoint(valid.template)
+baseline_pred = [y_train.mode().iloc[0]] * len(y_valid)
+print(f1_score(y_valid, baseline_pred, average="macro"))
+~~~
+
+State a budget before comparing models, for example two CPU trials and ten minutes reserved for export checks. Use text alone for prediction, maximize macro F1 and deliver one ID,target row per test message. Label these synthetic results separately.`,
     explanation: "A useful brief defines one prediction unit, the label set, primary metric, data boundary and maximum compute. A simple baseline exercises the entire path to an output file. Test for duplicated sources before trusting a random split.",
     example: "If a photo has eight crops, group all eight together. Otherwise near-identical pixels can appear on both sides and reward memorization.",
     hints: ["Choose one modality and define the evaluation unit.","Write down one cheap rule that produces a valid prediction for every ID."],
@@ -1209,7 +1900,25 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "60",
     prompt: "Implement a complete preprocessing→baseline→validation workflow. For vision: ToTensor, normalized train-only statistics, DataLoader, linear model. For text: train-only TF-IDF vocabulary, linear classifier. Print per-class metrics and confusion matrix.",
-    solution: "Vision reference: dataset classes, deterministic split, DataLoader; nn.Flatten()+nn.Linear(num_pixels,num_classes), CrossEntropyLoss, training loop; ensure val/test have no random augmentations. Text reference: Pipeline(TfidfVectorizer(),LogisticRegression(max_iter=1000)); fit on train text only; macro F1, classification_report. Check no overlap of identifiers if grouped.",
+    solution: String.raw`For the text route, turn each training message into a sparse vector. The classifier learns from the training vocabulary. The validation messages must use those same columns even if they contain new words.
+~~~python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix
+
+baseline = make_pipeline(TfidfVectorizer(), LogisticRegression(max_iter=1000))
+baseline.fit(X_train, y_train)
+valid_pred = baseline.predict(X_valid)
+classes = sorted(y_train.unique())
+confusion = confusion_matrix(y_valid, valid_pred, labels=classes)
+print(classes, confusion)
+print(classification_report(y_valid, valid_pred, zero_division=0))
+~~~
+
+Read each row as a true topic and each column as a prediction. A large off-diagonal entry identifies a specific confusion to inspect. Compare macro F1 with the D19.1 majority baseline.
+
+For the image route, use training-only normalization and flatten each tensor into one row for a linear classifier. Keep validation transforms deterministic and compute the same per-class metrics.`,
     explanation: "Freeze features from training data and run one inexpensive classifier. A confusion matrix uses true classes as rows and predictions as columns. Divide each row by its own count to see recall, especially on small classes.",
     example: "For row [2,6,2] representing class two, recall is 6/10. The two off-diagonal counts identify distinct error directions.",
     hints: ["Confirm disjoint IDs before fitting.","Check that the confusion matrix sums to the number of validation rows."],
@@ -1228,7 +1937,25 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "90",
     prompt: "Implement a stronger approach: CNN with 2 convolutions for images OR a text model with tuned word/character n-grams or pre-approved embeddings. Run controlled hyperparameter experiments and checkpoint the best validation model.",
-    solution: "Vision: conv blocks with ReLU, pool, classifier, Adam, early stopping. Text: Pipeline TfidfVectorizer(ngram_range=(1,2),min_df in [1,2,5]) + LogisticRegression(C in [.1,1,10]), CV exclusively on train. Record each config, seed, train/val metrics and runtime. Scores are empirical. Store a working baseline before experimenting.",
+    solution: String.raw`Keep the D19.2 classifier and split fixed. Compare word features with character fragments, which can still match part of an unfamiliar spelling. Save the entire fitted pipeline so the learned vocabulary travels with the classifier.
+~~~python
+import joblib
+scores = []
+best = -1
+for analyzer, span in [("word", (1, 2)), ("char", (3, 5))]:
+    vec = TfidfVectorizer(analyzer=analyzer, ngram_range=span)
+    model = make_pipeline(vec, LogisticRegression(max_iter=1000))
+    model.fit(X_train, y_train)
+    score = f1_score(y_valid, model.predict(X_valid), average="macro")
+    scores.append(score)
+    print(analyzer, span, score)
+    if score > best:
+        joblib.dump(model, "model.joblib")
+        best = score
+chosen = joblib.load("model.joblib")
+~~~
+
+The strict comparison keeps the first model on a tie. Report both results even if neither beats the baseline. For an image experiment, compare the linear head against two convolutional blocks while holding the split and validation procedure fixed.`,
     explanation: "Design a stronger representation for one failure mode. Save the working baseline before tuning. Log the full configuration and choose a checkpoint by a fixed validation metric. Record costs as well as scores.",
     example: "If hyphenation causes vocabulary misses, a character model can share fragments across “re-use” and “reuse”. Test this change with unchanged examples.",
     hints: ["Pick one hypothesis from baseline errors.","Compare to the baseline under the same budget and restore the winning state."],
@@ -1247,7 +1974,29 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Introduce data-quality stress test: randomly blank 5% of pixels or 5% of tokens ONLY in validation copies (not training), and compare score change. Explain how this differs from ordinary IID validation and from training augmentation.",
-    solution: "Create X_val_corrupt from a copy using seeded RNG, preserve labels, evaluate unmodified model on clean and corrupted validation. Report Δmetric. A deliberate robustness test probes distribution shift, not an unbiased IID estimate. Training augmentation changes the fitting distribution; keep original untouched validation for model selection.",
+    solution: String.raw`Short messages may each have fewer than 20 tokens. Rounding 5% down separately per message would then change nothing. Sample across all validation token positions, using a fixed seed and a separate copy.
+~~~python
+import random
+rows = [s.split() for s in X_valid]
+positions = [(i, j) for i, row in enumerate(rows) for j in range(len(row))]
+for i, j in random.Random(42).sample(positions, round(0.05 * len(positions))):
+    rows[i][j] = ""
+stressed = [" ".join(row) for row in rows]
+stress_pred = chosen.predict(stressed)
+clean = f1_score(y_valid, chosen.predict(X_valid), average="macro")
+noisy = f1_score(y_valid, stress_pred, average="macro")
+print(clean, noisy, noisy - clean)
+~~~
+
+A negative difference measures a drop under deliberate damage. The same fitted model and labels were used twice. Ordinary validation estimates performance on clean data, while training augmentation changes what the model learns from.
+
+After freezing the choice, make the local export from clean test messages and check the template order.
+~~~python
+out = test[["ID"]].copy()
+out["target"] = chosen.predict(test.text)
+assert out.ID.equals(sample.ID) and out.target.isin(classes).all()
+out.to_csv("submission.csv", index=False)
+~~~`,
     explanation: "A paired stress test holds labels and weights fixed and changes only observed inputs. Make a copy before masking and save the random seed. Report a signed change relative to clean performance, along with uncertainty from different masks.",
     example: "Clean macro F1 .75 and blurred-copy F1 .66 give Δ=−.09. This estimates sensitivity to that blur under the chosen severity.",
     hints: ["Record clean predictions before any mutation.","Ensure the corruption mask never touches training rows."],
@@ -1266,7 +2015,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "50",
     prompt: "Write final competition report (250–350 words) with experimental table, selection rationale, failure analysis, compute cost, and reproducibility information. Produce a submission or model file and automatic format tests.",
-    solution: "Minimum report: task/metric/split, baseline, controlled comparison table, best CV/validation evidence, classwise errors, runtime, risk of overfitting, final artifact path. Assertions: prediction length equals test length, labels valid, no missing predictions, preserved ordering; for torch model, save state_dict and preprocessing/class map. No fixed numeric gold score.",
+    solution: String.raw`Open the report with the prediction task, data source and evaluation unit. For the offline route, explain why templates were held apart. State the baseline and why macro F1 gives rare classes a voice.
+
+Give one row per trial with its representation, settings, validation score, fit time and seed. Compare the winning change with its nearest alternative. Use an actual confusion entry or stressed message to show where the method still fails.
+
+Record the selected checkpoint, package versions and the steps needed to reproduce predictions. Reload your own saved pipeline in a fresh session, regenerate the CSV and compare the prediction column and ordered IDs. Check headers, missing entries and allowed labels.
+
+Use the 250–350 words to defend the choice with measured evidence. A high score on repeated synthetic topic words cannot establish that the same model understands unfamiliar natural text.`,
     explanation: "A defensible report connects every recommendation to a recorded run. Include the baseline, changes tried, uncertainty, a failure example and the exact artifact a reviewer can load. Test that the artifact matches the advertised label mapping.",
     example: "A file with 80 valid predictions for 81 IDs fails coverage even if the accuracy on the first 80 looks high.",
     hints: ["Start with a compact run table.","Verify the artifact from a clean reload before writing conclusions."],
@@ -1279,13 +2034,19 @@ export const scheduled: Exercise[] = [
     difficulty: 'Advanced',
     step: "Inverting an exponential bound",
     walkthrough: "Each outcome where any model fails is counted at least once when failure indicators are added. Taking expectations gives the union bound, even for correlated models. For five fixed models on 200 independent rows require 10 exp(−400ε²)≤.1. Divide by 10, take logs, then reverse the inequality when dividing by −400. Thus ε≥√(ln 100/400)≈.1073 suffices. A class selected after seeing the same rows may omit candidates actually tried.",
-    prerequisites: "D13.4 tail bounds",
+    prerequisites: "D04.P3 · expectation and variance",
     objective: "Solve for a simultaneous risk tolerance over finitely many hypotheses.",
     title: "Bound selection over a finite class",
     label: "Priority",
     time: "40",
     prompt: "Hypothesis class H has 100 classifiers. Empirical error of best h is .1 on n=500 IID training observations. Using union-bound Hoeffding bound, derive ε such that with probability ≥.95 all h satisfy |R(h)−Rhat(h)|≤ε. Use P(|R−Rhat|>ε)≤2e^(−2nε²).",
-    solution: "Union bound: P(any h deviates)≤2|H|e^(−2nε²). Set =δ=.05; ε=√[ln(2|H|/δ)/(2n)]=√[ln(4000)/1000]≈√(.008294)=.0911. Thus true risk of empirical best ≤ .1911 with ≥95% probability (simultaneous bound). Bound is loose, IID assumptions matter.",
+    solution: String.raw`For one fixed classifier the two-sided failure probability is at most $2e^{-2n\epsilon^2}$. We choose the best after seeing the data, so protect all 100 classifiers at once.
+
+The union bound adds the 100 failure bounds. With n = 500, require $200e^{-1000\epsilon^2}\le0.05$. Divide by 200 and take logs to obtain $1000\epsilon^2\ge\ln4000$.
+
+Taking the square root gives $\epsilon=\sqrt{\ln(4000)/1000}\approx0.0911$. With probability at least 95%, the selected classifier’s risk is at most 0.1 + 0.0911 = 0.1911.
+
+This is a conservative upper bound for a fixed class and IID data. It does not predict a test error of exactly 19.11%.`,
     explanation: "A fixed-model concentration inequality need not protect a model picked after inspecting data. Bound the probability of any failure by summing individual failure probabilities. Solve for the deviation making that total at most δ. The events need not be independent.",
     example: "For four candidates each failing with probability at most .01, the chance any fails is at most .04. A simultaneous guarantee also covers the selected one.",
     hints: ["Include the two-sided factor and number of classifiers.","Take logarithms before dividing by the negative exponent coefficient."],
@@ -1304,7 +2065,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "45",
     prompt: "Give shattering examples: (a) intervals on a real line can they shatter two ordered points? three? (b) one-dimensional thresholds x≥t can they shatter two ordered points? Explain VC dimension.",
-    solution: "Intervals on R shatter 2 points: realize {}, {x1},{x2},{x1,x2}. For 3 ordered points cannot realize {x1,x3} without x2; VC=2. Right-side thresholds have VC=1: any one point can be positive/negative, but labels (+,−) for x1<x2 are impossible, so cannot shatter 2.",
+    solution: String.raw`A set is shattered if the class can realize every possible assignment of binary labels on it. For two ordered points, an interval can contain neither, either one alone, or both. That covers all four patterns.
+
+For three ordered points the pattern 1,0,1 is impossible. Any interval covering the endpoints includes the middle. Intervals therefore have VC dimension 2.
+
+A rule $x\ge t$ can give either label to a single point. On two ordered points it cannot select only the smaller one, because the larger also exceeds the threshold. Its VC dimension is 1.`,
     explanation: "A class shatters a point set when every binary labeling can be realized. To prove dimension d, exhibit one shattered set of size d and rule out every set of size d+1. Ordering the real line makes forbidden patterns visible.",
     example: "Constant classifiers realize both labels on one point. On any pair they cannot realize opposite labels, giving VC dimension one.",
     hints: ["List the four binary strings of length two.","Look for a positive region split by a negative point."],
@@ -1323,7 +2088,28 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Create synthetic data with 30 informative and 300 noise features, n_train=200. Fit logistic models across C=[.01,.1,1,10,100] with scaling and stratified CV. Plot train vs CV score and explain variance, regularization and feature noise.",
-    solution: "Reference: X,y=make_classification(n_samples=400,n_features=330,n_informative=30,n_redundant=0,random_state=42); holdout first; Pipeline(StandardScaler(),LogisticRegression(C=C,max_iter=2000)); cross_validate(...,return_train_score=True). Smaller C stronger L2 regularization; high C may fit noise and widen train-CV gap. Repeated splits/seeds quantify uncertainty; numeric peak varies.",
+    solution: String.raw`Keep the 200 reserved examples untouched. With 330 features and only 200 development rows, many noise features can correlate with the labels by chance. Reuse the same folds to see how regularization affects that risk.
+~~~python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_validate
+import matplotlib.pyplot as plt
+
+folds = list(StratifiedKFold(5, shuffle=True, random_state=42).split(X_train, y_train))
+scores = {}
+for c in strengths:
+    model = make_pipeline(StandardScaler(), LogisticRegression(C=c, max_iter=2000))
+    run = cross_validate(model, X_train, y_train, cv=folds, return_train_score=True)
+    scores[c] = (run["train_score"].mean(), run["test_score"].mean())
+train_curve, valid_curve = zip(*scores.values())
+plt.semilogx(strengths, train_curve, label="train")
+plt.semilogx(strengths, valid_curve, label="validation")
+plt.legend()
+plt.show()
+~~~
+
+Larger C weakens the weight penalty. If training accuracy improves while validation stalls or falls, extra flexibility may be fitting accidental patterns. Check fold-to-fold variation before declaring a winner.`,
     explanation: "With many more features than independent observations, chance correlations are plentiful. L2 regularization discourages fitting them. Logistic regression’s C controls inverse regularization, so compare a logarithmic range and inspect training and validation together.",
     example: "Training scores .74→.99 with validation .71→.64 suggest added flexibility fits accidental patterns. Repeating the split tests stability.",
     hints: ["Ensure redundant synthetic features are disabled.","Fit scaling inside every fold and track both score curves."],
@@ -1342,7 +2128,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "60",
     prompt: "Construct a validation scheme for each: repeated users, chronological financial data, satellite patches from nearby locations, and IID image classification. Explain when standard KFold would be misleading.",
-    solution: "Repeated users→GroupKFold by user. Chronological→forward-chaining TimeSeriesSplit or last-period holdout (no future peeking). Adjacent satellite patches→spatial grouping/buffer to prevent spatial correlation leakage. IID images→stratified split/StratifiedKFold if classification, keeping duplicates grouped. All preprocessing fitted within folds.",
+    solution: String.raw`For new users, group all rows from one user together. A row-level split could let the model recognize someone it already saw.
+
+For a future forecast, train on earlier dates and validate on later dates. Move the cutoff forward for another fold and fit every transformation using only information available at that cutoff.
+
+For geographic transfer, hold out entire regions. Leave a buffer if neighboring satellite patches overlap, since shared pixels can make the validation examples nearly identical to training examples.
+
+For genuinely independent images, shuffled stratified folds preserve class proportions. Ordinary shuffled folds are misleading when the intended prediction crosses a user, time or location boundary that the split ignores.`,
     explanation: "A split estimates a specific future use. Identify which entities, locations or periods must be unseen. Block related rows together. When nearby observations remain correlated across a boundary, introduce a buffer or gap.",
     example: "If next week’s demand uses a trailing seven-day feature, construct it from past records only and train before the forecast window.",
     hints: ["Name the shared information in each scenario.","For each fold ask whether its training data could have existed at prediction time."],
@@ -1361,7 +2153,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "60",
     prompt: "Explain calibration versus discrimination. For predicted probabilities [.9,.7,.3,.1] and true labels [1,0,1,0], calculate Brier score. Contrast with accuracy at threshold .5 and state how reliability diagrams can expose miscalibration.",
-    solution: "Brier=( (.9−1)²+(.7−0)²+(.3−1)²+(.1−0)² )/4=(.01+.49+.49+.01)/4=.25. Threshold .5 predicts [1,1,0,0], accuracy 2/4=.5. Discrimination/ranking is different from probability calibration; reliability diagram groups confidence bins and compares empirical frequency.",
+    solution: String.raw`Discrimination asks whether positives tend to rank above negatives. Calibration asks whether a group assigned probability 0.7 is positive about 70% of the time.
+
+Subtract the labels from the probabilities to obtain −0.1, 0.7, −0.7 and 0.1. The Brier score is the mean squared error, $(0.01+0.49+0.49+0.01)/4=0.25$.
+
+At threshold 0.5 the predictions are 1, 1, 0, 0. Only the first and last are correct, so accuracy is 50%. This calculation discards how confident each prediction was.
+
+A reliability diagram groups predictions by probability and compares each group’s mean prediction with its actual positive fraction. Four examples are too few to draw a stable calibration curve.`,
     explanation: "Discrimination measures ordering. Calibration asks whether events predicted at p occur about p of the time. Brier loss averages squared probability errors. A reliability plot pairs each bin’s mean prediction with its observed positive rate.",
     example: "Predictions .6 and .9 both classify a positive correctly at .5, but incur losses .16 and .01. The confidence difference matters.",
     hints: ["Write a signed error for each row before squaring.","Threshold a separate copy for accuracy and keep probabilities for reliability."],
@@ -1380,7 +2178,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "Network A→B→C where P(A=1)=.4, P(B=1|A=1)=.8, P(B=1|A=0)=.2, and P(C=1|B=1)=.9, P(C=1|B=0)=.1. Calculate P(B=1), P(C=1), P(A=1|C=1).",
-    solution: "P(B=1)=.4·.8+.6·.2=.44. P(C=1)=.44·.9+.56·.1=.452. P(C=1|A=1)=.8·.9+.2·.1=.74. P(A=1,C=1)=.4·.74=.296; posterior=.296/.452≈.654867.",
+    solution: String.raw`There are two ways to reach B = 1. Weight each by its parent probability to get $P(B=1)=0.4(0.8)+0.6(0.2)=0.44$.
+
+Repeat for C. The remaining 0.56 is the mass on B = 0, so $P(C=1)=0.44(0.9)+0.56(0.1)=0.452$.
+
+For the posterior numerator, keep only paths starting at A = 1. Their total is $0.4[0.8(0.9)+0.2(0.1)]=0.296$.
+
+Divide by all paths reaching C = 1. The answer is $0.296/0.452=74/113\approx0.6549$. Seeing C raises the probability of A above its prior of 0.4.`,
     explanation: "A directed chain factors as a root prior times each child conditional on its parent. Propagate probabilities forward by summing over the two parent states. To reason backward, compute the desired joint mass and divide by the evidence.",
     example: "A fair switch triggers a light with chances .8 and .4 in its two positions. The light is on with probability .6. Given light, the first position has probability .4/.6.",
     hints: ["Compute each marginal from its immediate parent.","For the reverse query fix the root first and sum both middle states."],
@@ -1399,7 +2203,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "45",
     prompt: "Draw DAG A→C←B, C→D. List which independence statements hold unconditioned and conditioned on C or D. Explain collider activation.",
-    solution: "Assuming faithful distribution, A ⟂ B marginally because path A→C←B blocked by collider C. Condition on C (collider) activates path, so A and B generally dependent; conditioning on descendant D can also activate it. A and D generally dependent through A→C→D; conditioning on C blocks that chain. The A–C, B–C and C–D edges remain open whenever neither endpoint is conditioned on. B–D behaves like A–D. Given D alone, A–B is open through C.",
+    solution: String.raw`Draw A → C ← B and C → D. The two arrowheads meet at C, so the only path between A and B is blocked until we observe the collider or one of its descendants. Marginally A and B are independent.
+
+Conditioning on C or on D can make the two causes dependent. Once the effect is known, evidence about one cause changes how much the other is needed to explain it.
+
+On A → C → D, C is a middle link. Conditioning on it blocks the chain, so A and D are independent given C. The same argument applies to B and D.
+
+Direct edges stay open when neither endpoint is conditioned on. An open path allows dependence. Concluding that dependence actually occurs assumes no special cancellation in the parameters.`,
     explanation: "Chains and forks transmit association until their middle node is observed. A collider blocks a path unless the collider or a descendant is observed. Check every path between the queried variables. An open path permits dependence but special parameter choices can cancel it.",
     example: "In X←Z→Y, observing Z blocks the shared source. Reversing both arrows creates a common effect and reverses the role of conditioning.",
     hints: ["Mark arrows meeting head to head.","Trace both the parent pair and a parent-to-descendant pair."],
@@ -1418,7 +2228,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "HMM has hidden states Sunny/Rainy, initial P=(.6,.4), transition [[.7,.3],[.4,.6]], and P(umbrella|Sunny)=.2, P(umbrella|Rainy)=.8. Observe umbrella on day 1 and day 2. Use forward algorithm to compute probability of observations and posterior Rainy on day 2.",
-    solution: "Day1 unnormalized α1=(.6·.2,.4·.8)=(.12,.32), sum=.44. Predict day2 state (.12·.7+.32·.4=.212, .12·.3+.32·.6=.228). Multiply emission: α2=(.0424,.1824); P(U1,U2)=.2248. P(Rainy at day2|both)=.1824/.2248≈.8114. Use normalized α to avoid underflow in longer sequences.",
+    solution: String.raw`Keep the two entries in Sunny, Rainy order. Multiply the starting probabilities by the first umbrella likelihoods. This gives $(0.6\times0.2,0.4\times0.8)=(0.12,0.32)$. Keep this mass unnormalized to track the probability of the observations.
+
+Predict day two by collecting both routes into each state. Sunny receives 0.12 × 0.7 + 0.32 × 0.4 = 0.212. Rainy receives 0.12 × 0.3 + 0.32 × 0.6 = 0.228.
+
+Apply the second umbrella likelihoods. The new masses are 0.0424 and 0.1824. Their sum, 0.2248, is the probability of seeing both umbrellas.
+
+Normalize only now. The probability of rain on day two given both observations is $0.1824/0.2248\approx0.8114$. For long sequences normalize at each step and keep track of the scale factors.`,
     explanation: "A forward message stores joint mass for a hidden state and all observations so far. Mix the previous message through the transition matrix, then multiply by the current emission probabilities. The last sum gives sequence likelihood. Normalize for a posterior.",
     example: "A predicted state distribution (.3,.7) times likelihoods (.6,.2) gives (.18,.14). The observation probability is .32 and the first posterior .5625.",
     hints: ["Apply the first emission directly to the initial distribution.","Retain normalization factors if you normalize at each step."],
@@ -1437,7 +2253,30 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Implement exact variable elimination on a binary Bayesian network of 4 nodes A→C←B, C→D. Infer P(A|D=1) using factor multiplication and summation. Validate by enumerating all 2^4 assignments. Use independent fair roots, P(C=1|a,b)=.1+.3a+.4b and P(D=1|c)=.2+.6c.",
-    solution: "Reference: represent factors as tables indexed by assignments; join factors P(A),P(B),P(C|A,B),P(D|C); condition D=1; sum B,C; normalize over A. Cross-check via loop over a,b,c,d with joint product, filter d=1. Complexity depends on elimination order and factor width, not just node count. Averaging over B gives P(C=1|A=0,1)=.3,.6 respectively. D likelihoods are .38 and .56. Normalizing gives P(A=1|D=1)=28/47.",
+    solution: String.raw`First eliminate B by averaging its two equally likely settings. The probability of C = 1 is 0.3 when A = 0 and 0.6 when A = 1. Eliminate C by weighting the two ways D can occur.
+~~~python
+def pc(a, b):
+    return 0.1 + 0.3*a + 0.4*b
+
+def likelihood(a):
+    p = sum(0.5 * pc(a, b) for b in (0, 1))
+    return (1 - p) * 0.2 + p * 0.8
+
+posterior = likelihood(1) / (likelihood(0) + likelihood(1))
+~~~
+
+The two likelihoods are 0.38 and 0.56. The equal prior factors cancel, giving $0.56/0.94\approx0.595745$. As an independent check, sum the full joint probabilities of the assignments compatible with D = 1.
+~~~python
+mass = [0.0, 0.0]
+for a, b, c, d in assignments:
+    if d == 1:
+        p = pc(a, b)
+        mass[a] += 0.25 * (p if c else 1 - p) * (0.2 + 0.6*c)
+enumerated = mass[1] / sum(mass)
+assert abs(enumerated - posterior) < 1e-9
+~~~
+
+Here 0.25 is the joint prior of the two roots. The total retained mass is 0.47, which is the evidence probability before normalization.`,
     explanation: "A factor maps assignments to nonnegative weights. Restrict evidence, multiply all factors containing the variable being removed, then sum out that variable. Other factors can wait. Normalize only after eliminating all hidden variables.",
     example: "If a binary variable has prior (.2,.8) and evidence likelihood (.5,.25), summing the products gives .1+.2=.3. This becomes a scalar factor.",
     hints: ["Keep the query axis until the end.","Independently enumerate the joint table and filter evidence rows."],
@@ -1456,7 +2295,11 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "55",
     prompt: "Compare Gibbs sampling and rejection sampling for rare evidence in a Bayesian network. Give a concrete rare-evidence example and outline how to assess approximate-inference convergence.",
-    solution: "Rare evidence example P(D=1)=.001; rejection sampling discards roughly 99.9% of samples. Gibbs fixes evidence nodes and repeatedly resamples other variables from Markov blanket conditionals; may mix slowly if highly correlated or disconnected support. Assess multiple chains, trace/autocorrelation, effective sample size, compare to exact inference on small networks. MCMC quality is not guaranteed merely by running many steps.",
+    solution: String.raw`Suppose an alarm occurs once in 10,000 trials. Rejection sampling generates complete cases from the prior and keeps only alarms. Even 100,000 independent draws yield just ten accepted cases on average.
+
+Gibbs sampling fixes the alarm as observed and repeatedly resamples each hidden variable conditional on its neighbors. Every retained state matches the evidence, but consecutive states can be similar and the chain can get stuck near one explanation.
+
+Start several chains from different plausible states. Compare traces, running estimates and effective sample sizes. On a small network, check against exact inference. Agreement across chains is encouraging but cannot guarantee they explored every mode.`,
     explanation: "Rejection sampling draws full states and discards inconsistent ones. Gibbs holds evidence fixed and samples one hidden variable conditional on its neighbors. Correlation between successive states reduces effective sample size. Compare independent starts and exact small cases.",
     example: "At evidence probability .002, 5000 prior samples yield only ten accepted draws in expectation. A stable-looking chain may still be trapped in one mode.",
     hints: ["Translate rarity into expected accepted counts.","Inspect traces and compare several starting states."],
@@ -1475,7 +2318,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "Grid search: start (0,0), goal (2,2), 4-neighbor movement cost 1, no obstacles. Prove Manhattan heuristic h=|x−2|+|y−2| admissible and consistent. How many moves is optimal?",
-    solution: "Manhattan distance is minimum number of axis-aligned unit moves when no obstacles, so it equals true remaining cost and is admissible. Any move changes Manhattan distance by at most 1, hence h(s)≤1+h(s') for neighboring states, consistent. Optimal path has 4 moves, e.g. R,R,D,D.",
+    solution: String.raw`Each move changes just one coordinate by one. From (0,0), reaching (2,2) requires at least two horizontal and two vertical moves. Taking those four moves reaches the goal, so the optimum is 4.
+
+The same reasoning applies from any cell. Manhattan distance counts the coordinate changes still required, so it never overestimates the remaining cost. This proves admissibility.
+
+For neighboring cells u and v, one move can reduce the distance by at most one. Thus $h(u)\le1+h(v)$. Together with h(goal) = 0, this proves consistency.`,
     explanation: "A lower bound from a relaxed problem is admissible if every original path remains possible at no extra cost. Consistency additionally compares neighboring estimates. Check the maximum reduction a legal step can buy.",
     example: "From (1,2) to (4,7) one must change coordinates by 3 and 5. Axis-only movement costs at least 8 even before considering walls.",
     hints: ["Count necessary changes per coordinate.","Bound the change in that sum across a single edge."],
@@ -1488,13 +2335,17 @@ export const scheduled: Exercise[] = [
     difficulty: 'Intermediate',
     step: "Expected versus worst case",
     walkthrough: "A certain return 3 competes with 8 or 0. At equal probabilities the average is 4, so the risky choice wins. If a minimizing opponent chooses the outcome it gives 0, reversing the decision.\n\nFor planning with a sensor, repair immediately for cost 5 or inspect for cost 1. Suppose inspection reveals a fault with probability .3 and only then requires a repair costing 8. Expected cost is 1+.3×8=3.4. A worst-case planner instead compares 9 with 5. List what is observable before each action to avoid allowing the planner to see the future.",
-    prerequisites: "D08.2 game trees, D13.2 expectations",
+    prerequisites: "D08.2 game trees, D15.1 expectations",
     objective: "Recompute the preferred move after changing a chance probability and compare with adversarial play.",
     title: "Back up a chance node",
     label: "Priority",
     time: "45",
     prompt: "Chance game tree: MAX can choose Safe yielding 3 or Risky yielding 10 with probability .4 and −2 with probability .6. Compute expectimax decision. Then compute if Risky wins only 20% of time. Explain difference from minimax. For a different decision maker the utilities of −2, 3 and 10 are 0, 1 and 4. Reconsider the .4 case.",
-    solution: "Risky expected=.4·10+.6(−2)=4−1.2=2.8, so Safe 3 preferred. At 20%, risky=2−1.6=.4. Expectimax uses known chance probabilities; minimax would treat adversarial worst case as −2 rather than average. Safe has utility 1. Risky gives .4 × 4 + .6 × 0 = 1.6, so Risky wins under this utility. A change of preferences can reverse the action even with fixed probabilities.",
+    solution: String.raw`A chance node averages the payoffs using their probabilities. At 0.4 the uncertain branch gives $0.4(10)+0.6(-2)=2.8$. The guaranteed 3 is larger.
+
+At 0.2 the value becomes $0.2(10)+0.8(-2)=0.4$. The decision stays the same. Minimax would instead take the worst possible child, −2, because it models an adversarial choice.
+
+Under the new utilities, the first branch is worth 1 and the uncertain branch is worth $0.4(4)+0.6(0)=1.6$. The decision changes because the quantities being averaged changed.`,
     explanation: "Expectimax uses a probability-weighted average at a chance node and a maximum at a decision node. Minimax replaces a chance model with an opponent choosing the least favorable continuation. Utilities must share a common scale.",
     example: "A robot completing 4 units with probability .75 and 0 otherwise has expected throughput 3. Its worst-case throughput is zero.",
     hints: ["Check probabilities sum to one.","Compare each weighted total to the deterministic branch."],
@@ -1513,7 +2364,45 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "70",
     prompt: "Implement A* and Dijkstra on 30×30 grid with randomly seeded walls. Compare path optimality and node expansions for h=0, Manhattan, and 1.5×Manhattan. Explain weighted A* tradeoff. Contrast weighted A* with a width-one beam. At equal depth two cells have h values 1 and 3. The first leads to a dead end and only the second reaches the goal. Predict each outcome.",
-    solution: "Use heapq priority queue with (f,g,state) and best_g map, skip stale entries; goal on pop. Dijkstra corresponds h=0. Manhattan admissible for unit-cost 4-neighbor grid; optimal path costs should match Dijkstra when reachable, often fewer expansions. Weighted 1.5h can reduce expansions but not guarantee optimal cost. Report at least five seeded maps; handle unreachable case. A width-one beam ordered by h discards the second cell and fails. Weighted A* keeps unexpanded alternatives in its queue and can return to the second cell. Changing priority differs from deleting a candidate.",
+    solution: String.raw`Keep the best cost found for each cell. The queue orders candidates by cost paid plus a weighted estimate of the distance left. Skip an entry if a cheaper path has since replaced it. Stop when the goal is removed from the queue.
+~~~python
+def solve(walls, weight):
+    queue = [(weight * 58, 0, start)]
+    best = {start: 0}
+    expanded = 0
+    while queue:
+        _, g, s = heapq.heappop(queue)
+        if g != best[s]:
+            continue
+        expanded += 1
+        if s == goal:
+            return g, expanded
+        for dr, dc in [(1,0), (-1,0), (0,1), (0,-1)]:
+            r, c = t = (s[0] + dr, s[1] + dc)
+            if not (0 <= r < size and 0 <= c < size) or t in walls:
+                continue
+            if g + 1 < best.get(t, float("inf")):
+                best[t] = g + 1
+                h = abs(goal[0] - r) + abs(goal[1] - c)
+                heapq.heappush(queue, (g + 1 + weight*h, g + 1, t))
+    return float("inf"), expanded
+
+def probe_grid(walls, weight):
+    return solve(walls, weight)[0]
+~~~
+
+Use identical walls for all three runs on each seed. Count each current queue removal, including the goal. A weight of zero gives Dijkstra. A weight of one gives ordinary A*.
+~~~python
+searches = {}
+for seed in seeds:
+    rng = random.Random(seed)
+    walls = {(r, c) for r in range(size) for c in range(size)
+             if rng.random() < 0.2} - {start, goal}
+    searches[seed] = [solve(walls, w) for w in (0, 1, 1.5)]
+    print(seed, searches[seed])
+~~~
+
+The first two costs must agree. Weight 1.5 may expand fewer cells but can return a longer route. A width-one beam drops the cell with h = 3 and fails in the dead end. Weighted A* keeps that alternative in its queue and can return to it.`,
     explanation: "Use the same maps and neighbor order for all priorities. Track the cheapest known path and discard stale pops. Compare the cost returned by a weighted heuristic to a zero-heuristic reference. Increasing the heuristic weight favors progress but may lose optimality.",
     example: "Paths with (g,h) of (2,4) and (7,0) rank 6 before 7 under normal A*. Doubling h reverses the order to 10 after 7.",
     hints: ["Seed walls once per map and keep endpoints free.","Count actual expansions separately from heap pops and include unreachable maps."],
@@ -1532,7 +2421,45 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Implement CSP Sudoku-like 4×4 Latin square using MRV, forward checking and backtracking. Pre-fill row1=[1,2,3,4], r2c1=3, r3c2=4. Count recursive calls with and without MRV. Verify all rows/columns contain 1–4. Use row/column constraints only, row-major ties and ascending candidates. Stop at the first solution.",
-    solution: "Reference: variables are 16 cells; domain {1,2,3,4} reduced by clues; constraints all-different row/col. Backtrack choose unfilled variable with fewest legal values (MRV) or fixed order, try options, update neighbor domains with forward checking; recurse, undo. Validate each row/col sorted equals [1,2,3,4], clues unchanged. Counting the root, each recursive entry including immediate domain wipeouts, and the complete leaf gives 11 calls with MRV and 12 in row-major order. Checking for empty domains before recursion instead changes the count. State the convention. One feasible grid has rows 1234, 3142, 2413, 4321.",
+    solution: String.raw`For each empty cell, remove every value already in its row or column. An empty domain closes the branch. Recomputing the domains in each call makes undo simple because every child receives a fresh assignment.
+~~~python
+def solve(use_mrv):
+    count = 0
+    def visit(board):
+        nonlocal count
+        count += 1
+        domains = {}
+        for r in range(4):
+            for c in range(4):
+                if (r, c) in board:
+                    continue
+                used = {v for (i, j), v in board.items() if i == r or j == c}
+                domains[r, c] = {1, 2, 3, 4} - used
+                if not domains[r, c]:
+                    return None
+        if not domains:
+            return [[board[r, c] for c in range(4)] for r in range(4)]
+        cell = min(domains, key=lambda x: len(domains[x])) if use_mrv else min(domains)
+        for value in sorted(domains[cell]):
+            result = visit({**board, cell: value})
+            if result is not None:
+                return result
+    result = visit(clues)
+    return result, count
+~~~
+
+The dictionary is built in row-major order, so ties prefer the first cell. Keep the candidate order and counting convention fixed for both runs.
+~~~python
+solution, fast = solve(True)
+other, plain = solve(False)
+calls = (fast, plain)
+for grid in (solution, other):
+    assert all(sorted(line) == [1,2,3,4] for line in [*grid, *zip(*grid)])
+    assert all(grid[r][c] == v for (r, c), v in clues.items())
+print(solution, calls)
+~~~
+
+One valid grid has rows 1234, 3142, 2413, 4321. Counting the root, failed entries and completed leaf gives 11 calls with MRV and 12 with row-major selection. Testing for failure before entering the next call changes that count.`,
     explanation: "A Latin square uses every symbol once per row and column. Forward checking removes assigned values from neighboring domains. An empty domain forces a return. Restore every affected domain before exploring the next candidate.",
     example: "If a cell’s row already uses 1 and 3 and its column uses 2, only 4 is legal. MRV tries this forced cell before one with three options.",
     hints: ["Compute legal values from both row and column.","Hold value order and stopping rule fixed when counting calls."],
@@ -1551,7 +2478,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "50",
     prompt: "Classical planning: actions Pickup(Key), Unlock(Door), Move(Room1→Room2) with preconditions/effects. Define a STRIPS planning problem requiring entry to Room2, derive a minimal plan, and explain why a heuristic ignoring delete effects may underestimate cost.",
-    solution: "Example initial At(Room1),KeyAt(Room1),Locked(Door),¬HasKey. Pickup pre At(Room1)∧KeyAt(Room1), add HasKey, delete KeyAt. Unlock pre HasKey∧Locked, add Open, delete Locked. Move pre At(Room1)∧Open, add At(Room2), delete At(Room1). Minimal plan [Pickup,Unlock,Move] length3. Delete-relaxation ignores negative effects, making goals easier and producing optimistic heuristic under common positive-cost assumptions.",
+    solution: String.raw`Initially the agent and key are in Room 1, the door is locked and the agent has no key. The goal is to be in Room 2.
+
+Pickup requires being with the key. It adds HasKey and removes KeyAtRoom1. Unlock requires the key and a locked door. It adds Open and removes Locked. Move requires Room 1 and Open. It adds Room2 and removes Room1.
+
+Work backward. Only Move reaches the goal, only Unlock creates Open, and only Pickup provides the key. All three are necessary, and Pickup → Unlock → Move achieves the goal. The minimum is three actions.
+
+Ignoring delete effects lets the agent keep facts that should have become false, such as being in Room 1 after leaving. This relaxation can make later goals easier, giving an optimistic cost estimate. Here the three required actions still remain.`,
     explanation: "Represent a state by true facts. An action requires preconditions, removes its delete list and inserts its add list. To prove minimality, trace necessary facts backward to their only producers. Dropping deletes relaxes a positive-precondition problem.",
     example: "If printing requires a loaded tray and only Load adds that fact, an initially empty tray needs at least Load then Print. Ignoring paper consumption can underestimate repeated print costs.",
     hints: ["Start at the goal fact and identify its producer.","Show both an executable sequence and a matching lower bound."],
@@ -1570,7 +2503,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "35",
     prompt: "Select the weakest of image/text/tabular workflows. Before implementation, write a plan specifying metric, validity split, computational limit, fallback baseline, and exact required output. Identify two ways the dataset might be non-IID. Offline alternative for an unfamiliar task. Generate 300 sensor records with ID=i, site=i mod 10, temperature=(7i mod 31), load=(i² mod 17), and binary label 1 when temperature+load>26. Exclude IDs and hold out sites 8 and 9. Maximize macro F1 and export ID,target, e.g. 18,0. Report this as synthetic practice.",
-    solution: "Correct plan links metric to task and leakage risks; e.g. text grouped by author, images multiple views of one subject, tabular time series. Build a simple baseline and reserve final 30 minutes. Predict on full required test set; don't assume IID if groups/time exist.",
+    solution: String.raw`For the synthetic sensor task, predict whether temperature plus load exceeds 26. Use those two measurements as inputs. Keep ID for output and site for splitting. Maximize macro F1 so both classes contribute equally.
+
+Rows within a site may share equipment and a calibration bias. The mix of temperatures can also differ across sites. Use sites 0–5 for initial training, 6–7 for validation and leave 8–9 sealed for final prediction.
+
+Budget the first 55 minutes for a scaled logistic baseline and a verified export. Limit the next comparison to two CPU experiments on matching site folds. Keep the baseline file available if the final fit fails.
+
+The deliverable is a CSV with columns ID,target and one binary prediction per test ID in source order. Report it as synthetic practice and state which sites were held apart.`,
     explanation: "Write the deliverable before choosing an architecture. Identify the deployment unit, allowed input information, scoring direction and hard resource limit. Keep a fallback simple enough to finish before tuning starts.",
     example: "For messages grouped by author, spelling can identify a writer. A chronological split alone might still mix writers across folds if deployment requires unseen authors.",
     hints: ["Select a workflow with evidence of recurring errors.","Name two dependence mechanisms and their split consequences."],
@@ -1589,7 +2528,38 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "55",
     prompt: "Produce a valid baseline within 55 minutes from blank notebook. Implement preprocessing, training, validation, and prediction export. Include five assert statements that fail on common submission errors.",
-    solution: "Reference checks: assert len(pred)==len(test); assert not pd.Series(pred).isna().any(); assert pred labels subset of allowed classes; assert output column names exact; assert IDs/order preserved; additional test that target absent from X. A successful baseline artifact is mandatory even if score is modest.",
+    solution: String.raw`The shared starter already separates sites. Use a median fill and scaler learned inside the pipeline. Logistic regression is a reasonable starting point because a weighted sum of two measurements can represent a straight decision boundary.
+~~~python
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+base = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+                     LogisticRegression(max_iter=1000))
+assert "target" not in features and "ID" not in features
+base.fit(X_train, y_train)
+valid_pred = base.predict(X_valid)
+print(f1_score(y_valid, valid_pred, average="macro"))
+~~~
+
+Save a fallback submission now. Keeping the validation model intact lets you investigate its errors later. Refit a separate copy for export using all development sites.
+~~~python
+from sklearn.base import clone
+final = clone(base).fit(dev[features], dev.target)
+out = test[["ID"]].copy()
+out["target"] = final.predict(test[features])
+out.to_csv("submission.csv", index=False)
+check = pd.read_csv("submission.csv")
+assert list(check) == ["ID", "target"]
+assert len(check) == len(test)
+assert check.ID.is_unique
+assert check.ID.equals(test.ID)
+assert check.notna().all().all()
+assert check.target.isin([0, 1]).all()
+~~~
+
+The saved file can have the correct row count and still pair every prediction with the wrong ID. That is why the comparison checks order as well as length.`,
     explanation: "Construct one minimal path from raw data to parsed output. Evaluate on a disjoint split and preserve that artifact. Test validators by corrupting a copy so you know they reject failures rather than merely running.",
     example: "A duplicate ID can replace a missing ID without changing file length. Checking both ordered equality and uniqueness catches the substitution.",
     hints: ["Start with a cheap model and one seed.","Test schema, count, order, missing values and label range separately."],
@@ -1608,7 +2578,27 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "75",
     prompt: "Conduct two rigorously controlled experiments. First change only feature extraction or architecture; second change only optimizer/hyperparameter strategy. Log score, confidence/variance across folds or seeds, runtime, and failure cases.",
-    solution: "Each experiment uses same data split and evaluation metric. E1 comparison differs only one substantive feature/model component; E2 varies one training dimension with recorded seeds. If signal is within noise, don't claim improvement. Time fit/predict and preserve best model/checkpoint.",
+    solution: String.raw`Use the same held-out sites for every candidate. Compare a quadratic feature expansion and a stronger weight penalty separately against the unchanged baseline. The first tests shape, the second tests regularization.
+~~~python
+from time import perf_counter
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.model_selection import GroupKFold, cross_val_score
+folds = list(GroupKFold(3).split(X_train, y_train, groups=train.site))
+poly = make_pipeline(SimpleImputer(strategy="median"),
+                     PolynomialFeatures(2, include_bias=False),
+                     StandardScaler(), LogisticRegression(max_iter=1000))
+regularized = clone(base).set_params(logisticregression__C=0.1)
+experiments = []
+for name, model in [("base", base), ("quadratic", poly), ("lower C", regularized)]:
+    start = perf_counter()
+    f1 = cross_val_score(model, X_train, y_train, cv=folds, scoring="f1_macro")
+    row = (name, f1.mean(), f1.std(ddof=1), perf_counter() - start)
+    print(row, f1)
+    if name != "base":
+        experiments.append(row)
+~~~
+
+Inspect paired fold differences. If a candidate helps on just one site pair or its gain is smaller than typical variation, report the uncertainty. Compare errors near the decision boundary before adding complexity.`,
     explanation: "A controlled comparison varies one decision at a time. Pair seeds or folds and calculate the difference per pair before averaging. Record costs and failure cases alongside the mean. Keep the original baseline available for both contrasts.",
     example: "A change scoring +.06, −.04 and +.01 has a mean gain of .01 but inconsistent signs. It deserves a cautious conclusion.",
     hints: ["Define one common control.","Separate representation changes from training changes and report dispersion."],
@@ -1627,7 +2617,22 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "70",
     prompt: "Implement error analysis: confusion matrix or residual plots, inspect five worst cases, stratify performance by a meaningful subgroup (e.g. class, source, group). Propose one adjustment and predict why it might help without evaluating on test labels.",
-    solution: "Reference: classification_report/confusion_matrix; for numeric regression plot residual vs prediction and per-group MAE. Choose hardest samples using low true-class probability or largest residual (on validation labels only). Check group counts; small groups have uncertain metrics. Proposed adjustment must address observed failure rather than arbitrary extra complexity.",
+    solution: String.raw`Keep the D23.2 validation model separate from the refitted export model. A confident wrong answer gives the true class a small probability. Rank by one minus that probability to find the five most surprising rows.
+~~~python
+import numpy as np
+from sklearn.metrics import confusion_matrix
+confusion = confusion_matrix(y_valid, valid_pred, labels=[0, 1])
+probs = base.predict_proba(X_valid)
+assert list(base.classes_) == [0, 1]
+severity = 1 - probs[np.arange(len(valid)), y_valid.to_numpy()]
+audit = valid.assign(severity=severity, missed=valid_pred != y_valid)
+hard = audit.nlargest(5, "severity")
+worst_ids = hard.ID.tolist()
+print(confusion, hard)
+print(audit.groupby("site").missed.agg(["mean", "size"]))
+~~~
+
+Compare the false-positive and false-negative counts with the site error rates. Always report each site’s sample size. If misses cluster around a common threshold, try tuning the decision threshold inside development folds and check whether both sites benefit.`,
     explanation: "Choose a validation-only measure of severity, inspect the worst cases and compare subgroup rates with their denominators. A high error count may reflect a large group. Form a testable hypothesis before touching any new test rows.",
     example: "Group X has 8 errors among 200 and Y has 4 among 10. X contributes more errors but Y’s rate is ten times higher, with greater uncertainty.",
     hints: ["Use low true-class probability or absolute residual as severity.","Compare group support and specify a targeted repair."],
@@ -1646,7 +2651,11 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "35",
     prompt: "Submit model/predictions plus 200-word technical summary. Identify the single biggest remaining risk and a 30-minute contingency plan if the final model fails or times out.",
-    solution: "Reference: versioned baseline CSV or checkpoint kept safe, best model fit, output tests, minimal dependencies, short report with split/metric/experiments/limitations. Contingency: load baseline, regenerate correct-format predictions, run assertions, submit before deadline. Avoid continuing risky tuning after time reserve begins.",
+    solution: String.raw`Freeze one submission and read it back with the D23.2 checks. Keep the validated baseline in a separate file. Record the input version, feature order, seeds and exact command needed to reproduce the chosen file.
+
+Use the 200 words to explain the site split, baseline, two controlled changes, measured gains and runtime. Include one concrete validation error. The largest remaining risk here is that sites 8 and 9 follow a different sensor distribution.
+
+For a 30-minute recovery, spend five minutes identifying the failure, ten restoring the baseline and ten rerunning the file checks. Reserve the last five for submission and confirmation. Keep the verified file available throughout.`,
     explanation: "Set a decision deadline before the submission deadline. Save the last validated artifact under an immutable name, record its environment and reserve time to load and validate it again. Base the technical summary on measured evidence.",
     example: "With 15 minutes left, a 12-minute fit plus 6 minutes of validation cannot finish. Switching to a verified checkpoint preserves a usable result.",
     hints: ["List the steps needed after training finishes.","Divide the contingency window into reload, prediction and validation."],
@@ -1665,7 +2674,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "35",
     prompt: "Attention: Q shape (2,4), K shape (3,4), V shape (3,6) for one head. Give shapes of QKᵀ, softmax weights, and output; explain scaling by √d_k and masking.",
-    solution: "QKᵀ shape (2,3); softmax over key dimension yields (2,3); multiply V(3,6)→output (2,6). Divide by √4=2 to moderate dot-product magnitude. Mask positions prior to softmax (e.g. −∞ logits) to disallow attention.",
+    solution: String.raw`Two queries each need a score against three keys. Transpose K to shape (4,3). The product $(2,4)(4,3)$ gives a (2,3) score matrix.
+
+Divide by $\sqrt{d_k}=\sqrt4=2$ to moderate the size of the dot products. Mask forbidden keys before applying softmax over each row. Each row needs at least one visible key.
+
+The weights still have shape (2,3). Combining the three value vectors gives $(2,3)(3,6)\to(2,6)$. Each query returns one vector whose width comes from V.`,
     explanation: "Each query scores every key. Normalizing across keys yields one distribution per query. The value width controls output width. For independent unit-variance coordinates the dot-product variance grows with key width, motivating square-root scaling.",
     example: "Five queries and seven keys of width nine give 5×7 scores divided by 3. With two-dimensional values the output is 5×2.",
     hints: ["Label each axis by its meaning.","Match the key count to the number of value rows."],
@@ -1684,7 +2697,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "40",
     prompt: "User-item observed ratings matrix R=[[5,?,1],[?,4,2],[4,5,?]]. With user vectors U1=(1,2), U2=(0,1), U3=(2,1) and item vectors V1=(1,1),V2=(2,1),V3=(0,1), predict all entries via dot products and discuss limitations.",
-    solution: "Predicted UVᵀ: user1 (3,4,2), user2 (1,1,1), user3 (3,5,1). Missing estimates are R12=4, R21=1, R33=1. Predictions need not match observed ratings because factors weren't optimized; add bias terms, regularization, fit on observed entries only, cold-start and bounded-rating issues.",
+    solution: String.raw`Take the dot product of each user vector with each item vector. For user 1 and item 2, $(1,2)\cdot(2,1)=2+2=4$.
+
+The predicted rows are (3,4,2), (1,1,1) and (3,5,1). Reading only the blank positions gives $R_{12}=4$, $R_{21}=1$ and $R_{33}=1$.
+
+Compare the first observed rating, 5, with its prediction, 3. These factors do not reproduce every observation. Fit on observed entries only, consider user and item biases, and regularize the factors. A new user with no ratings still needs a fallback.`,
     explanation: "A latent factor model represents each user and item in the same low-dimensional space. A dot product estimates compatibility. Optimize loss only on observed ratings. Bias terms model general popularity or generosity and regularization discourages extreme factors.",
     example: "User (2,−1) and item (3,2) give score 4. If no rating exists the entry contributes no observed squared error.",
     hints: ["Transpose the item matrix before multiplying.","Compare a known rating with its prediction before interpreting missing cells."],
@@ -1703,7 +2720,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "65",
     prompt: "Calculate demographic parity difference and equal opportunity difference for groups A/B. Group A: 40 selected of 100, 18 true positives of 30 actual positives; Group B: 30 selected of 50, 12 true positives of 15 actual positives. Define direction A−B.",
-    solution: "Selection rates A=.4,B=.6 → demographic parity difference A−B=−.2. TPR A=18/30=.6, B=12/15=.8 → equal opportunity difference A−B=−.2. These are descriptive fairness statistics; neither alone establishes overall fairness or a causal claim. The two notions can conflict in other datasets.",
+    solution: String.raw`For demographic parity, divide selections by all people in each group. A has 40/100 = 0.40 and B has 30/50 = 0.60. In the requested A − B direction the difference is −0.20.
+
+For equal opportunity, restrict each denominator to actual positives. A has 18/30 = 0.60 and B has 12/15 = 0.80. The difference is again −0.20.
+
+Both gaps are 20 percentage points lower for A, but they concern different populations. The equal numbers are a coincidence. Neither statistic by itself identifies a cause.`,
     explanation: "Demographic parity compares selection fractions across entire groups. Equal opportunity compares true positive rates among actual positives. Specify subtraction direction and report denominators. Sampling noise, label quality and downstream context affect interpretation.",
     example: "Selecting 9 of 30 gives rate .3. If 6 of 12 actual positives were selected, recall is .5. Both describe the same group using different denominators.",
     hints: ["Build a row for each group with both denominators.","Subtract in the requested direction after computing rates."],
@@ -1722,7 +2743,37 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "70",
     prompt: "Implement scaled dot-product self-attention on a toy sequence in PyTorch without using nn.MultiheadAttention. Verify causal masking and gradient flow through Q/K/V linear layers.",
-    solution: "Reference: class Attention(nn.Module) holds Wq,Wk,Wv; Q=Wq(X),K=Wk(X),V=Wv(X); scores=Q@K.transpose(-2,-1)/sqrt(d); if causal: mask=torch.triu(torch.ones(L,L,dtype=torch.bool),diagonal=1); scores=scores.masked_fill(mask,-1e9); weights=scores.softmax(-1); out=weights@V. Verify out.shape, weights upper triangle ≈0, gradients non-None after out.square().mean().backward(). Use dtype=torch.bool in torch.ones. Perturb the last token and compare all earlier outputs with torch.allclose.",
+    solution: String.raw`Create three separate projections so each can learn its own weights. The six query rows compare against six keys. Entries above the diagonal represent future positions.
+~~~python
+q_proj = nn.Linear(8, 4, bias=False)
+k_proj = nn.Linear(8, 4, bias=False)
+v_proj = nn.Linear(8, 4, bias=False)
+blocked = torch.ones(6, 6, dtype=torch.bool).triu(1)
+def attend(x):
+    q, k, v = q_proj(x), k_proj(x), v_proj(x)
+    scores = q @ k.transpose(-2, -1) / q.size(-1)**0.5
+    w = scores.masked_fill(blocked, -torch.inf).softmax(-1)
+    return w, w @ v
+
+weights, output = attend(X)
+assert output.shape == (2, 6, 4)
+assert (weights[:, blocked] == 0).all()
+assert torch.allclose(weights.sum(-1), torch.ones(2, 6))
+~~~
+
+Change just the final input token. Earlier outputs should be unchanged because they cannot attend to it. This checks the behavior of the mask beyond its shape.
+~~~python
+changed = X.clone()
+changed[:, -1] += 10
+assert torch.allclose(attend(changed)[1][:, :-1], output[:, :-1])
+output.square().mean().backward()
+for layer in (q_proj, k_proj, v_proj):
+    grad = layer.weight.grad
+    assert grad is not None and torch.isfinite(grad).all()
+    assert grad.abs().sum() > 0
+~~~
+
+The backward pass checks that the output depends on all three projections. A detached query or key could pass the shape checks and still prevent learning.`,
     explanation: "A causal row i may use positions up to i. Apply the mask to scores before softmax so legal entries renormalize. Check both the weights and functional behavior by perturbing a future token. Backpropagate a scalar output to inspect projection gradients.",
     example: "Changing token four must leave outputs one through three unchanged. If they move, check which triangle was masked and whether dropout is enabled.",
     hints: ["Construct a Boolean upper triangle above the diagonal.","Use several tokens and a nonconstant loss to test each projection."],
@@ -1741,7 +2792,19 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "60",
     prompt: "Write a 500-word comparison of bagging, boosting, autoencoders, transfer learning and self-supervision for a small labeled dataset. Include at least one concrete use case and limitation for each.",
-    solution: "Expected: bagging reduces variance by averaging diverse estimators; boosting sequentially corrects weak learners; autoencoders learn reconstruction features but may not align with labels; transfer learning reuses pretrained representations and can be effective with small labels; self-supervision uses unlabeled pretext objectives but requires task adaptation and careful augmentations. Compare compute/data assumptions, not just definitions.",
+    solution: String.raw`Start with a concrete choice, such as classifying defects with 200 labeled product photos, many unlabeled photos and limited compute. Keep the same product batches out of training for each method. This makes the comparison about generalization to new items.
+
+Bagging trains several models on resampled data and averages their predictions. A random forest on measured defect size and contrast can reduce the instability of a single tree. Little is gained if all trees make the same mistake.
+
+Boosting fits models in sequence to correct remaining errors. Shallow trees can capture interactions between defect size and surface texture. Use early stopping because a small dataset can make mislabeled examples disproportionately influential.
+
+An autoencoder can learn to reconstruct unlabeled photos. Use its compressed representation as input to a small classifier. Inspect whether it preserves small cracks, since an excellent reconstruction of the background can still lose the feature that identifies a defect.
+
+Transfer learning starts from an existing vision model. Freeze most layers and train a small head first. This costs less than training a full network, though features learned from ordinary photographs may miss specialized textures.
+
+Self-supervision creates training targets from the unlabeled images themselves. Matching two views of a product can teach useful invariances, but cropping away the crack teaches the model to ignore it. This option also requires additional pretraining compute.
+
+For the proposed case, compare a frozen encoder against a simple tree baseline before investing in pretraining. In a 500-word response, justify the tradeoff with the available labels, relevant unlabeled data, training budget and held-out performance.`,
     explanation: "Distinguish methods by the source of their signal. Bagging resamples labeled rows, boosting emphasizes remaining errors, reconstruction predicts the input, transfer reuses prior parameters and self-supervision builds targets from raw observations. Compare compute and task alignment under one label budget.",
     example: "A denoising model trained on unlabeled scans may learn texture. If the target depends on tiny symbols, reconstruction can discard exactly what matters. A frozen encoder plus linear probe tests that risk.",
     hints: ["Use the same small-data scenario for all five methods.","Name the training signal and a plausible failure for each."],
@@ -1760,7 +2823,11 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "35",
     prompt: "Audit the last 10 solved problems. Classify each missed mark as (A) missing concept, (B) wrong setup, (C) arithmetic/sign, (D) implementation, (E) incomplete justification, or (F) time. Compute category frequencies and choose top two by recoverable marks. Also rank the top three recurring skills by recoverable marks. With fewer than ten attempts use available records and flag the shortfall.",
-    solution: "Reference: table with problem ID, maximum marks, earned marks, lost marks, cause, fix, retest date. Sum lost marks by category, not only raw error count. Select the categories with high lost marks and fixability. Rerun one previously missed problem after a delay to check retention.\n\nFor each lost mark choose one primary cause and one affected skill. Count occurrences separately from marks. Rank the two causes and three skills by recoverable marks, breaking ties by recurrence. If fewer than ten attempts exist, report the actual count and avoid inventing entries.",
+    solution: String.raw`Use your last ten solved problems or state how many you actually have. For each one, subtract earned marks from available marks. Give each lost mark one cause and one affected skill so neither ranking counts the same mark twice.
+
+Keep two tallies. Frequency counts how often a cause appeared. Recoverable marks estimate what you could regain by fixing it. Three one-mark slips happen more often than one four-mark setup error, but fixing the setup could recover more.
+
+Rank causes and skills separately by recoverable marks, breaking ties by recurrence. Pick the top two causes and three recurring skills. For each priority write a specific repair, a problem to retry and a date to retest without notes.`,
     explanation: "Assign each lost mark to a primary cause so totals reconcile. Record frequency and marks separately. Estimate what a specific repair could recover, group repeated skills and rank by recoverable total. Inspect three skills even when only two causes dominate.",
     example: "Four arithmetic slips cost one mark each. Two setup mistakes cost five each. Recovering half the setup marks beats fixing all four slips.",
     hints: ["Reconcile awarded plus lost with available marks.","Separate cause frequency from the total marks plausibly recoverable."],
@@ -1779,7 +2846,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "45",
     prompt: "Retake WITHOUT NOTES two previous Priority or Core questions that you missed, changing numerical constants to prevent memorization. Write full reasoning, then compare to keyed solutions and record whether error recurs. Without a log, repeat D04.1 with prior .2 and D10.2 with equal logits.",
-    solution: "Successful retake contains correct setup, complete calculations, and justification with no references; change numbers in a way that preserves valid assumptions. Record first-try accuracy and any remaining gap. If repeated failure, return to concept source and solve one new analogous problem. Fallback answers are .112/(.112+.016)=.875 and probabilities (1/3,1/3,1/3), loss ln 3, gradient (1/3,−2/3,1/3).",
+    solution: String.raw`Check these examples only after your unaided retakes. In the modified spam question, the spam evidence has mass $0.2(0.8)(0.7)=0.112$. Ordinary messages contribute $0.8(0.1)(0.2)=0.016$.
+
+The posterior is $0.112/(0.112+0.016)=0.875$. Lowering the prior lowered the answer, as expected.
+
+With three equal logits, softmax assigns 1/3 to each class. The loss is $\ln3$. Subtract the class-two target (0,1,0) to get the gradient (1/3, −2/3, 1/3). It sums to zero.
+
+For your own two questions, locate the first line where your earlier reasoning failed. Record whether the same mistake recurred and what check would catch it next time.`,
     explanation: "A transfer test preserves the method while changing surface details. Change a parameter within its valid domain, derive the new result independently and compare reasoning step by step. Record the first point of divergence after the attempt.",
     example: "A prior .5 and likelihood ratio 3 give posterior odds 3. With prior .25 the same evidence gives odds 1. A remembered final probability would fail.",
     hints: ["Choose two misses sharing a repairable cause.","Recompute reference values for the changed inputs before judging."],
@@ -1798,7 +2871,24 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "60",
     prompt: "Choose one weak practical skill: leakage-safe pipeline, PyTorch training loop, or numerical gradient checker. Rebuild it from an empty notebook and run smoke tests on small synthetic data.",
-    solution: "Evaluation depends on chosen task. Pipeline smoke test must handle NaN/unseen category while preserving length; PyTorch smoke test must show loss backward and training+eval modes; gradient checker should show numerical agreement. Include assertions and document remaining bugs.",
+    solution: String.raw`Here is a small gradient-checking example. Choose a function whose derivative you can verify independently. For $L(w)=(2w-3)^2/2$, the inner slope is 2, so the analytic derivative is $2(2w-3)$.
+~~~python
+import math
+def loss(w):
+    return (2*w - 3)**2 / 2
+
+w, h = 2.0, 1e-5
+numeric = (loss(w + h) - loss(w - h)) / (2*h)
+analytic = 2 * (2*w - 3)
+checks = {"finite": math.isfinite(numeric),
+          "agreement": math.isclose(numeric, analytic, rel_tol=1e-6),
+          "minimum": loss(1.5) == 0}
+assert all(checks.values())
+~~~
+
+The estimate should be near 2. Deliberately drop the inner factor of two and confirm that agreement fails. This shows the check can catch the error it targets.
+
+For a pipeline rebuild, use an unseen category and a missing value and verify one prediction per row. For a training loop, check that a weight changes after a step and that evaluation leaves weights unchanged.`,
     explanation: "A smoke test is the smallest input that exercises the behavior you fear breaking. Build from an empty file, assert the expected result and deliberately introduce a known failure to test the assertion. Keep the failing case for regression testing.",
     example: "To test shape preservation, fit with categories red and blue and predict one row containing green. The output should contain exactly one prediction.",
     hints: ["Choose a previously observed bug as the target.","Include a negative control that should fail the check."],
@@ -1817,7 +2907,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "60–130",
     prompt: "Choose hardest theory topic from the error log and produce a one-page 'proof and counterexample' sheet: 3 true theorems with assumptions, 3 tempting false statements with counterexamples, and one fresh Olympiad-style problem solved fully. If you have no log use search and prove whether a maximum of two consistent goal-zero heuristics is consistent.",
-    solution: "No fixed answer, but sheet must state assumptions, use valid counterexamples, and close a new proof. Example false claim: 'every admissible A* heuristic is consistent' (not generally true); 'accuracy detects minority failure'; 'all PSD-looking symmetric matrices are valid kernels' (PSD needs checking for every finite Gram). Verify the exact chosen propositions. For the maximum, take i attaining h(u). Then h(u)=hᵢ(u)≤c+hᵢ(v)≤c+h(v). Both are zero at the goal.",
+    solution: String.raw`For the search option, assume a finite graph, nonnegative costs, a reachable goal and zero heuristic at the goal. Three useful claims are that consistency implies admissibility, zero-heuristic A* follows Dijkstra’s priorities, and the maximum of two consistent heuristics is consistent.
+
+For the first claim, add the consistency inequalities along a cheapest path. Intermediate heuristic terms cancel and the goal term vanishes. For the second, substituting h = 0 gives f = g.
+
+For the maximum, choose i attaining the maximum at u. Then $h(u)=h_i(u)\le c(u,v)+h_i(v)\le c(u,v)+h(v)$. At the goal both values are zero. This proves the result even if the maximizing heuristic changes across the edge.
+
+Test three tempting overstatements. On a two-edge unit path, estimates 2, 0, 0 are admissible but inconsistent. On a single unit edge, adding two exact heuristics gives 2 and overestimates. A direct edge costing 5 plus a two-edge route costing 2 shows why stopping at the first generated goal can fail.`,
     explanation: "Write every theorem in if–then form. Negate only its conclusion while preserving its premises to construct a counterexample to a nearby false claim. Use a minimal witness and verify every required property explicitly.",
     example: "A symmetric matrix need not be PSD. For [[1,2],[2,1]], vector (1,−1) produces −2. Both diagonal entries are positive, so even that stronger test fails.",
     hints: ["Choose claims from one recurring weak area.","Check every premise of the counterexample before computing its contradiction."],
@@ -1836,7 +2932,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "50",
     prompt: "Problem 1, optimization: let L(w)=1/2||Xw−y||²+λ/2||w||². Derive gradient/Hessian; prove unique minimizer if λ>0 and give closed form. For X=[[1,0],[0,2]], y=(1,2), λ=1 calculate w*.",
-    solution: "Gradient Xᵀ(Xw−y)+λw; Hessian XᵀX+λI positive definite when λ>0. Solve w*=(XᵀX+λI)^−1 Xᵀy. Here XᵀX=diag(1,4), Xᵀy=(1,4), add I→diag(2,5), so w*=(.5,.8).",
+    solution: String.raw`The factor 1/2 cancels the two from differentiating the squared terms. The gradient is $X^\top(Xw-y)+\lambda w$ and the Hessian is $H=X^\top X+\lambda I$.
+
+For any nonzero v, $v^\top Hv=\|Xv\|^2+\lambda\|v\|^2>0$ when λ > 0. The second term is strictly positive even if X loses a direction. The objective therefore has a unique minimizer.
+
+Set the gradient to zero and collect the w terms. This gives $w^*=(X^\top X+\lambda I)^{-1}X^\top y$.
+
+Here $X^\top X=\operatorname{diag}(1,4)$ and $X^\top y=(1,4)$. Adding I gives diagonal entries 2 and 5. Solve $2w_1=1$ and $5w_2=4$ to get (0.5,0.8).`,
     explanation: "A squared penalty adds curvature in every penalized direction. Differentiate each half-square, set the total gradient to zero and solve the resulting linear system. A positive quadratic form on every nonzero direction proves uniqueness.",
     example: "For one coefficient and objective (3w−6)²/2+w²/2, stationarity gives 10w=18. Curvature 10 certifies a unique minimum.",
     hints: ["Track the half factors before differentiating.","Check uniqueness even when X has dependent columns."],
@@ -1855,7 +2957,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "50",
     prompt: "Problem 2, probabilistic reasoning: disease prior .02, test sensitivity .95, specificity .90. Find positive predictive value and probability that two tests on same person are both positive under conditional independence given disease status.",
-    solution: "P(D|+)=.02·.95/(.02·.95+.98·.10)=.019/.117≈.16239. Both positives P(++ )=.02(.95²)+.98(.10²)=.01805+.0098=.02785. This assumes test outcomes conditionally independent given D or ¬D; unconditional test outcomes are dependent due to shared latent disease status.",
+    solution: String.raw`Specificity is 0.90, so the false-positive rate is 0.10. Among all cases, the true-positive mass is 0.02 × 0.95 = 0.019 and the false-positive mass is 0.98 × 0.10 = 0.098.
+
+A positive result restricts us to their combined mass. Positive predictive value is $0.019/(0.019+0.098)\approx0.16239$.
+
+For two positives, first fix the person’s status. Conditional independence lets us square the test probabilities within each group. Then combine the groups to get $0.02(0.95)^2+0.98(0.10)^2=0.01805+0.0098=0.02785$.
+
+Both tests share the same underlying status. Squaring the overall positive rate would treat the two statuses as independently drawn.`,
     explanation: "Partition the population by a shared hidden state. Within a state multiply independent observation likelihoods. Across states average using the prior. To reverse a conditional divide the desired joint event by the full evidence probability.",
     example: "A fair choice between coins with head probabilities .2 and .8 gives two heads with probability (.04+.64)/2=.34. Squaring the marginal .5 would yield only .25.",
     hints: ["Convert specificity into a false-positive rate.","Square the likelihoods inside each state before taking their weighted sum."],
@@ -1874,7 +2982,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "55",
     prompt: "Problem 3, search: graph edges S→A(2), S→B(3), A→G(6), A→C(2), B→C(1), C→G(3). h(S)=5,h(A)=4,h(B)=3,h(C)=2,h(G)=0. Trace A* with alphabetical ties, optimal cost and examine consistency.",
-    solution: "Start S f5. After S: A g2 f6, B g3 f6; alphabetically pop A: C g4 f6, G g8 f8. Pop B next (f6, alphabetically before C): candidate C g4 ties, no change. Pop C f6: G g7 f7. Pop G cost7 via S-A-C-G or S-B-C-G (both 7). h(C)=2≤3; h(A)=4≤2+2=4 and ≤6; h(B)=3≤1+2=3; h(S)=5≤2+4 and ≤3+3; consistent.",
+    solution: String.raw`Start with f(S) = 5. Expanding S gives A with g = 2 and B with g = 3. Both have f = 6, so alphabetical order selects A.
+
+A offers C at (g,f) = (4,6) and G at (8,8). B precedes C in the next tie. Its path to C costs 3 + 1 = 4, which ties the existing cost, so the first parent can stay.
+
+C improves G to 4 + 3 = 7. The pop order is S, A, B, C, G. Both S → A → C → G and S → B → C → G cost 7.
+
+Consistency checks the estimated cost against one edge plus the next estimate. From S both checks give 5 ≤ 6. From A they give 4 ≤ 6 and 4 ≤ 4. From B and C they give 3 ≤ 3 and 2 ≤ 3. All pass.`,
     explanation: "Maintain a frontier ordered by f and then by label. Keep the previous parent on an equal-cost rediscovery. Certify optimality by consistency and a goal pop, or compare all feasible routes directly on a small graph.",
     example: "A pending node at g=6 reached again via g=4 plus 2 keeps its parent. A later g=3 plus 2 must replace it.",
     hints: ["Record every candidate g before deciding whether to update.","Test each directed edge with its own cost and successor heuristic."],
@@ -1893,7 +3007,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "55",
     prompt: "Problem 4, learning theory: for finite hypothesis class size 20, n=1000 IID examples, δ=.05, derive simultaneous Hoeffding generalization epsilon and discuss bound limitations. Compare to n=100.",
-    solution: "For each fixed hypothesis the two-sided Hoeffding tail is at most 2 exp(−2nε²). The indicator of the union is bounded by the sum of the failure indicators. Taking expectations gives at most 40 exp(−2nε²) for any failure. Require this to be at most .05. Taking logs yields −2nε²≤−ln 800. Dividing by a negative reverses the inequality, so take ε=√(ln 800/(2n)). The events need not be independent. For n=1000: ln800≈6.6846, ε≈√(.0033423)=.05781. n=100: ε≈√(.033423)=.18282. Loose worst-case bound, IID and bounded [0,1] loss required, no treatment of dependence or adaptive repeated test tuning.",
+    solution: String.raw`For one fixed hypothesis the failure probability is at most $2e^{-2n\epsilon^2}$. The probability that any of the 20 hypotheses fails is at most the sum of their probabilities. No independence between those failure events is needed.
+
+Require $40e^{-2n\epsilon^2}\le0.05$. Divide by 40 and take logs. Dividing by the negative coefficient of the exponent reverses the inequality, giving $\epsilon\ge\sqrt{\ln(800)/(2n)}$.
+
+For n = 1000 the smallest certified radius is about 0.05781. For n = 100 it is 0.18282. Ten times the data shrinks the bound by a factor of $\sqrt{10}$.
+
+This worst-case guarantee assumes IID examples, loss bounded between zero and one and a fixed hypothesis family. Repeatedly inventing new candidates after inspecting the same holdout goes beyond that guarantee.`,
     explanation: "For a fixed finite class and bounded independent losses, union bound the two-sided tail across all hypotheses. Isolate the log term before taking square roots. Holding confidence and class size fixed gives inverse square-root dependence on sample size.",
     example: "A deviation of .12 at 400 examples becomes .06 at 1600 under the same bound. The guarantee concerns repeated samples, not a promised realized gap.",
     hints: ["Start from the two-sided exponential tail.","Check the ratio of the two answers against the square root of the sample-size ratio."],
@@ -1912,7 +3032,13 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "50",
     prompt: "Problem 5, neural networks: for input x=(1,−1), W=[[1,2],[-1,1]], ReLU hidden layer, output v=(2,1), b=0, target y=1, L=(z−y)^2/2: compute forward pass and all gradients w.r.t. W,v,b.\n\nUse the row convention h=ReLU(xW), z=h·v+b. There is one scalar output bias.",
-    solution: "Hidden preactivations xW=(1+1,2−1)=(2,1); h=(2,1); z=2·2+1·1=5; e=4,L=8. dL/dv=e h=(8,4); dL/db=e=4. dL/dh=e v=(8,4); both ReLU active, dL/dW=outer(x,(8,4))=[[8,4],[-8,-4]].",
+    solution: String.raw`Use the row convention in the prompt. Multiplying x by the two columns gives $(1+1,2-1)=(2,1)$. Both entries are positive, so ReLU leaves h = (2,1).
+
+The output is $z=2(2)+1(1)=5$. With target 1 the error is 4 and the loss is $4^2/2=8$.
+
+The output derivative is 4. Multiply h by 4 to get $\nabla_v L=(8,4)$. The only bias is the scalar output bias, so its derivative is 4.
+
+Send 4 through v to get hidden derivatives (8,4). Both gates pass them unchanged. The first input multiplies this pair by 1 and the second by −1. Thus the two weight-gradient rows are [[8,4],[−8,−4]].`,
     explanation: "Fix the orientation of W before multiplying. Cache preactivations and hidden outputs. Differentiate the loss at the scalar prediction, distribute through the output vector, apply gate derivatives and multiply by the input column to recover a matrix.",
     example: "Input (−2,1) and hidden error (3,−1) produce weight gradient [[−6,2],[3,−1]]. The sign of each row reflects its input.",
     hints: ["Write the shape beside every cached quantity.","Check one weight derivative by perturbing just its contribution to the output."],
@@ -1931,7 +3057,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "40",
     prompt: "Problem 6, integration: model accuracy improves from .80 to .83 after tuning on the same holdout 20 times. Explain selection bias, design an unbiased comparison protocol, and outline how to report uncertainty. Total mock: show working for every result.",
-    solution: "Best-of-20 selection on one holdout overfits it even without fitting weights on holdout. Use nested CV on training, pre-specify candidates, outer split untouched; only one final holdout evaluation. Quantify uncertainty via group-aware bootstrap/appropriate confidence interval, repeat seeds or outer folds, report distribution and uncertainty rather than only peak score. Avoid treating correlated folds as independent.",
+    solution: String.raw`The observed increase is three percentage points. Twenty choices on one holdout can favor the configuration that benefited most from random noise. Even identical underlying accuracies can produce different measured scores.
+
+Freeze both candidates and evaluate them on the same new, untouched examples. If fresh data are scarce, place every tuning step inside an inner validation loop and use outer folds solely for comparison.
+
+Report both accuracies, the paired difference, the evaluation size and how many cases only one model got right. For independent examples, resample paired predictions together to obtain a bootstrap interval. For repeated subjects, resample whole subjects.
+
+If the interval includes zero, explain the uncertainty. Keep the original 0.80 to 0.83 change labeled as a development result.`,
     explanation: "When a validation score is noisy, selecting the largest of many estimates favors positive noise. Estimate the procedure by repeating selection inside training folds and scoring outside them. Compare models on paired examples and report uncertainty at the independent unit.",
     example: "Two equally good candidates observed at .72 and .78 encourage reporting .78. A fresh evaluation may put both near .75 because the apparent winner benefited from noise.",
     hints: ["Identify which labels influenced selection.","Separate inner choices from outer estimation and resample paired differences."],
@@ -1950,7 +3082,19 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Closed-book lightning round: write equations for gradient descent, logistic gradient, RBF kernel, Bellman optimality, Q-learning, GMM responsibility, and attention. For each, annotate dimensions or assumptions.",
-    solution: "Reference equations: θ←θ−η∇L; ∇w BCE=Xᵀ(p−y)/n; RBF=e^(−γ||x−z||²); V*(s)=max_aΣ_s'P(s'|s,a)[r+γV*(s')]; Q←Q+α(r+γmaxQ'−Q); r_ik=π_k N(x_i|μ_k,Σ_k)/Σ_jπ_jN(...); attention=softmax(QKᵀ/√d_k)V. Mark assumptions: terminal bootstrap 0, shape consistency, correct labels and loss.\n\nFor n rows and d features use X shaped n×d, p and y length n, and a d-vector gradient. In RBF compare equal-width vectors with γ>0. Discounted continuing tasks need discount below one. For mixtures normalize each row over components with positive total density. With m queries and k keys of equal width, weights are m×k and values must have k rows. Normalize across keys.",
+    solution: String.raw`Gradient descent uses $\theta'=\theta-\eta\nabla_\theta L$. The gradient must match the parameter shape, and a positive learning rate moves opposite the local slope.
+
+For mean binary logistic loss, $\nabla_w L=X^\top(p-y)/n$. With n rows and d features, p and y each have n entries and the resulting gradient has d.
+
+The RBF kernel is $K(x,z)=e^{-\gamma\|x-z\|^2}$. Both vectors need the same width and γ is positive. Identical inputs give one.
+
+Bellman optimality uses $V^*(s)=\max_a\sum_t P(t\mid s,a)[r(s,a,t)+\gamma V^*(t)]$. Average successors within each action, then choose the best action. For a discounted continuing task use γ < 1.
+
+Q-learning updates $Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_b Q(s',b)-Q(s,a)]$. At a terminal transition the future contribution is zero.
+
+Mixture responsibilities are $r_{ik}=\pi_k p(x_i\mid k)/\sum_j\pi_j p(x_i\mid j)$. Each point’s row sums to one when its total density is positive.
+
+Attention returns $\operatorname{softmax}(QK^\top/\sqrt{d_k})V$. With m queries and k keys the weight matrix is m × k. Normalize over keys and give V one row per key.`,
     explanation: "Reconstruct each equation by stating its input, operation and output. For a probability identify the normalization axis. For a gradient identify the parameter shape. For a discounted update mark the terminal case. Check a limiting case from memory.",
     example: "A kernel comparing a vector with itself has zero squared distance, so an RBF similarity must equal one. A negative exponent with a positive distance makes it smaller.",
     hints: ["Group the seven formulas into optimization, similarity, sequential decisions and normalization.","Check every denominator, dimension and terminal convention."],
@@ -1969,7 +3113,13 @@ export const scheduled: Exercise[] = [
     label: "Priority",
     time: "25",
     prompt: "Submission checklist drill: from memory list 10 assertions/checks that catch bad ML output before a contest deadline. Then explain what to do if a final model fails with 10 minutes left.",
-    solution: "Checks: target excluded from X; fixed split/seed; no train-on-validation; preprocessing fitted only train; identical transformed feature schema; no NaNs or inf in numeric features after preprocessing; prediction count matches requested rows; original order/IDs preserved; allowed labels or numeric range; correct columns/file name/index setting. Failure contingency: revert to saved baseline, generate and verify CSV, submit.",
+    solution: String.raw`Check the file itself. Confirm its required name, successful read-back, exact header and expected row count. These are the first four checks.
+
+Check row identity. Verify unique IDs, the exact expected ID set and the original ordering. A correct set can still be in the wrong order.
+
+Check the predictions. Require complete values, finite numbers where applicable and allowed labels or probability ranges. Together those are ten checks.
+
+With ten minutes left, freeze experiments and restore the last verified baseline. Rerun the checks against the exact file you will submit, then leave time to confirm receipt.`,
     explanation: "Separate data checks, fitting checks and file checks. Each should reject a particular corruption. Set a fallback deadline and keep a known-good export available independently of the last training job.",
     example: "A CSV exported with an index may parse three columns where the evaluator accepts two. An exact header comparison catches it before submission.",
     hints: ["Cover the whole route from raw features through file reload.","Include what you can still do if no further training finishes."],
@@ -1988,7 +3138,11 @@ export const scheduled: Exercise[] = [
     label: "Core",
     time: "35",
     prompt: "Redo one unsolved or previously missed hand-derivation question from your log under a hard time cap. Write a complete solution, then annotate each assumption and source of potential arithmetic error. If no such entry exists derive the minimizer of (2w−1)²+3w².",
-    solution: "Successful solution is not just a final number: definitions, calculation steps, stated domain/regularity assumptions, cross-check via substitution/small instance/dimension check, correct units/probabilities. Record any unresolved gaps. For the alternative, 14w−4=0 gives w=2/7. Curvature 14 is positive.",
+    solution: String.raw`For the fallback derivation, expand $(2w-1)^2+3w^2=7w^2-4w+1$. The middle term comes from twice the product of 2w and −1.
+
+Differentiate to obtain 14w − 4. The only stationary point is w = 4/14 = 2/7. The second derivative is 14 everywhere, so this is the unique global minimum over the reals.
+
+Check independently by completing the square. The loss is $7(w-2/7)^2+3/7$, which cannot fall below 3/7. For a problem from your log, record the corresponding assumption, vulnerable arithmetic step and independent check.`,
     explanation: "Write the claim and assumptions before calculating. Identify the step that failed on the first attempt. Verify the new result through a different route, such as substitution, a limiting case or a dimensional argument.",
     example: "For a proposed minimizer of (2x−4)², substituting x=2 gives zero. Nonnegativity proves optimality independently of differentiation.",
     hints: ["Choose a previously missed step with a clear stopping condition.","Use an independent check rather than copying the original arithmetic."],
@@ -2007,7 +3161,13 @@ export const scheduled: Exercise[] = [
     label: "Extension",
     time: "20–65",
     prompt: "Create a one-page camp operating protocol: what to ask instructors, how to manage five-hour theoretical/practical exams, how to log mistakes after each session, and how to avoid exhausting yourself. Choose ONE remaining topic for a 20-minute review; don't begin new large material.",
-    solution: "Ask which tools are permitted and how partial work is marked. One five-hour plan uses 15 minutes to scan, 240 to solve and 45 to verify. For a practical, reserve the first hour of solving for a baseline export. Log the first incorrect step and its correction. Pick one topic such as posterior normalization for 20 minutes. Review problem allocations early, secure easy partial credit; write complete arguments; timebox difficult items; preserve working code/submission, reserve final verification time; review camp instruction each night and note one technique+one unresolved question. Protect sleep and comply with contest rules on resources and assistance.",
+    solution: String.raw`Before starting, ask which resources are permitted, how partial reasoning earns credit and what file or answer format is required.
+
+One five-hour allocation is 15 minutes to scan, 240 to solve and 45 to verify. For theory, record the assumptions and strongest justified intermediate claim before leaving a hard problem. For a practical, use the first hour of solving to produce a valid baseline export.
+
+During verification, check signs, dimensions and boundary cases for theory. For practical work, reload the exact file and verify IDs, labels and order. Preserve the working baseline.
+
+Afterward, log the first incorrect step, its correction and one question for the instructor. Pick a single 20-minute review topic such as posterior normalization. Stop at the planned time and protect sleep.`,
     explanation: "A usable protocol specifies actions at decision points. Reserve verification time, protect a working artifact, and identify when to move on from a stalled proof. Convert unresolved confusion into a precise question for an instructor. Finish with one small review target.",
     example: "For a 120-minute exercise, reserving 15 minutes for checks leaves 105. After 45 minutes spent on one part, only 60 remain for other work before verification.",
     hints: ["Write separate checkpoints for paper and programming tasks.","Specify a fallback, a stopping rule and one bounded review topic."],

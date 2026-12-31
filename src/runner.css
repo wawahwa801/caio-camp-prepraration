@@ -20,7 +20,14 @@
 .runner .setup{border-left:2px solid #686d84;padding-left:12px;line-height:1.9;overflow-wrap:anywhere}
 .runner .trace-link{display:inline;color:#9cdcfe;text-decoration:underline;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:none;border:0;padding:0}
 .runner .project-search{padding:12px;border:1px solid #464953;border-radius:8px;margin-bottom:12px}
-.runner .runner-downloads{display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}
+.runner .runner-downloads{display:flex;align-items:center;flex-wrap:wrap;gap:6px;width:100%;border-top:1px solid #3b3d47;margin-top:5px;padding-top:10px}
+.runner .runner-downloads :is(button,a){font-size:13px;padding:8px 10px}
+.runner .runner-downloads button:first-of-type{color:#d2d8e5;background:#202126;font-weight:500}
+.runner .runner-downloads a{color:#afd9fa;text-decoration:underline;text-underline-offset:3px}
+.runner .runner-downloads :is(button,a):hover{background:#343844}
+@media(max-width:740px){
+  .runner .files button,.runner .controls :is(a,button){min-height:40px;padding-inline:8px}
+}
 .runner .submission-view{border:1px solid #8886;border-radius:8px;padding:12px;margin-block:10px;min-width:0}
 .runner .submission-view input{max-width:100%;box-sizing:border-box}
 .csv-table{overflow:auto;max-height:22rem;max-width:100%;margin:.6rem 0}

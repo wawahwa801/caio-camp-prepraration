@@ -41,7 +41,7 @@ export async function checkCourse(page) {
         toggle.click()
       }
       if(!document.querySelector('#active-problem article details a[href^="https://"]')) throw Error('Missing reading '+id)
-      if(id.endsWith('.1')){
+      if(id.endsWith('.1')||id==='D13.6'){
         const chapter=document.querySelector('.daily-lesson')
         const sections=chapter.querySelectorAll('.chapter')
         if(chapter.querySelectorAll('[data-step]').length!==chapter.querySelectorAll('.assessment').length || !sections.length || [...sections].some(s=>
@@ -51,7 +51,7 @@ export async function checkCourse(page) {
           throw Error('Missing clustering comparison')
       }
       if(id==='D11.1' && !document.body.textContent.includes('Eight unaided checks')) throw Error('Missing D11 map')
-      if(/^D(12|13|19|23|26)\./.test(id)){
+      if(/^D(12|19|23|26)\./.test(id)){
         const prep=Array.from(document.querySelectorAll('details')).find(d=>d.firstChild.textContent.includes('Before the mock'))
         if(!prep || prep.querySelector('textarea,input,[data-question]') || prep.textContent.includes(blocks[3].textContent))
           throw Error('Pre-mock teaching is not separate '+id)
@@ -153,9 +153,11 @@ export async function checkCourse(page) {
   await current(page).getByText('Automatic check · 3 of 3 correct').waitFor()
   await click('Review in Solution')
   assert.equal(await current(page).getByText('Compare solution').count(),0)
-  await visit('13/foundations/D13.1')
-  await page.getByText('Choose the official paper or this practice set').click()
-  await page.getByLabel(/Official paper · attempted/).fill('Practice record')
+  await visit('13/foundations/D13.6')
+  assert.equal(await page.locator('.mock-start').count(),0)
+  await page.locator('#D13-1').waitFor()
+  await page.getByLabel('Extra delay when both conditions hold').fill('7')
+  await page.getByText('24 minutes with both conditions', {exact:false}).waitFor()
   assert.equal(await current(page).getByLabel('Your answer').inputValue(),'')
   await visit('16/experiment/D16.3')
   await current(page).getByRole('button',{name:'Editor',exact:true}).click()

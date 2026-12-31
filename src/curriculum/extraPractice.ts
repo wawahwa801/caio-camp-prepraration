@@ -15,7 +15,9 @@ export const extraPractice:Exercise[] = [
     example: "Moving from .8 to .4 adds ln 2, as does moving from .4 to .2.",
     prompt: "For a true label of 1, models A and B assign positive probabilities 1/4 and 1/16. Compute each cross-entropy loss and B minus A. Explain why accuracy at threshold .5 misses the difference.",
     hints: ["Which probability belongs to the correct class?", "Subtract the two logarithms before evaluating them."],
-    solution: "A loses −ln(1/4) = ln 4. B loses ln 16. The increase is ln(16/4) = ln 4. Both predict zero at .5, so both are incorrect. B put less probability on the truth and pays a larger penalty.",
+    solution: String.raw`A loses −ln(1/4) = ln 4. B loses ln 16. The increase is ln(16/4) = ln 4.
+
+Both predict zero at .5, so both are incorrect. B put less probability on the truth and pays a larger penalty.`,
     criteria: ["Log losses and signed difference", "Threshold comparison"],
     mistake: "Using the predicted class in the logarithm rewards confident mistakes.",
     exit: "What if both probabilities are doubled?",
@@ -34,7 +36,9 @@ export const extraPractice:Exercise[] = [
     example: "At score .4, a positive needs .6 slack. A negative at the same point needs 1.4.",
     prompt: "Two identical inputs carry opposite labels. Prove hard-margin separation is impossible. Derive the least total slack and describe all scores achieving it. Can raising C remove this conflict?",
     hints: ["The inputs share one score.", "Add the two relaxed inequalities and check when both shortfalls are nonnegative."],
-    solution: "A hard margin demands s ≥ 1 and s ≤ −1 simultaneously. Adding s ≥ 1−ξ₊ and −s ≥ 1−ξ₋ gives total slack at least 2. For every s between −1 and 1 inclusive, the slacks 1−s and 1+s attain 2. Outside this interval one shortfall exceeds 2. Increasing C makes the penalty more expensive but cannot distinguish identical inputs.",
+    solution: String.raw`A hard margin demands s ≥ 1 and s ≤ −1 simultaneously. Adding s ≥ 1−ξ₊ and −s ≥ 1−ξ₋ gives total slack at least 2. For every s between −1 and 1 inclusive, the slacks 1−s and 1+s attain 2.
+
+Outside this interval one shortfall exceeds 2. Increasing C makes the penalty more expensive but cannot distinguish identical inputs.`,
     criteria: ["Contradiction and lower bound", "Attaining interval and effect of C"],
     mistake: "Correct classification and zero slack have different requirements.",
     exit: "What happens to the minimum if both labels are positive?",
@@ -53,7 +57,9 @@ export const extraPractice:Exercise[] = [
     example: "An equally likely wait of 0 or 4 minutes has mean 2. Both deviations square to 4, so the variance is 4 minutes squared. The standard deviation returns to minutes.",
     prompt: "A bus is delayed by 0, 2 or 6 minutes with probabilities .5, .25 and .25. Find the mean, second moment and variance. Compare with a fixed delay of two minutes.",
     hints: ["Check that the probabilities sum to one.", "Compute E[X²] and E[X]² separately."],
-    solution: "The mean is .25 × 2 + .25 × 6 = 2 minutes. The second moment is .25 × 4 + .25 × 36 = 10 minutes squared. Variance is 10 − 4 = 6 minutes squared. The fixed delay has the same mean and zero variance.",
+    solution: String.raw`The mean is .25 × 2 + .25 × 6 = 2 minutes. The second moment is .25 × 4 + .25 × 36 = 10 minutes squared.
+
+Variance is 10 − 4 = 6 minutes squared. The fixed delay has the same mean and zero variance.`,
     criteria: ["Both moments with weights", "Variance, units and comparison"],
     mistake: "The mean of the squares differs from the square of the mean.",
     exit: "What happens to variance if every delay grows by five minutes?",
@@ -72,7 +78,9 @@ export const extraPractice:Exercise[] = [
     example: "Pair(x,f(x)) matches Pair(a,f(a)) by replacing both occurrences of x with a.",
     prompt: "Match Route(x,y,x) against Route(A,B,A) and against Route(A,B,C) with distinct constants. Give a most general substitution when possible. Explain why renaming x cannot fix a failure.",
     hints: ["Compare the first and last positions.", "A consistent renaming preserves repeated occurrences."],
-    solution: "The first target fixes x=A and y=B. Its last argument agrees, so these forced bindings give a most general unifier. The second target also fixes x=A but then demands x=C. Distinct constants cannot unify. Renaming both occurrences leaves the same conflict.",
+    solution: String.raw`The first target fixes x=A and y=B. Its last argument agrees, so these forced bindings give a most general unifier.
+
+The second target also fixes x=A but then demands x=C. Distinct constants cannot unify. Renaming both occurrences leaves the same conflict.`,
     criteria: ["Bindings and successful match", "Precise failure and renaming argument"],
     mistake: "Replacing just one occurrence changes the original predicate.",
     exit: "Could Route(x,y,z) match both targets separately?",
@@ -91,7 +99,9 @@ export const extraPractice:Exercise[] = [
     example: "Scores .4 and .8 with supports 1 and 3 give macro .6 and weighted .7.",
     prompt: "In a multilabel task with independent labels, class A has support 90 and F1 .8. Class B has support 10 and F1 .2. Compute macro and weighted F1. If B alone improves by .1, compare the gains for the two summaries.",
     hints: ["Use one half for each macro weight.", "Only B’s contribution changes in the second calculation."],
-    solution: "Macro F1 is (.8+.2)/2 = .5. Weighted F1 is .9 × .8 + .1 × .2 = .74. The gains are .5 × .1 = .05 and .1 × .1 = .01 respectively. Macro F1 is more sensitive to this minority-class improvement.",
+    solution: String.raw`Macro F1 is (.8+.2)/2 = .5. Weighted F1 is .9 × .8 + .1 × .2 = .74. The gains are .5 × .1 = .05 and .1 × .1 = .01 respectively.
+
+Macro F1 is more sensitive to this minority-class improvement.`,
     criteria: ["Correct weights and scores", "Both gains and interpretation"],
     mistake: "Weighting by predicted counts changes the requested measure.",
     exit: "When are the weights identical?",
@@ -110,7 +120,9 @@ export const extraPractice:Exercise[] = [
     example: "For labels −,+,+ the two precisions are 1/2 and 2/3. Their average is 7/12.",
     prompt: "Four distinct scores in descending order have labels +,−,−,+. Give precision at the two recall increases and compute average precision. Explain why the middle rows still matter.",
     hints: ["Recall rises only at a positive.", "Each of the two positive rows adds .5 recall."],
-    solution: "The first row gives precision 1 and recall .5. The next two rows keep recall fixed while precision falls to 1/3. The last gives precision 2/4 and recall 1. Average precision is .5 × 1 + .5 × .5 = .75. The intervening negatives enlarge the denominator at the last positive. Linear interpolation between curve points uses a different area convention.",
+    solution: String.raw`The first row gives precision 1 and recall .5. The next two rows keep recall fixed while precision falls to 1/3. The last gives precision 2/4 and recall 1. Average precision is .5 × 1 + .5 × .5 = .75.
+
+The intervening negatives enlarge the denominator at the last positive. Linear interpolation between curve points uses a different area convention.`,
     criteria: ["Rank trace and recall increments", "Weighted sum and effect of negatives"],
     mistake: "Averaging precision at every row includes thresholds with no recall gain.",
     exit: "What is average precision if the only positive comes last?",
@@ -129,7 +141,9 @@ export const extraPractice:Exercise[] = [
     example: "If a hidden unit has downstream slope .3 and is active, input 4 contributes 1.2 to its weight gradient.",
     prompt: "Let x=3, w=1/3 and h=ReLU(wx). The logits are 0 and h ln 2. Class 1 is correct. Compute p₂, the loss derivative with respect to h and then w. Predict the direction of a small descent step.",
     hints: ["Exponentiate both scores using h=1.", "The second target indicator is zero. The first output weight is zero."],
-    solution: "The hidden input is 1 so its gate is open. Exponentials 1 and 2 give p₂=2/3. The hidden derivative is 0 × (1/3−1) + ln 2 × 2/3 = 2 ln 2/3. Multiplication by x gives 2 ln 2. Descent decreases w, reducing the wrong class score.",
+    solution: String.raw`The hidden input is 1 so its gate is open. Exponentials 1 and 2 give p₂=2/3. The hidden derivative is 0 × (1/3−1) + ln 2 × 2/3 = 2 ln 2/3.
+
+Multiplication by x gives 2 ln 2. Descent decreases w, reducing the wrong class score.`,
     criteria: ["Correct softmax and target signs", "Chain rule and update direction"],
     mistake: "Using p₂−1 silently changes the target class.",
     exit: "What if the correct class switches to class 2?",
@@ -148,7 +162,9 @@ export const extraPractice:Exercise[] = [
     example: "Per-example derivatives (2,−2) and (4,−4) give mean-loss bias gradient (3,−3).",
     prompt: "A two-class layer shares one bias per class across three rows. The derivatives of the individual losses with respect to the logits are (.3,−.3), (−.6,.6), (.9,−.9). Find the mean-loss bias gradient and its shape. What if the rows already include the factor 1/3?",
     hints: ["Sum within each column.", "Compare the sum-loss and mean-loss conventions."],
-    solution: "Column sums are .6 and −.6. Divide by three for (.2,−.2), a vector with two entries matching the bias. If the supplied derivatives already include 1/3, sum them directly. Dividing again would shrink the gradient threefold.",
+    solution: String.raw`Column sums are .6 and −.6. Divide by three for (.2,−.2), a vector with two entries matching the bias.
+
+If the supplied derivatives already include 1/3, sum them directly. Dividing again would shrink the gradient threefold.`,
     criteria: ["Column sums and bias shape", "Correct averaging under both conventions"],
     mistake: "Summing across classes produces one zero per row.",
     exit: "Why should the two bias derivatives sum to zero here?",
@@ -167,7 +183,9 @@ export const extraPractice:Exercise[] = [
     example: "If a value of 4 is centred using batch means 1 and 3, the centred values become 3 and 1 before scaling.",
     prompt: "A network has dropout and batch normalization with saved running statistics. Validation runs under no_grad while the network remains in training mode. Explain two ways predictions can vary and design a repeatable validation pass that lets training resume.",
     hints: ["Which setting controls gradient recording?", "Which setting changes layer behaviour and running statistics?"],
-    solution: "Dropout still redraws masks. Batch normalization still uses batch statistics and can update its running buffers using validation data. Save the prior mode, call eval(), evaluate fixed inputs under no_grad and restore the prior training mode. Confirm repeated predictions agree within numerical tolerance and running buffers stay unchanged.",
+    solution: String.raw`Dropout still redraws masks. Batch normalization still uses batch statistics and can update its running buffers using validation data.
+
+Save the prior mode, call eval(), evaluate fixed inputs under no_grad and restore the prior training mode. Confirm repeated predictions agree within numerical tolerance and running buffers stay unchanged.`,
     criteria: ["Separate the two sources of drift", "Mode restoration and reproducibility test"],
     mistake: "Disabling gradient recording leaves module behaviour unchanged.",
     exit: "Why might one large batch hide this defect?",
@@ -186,7 +204,9 @@ export const extraPractice:Exercise[] = [
     example: "Weights .2 and .8 on locations 1 and 6 give a weighted mean of 5.",
     prompt: "A and B have prior weights .75 and .25. A point at x=2 has density .1 under both. Another point at x=8 has responsibility .25 for A. Find A’s first responsibility, effective count and updated mean. Explain the role of the priors.",
     hints: ["At the first point the density cancels.", "Divide the weighted sum by the sum of responsibilities."],
-    solution: "The first scores are .075 and .025, so A receives .75. Its effective count is .75 + .25 = 1. Its new mean is (.75 × 2 + .25 × 8)/1 = 3.5. Equal densities preserve the prior odds here.",
+    solution: String.raw`The first scores are .075 and .025, so A receives .75. Its effective count is .75 + .25 = 1.
+
+Its new mean is (.75 × 2 + .25 × 8)/1 = 3.5. Equal densities preserve the prior odds here.`,
     criteria: ["Normalized responsibility and effective count", "Weighted mean and prior interpretation"],
     mistake: "Dividing by the raw number of points understates the mean.",
     exit: "What if both priors were equal at the first point?",
@@ -205,7 +225,9 @@ export const extraPractice:Exercise[] = [
     example: "A coordinate gap of 3 contributes 9 before scaling and 36 after doubling the coordinate.",
     prompt: "The observation is (0,0), with centres A=(3,0) and B=(0,2). Multiply every second coordinate by s>0. Compare assignments at s=1 and s=2. Find the tie value and explain what preprocessing decision this exposes.",
     hints: ["Write the squared distances as functions of s.", "Solve for equality before considering either side."],
-    solution: "Squared distances are 9 and 4s². At 1, B wins with 4. At 2, A wins because 9 is less than 16. The positive tie is s=1.5. Choose units or training-based scaling to reflect the intended importance of each feature before fitting.",
+    solution: String.raw`Squared distances are 9 and 4s². At 1, B wins with 4. At 2, A wins because 9 is less than 16. The positive tie is s=1.5.
+
+Choose units or training-based scaling to reflect the intended importance of each feature before fitting.`,
     criteria: ["Distances in both coordinate systems", "Boundary and preprocessing interpretation"],
     mistake: "Rescaling a point alone would compare incompatible coordinates.",
     exit: "Which changes if both axes are doubled?",
@@ -224,7 +246,9 @@ export const extraPractice:Exercise[] = [
     example: "With mean (1,1) and a horizontal axis, (4,3) has coordinate 3 and reconstructs as (4,1).",
     prompt: "A training cloud has mean (2,1) and first principal direction (3/5,4/5). Project (7,1), reconstruct it and compute squared error. Show what happens when the direction changes sign.",
     hints: ["The centred vector is (5,0).", "Check that the reconstruction residual is perpendicular to the direction."],
-    solution: "The coordinate is 5 × 3/5 = 3. Add (9/5,12/5) to the mean to obtain (3.8,3.4). The residual (3.2,−2.4) has squared length 16 and zero dot product with the direction. Reversing the direction negates the coordinate too, so their product is unchanged.",
+    solution: String.raw`The coordinate is 5 × 3/5 = 3. Add (9/5,12/5) to the mean to obtain (3.8,3.4). The residual (3.2,−2.4) has squared length 16 and zero dot product with the direction.
+
+Reversing the direction negates the coordinate too, so their product is unchanged.`,
     criteria: ["Projection and reconstruction", "Error and sign invariance"],
     mistake: "Leaving the mean out returns a centred displacement.",
     exit: "Why is the residual perpendicular?",
@@ -243,7 +267,11 @@ export const extraPractice:Exercise[] = [
     example: "A terminal prize of 4 pays exactly 4. A repeating reward of 1 at discount .5 instead gives 1 + .5 + .25 + … = 2.",
     prompt: "Wait earns 2 and returns to the same state. Exit earns 7 and ends the episode. At discount .6, compute the always-wait value, improved value and one wait followed by exit. A program also adds the discounted state value after Exit. Explain the bug, then find the discount at which the correct optimal action switches.",
     hints: ["Write an equation for always waiting.", "After switching, evaluate one wait followed by the new policy."],
-    solution: "Waiting gives V=2+.6V, hence 5. Exit improves this to 7. Waiting once and then exiting gives 2+.6×7=6.2, so Exit stays optimal. Adding a future value after Exit invents rewards beyond termination. Solve 2/(1−γ)=7 for γ=5/7. Exit wins below this threshold and Wait above it for γ<1. Both tie at the threshold.",
+    solution: String.raw`Waiting forever gives $V=2+0.6V$, hence V = 5. Exit pays 7 immediately. Waiting once and then exiting pays $2+0.6(7)=6.2$, so immediate exit stays optimal.
+
+Exit ends the episode. Adding a discounted future value would invent rewards after termination.
+
+For a general discount below one, compare $2/(1-\gamma)$ with 7. Equality gives γ = 5/7. Exit wins below this point, Wait wins above it and both tie at the boundary.`,
     criteria: ["Compute the three values with the right continuation", "Explain the terminal bug and derive the switch"],
     mistake: "Using a maximum during fixed-policy evaluation can hide the improvement step.",
     exit: "What happens to the threshold if the exit reward doubles?",
@@ -262,7 +290,9 @@ export const extraPractice:Exercise[] = [
     example: "At x=.1 with step .2, ReLU samples are 0 and .3, so the slope estimate is .75.",
     prompt: "For ReLU at x=.02, compute centred differences with steps .05 and .01. Compare with the exact derivative and explain whether the first discrepancy proves a bug.",
     hints: ["Which sample is negative for the larger step?", "Divide the output difference by twice the step size."],
-    solution: "At .05 the samples are −.03 and .07, producing 0 and .07. The slope estimate is .07/.10=.7. At .01 both samples are positive and (.03−.01)/.02=1. The exact derivative is 1. Crossing the bend explains the discrepancy without a code error.",
+    solution: String.raw`At .05 the samples are −.03 and .07, producing 0 and .07. The slope estimate is .07/.10=.7. At .01 both samples are positive and (.03−.01)/.02=1.
+
+The exact derivative is 1. Crossing the bend explains the discrepancy without a code error.`,
     criteria: ["Both sample pairs and quotients", "Derivative comparison and diagnosis"],
     mistake: "Reducing the step indefinitely can eventually cause floating-point cancellation.",
     exit: "What would the centred slope be exactly at zero?",
@@ -281,7 +311,9 @@ export const extraPractice:Exercise[] = [
     example: "An encoder giving 10 features and a linear three-class head requires 30 head weights and three biases.",
     prompt: "A pretrained encoder outputs 64 features and contains batch normalization. Replace its head for four classes and train only the new affine head. Count trainable scalars. Specify how to freeze the encoder, verify it stayed fixed and compare fairly against fine-tuning.",
     hints: ["Count one bias per class.", "Check both parameters and running statistics after a training epoch."],
-    solution: "The head has 64 × 4 + 4 = 260 trainable scalars. Disable gradients on encoder parameters, put the encoder in evaluation mode and optimize only the training-mode head. Reapply encoder evaluation after switching the whole model to training. Compare encoder parameters and buffers with saved copies. For fine-tuning use the same split, preprocessing, initialization and score, changing the unfrozen layers deliberately.",
+    solution: String.raw`The head has 64 × 4 + 4 = 260 trainable scalars. Disable gradients on encoder parameters, put the encoder in evaluation mode and optimize only the training-mode head. Reapply encoder evaluation after switching the whole model to training.
+
+Compare encoder parameters and buffers with saved copies. For fine-tuning use the same split, preprocessing, initialization and score, changing the unfrozen layers deliberately.`,
     criteria: ["Parameter count and mode control", "State verification and matched comparison"],
     mistake: "Excluding weights from the optimizer alone leaves running statistics free to change.",
     exit: "Why must the output layer match the new label order?",
@@ -300,7 +332,9 @@ export const extraPractice:Exercise[] = [
     example: "With counts (2,0), adding one gives (3,1). Dividing by the old total would give probabilities summing to 2. Dividing by 4 restores a total of 1.",
     prompt: "After the word bright the possible next words are sun, moon and star with counts 5, 2 and 0. Compute their add-one probabilities and verify the total. Explain what an unseen continuation does to a sentence probability before and after smoothing.",
     hints: ["Start with seven observed continuations.", "The added mass is shared across three possible next words."],
-    solution: "The smoothed counts are 6, 3 and 1 with denominator 10. Probabilities .6, .3 and .1 sum to one. Under raw counts, bright star contributes a zero factor to the whole sentence. Smoothing supplies .1 instead, so that pair no longer forces the product to zero.",
+    solution: String.raw`The smoothed counts are 6, 3 and 1 with denominator 10. Probabilities .6, .3 and .1 sum to one.
+
+Under raw counts, bright star contributes a zero factor to the whole sentence. Smoothing supplies .1 instead, so that pair no longer forces the product to zero.`,
     criteria: ["All probabilities and normalization", "Product interpretation"],
     mistake: "Adding one only to the numerator makes the distribution sum to more than one.",
     exit: "How does a larger vocabulary change this denominator?",
@@ -319,7 +353,11 @@ export const extraPractice:Exercise[] = [
     example: "A score of .6 on ten examples with six positives agrees with the observed frequency in that bin.",
     prompt: "Two positive examples receive .6 and two negative examples receive .4. Calculate ROC AUC and the observed positive frequency at each score. Is the model calibrated on this sample? Explain the limits of this conclusion.",
     hints: ["Count the four positive-negative pairs.", "Compare .6 with the actual rate among examples scored .6."],
-    solution: "All four pairs have the positive score above the negative score, so AUC is 1. The .6 group has positive frequency 1 and the .4 group has frequency 0. Both empirical frequencies differ from their scores. Two examples per bin give very weak evidence about population calibration.",
+    solution: String.raw`Each of the two positive examples outranks both negatives. All four comparisons are wins, so AUC is 1.
+
+Among the examples scored 0.6, both are positive, an observed fraction of 1. Among those scored 0.4, neither is positive, a fraction of 0. These frequencies disagree with the predicted probabilities.
+
+Perfect ordering can coexist with poor sample calibration. Two examples per bin are far too few to establish persistent miscalibration in the population.`,
     criteria: ["Pairwise ranking calculation", "Bin frequencies and uncertainty"],
     mistake: "Perfect ordering alone cannot identify the correct probability scale.",
     exit: "Would a strictly increasing transformation preserve AUC?",
@@ -338,7 +376,11 @@ export const extraPractice:Exercise[] = [
     example: "On four points, 0010 needs two zero runs. Cover the first pair together and the last point separately. The third point must stay outside both intervals.",
     prompt: "A classifier predicts zero on one closed finite interval and one elsewhere. Prove its VC dimension. A colleague allows up to two zero intervals and claims the dimension doubles. Prove or disprove this for arbitrary distinct real points.",
     hints: ["Try two points and specify where the interval goes for each pattern.", "On three ordered points ask whether only the middle point can be positive."],
-    solution: "On 0 and 2, intervals [3,4], [−1,3], [−1,1] and [1,3] realize 11, 00, 01 and 10. For any three ordered points, 010 is impossible with one interval. Thus VC dimension is 2. Any four ordered points need at most two zero runs for any labeling, so one interval per run suffices. Any five admit the impossible pattern 01010, requiring three runs. Larger shattered sets would shatter their subsets. The second dimension is 4.",
+    solution: String.raw`One interval can mark neither, either or both of two points as zero. On three ordered points the pattern 010 is impossible because an interval spanning the two outer zeros must include the middle. The VC dimension is 2.
+
+With two intervals, think of a run as consecutive zeros in the ordered labels. Any labeling of four points has at most two zero runs. Put one interval around each run, using the gaps between distinct points for endpoints.
+
+On any five ordered points, 01010 has three separate zero runs. Two intervals cannot cover them without also covering a one. Thus the dimension is exactly 4, which doubles it in this case.`,
     criteria: ["Construct the one-interval lower and upper bounds", "Prove both bounds for two intervals"],
     mistake: "One unsuccessfully chosen triple cannot establish a universal upper bound.",
     exit: "How many points can k disjoint zero intervals shatter?",
@@ -357,7 +399,9 @@ export const extraPractice:Exercise[] = [
     example: "For U→V←W, knowing V can make W informative about U. If V means either alarm rang and W stayed silent, an observed alarm must have come from U.",
     prompt: "A positive discrete network has arrows A→B, B→C, D→C and C→E only. Give B’s blanket, derive its conditional distribution up to proportionality and explain why E can be omitted. For fixed a,d,c let P(B=1 given a)=.3 and the likelihood of c be .8 for B=1 and .2 for B=0. Normalize. If missing a true 1 costs 2 and a false alarm costs 1, choose the cheaper action.",
     hints: ["Only B’s own factor and factors of its children contain B.", "When C is observed, which factor carries the information from E? Weight each action by the probability of the state in which it is wrong."],
-    solution: "The blanket is A, C and D. For fixed a,c,d,e the terms depending on b are P(b given a)P(c given b,d). Divide this product by its sum over possible b. Factors P(a), P(d) and P(e given c) cancel. In particular E adds no information once the blanket is given. Masses .24 and .14 give posterior 12/19. Predicting 1 costs 7/19 in expectation while predicting 0 costs 24/19. Predict 1.",
+    solution: String.raw`The blanket is A, C and D. For fixed a,c,d,e the terms depending on b are P(b given a)P(c given b,d). Divide this product by its sum over possible b. Factors P(a), P(d) and P(e given c) cancel.
+
+In particular E adds no information once the blanket is given. Masses .24 and .14 give posterior 12/19. Predicting 1 costs 7/19 in expectation while predicting 0 costs 24/19. Predict 1.`,
     criteria: ["Blanket membership and factors", "Normalization and cancellation argument. Normalize and defend a decision."],
     mistake: "Leaving out the other parent D loses information about how C arose.",
     exit: "What changes if B also points directly to E?",
@@ -376,7 +420,9 @@ export const extraPractice:Exercise[] = [
     example: "Two independent fair switches activate a light by OR. Given that the light is on, three equally likely combinations remain.",
     prompt: "Independent causes A and B have probabilities .2 and .5. Alarm equals their OR. Find P(alarm), P(A given alarm) and P(A given alarm and B). Explain the change.",
     hints: ["Compute the probability that neither cause occurs.", "If B is present, does the alarm impose any further restriction?"],
-    solution: "The alarm probability is 1−.8 × .5=.6. Since A implies alarm, the first posterior is .2/.6=1/3. Knowing B already guarantees the alarm, so the second posterior is P(A given B)=.2. B accounts for the evidence and the belief in A returns to its prior.",
+    solution: String.raw`The alarm probability is 1−.8 × .5=.6. Since A implies alarm, the first posterior is .2/.6=1/3.
+
+Knowing B already guarantees the alarm, so the second posterior is P(A given B)=.2. B accounts for the evidence and the belief in A returns to its prior.`,
     criteria: ["Joint mass and first posterior", "Conditional independence reasoning after B is known"],
     mistake: "Treating A and B as independent after observing the alarm gives the wrong first posterior.",
     exit: "How likely is A given the alarm and the absence of B?",
@@ -395,7 +441,9 @@ export const extraPractice:Exercise[] = [
     example: "If the current limit is 3 and the skipped priorities are 9, 7 and 5, the next pass uses 5.",
     prompt: "A tree has S→A cost 2, A→G cost 6, S→B cost 4 and B→G cost 2. The only goal is G. Let h(S,A,B,G)=(3,2,1,0). Search A before B with the limit checked before the goal. Trace all thresholds and explain the returned route.",
     hints: ["Start at h(S) and record every exceeded f.", "A goal with cost above the limit must wait too."],
-    solution: "At 3 the children have priorities 4 and 5, so raise to 4. At 4 the A route reaches an over-limit 8 and B exceeds with 5. At 5 both branches reach over-limit goals of 8 and 6. At 6 reject 8 again and accept S,B,G at cost 6. Limits are 3,4,5,6. The A route costs 8.",
+    solution: String.raw`At 3 the children have priorities 4 and 5, so raise to 4. At 4 the A route reaches an over-limit 8 and B exceeds with 5.
+
+At 5 both branches reach over-limit goals of 8 and 6. At 6 reject 8 again and accept S,B,G at cost 6. Limits are 3,4,5,6. The A route costs 8.`,
     criteria: ["Threshold trace with exceeded values", "Goal timing and route comparison"],
     mistake: "Accepting the first generated goal bypasses the cost limit.",
     exit: "Which states are revisited across passes?",
@@ -414,7 +462,9 @@ export const extraPractice:Exercise[] = [
     example: "If opening a gate consumes a ticket, opening two gates needs two tickets. Ignoring consumption lets one ticket serve both.",
     prompt: "Initially a printer is loaded. Print A and Print B each require Loaded, add the corresponding completed page and delete Loaded. Reload adds Loaded without prerequisites. All actions cost one. Find optimal real and relaxed costs for printing both pages and justify both bounds.",
     hints: ["Both pages need their own print action.", "Track Loaded immediately after printing A."],
-    solution: "In reality two prints are necessary and one reload must separate them. Print A, Reload, Print B costs 3 and reaches the goal, proving optimality. In the relaxation Loaded survives, so two prints suffice and are necessary. Every real plan is still feasible after dropping deletes, which explains the lower bound.",
+    solution: String.raw`In reality two prints are necessary and one reload must separate them. Print A, Reload, Print B costs 3 and reaches the goal, proving optimality.
+
+In the relaxation Loaded survives, so two prints suffice and are necessary. Every real plan is still feasible after dropping deletes, which explains the lower bound.`,
     criteria: ["Real and relaxed plans", "Necessity and lower-bound argument"],
     mistake: "A relaxed plan may reuse a fact that is false in the real state.",
     exit: "What if the printer starts empty?",
@@ -433,7 +483,9 @@ export const extraPractice:Exercise[] = [
     example: "If only one key is allowed, its probability is one whatever the excluded scores were.",
     prompt: "For the second position, scaled scores are [0, ln 2, ln 9] and values are [3,6,30]. Compute the two allowed weights and causal output. What output results if the forbidden score is replaced by zero before softmax?",
     hints: ["The third value belongs to a later token.", "Compare normalized weights for [1,2,0] and [1,2,1] after exponentiation."],
-    solution: "The first two exponential weights are 1 and 2, so the normalized weights are 1/3 and 2/3. The causal output is (3+12)/3=5. Setting the last score to zero gives weights 1,2,1 before normalization, hence (3+12+30)/4=11.25. The future token leaks into the answer.",
+    solution: String.raw`The first two exponential weights are 1 and 2, so the normalized weights are 1/3 and 2/3. The causal output is (3+12)/3=5.
+
+Setting the last score to zero gives weights 1,2,1 before normalization, hence (3+12+30)/4=11.25. The future token leaks into the answer.`,
     criteria: ["Allowed weights and causal result", "Incorrect mask calculation and diagnosis"],
     mistake: "Zeroing a logit leaves positive exponential mass.",
     exit: "Why does a very negative masked logit approximate exclusion?",
@@ -452,7 +504,9 @@ export const extraPractice:Exercise[] = [
     example: "Two independent centred errors of variance 8 have average error variance (8+8)/4=4.",
     prompt: "Two unbiased models have error variance 9 each and error correlation 1/3. Compute the covariance and the variance of their average error. Compare with correlation 1. Explain why diversity matters in bagging and how boosting chooses the next model differently.",
     hints: ["Covariance equals correlation times both standard deviations.", "Include both cross terms in the squared sum."],
-    solution: "Each standard deviation is 3. Covariance is 3 × 3/3 = 3. The average has variance (9+9+6)/4=6. With correlation 1 it is (9+9+18)/4=9. Bagging averages models fitted on resampled data and benefits from less correlated errors. Boosting fits successive learners to correct remaining mistakes, such as current residuals under squared loss.",
+    solution: String.raw`Each standard deviation is 3. Covariance is 3 × 3/3 = 3. The average has variance (9+9+6)/4=6. With correlation 1 it is (9+9+18)/4=9.
+
+Bagging averages models fitted on resampled data and benefits from less correlated errors. Boosting fits successive learners to correct remaining mistakes, such as current residuals under squared loss.`,
     criteria: ["Covariance and two variance calculations", "Interpretation for bagging and boosting"],
     mistake: "Independence cannot be assumed for models trained on related samples.",
     exit: "What would perfect negative correlation do here?",
@@ -471,7 +525,9 @@ export const extraPractice:Exercise[] = [
     example: "If a fictional group totals 60 and its first four members total 53, the fifth contributes 7.",
     prompt: "A fictional dataset reports a five-row mean of 12 and a four-row mean of 11 after removing a single row. Recover that row’s value. Propose a reporting change and explain why a large model attribution for this feature cannot establish causation. A second predictor is a copy of the first. Explain why permuting just one may understate reliance on the signal. Design a group check.",
     hints: ["Compute both sums.", "Could a second feature explain both the first feature and the outcome? Keep the copied values paired while breaking their alignment with the target."],
-    solution: "The totals are 60 and 44, so the removed row contributed 16. Suppress one of the overlapping releases and audit related reports for equivalent differences. This closes the illustrated subtraction route without promising general privacy. A model may depend on a proxy correlated with the true cause. Its attribution describes the model’s behaviour and cannot by itself establish an intervention effect. A model may use the untouched copy. Shuffle the two columns together using the same permutation on held-out rows, preserve their internal relation and compare the loss increase with individual shuffles. This measures predictive reliance only.",
+    solution: String.raw`The totals are 60 and 44, so the removed row contributed 16. Suppress one of the overlapping releases and audit related reports for equivalent differences. This closes the illustrated subtraction route without promising general privacy. A model may depend on a proxy correlated with the true cause.
+
+Its attribution describes the model’s behaviour and cannot by itself establish an intervention effect. A model may use the untouched copy. Shuffle the two columns together using the same permutation on held-out rows, preserve their internal relation and compare the loss increase with individual shuffles. This measures predictive reliance only.`,
     criteria: ["Reconstruction and disclosure control", "Causal limitation with a plausible alternative. Design a joint perturbation."],
     mistake: "A minimum group size alone can still allow two overlapping reports to differ by one row.",
     exit: "What additional evidence might support a causal interpretation?",

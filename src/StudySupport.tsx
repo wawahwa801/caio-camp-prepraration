@@ -10,9 +10,9 @@ const Models=lazy(()=>import('./Models').then(m=>({default:m.Models})))
 // A short route through earlier lessons. The links are suggestions, never locks.
 const prior:Record<string,string>={
  D02:'01',D03:'02',D04:'01',D05:'02',D06:'04 05',D07:'01',D08:'07',D09:'04 06',D10:'02 05',
- D11:'05 10',D12:'06 09',D13:'02 04',D14:'02 04',D15:'04 08',D16:'10 11',D17:'05 16',
+ D11:'05 10',D12:'06 09',D13:'06 09 12',D14:'02 04',D15:'04 08',D16:'10 11',D17:'05 16',
  D18:'06 16',D19:'09 18',D20:'04 09',D21:'04 07',D22:'08 15',D23:'12 19',D24:'09 18',
- D25:'20 23',D26:'13 22',D27:'25 26'
+ D25:'20 23',D26:'20 22',D27:'25 26'
 }
 type Task={id:string;url:string;title:string;priority:string}
 type Props={day:string;tasks:Task[];due:string[];done:(id:string,assisted?:boolean)=>boolean}

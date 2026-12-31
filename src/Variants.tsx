@@ -42,7 +42,7 @@ export function VariantMenu({day,values,edit,open,busy}:Props&{day:string;busy:b
  const [label,set]=useState('')
  const ids=values.get(seen)?.split('\n')??[]
  return <details className="variant-menu" key={day}><summary>Alternative practice and seen tasks</summary>
- {['D13','D26'].includes(day)&&<><p>Use a fresh official paper first. Record only a public task identifier after seeing it. Opening the Question Bank records no result.</p>
+ {day==='D26'&&<><p>Use a fresh official paper first. Record only a public task identifier after seeing it. Opening the Question Bank records no result.</p>
  <label>Official task ID<input maxLength={60} value={label} onChange={e=>set(e.target.value)}/></label>
  <button disabled={!label.trim()||ids.includes(label.trim())} onClick={()=>{edit(seen,[...ids,label.trim()].join('\n'));set('')}}>Mark seen</button>
  <p>Seen · {ids.join(', ')||'none'}</p></>}

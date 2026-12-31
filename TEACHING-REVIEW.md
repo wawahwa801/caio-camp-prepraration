@@ -6,7 +6,7 @@ Open **Start CAIO.command** in the original project and use the same browser pro
 
 The [December teaching review](LESSON-AUDIT.md) traces the decisions on all 27 days and gives a fresh check for each. If the starting material is unfamiliar, open **Quick refresher** at the start of the concept. Try the question first, then open **Work it out**. The 12 Python demonstrations run separately from graded files. On D11, D25 and D27, use **Mixed practice** to decide on an approach before seeing the topic name.
 
-Start at the question that opens the day. **Quick review** collects the prerequisite recap and method for returning learners. For a first pass, use each worked example to predict the next step. Answer **Try it** before opening **Check your approach**. The 58 responses explain what would justify an answer or how to check a practical result. They give no marks. The additional 39 prediction activities sit inside **Another example** so the main explanation can stand on its own.
+Start at the question that opens the day. **Quick review** collects the prerequisite recap and method for returning learners. For a first pass, use each worked example to predict the next step. At **Try it**, record a prediction or the first line of a solution. If needed, open **Get a starting hint**, try again and only then expand **Check your approach**. The starting hint belongs to the ungraded lesson. The separate exercise hints still follow the assessment rules. The 58 responses explain what would justify an answer or how to check a practical result. They give no marks. The additional 39 prediction activities sit inside **Another example** so the main explanation can stand on its own.
 
 The [chapter inventory](CHAPTERS.md) includes the main explanations, practice prompts and checks for every day. It also maps 330 topic entries plus 58 section checks and 27 day outcomes. These counts describe the local teaching inventory. They are separate from the national syllabus directory. The printed inventory contains answers. Keep it closed during an independent attempt.
 
@@ -32,7 +32,7 @@ Use the following sequence for a short review. Return to the earlier day only if
 | D16, a duplicated batch | D02 and D10 | Explain how doubling both a sum and its divisor leaves a mean gradient unchanged. |
 | D21, a repeated ping | D04 | Distinguish a duplicate packet from a new conditionally independent observation. |
 | D24, two groups | D06 and D09 | Choose who gets equal weight and show how the choice changes the conclusion. |
-| D26, a partial proof | D01 and D13 | Separate a feasible example from a lower bound and name the unproved step. |
+| D26, a partial proof | D01 and D20 | Separate a feasible example from a lower bound and name the unproved step. |
 | D27, uncertainty | D15 and D22 | Distinguish the value of a sampled successor from an expectation over all successors. |
 
 ### How to audit this version
@@ -76,7 +76,7 @@ The [day inventory](TEACHING.md) connects all 27 days to 39 predictions. An answ
 The strongest word overlaps in the inventory were examined for distinct decisions.
 
 - D10.P1 introduces repeated paths to one weight. D16.2 uses matrix and bias derivatives. The D10.P1 follow-up contrasts sharing with identical initialization.
-- D13.1 proves uniqueness on a specific design. D26.1 asks how regularization changes that proof. Keep both.
+- D02-2 shows a flat least-squares direction. D26.1 asks how regularization changes that proof.
 - D14.P2 and D14.P7 both convert singular values into variance. The D14.P7 extension now asks for a non-uniqueness proof under tied singular values.
 - D02.1 and D10.P1 share differentiation language. Keep the move from a linear model to a reused parameter.
 - D02.P4 studies truncation on a smooth curve. D16.P3 crosses a kink. The extra case asks why even a converged symmetric difference can be misleading.

@@ -55,3 +55,22 @@ mark{background:#64442b;color:#ffdfac;border-radius:3px}
 .chapter-clip{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:20;width:min(42rem,94vw);box-sizing:border-box;padding:1rem;border:1px solid #74dcbb;background:#181c20;border-radius:12px;box-shadow:0 6px 30px #0008;max-height:45vh;overflow:auto;margin:0}
 [data-block]:focus{outline:2px solid #74dcbb;outline-offset:4px}
 [data-block]{scroll-margin-top:6rem}
+.notebook .note-count{font-size:14px;color:#a3dfd2}
+.notebook .note-heading,.concept-sheet{scroll-margin-top:20px}
+.notebook .controls>input[type=search]{margin:0}
+.notebook .controls>select{min-width:0}
+@container (max-width:460px){
+  .notebook .controls>input[type=search]{flex-basis:100%}
+  .notebook .controls>select{flex:1}
+  .notebook .result{display:block}
+  .notebook .result small{display:block;margin-top:4px}
+}
+
+.interaction-demo{margin:1.25rem 0;padding:1rem;border:1px solid currentColor;border-radius:.8rem}
+.interaction-demo figcaption{font-weight:700}
+.interaction-demo label{display:grid;gap:.4rem;margin:1rem 0}
+.interaction-demo input{width:100%;margin:0}
+.delay-row{display:grid;grid-template-columns:7.5em 1fr 4em;align-items:center;gap:.5em;font-size:.92em}
+.delay-track{background:color-mix(in srgb,currentColor 12%,transparent);border-radius:.25rem}
+.delay-track span{display:block;height:.65rem;background:currentColor;border-radius:inherit}
+.scientific-archive blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin-inline:1rem}

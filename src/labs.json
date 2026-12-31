@@ -13,6 +13,8 @@
   "D12.3":{"group":"D12","dataset":"Synthetic income v1","split":"160 development / 40 sealed","check":"Set comparison[model_name] to a list of (macro F1, balanced accuracy) pairs across the same folds for three models."},
   "D12.4":{"group":"D12","dataset":"Synthetic income v1","split":"160 development / 40 sealed","check":"Record two changes in experiments, each a (description, macro F1, runtime seconds, minority recall) tuple."},
   "D12.5":{"group":"D12","dataset":"Synthetic income v1","split":"160 development / 40 sealed","check":"Export submission.csv with ID,target in test.csv order. Targets must be 0 or 1."},
+  "D13.7":{"dataset":"Parcel distances · inline","split":"Use training rows for the median","check":"Set clean to the ordered parcel, km and missing columns. Test checks identities, units, flags and the training-only fill."},
+  "D13.9":{"dataset":"Delivery times · inline","split":"Leave one depot out at a time","check":"Set predictions to raw and product columns in original order and scores to three paired MAEs for A, B, C."},
   "D14.3":{"dataset":"Cluster moons v1","split":"500 unlabeled points","check":"Set clusters to a dict of three label vectors keyed by kmeans, gmm and dbscan. Test checks coverage and reports cluster counts."},
   "D15.3":{"group":"D15","dataset":"Gridworld v1","split":"3 × 3 deterministic","check":"Store state values in values[(row, col)] including the terminal. Test uses the specified entry rewards."},
   "D15.4":{"group":"D15","dataset":"Gridworld v1","split":"3 × 3 deterministic","check":"Save all 10,000 episode returns in returns and a greedy path from start to goal in path."},

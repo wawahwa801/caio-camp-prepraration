@@ -10,7 +10,7 @@ const dir=await mkdtemp('/private/tmp/caio-mock-expiry-')
 let browser,server
 try {
   browser=await chromium.launch({channel:'chrome',headless:true})
-  for(const day of ['D12','D13','D19','D23','D26']){
+  for(const day of ['D12','D19','D23','D26']){
     await mkdir(dir+'/'+day)
     server=serve(dir+'/'+day)
     await once(server,'listening')
@@ -38,7 +38,7 @@ try {
     await page.keyboard.press('Control+k')
     assert.equal(await page.locator('dialog[open],nav,.assessment,.backup').count(),0)
     await mock.getByRole('timer').waitFor()
-    if(day==='D13'){
+    if(day==='D26'){
       const second=await context.newPage()
       await second.goto(origin+'/#/day/03/build/D03.2')
       await second.getByText('Study guide already open').waitFor()
@@ -54,7 +54,7 @@ try {
       for(let i=0;i<600&&!existsSync(await marker());i++) await delay(100)
       assert.ok(existsSync(await marker()),'Practical did not start')
     }
-    if(day==='D13'){
+    if(day==='D26'){
       // The app is unloaded for the whole interval. Reopening must freeze immediately.
       await page.goto('about:blank')
       await page.clock.fastForward(301*60*1000)
@@ -82,7 +82,7 @@ try {
     server=undefined
     console.log(day+' expiry and recovery passed')
   }
-  console.log('All five simulation deadlines, deep links and frozen drafts passed')
+  console.log('All four simulation deadlines, deep links and frozen drafts passed')
 } finally {
   await browser?.close()
   if(server) await new Promise(resolve=>server.close(resolve))

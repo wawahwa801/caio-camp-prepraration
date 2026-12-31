@@ -1,3 +1,5 @@
+import {ScientificArchive,retiredQuestion} from './ScientificArchive'
+import {WorkedSolution} from './WorkedSolution'
 import './support.css'
 import {Fragment} from 'react'
 import {edited,labIssue,writtenIssue,testSummary} from './mockEvidence'
@@ -21,6 +23,7 @@ import {TeachingStep, chapterFor, reveal} from './curriculum/Chapter'
 import {LessonText} from './LessonText'
 import {checkpointSkills,readingAt,rehearsal,resourceGuide,markingGuide} from './curriculum/preparation'
 import {Scratch} from './Scratch'
+import {TimelineDivider} from './TimelineDivider'
 import {foundations} from './curriculum/foundations'
 const Guide=lazy(()=>import('./StudySupport').then(m=>({default:m.Guide})))
 const Practice=lazy(()=>import('./Practice'))
@@ -44,7 +47,8 @@ import {Clip,Passage,ReviewPanel} from './StudyTools'
 import {Search} from './Search'
 import {retryDays,studyKey,gradedEntry,marksLost,type Review,type Entry} from './study'
 import {BackupPanel} from './BackupPanel'
-import {formulas,pages,titleOf} from './notebookData'
+import {pages,titleOf,inRetest} from './notebookData'
+import {QuestionReference} from './QuestionReference'
 const Notebook=lazy(()=>import('./Notebook').then(m=>({default:m.Notebook})))
 import {startBackup} from './backup'
 import {startRetake,store,localCopy} from './store'
@@ -69,6 +73,10 @@ type Tab=typeof tabs[number]
 const key=(id:string,tab:Tab|'Project'|'Runs'|'Assessment')=>'v1/'+id+'/'+tab
 const root=createRoot(document.getElementById('root')!)
 
+function retiredRoute(url?:string){
+  return url?.startsWith('#/day/13/')&&retiredQuestion(url.split('/').at(-1)!)
+    ?items.find(x=>x.day.id==='D13'):undefined
+}
 async function start(){
   await startBackup()
   const {records}=await localCopy()
@@ -92,7 +100,8 @@ async function start(){
     try {
       const entry:Entry=JSON.parse(value)
       if(studyKey(entry)!==k || (entry.kind!=='quote' && entry.kind!=='review')) throw Error()
-      journal.set(k,entry)
+      if(retiredQuestion(entry.problemId)) values.set(k,value)
+      else journal.set(k,entry)
     } catch { damaged=true }
   }
   for(const group of groups){
@@ -103,7 +112,7 @@ async function start(){
   }
   if(!items.some(x=>x.url===location.hash)){
     const imported=Object.keys(records).some(k=>k.startsWith('v1/private/'))
-    const last=items.find(x=>x.url===resume)??(imported?items.find(x=>x.id==='D05.1')!:first)
+    const last=retiredRoute(location.hash)??retiredRoute(resume)??items.find(x=>x.url===resume)??(imported?items.find(x=>x.id==='D05.1')!:first)
     // Reopen an explicitly chosen optional workspace without recommending it as required work.
     const entries=Array.from(journal.values())
     const project=projectFor(last.id)
@@ -140,18 +149,15 @@ function referencesFor(id:string,values:Map<string,string>){
   }
   return index.get(id)??[]
 }
-type AssessmentRecord={alternativeFor?:string;alternative?:string;round?:number;retest?:{exposedSets?:string[];workspaceId?:string;answer:string;source:string;project?:string;runs?:string};outsideHelp?:boolean;hints:number; unlocked?:number; solutionViewed?:boolean;feedbackUsed?:boolean; attempts:{manualCheck?:string;environment?:string;evidenceIssue?:string;artifact?:string;csv?:string;alternative?:string;verifiedTest?:boolean;working?:string;decision?:'done'|'error';check?:string;id?:string;answer:string; code:string; assisted:boolean; surrendered:boolean; at:string; credit:Record<string,number>}[]}
-function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared,values,solution,openSolution,check,item,answer,code,saved,save,onGrade,busy,setBusy}: {saveEvidence:(value:string)=>void;workspaceSource:string;workspace:typeof fresh;runs:import('./Experiments').Entry[];cleared:boolean;values:Map<string,string>;solution:boolean;openSolution:()=>void;check?:string;busy:boolean;setBusy:(v:boolean)=>void;onGrade:(a:AssessmentRecord['attempts'][number])=>void;item:typeof items[number];answer:string;code:string;saved?:string;save:(v:string)=>void}){
-  const [record,setRecord]=useState<AssessmentRecord>(()=>{
-    try { return saved?JSON.parse(saved):{hints:0,attempts:[]} } catch { return {hints:0,attempts:[]} }
-  })
+type AssessmentRecord={alternativeFor?:string;alternative?:string;round?:number;retest?:{exposedSets?:string[];workspaceId?:string;working?:string;answer:string;source:string;project?:string;runs?:string};outsideHelp?:boolean;hints:number; unlocked?:number; solutionViewed?:boolean;feedbackUsed?:boolean; attempts:{manualCheck?:string;environment?:string;evidenceIssue?:string;artifact?:string;csv?:string;alternative?:string;verifiedTest?:boolean;working?:string;decision?:'done'|'error';check?:string;id?:string;answer:string; code:string; assisted:boolean; surrendered:boolean; at:string; credit:Record<string,number>}[]}
+function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared,values,solution,openSolution,check,item,answer,code,record,save,onGrade,busy,setBusy}: {saveEvidence:(value:string)=>void;workspaceSource:string;workspace:typeof fresh;runs:import('./Experiments').Entry[];cleared:boolean;values:Map<string,string>;solution:boolean;openSolution:()=>void;check?:string;busy:boolean;setBusy:(v:boolean)=>void;onGrade:(a:AssessmentRecord['attempts'][number])=>void;item:typeof items[number];answer:string;code:string;record:AssessmentRecord;save:(v:string)=>void}){
   const round=record.round??0
   const latest=record.attempts.slice(round).at(-1)
   const practice=record.retest
   const exposedSets=referencesFor(item.id,values)
   const revealed=exposedSets.some(k=>!practice?.exposedSets?.includes(k))
   const starter=item.lesson.starter?(projectFor(item.id)===item.id?item.lesson.starter:sharedSource(projectFor(item.id))):''
-  const working=practice?undefined:values.get('v1/'+item.id+'/Scratch')
+  const working=practice?practice.working:values.get('v1/'+item.id+'/Scratch')
   const id=item.id
   const source=practice?.source??workspaceSource
   const project=practice?JSON.parse(practice.project??'null')??fresh:workspace
@@ -268,9 +274,7 @@ function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared
       const current=recordRef.current
       if(unlocked>(current.unlocked??0)){
         const next={...current,unlocked}
-        recordRef.current=next
-        setRecord(next)
-        save(JSON.stringify(next))
+        update(next)
       }
     },1000)
     return ()=>{
@@ -279,7 +283,7 @@ function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared
       document.removeEventListener('visibilitychange',reset)
     }
   },[item.id])
-  function update(next:AssessmentRecord){recordRef.current=next;setRecord(next);save(JSON.stringify(next))}
+  function update(next:AssessmentRecord){recordRef.current=next;save(JSON.stringify(next))}
   function submit(surrendered:boolean){
     if(surrendered&&!confirm('End this attempt and reveal the solution? Confirm the outcome on the Solution tab.')) return
     const credit=surrendered?Object.fromEntries(item.rubric.map(r=>[r.id,0])):{}
@@ -320,7 +324,7 @@ function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared
       <HandCalculation id={item.id} answer={answer} edit={answer=>revise({answer})}/>
       {latest?.decision&&<button disabled={busy} onClick={()=>update({...record,retest:undefined,alternative:undefined,alternativeFor:undefined,solutionViewed:true})}>Return to original workspace</button>}
     </>}
-    {cleared&&(latest?.decision||revealed||!practice&&!latest&&values.has('v1/mock/'+item.id.slice(0,3)))&&
+    {cleared&&(latest?.decision||revealed||!practice&&!latest&&mockDays.has(item.id.slice(0,3))&&values.has('v1/mock/'+item.id.slice(0,3)))&&
      <button disabled={busy} onClick={restart}>Start independent retest</button>}
     {item.type==='code'&&<p>Passing a test verifies only the listed outputs. Check your training procedure, held-out results, saved files and reasoning before confirming marks.</p>}
     {item.type==='code'&&<p>{check?'Current draft · Automated checks only · '+check:'Use Test for the listed checks. Unavailable or interrupted tests carry no marks.'}</p>}
@@ -358,7 +362,7 @@ function Assessment({saveEvidence,workspaceSource,workspace,runs:history,cleared
       {solution&&!solutionUnlocked&&<p>Keep working with the question visible in Learn. Surrender to compare early with assistance.</p>}
       {solution&&!solutionUnlocked&&<button disabled={busy} onClick={surrender}>Surrender and reveal reference</button>}
       {solution&&record.solutionViewed&&item.id==='D03.2'&&<p>Alternative check: compute each weighted, signed dot product with the query, sum them and add the bias once.</p>}
-      {solution&&record.solutionViewed&&<section className="reference"><h3>Reference solution</h3><p><LessonText text={item.lesson.solution}/></p><p>Common mistake · <LessonText text={item.lesson.mistake}/></p><Transfer id={item.id}/></section>}
+      {solution&&record.solutionViewed&&<section className="reference"><h3>Reference solution</h3><WorkedSolution text={item.lesson.solution} mistake={item.lesson.mistake}/><Transfer id={item.id}/></section>}
       {solution&&<p>Automatic checks cover only the listed results. Review written reasoning yourself.</p>}
       {latest.check&&<p>Submitted version · Automatic check · {latest.check}</p>}
       {item.id==='D06.1'&&<p>Workflow order · {latest.answer.startsWith('Workflow · C → B → D → A\n')?'Correct':'Check your sequence'}</p>}
@@ -430,6 +434,7 @@ function revealActiveProblem(){
   const target=document.getElementById('active-problem')
   const extension=target?.closest<HTMLDetailsElement>('details.lesson-extension')
   if(extension)extension.open=true
+  target?.focus({preventScroll:true})
   target?.scrollIntoView({block:'start'})
 }
 
@@ -450,7 +455,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const lessonScroll=useRef(0)
   const demoStates=useRef(new Map<string,import('./curriculum/TeachingBlocks').DemoState>())
   const lessonDetails=useRef<string[]>([])
-  const [initialNote,setInitialNote]=useState<string>()
+  const [initialNote,setInitialNote]=useState<{key:string;visit:number}>()
   const noteOrigin=useRef('')
   const searchAnchor=useRef<string|undefined>(undefined)
   function select(next:Tab){
@@ -481,7 +486,9 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const [pending,setPending]=useState(0)
   const [failed,setFailed]=useState(false)
   const [collapsed,collapse]=useState(false)
-  const [tools,toggleTools]=useState(false)
+  const [timelineWidth,setTimelineWidth]=useState<number>()
+  // Choose a position when opening so rotating the screen keeps a drawing mounted.
+  const [tools,toggleTools]=useState<false|'inline'|'side'>(false)
   const [width,resize]=useState(32)
   const [practiceOpen,setPracticeOpen]=useState(false)
   const home=useRef<HTMLDialogElement>(null)
@@ -507,7 +514,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   }),[])
   useEffect(()=>{
     function change(){
-      const url=items.find(x=>x.url===location.hash)?.url??first.url
+      const url=items.find(x=>x.url===location.hash)?.url??retiredRoute(location.hash)?.url??first.url
       if(location.hash!==url) history.replaceState(null,'',url)
       inlineRoute.current=''
       window.scrollTo(0,0)
@@ -588,11 +595,18 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   useEffect(()=>{
     const current=document.querySelector<HTMLElement>('nav [aria-current]')
     const rail=current?.closest('nav')
-    if(current&&rail) {
-      const offset=current.getBoundingClientRect().top-rail.getBoundingClientRect().top
-      if(offset<0||offset+current.offsetHeight>rail.clientHeight) rail.scrollTop+=offset-rail.clientHeight/3
+    if(!current||!rail||collapsed)return
+    function position(link:HTMLElement,container:HTMLElement){
+      const box=link.getBoundingClientRect(),railBox=container.getBoundingClientRect()
+      if(box.left<railBox.left||box.right>railBox.right)
+        container.scrollLeft+=box.left-railBox.left-(railBox.width-box.width)/2
+      if(box.top<railBox.top||box.bottom>railBox.bottom)
+        container.scrollTop+=box.top-railBox.top-railBox.height/3
     }
-  },[id])
+    const observer=new ResizeObserver(()=>position(current,rail))
+    observer.observe(rail)
+    return ()=>observer.disconnect()
+  },[id,collapsed,mockOpen,variant])
   function openReview(e:Review){
     const target=items.find(x=>x.id===e.problemId)
     if(!target) return
@@ -676,6 +690,19 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const skipTools=<button className="skip-tools" onClick={()=>document.querySelector<HTMLElement>('aside')?.focus()}>Skip to study tools</button>
   const histories=new Map<string,import('./Experiments').Entry[]>()
   const headings=pages(items,values).filter(n=>!n.privateKey).map(n=>({key:n.key,title:titleOf(n),id:n.topic?.id}))
+  // Both layouts edit the same draft. Retest working lives with its own answer.
+  function scratchpad(){
+    const field=key(id,'Assessment')
+    const assessment:AssessmentRecord|undefined=JSON.parse(values.get(field)??'null')
+    const retest=assessment?.retest
+    const regular='v1/'+id+'/Scratch'
+    return <Scratch key={id+'-'+(retest?.workspaceId??(retest?'legacy':'original'))}
+      id={id} values={values} edit={edit} retest={!!retest}
+      value={(retest?retest.working:values.get(regular))??''}
+      change={working=>retest
+        ?edit(field,JSON.stringify({...assessment,retest:{...retest,working}}))
+        :edit(regular,working)}/>
+  }
   function practice(problem:typeof item){
     const active=problem.url===route
     const item=problem
@@ -722,17 +749,13 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     const assessment:AssessmentRecord|undefined=values.has(key(id,'Assessment'))?
       JSON.parse(values.get(key(id,'Assessment'))!):undefined
     const retry=assessment?.retest
-    const hasDraft=retry?!!(retry.answer.trim()||retry.source.trim()!==(projectId===id?lesson.starter??'':sharedSource(projectId)).trim()):originalDraft
+    const hasDraft=retry?!!(retry.working?.trim()||retry.answer.trim()||retry.source.trim()!==(projectId===id?lesson.starter??'':sharedSource(projectId)).trim()):originalDraft
     const mixedHelp=referencesFor(id,values).some(k=>!retry?.exposedSets?.includes(k))
     const usedHelp=!!(mixedHelp||assessment?.outsideHelp||assessment?.feedbackUsed||assessment?.hints||assessment?.solutionViewed||assessment?.attempts.slice(assessment.round??0).some(a=>a.surrendered))
     const role=boxGuide(id)
     const example=passage('example',lesson.example)
     const method=<>
       {passage('explanation',lesson.explanation)}
-      {formulas[id]&&<details><summary>Formula and notation</summary>
-        <Suspense fallback="Opening formula…"><MathPreview text={formulas[id]} values={values}/></Suspense>
-        <details><summary>Select formula source for Notes</summary>{passage('formula',formulas[id])}</details>
-      </details>}
       <h3>{lesson.step}</h3>
       {passage('walkthrough',lesson.walkthrough)}
       {role==='task'
@@ -758,9 +781,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           <h2>{item.title}</h2>
         </div>
         <div className="workspace-bar">
-          <button aria-expanded={active&&tools} onClick={()=>toggleTools(!active||!tools)}>Math scratchpad</button>
-          {active&&tools&&<label>Panel width <input type="range" min="22" max="46" value={width} onChange={e=>resize(Number(e.target.value))}/></label>}
+          <button aria-expanded={active&&!!tools} onClick={()=>toggleTools(active&&tools?false:matchMedia('(max-width:1100px)').matches?'inline':'side')}>Math scratchpad</button>
+          {active&&tools==='side'&&<label>Panel width <input type="range" min="22" max="46" value={width} onChange={e=>resize(Number(e.target.value))}/></label>}
         </div>
+        {active&&tools==='inline'&&readingLesson&&scratchpad()}
         <article aria-label={id+' · '+item.title}>
           <h3><b>{id}</b>　{item.priority}　·　{id==='D25.4'?'60–130':id==='D27.4'?'20–65':item.minutes} min　·　{item.difficulty}</h3>
           {readingLesson&&<Diagnostic id={id} go={!retry&&(assessment?.attempts.length||reviews.length)?followLesson:undefined}/>}
@@ -784,6 +808,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           {!retrying&&<>
           <div data-question tabIndex={-1}>
           {passage('prompt',item.prompt)}
+          {readingLesson&&!closedBook&&!assessment?.retest&&<QuestionReference id={id} quotes={quotes}/>}
           {imported&&!assessment?.retest&&<details><summary>Imported response · ungraded</summary>
             <blockquote>{imported}</blockquote><small>Saved privately with {id}. Your current draft stays separate.</small>
           </details>}
@@ -797,6 +822,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             {lesson.starter?<h3>Python workspace</h3>:<small>Optional scratch code</small>}
             <button onClick={()=>{select('Editor');requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('#active-problem .inline-editor textarea')?.focus())}}>Editor</button>
             {lesson.starter?<Runner key={id} id={id} source={source}
+              reference={readingLesson&&!closedBook?<QuestionReference id={id} expanded editor/>:undefined}
             busy={runnerBusy} setBusy={setRunnerBusy} workspace={workspace} update={v=>edit(key(projectId,'Project'),v)}
             history={values.get(key(projectId,'Runs'))} save={v=>edit(key(projectId,'Runs'),v)}
             edit={v=>editor({type:'edit',file:'main.py',projectId,source:v})}/>:active&&tab==='Editor'&&
@@ -806,7 +832,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           {lesson.starter&&<h3>Explain your result</h3>}
           <HandCalculation id={id} answer={values.get(field)??''} edit={v=>edit(field,v)}/>
           </>}
-          <Assessment saveEvidence={v=>edit('v1/evidence/'+id,v)} workspaceSource={source} workspace={project} runs={runs} cleared={!reviews.some(e=>e.due)&&!independent(id,all)} values={values} solution={active&&tab==='Solution'} openSolution={()=>select('Solution')} check={check} key={id} busy={runnerBusy} setBusy={setRunnerBusy} onGrade={grade} item={item} answer={values.get(key(id,'Learn'))??''} code={responseCode} saved={values.get(key(id,'Assessment'))} save={v=>edit(key(id,'Assessment'),v)}/>
+          <Assessment saveEvidence={v=>edit('v1/evidence/'+id,v)} workspaceSource={source} workspace={project} runs={runs} cleared={!reviews.some(e=>e.due)&&!independent(id,all)} values={values} solution={active&&tab==='Solution'} openSolution={()=>select('Solution')} check={check} key={id} busy={runnerBusy} setBusy={setRunnerBusy} onGrade={grade} item={item} answer={values.get(key(id,'Learn'))??''} code={responseCode} record={assessment??{hints:0,attempts:[]}} save={v=>edit(key(id,'Assessment'),v)}/>
           </div>
           <details key={'exit-'+id}><summary>Exit check</summary><p><LessonText text={lesson.exit}/></p></details>
           <button className="inline-action" aria-expanded={active&&tab==='Review'} onClick={()=>select(active&&tab==='Review'?'Learn':'Review')}>Review</button>
@@ -815,7 +841,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             {!retrying&&<label>Error log<textarea aria-label="Error log" placeholder="What went wrong? What will you check next time?"
               value={values.get(key(id,'Review'))??''} onChange={e=>edit(key(id,'Review'),e.target.value)}/></label>}
             <ReviewPanel openSolution={()=>select('Solution')} hasDraft={hasDraft} usedHelp={usedHelp} days={defaultDays} setDays={n=>edit('v1/settings/retryDays',String(n))} key={id} problem={item} title={item.title} entries={reviews}
-            response={{answer:retry?.answer??values.get(key(id,'Learn'))??'',source:retry?submittedSource(retry.source,retry.project):responseCode}}
+            response={{answer:retry?.answer??values.get(key(id,'Learn'))??'',source:retry?submittedSource(retry.source,retry.project):responseCode,...(retry?.working?{working:retry.working}:{})}}
             misconception={lesson.mistake} fix={values.get(key(id,'Review'))??''} save={record}/></section>}
         </article>
         {skipTools}
@@ -861,28 +887,30 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       }} exit={anchor=>{setArchive('');setMockOpen(false);if(anchor)followLesson(anchor)}}/></Suspense></>
   const simulationKey='v1/mock/'+day.id
   const historyKeys=[simulationKey,...Array.from(values.keys()).filter(k=>k.startsWith(simulationKey+'/')).sort().reverse()].filter(k=>values.has(k))
-  const simulationType=day.id==='D26'||day.id==='D13'?'theory':'practical'
+  const simulationType=day.id==='D26'?'theory':'practical'
   return <>
-    <header><strong><b>✦</b> CAIO</strong> Study guide
-      <button aria-pressed={collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'Show timeline':'Hide timeline'}</button>
-      <button onClick={()=>home.current?.showModal()}>Home</button>
+    <header className="guide-bar"><strong><b>✦</b> CAIO</strong>
+      <button className="timeline-toggle" aria-expanded={!collapsed} aria-controls="timeline" onClick={()=>collapse(!collapsed)}>{collapsed?'Show timeline':'Hide timeline'}</button>
+      <button onClick={()=>{home.current?.showModal();home.current?.scrollTo(0,0)}}>Home</button>
       <button disabled={runnerBusy} onClick={()=>setPracticeOpen(true)}>Practice hub</button>
       {practiceOpen&&<Suspense fallback={<span>Opening practice…</span>}><Practice review={openReview} items={items} values={values} edit={edit} reviews={all.filter((e):e is Review=>e.kind==='review')}
         close={()=>setPracticeOpen(false)} problem={openProblem} lesson={followLesson} busy={runnerBusy} setBusy={setRunnerBusy}
         status={failed?'Save failed. Copy your response.':pending?'Saving…':'Saved locally'}/></Suspense>}
-      <dialog ref={home} aria-label="Study overview">
-        <button style={{float:'right'}} onClick={()=>home.current?.close()}>Close</button>
-        <h2>Study overview</h2>
-        <Release busy={runnerBusy} setBusy={setRunnerBusy}/>
-        <button onClick={()=>{home.current?.close();intro.current?.showModal()}}>D00 · Foundations of AI and agents · optional</button>
+      <dialog ref={home} className="home-panel" aria-label="Study overview">
+        <div className="dialog-heading"><h2>Study overview</h2>
+          <button onClick={()=>home.current?.close()}>Close</button>
+        </div>
+        <button className="resume-study" onClick={()=>{home.current?.close();openProblem(resume.url)}}>Resume {resume.id} · {resume.title}</button>
+        <p>{resume.day.id} checkpoint · {resume.day.passRule}</p>
+        <h3>Required practice · {counts.reduce((n,c)=>n+c.done,0)} of {counts.reduce((n,c)=>n+c.group.length,0)} independent</h3>
         <div className="overview">{Object.entries(phases).map(([start,name],i)=>{
           const end=Object.keys(phases)[i+1]??'D28'
           const group=sequence.filter(x=>x.day.id>=start&&x.day.id<end&&x.priority!=='Enrichment')
           const done=group.filter(x=>independent(x.id,all)).length
           return <section key={start}>{name}<progress aria-label={name} value={done} max={group.length}/><small>{done} / {group.length} independent</small></section>
         })}</div>
-        <button onClick={()=>{home.current?.close();openProblem(resume.url)}}>Resume {resume.id} · {resume.title}</button>
-        <p>{resume.day.id} checkpoint · {resume.day.passRule}</p>
+        <button onClick={()=>{home.current?.close();intro.current?.showModal()}}>D00 · Foundations of AI and agents · optional</button>
+        <Release busy={runnerBusy} setBusy={setRunnerBusy}/>
         <section className="readiness"><h3>Practical readiness · {Object.keys(practicalEvidence).filter(id=>independent(id,all)&&checkedArtifact(id)).length} / 3 self-checked</h3>
           <p>Progress counts your grades. Readiness also needs evidence from your final run.</p>
           {Object.keys(practicalEvidence).map(id=><button key={id} onClick={()=>{home.current?.close();openProblem(items.find(x=>x.id===id)!.url)}}>
@@ -926,7 +954,11 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         }}/></Suspense>}
       <Planner blocks={sequence} current={day.id} done={new Set(sequence.filter(x=>independent(x.id,all)).map(x=>x.id))}
         values={values} edit={edit} open={openDay}/>
-      <Search values={values} note={key=>{setInitialNote(key);select('Notes')}} items={()=>items.map(x=>({...x,status:status(x.id)}))} open={(url,anchor)=>{
+      <Search values={values} note={key=>{
+        // The notebook may have switched pages since the previous search.
+        setInitialNote(previous=>({key,visit:(previous?.visit??0)+1}))
+        select('Notes')
+      }} items={()=>items.map(x=>({...x,status:status(x.id),retest:inRetest(values,x.id)}))} open={(url,anchor)=>{
         if(anchor) revealDay(anchor.split('-')[0])
         if(location.hash!==url){
           searchAnchor.current=anchor
@@ -941,9 +973,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         <button aria-pressed={notes} onClick={()=>{if(!notes)setInitialNote(undefined);select('Notes')}}>Notes</button>
       </div>
       <small role={failed?"alert":undefined}>{failed?'Save failed · copy your work':pending?'Saving…':'Saved locally'}</small></header>
-    <div className={'layout'+(collapsed?' folded':'')+(tools&&readingLesson?' tools':'')} style={{'--tool-width':width+'%'} as React.CSSProperties}>
+    <div className={'layout'+(collapsed?' folded':'')+(tools==='side'&&readingLesson?' tools':'')}
+      style={{'--tool-width':width+'%','--timeline-width':timelineWidth&&timelineWidth+'px'} as React.CSSProperties}>
       {skipTools}
-      <nav aria-label="Timeline">
+      <nav id="timeline" aria-label="Timeline">
 
         {days.map((d,i)=><section key={d.id}>
           {phases[d.id]&&<h3>{phases[d.id]}</h3>}
@@ -957,16 +990,36 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
               aria-label={counts[i].pct+' completed including assisted'} data-percent={counts[i].pct} style={{'--done':counts[i].pct} as React.CSSProperties}/></a>
         </section>)}
       </nav>
+      <TimelineDivider collapsed={collapsed} toggle={collapse} resize={setTimelineWidth}/>
       <FoundationsIntro dialog={intro} battery={items.find(x=>x.id==='D15.P7')!.url}/>
+      <div className={readingLesson&&tools!=='side'?'study-sheet wrap-lesson':'study-sheet'}>
+      {dayTools()}
       <main>
         {notes?<h1>Concept notes</h1>:<>
-        <h3>{day.id}　/　{day.title}　·　{plannedMinutes(day.id,values)} min</h3>
-        {!mockDays.has(day.id)&&!reviewMinutes(day.id,values)&&<p>Required work fills this session. Read each explanation as part of its exercise. Save extensions for later and use the planner to carry unfinished work forward.</p>}
+        <h3 className="day-caption">{day.id} · {complete} of {required.length} independent · {plannedMinutes(day.id,values)} min</h3>
+        <h1>{day.title}</h1>
         {['D19','D23'].includes(day.id)&&<p>The timed IDE tests {day.id==='D19'?'text classification with a saved model.joblib':'the sensor dataset'}. Choose this route for local lab marks. Other paper options need separate manual verification.</p>}
         {day.id==='D01'&&readingLesson&&<button onClick={()=>intro.current?.showModal()}>Before D01 · Open optional D00 foundations</button>}
-        <h1>{day.title}</h1>
         {readingLesson&&<div className="lesson-actions">
-          <button className={reading.arrived?'back-to-start restored':'back-to-start'} onClick={reading.fromTop}>Start from the top</button>
+          <select aria-label="Jump within this day" value="" onChange={e=>{
+            const target=e.target.value
+            if(target.startsWith('#'))openProblem(target)
+            else if(target)followLesson(target)
+          }}>
+            <option value="" disabled>Jump to…</option>
+            {!hideTeaching&&<optgroup label="Lesson">
+              {blocks.map(b=><option key={b.anchor} value={b.anchor}>{b.title}</option>)}
+            </optgroup>}
+            <optgroup label="Problems">
+              {steps.map(q=><option key={q.id} value={q.url}>{q.id} · {q.title}{q.priority==='Enrichment'?' (optional)':''}</option>)}
+            </optgroup>
+          </select>
+          {reading.arrived&&<button className="back-to-start restored" onClick={reading.fromTop}>Start from the top</button>}
+          <button className="show-day-tools" aria-controls="day-tools" onClick={()=>{
+            const panel=document.querySelector('aside')
+            panel?.focus({preventScroll:true})
+            panel?.scrollIntoView({block:'start'})
+          }}>Day tools</button>
           <Notation day={day.id} key={day.id}/></div>}
         {!retrying&&mockDays.has(day.id)&&<OfficialMock key={'bank-'+day.id} part={simulationType}/>}
         {readingLesson&&mockDays.has(day.id)&&<VariantMenu key={day.id} day={day.id} values={values} edit={edit} open={setVariant} busy={runnerBusy}/>}
@@ -979,10 +1032,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         }}>Open alternative delivery rehearsal · untimed</button>}
         {readingLesson&&<div className="day-intro">
           <p>{studyIntro(day.id)??objectives[day.id]}</p>
-          {required.reduce((n,q)=>n+q.minutes,0)>=plannedMinutes(day.id,values)&&
+          {(!reviewMinutes(day.id,values)||required.reduce((n,q)=>n+q.minutes,0)>=plannedMinutes(day.id,values))&&
             <p className="camp-note">{mockDays.has(day.id)
               ?'Use the timed block for the paper. Read worked examples and review mistakes outside that block.'
-              :'The required exercises fill this block. Read the key idea, try the worked step and use the explanation if you get stuck. Save extensions for later.'}</p>}
+              :'Start with the required problems. Save extensions for later and use Choose day to plan any unfinished work.'}</p>}
           {(closedDay||day.id==='D11')&&<button className="day-explanations" aria-expanded={!hideTeaching}
             onClick={()=>revealDay(hideTeaching?day.id:'')}>
             {hideTeaching?'Show day explanations after your attempt':'Hide day explanations'}
@@ -1039,13 +1092,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
               })}
             </details>
           </>}</section>}
-        {!retrying&&day.id==='D13'&&<details key="official-paper"><summary>Choose the official paper or this practice set</summary>
-          <a href={readings.R12[1]} target="_blank" rel="noreferrer">R12 · Open official paper ↗</a>
-          <label>Official paper · attempted parts, marks and corrections
-            <textarea value={values.get('v1/D13/official')??''} onChange={e=>edit('v1/D13/official',e.target.value)}/>
-          </label>
-          <p>Official results stay separate from local practice scores.</p>
-        </details>}
+        {!retrying&&day.id==='D13'&&<ScientificArchive values={values}/>}
         </>}
         {notes?<article>
           {tab==='Notes'&&<Suspense fallback={<p>Opening Notes…</p>}><Notebook save={record} back={(problem,block)=>{
@@ -1057,7 +1104,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             if(problem!==id){history.pushState({},'',source.url);navigate(source.url)}
             revealDay(source.day.id)
             select('Learn')
-          }} key={initialNote} initialNote={initialNote} id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
+          }} key={initialNote?.visit} initialNote={initialNote?.key} id={id} items={items} values={values} quotes={all.filter(e=>e.kind==='quote')} edit={edit} open={url=>{
             if(url!==location.hash) history.pushState({notes:true},'',url)
             navigate(url)
             select('Notes')
@@ -1073,7 +1120,9 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             :node.step.priority==='Enrichment'
               ?<Extension key={node.step.id} step={node.step} active={node.step.id===id}>{practice(node.step)}</Extension>
               :practice(node.step))}
-          <div className="day-finish"><h2>Day checkpoint</h2><p>{chapterFor(day.id).pass}</p></div>
+          <div className="day-finish"><h2>Day checkpoint</h2><p>{chapterFor(day.id).pass}</p>
+            <button onClick={()=>{reading.fromTop();document.querySelector<HTMLButtonElement>('.guide-bar .tabs button')?.focus({preventScroll:true})}}>Back to top ↑</button>
+          </div>
         </div>}
         <footer onClick={e=>{
           const link=(e.target as Element).closest('a')
@@ -1088,8 +1137,18 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           }}>Back to lesson</button>:null}
           {!notes&&nextDay&&<a className="next" href={nextDay.url}>Next day · {nextDay.day.title} →</a>}</footer>
       </main>
-      <aside tabIndex={-1}>
-        {tools&&readingLesson&&<Scratch key={id} id={id} values={values} edit={edit}/>}
+      </div>
+    </div>
+  </>
+
+  function dayTools(){
+    return <aside id="day-tools" tabIndex={-1}>
+        {readingLesson&&<button className="return-from-tools" onClick={()=>{
+          const trigger=document.querySelector<HTMLButtonElement>('.show-day-tools')
+          trigger?.focus({preventScroll:true})
+          trigger?.scrollIntoView({block:'center'})
+        }}>Return to {day.id} ↑</button>}
+        {tools==='side'&&readingLesson&&scratchpad()}
         <details><summary>Lesson outline</summary>
           {['basics','method','explanation','example','prompt'].map((part,i)=><button key={part} onClick={()=>{
             if(i<4) revealDay(day.id)
@@ -1119,7 +1178,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           {resume!==item&&<a href={resume.url}>Resume {resume.id} →</a>}
         </section>
         <details open><summary>Day checkpoint</summary>
-          <small>{item.priority+' · source '+item.sourceLabel}</small><p>{day.passRule}</p><p>Time includes study and practice. Defer Enrichment first if you need more time.</p></details>
+          <small>{item.priority}{item.sourceLabel!==item.priority?' · source '+item.sourceLabel:''}</small><p>{day.passRule}</p><p>Time includes study and practice. Defer Enrichment first if you need more time.</p></details>
         <details key={day.id} open={['D11','D18','D25','D27'].includes(day.id)}><summary>Study plan</summary>
           <p>{studyIntro(day.id)??objectives[day.id]}</p>
           {day.id==='D11'&&!retrying&&<details>
@@ -1141,7 +1200,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           {mistakes.slice().sort((a,b)=>b.attempt.submittedAt.localeCompare(a.attempt.submittedAt)).map(e=>
             <button key={e.id} onClick={()=>openReview(e)}>{e.problemId} · {e.skill} · {e.due?'Pending':'Passed'} · {new Date(e.attempt.submittedAt).toLocaleDateString()}</button>)}
         </details>}
-        {['D12','D13'].includes(day.id)&&checkpoint.length>0&&<section>
+        {day.id==='D12'&&checkpoint.length>0&&<section>
           <h3>D11 checkpoint repairs</h3>
           <p>Use the review window outside the simulation.</p>
           {checkpoint.map(e=><div key={e.id}>
@@ -1174,6 +1233,5 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         {items.filter(x=>x.day===day&&tabs.some(t=>values.get(key(t==='Editor'?projectFor(x.id):x.id,t)))).map(x=><a href={x.url} key={x.id} onClick={()=>select('Learn')}>{x.id} · {x.title}</a>)}
         <p>They do not count as completed work.</p>
       </aside>
-    </div>
-  </>
+  }
 }

@@ -3,7 +3,7 @@ export type Concept={id:string;title:string;points:string[];sources:string}
 function topic(id:string,title:string,sources:string,...points:string[]):Concept{return {id,title,sources,points}}
 export const outline=[
  {title:'Supervised learning',intro:'Learn from examples with known answers, then predict an answer for a new input.',topics:[
- topic('regression','Linear regression','D02.1 D13.P2',
+ topic('regression','Linear regression','D02.1',
  'Predict a number, such as tomorrow’s temperature. A residual is the true value minus the prediction.',
  'Squared loss is (y − ŷ)². Missing by 4 costs 16, so large errors matter a lot.',
  'Adding x² as an input lets the fitted curve bend while the model stays linear in its weights.'),
@@ -29,7 +29,7 @@ export const outline=[
  'Bagging averages models fitted to resampled data. It helps most when their errors differ. Boosting fits successive models to correct earlier errors.')
  ]},
  {title:'Unsupervised learning',intro:'Look for structure in the inputs without needing a target label.',topics:[
- topic('kmeans','K-means clustering','D14 D13.3',
+ topic('kmeans','K-means clustering','D14',
  'Choose k centres. Assign each point to its nearest centre, then move each centre to the mean of its assigned points.',
  'Repeat until assignments settle. Different starting centres can produce different groups, so try several starts.',
  'Squared distances favour compact groups. Standardize when one measurement scale would overwhelm the others.'),
@@ -47,7 +47,7 @@ export const outline=[
  'Squared singular values give relative variance contributions. High variance alone does not guarantee useful predictions.')
  ]},
  {title:'Reinforcement learning',intro:'Learn how actions change future rewards through interaction with an environment.',topics:[
- topic('values','States, policies & Bellman updates','D15 D13.2',
+ topic('values','States, policies & Bellman updates','D15',
  'A state summarizes what matters for the next step. A policy chooses an action given the state.',
  'Value is expected future return. A Bellman update combines immediate reward with discounted next-state value.',
  'With reward 2, discount 0.9 and next value 5, the one-step target is 2 + 0.9 × 5 = 6.5.'),
@@ -71,7 +71,7 @@ export const outline=[
  'Viterbi keeps the best path to each state. Filtering sums probabilities across paths.')
  ]},
  {title:'Neural networks & optimization',intro:'Combine simple transformations and adjust their parameters to reduce loss.',topics:[
- topic('gradient','Derivatives & gradient descent','D02 D01.1 D13.1',
+ topic('gradient','Derivatives & gradient descent','D02 D01.1',
  'The gradient points toward steepest local increase. Subtract a small multiple to descend.',
  'Update w ← w − η∇L. A large learning rate can overshoot, while a tiny one makes little progress.',
  'For a differentiable convex loss, a zero gradient gives a global minimum. Strict convexity makes a minimum unique if it exists.'),
@@ -121,6 +121,14 @@ export const outline=[
  'At a chance node, weight each outcome by its probability. A rare large loss can outweigh a frequent small gain.')
  ]},
  {title:'Evaluation & reliable experiments',intro:'Check whether a result will hold on new data and whether you can reproduce it.',topics:[
+ topic('cleanup','Data cleanup','D13.6 D13.7 D13.P7 D13.P9',
+ 'Define one row and the prediction time. Resolve exact copies, investigate conflicts and keep related rows in the same fold.',
+ 'Standardize units before comparing values. Flag missing measurements before filling them with training statistics.',
+ 'Keep a fixed set of category columns. An unseen category and a missing observation can mean different things.'),
+ topic('features','Feature engineering','D13 D13.8 D13.9 D13.10 D13.P8',
+ 'A feature describes something observable when predicting. For historical averages include only outcomes already known.',
+ 'Rates describe density, logs compress large counts and sine plus cosine place adjacent hours together across midnight.',
+ 'A product lets the effect of one input depend on another. Test the gain against the same model on the same held-out rows.'),
  topic('split','Data splits, leakage & preprocessing','D06 D12.1 D12.2 D12.P2 D12.P3 D12.P5 D19.1 D19.P2 D09.2 D09.P6 D09.P9 D20.4 D23.P2',
  'Split first. Fit imputation, scaling and feature selection inside each training fold, then apply the saved transforms to held-out rows.',
  'Keep repeated people or devices together. For forecasts, train on the past and validate on the future.',
@@ -129,7 +137,7 @@ export const outline=[
  'Precision asks how many predicted positives were right. Recall asks how many true positives were found.',
  'F1 is their harmonic mean. Macro F1 averages class scores equally, so small classes matter.',
  'For calibrated predictions near 0.8, roughly 80% should be positive. Ranking examples correctly alone cannot ensure calibration.'),
- topic('generalization','Generalization & sample size','D20 D13.4 D13.5 D16.5 D26.4 D26.6',
+ topic('generalization','Generalization & sample size','D20 D16.5 D26.4 D26.6',
  'High training and validation errors can signal underfitting. Low training error with poor validation suggests overfitting or a data mismatch.',
  'More independent examples usually tighten uncertainty bounds. Searching many models increases the chance of a lucky validation result.',
  'VC dimension measures how many points a model family can label in every possible way for some arrangement.'),
@@ -145,7 +153,7 @@ export const outline=[
  'Rerun saved code from a clean start to expose hidden notebook state.',
  'Match the sample header, row count and ID order. Check for missing predictions or duplicate IDs.',
  'Open the actual CSV and confirm which run produced it before freezing the submission.'),
- topic('proof','Proofs & problem solving','D01 D13 D26 D27.P3',
+ topic('proof','Proofs & problem solving','D01 D26 D27.P3',
  'State the claim and its assumptions. For a minimum, give a construction and a lower bound.',
  'One counterexample disproves a universal statement. Examples alone cannot prove it.',
  'Write down justified intermediate steps even when you cannot finish.'),

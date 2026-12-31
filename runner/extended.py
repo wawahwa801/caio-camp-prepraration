@@ -109,6 +109,40 @@ def validate(task, g, result):
         return 'Two distinct experiment records'
     if task in ('D12.5', 'D23.2'):
         return 'CSV format'  # The kernel checks the file against the original IDs.
+    if task in ('D13.7', 'D13.9'):
+        import pandas as pd
+        import numpy as np
+        cleaning = task == 'D13.7'
+        name = 'clean' if cleaning else 'predictions'
+        frame = g[name]
+        columns = ['parcel', 'km', 'missing'] if cleaning else ['raw', 'product']
+        assert isinstance(frame, pd.DataFrame), f'Provide {name} as a pandas DataFrame'
+        if list(frame) != columns:
+            mismatch('Columns', columns, list(frame), 'Use the requested column names and order.')
+
+        def compare(label, actual, expected, hint):
+            values = np.asarray(actual, dtype=float)
+            if values.shape != np.shape(expected):
+                mismatch(label + ' shape', np.shape(expected), values.shape, hint)
+            for index in np.argwhere(~np.isclose(values, expected, atol=1e-6, rtol=0)):
+                key = tuple(index)
+                mismatch(label + str(list(map(int, index))), np.asarray(expected)[key], values[key], hint)
+
+        if cleaning:
+            ids = list('ABCDEFGHI')
+            if list(frame.parcel) != ids:
+                mismatch('Parcel order', ids, list(frame.parcel), 'Remove only exact copies and keep the first occurrence.')
+            compare('missing', frame.missing, [0,0,1,0,1,0,1,0,1], 'Record invalid values before filling. Zero is valid.')
+            compare('km', frame.km, [1.5,3,1.5,0,1.5,90,1.5,.5,1.5], 'Use metres divided by 1000 and a median from valid training distances.')
+            return 'Nine ordered parcels with correct units, flags and training median'
+        assert frame.index.equals(pd.RangeIndex(12)), 'Keep the original trips index and order'
+        # Each training pair contains a balanced grid. Omitting the interaction
+        # projects its eight minutes onto the intercept and both main effects.
+        offsets = np.tile([.5, 0, -.5], 4)
+        compare('raw', frame.raw, np.tile([10,18,16,24], 3) + offsets, 'Fit the two original flags on the other depots only.')
+        compare('product', frame['product'], np.tile([12,16,14,26], 3) + offsets, 'Use the same split, add the product and restore the original row order.')
+        compare('scores', g['scores'], [[2,1.5],[2,0],[2,1.5]], 'Report mean absolute errors by held-out depot, raw before product.')
+        return 'Twelve aligned predictions per model and three paired validation errors'
     if task == 'D14.3':
         counts = []
         for name in ('kmeans', 'gmm', 'dbscan'):
@@ -236,7 +270,7 @@ def validate(task, g, result):
             unit(value)
         path = Path('model.joblib')
         assert path.is_file() and path.stat().st_size, 'Save a nonempty model.joblib'
-        return 'Validation records and checkpoint file present'
+        return 'Validation scores and nonempty model.joblib'
     if task == 'D20.3':
         for c in (.01,.1,1,10,100):
             train, valid = g['scores'][c]

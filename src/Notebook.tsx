@@ -1,11 +1,12 @@
 import {concepts as topics,outline,conceptFor,conceptOf} from './concepts'
 import {Quotes} from './StudyTools'
 import {FormulaSheet} from './FormulaSheet'
+import {QuestionReference} from './QuestionReference'
 import inventory from './curriculum/inventory.json'
 import {Drawing} from './Drawing'
-import {lazy,Suspense,useRef,useState} from 'react'
+import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import type {Highlight} from './study'
-import {pages,linked,titleOf,imageRecord,download,formulas,type Topic,type Page} from './notebookData'
+import {inRetest,pages,linked,titleOf,imageRecord,download,formulas,type Topic,type Page} from './notebookData'
 
 const concepts=new Map<string,string>()
 for(const chapter of Object.values(inventory)){
@@ -33,6 +34,15 @@ export function Notebook({id,items,values,quotes,edit,open,initialNote,save,back
   const [error,warn]=useState('')
   const [loading,wait]=useState(false)
   const editor=useRef<HTMLTextAreaElement>(null)
+  const heading=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(!initialNote)return
+    const frame=requestAnimationFrame(()=>{
+      heading.current?.focus({preventScroll:true})
+      heading.current?.scrollIntoView({block:'start'})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[initialNote])
   const notes=pages(items,values)
   const note=notes.find(n=>n.key===selected)??notes.find(n=>n.topic?.id===id)!
   const pinned=quotes.filter(q=>q.problemId===id).at(-1)
@@ -47,7 +57,8 @@ export function Notebook({id,items,values,quotes,edit,open,initialNote,save,back
   const matches=topics.filter(t=>[t.title,t.group,...t.points,notes.find(n=>n.key===prefix+t.id)?.text,
     ...quotes.filter(q=>conceptOf(q).id===t.id).map(q=>q.quote+' '+q.annotation)].join(' ').toLowerCase().includes(query))
   const folders=[...new Set(notes.map(n=>n.folder).filter(Boolean))].sort()
-  const formula=note.topic&&formulas[note.topic.id]
+  const retest=note.topic&&inRetest(values,note.topic.id)
+  const formula=note.topic&&!retest&&formulas[note.topic.id]
   const results=notes.filter(n=>{
     if(folder&&folder!==n.folder) return false
     if(!folder&&!query&&n.topic&&n.topic.id!==id&&!values.has('v1/'+n.topic.id+'/Notes')&&!values.has(n.key)&&!linked(n,quotes).length)return false
@@ -87,13 +98,15 @@ export function Notebook({id,items,values,quotes,edit,open,initialNote,save,back
   return <section className="notebook">
     <FormulaSheet/>
     <div className="controls">
-      <input type="search" aria-label="Search notebook" placeholder="Search concepts, notes and quotes" value={term} onChange={e=>search(e.target.value)}/>
+      <input type="search" aria-label="Search notebook" placeholder={folder?'Search this folder':'Search concepts, notes and quotes'} value={term} onChange={e=>search(e.target.value)}/>
       <select aria-label="Filter folders" value={folder} onChange={e=>filter(e.target.value)}>
         <option value="">All folders</option>
         {folders.map(f=><option key={f}>{f}</option>)}
       </select>
+      {(term||folder)&&<button onClick={()=>{search('');filter('')}}>Clear filters</button>}
     </div>
-    {!folder&&<div className="concept-layout">
+    {(query||folder)&&<p role="status" className="note-count">{!folder&&matches.length+' matching concepts · '}{results.length} matching pages</p>}
+    {!folder&&matches.length>0&&<div className="concept-layout">
       <div className="concept-index" role="group" aria-label="Concept outline">
         {outline.map(g=>{
           const found=matches.filter(t=>t.group===g.title)
@@ -104,12 +117,19 @@ export function Notebook({id,items,values,quotes,edit,open,initialNote,save,back
             {(query||g===group)&&found.map(t=>{
               const count=quotes.filter(q=>conceptOf(q).id===t.id).length
               return <button disabled={loading} className="concept-topic" key={t.id} aria-current={active.id===t.id?'true':undefined}
-                onClick={()=>pick(t.id)}>{t.title}{count>0&&<small> · {count} saved</small>}</button>
+                onClick={e=>{
+                  pick(t.id)
+                  const sheet=e.currentTarget.closest('.concept-layout')?.querySelector<HTMLElement>('.concept-sheet')
+                  if(sheet&&sheet.getBoundingClientRect().top>window.innerHeight/2){
+                    sheet.focus({preventScroll:true})
+                    sheet.scrollIntoView({block:'start'})
+                  }
+                }}>{t.title}{count>0&&<small> · {count} saved</small>}</button>
             })}
           </div>
         })}
       </div>
-      <section className="concept-sheet" aria-label="Concept summary">
+      <section className="concept-sheet" tabIndex={-1} aria-label="Concept summary">
         <small>{active.group}</small>
         <p>{group.intro}</p>
         <h2>{active.title}</h2>
@@ -139,7 +159,7 @@ export function Notebook({id,items,values,quotes,edit,open,initialNote,save,back
       {titleOf(n)}<small>{n.folder} · {n.topic&&concepts.get(n.topic.id)+' · '}{linked(n,quotes).length} highlights</small>
     </button>)}
     </div>
-    <div className="note-heading">
+    <div className="note-heading" tabIndex={-1} ref={heading}>
       <h3>{note.topic?.id??note.folder} · Notebook</h3>
       <div className="controls">
         <button disabled={loading} onClick={()=>{
@@ -151,9 +171,8 @@ export function Notebook({id,items,values,quotes,edit,open,initialNote,save,back
       </div>
     </div>
     <fieldset disabled={loading}>
-      {formula&&note.text!==formula&&<details open={!!initialNote&&note.key===initialNote}>
-        <summary>Original formula</summary><Suspense><Preview text={formula} values={values}/></Suspense>
-      </details>}
+      {retest&&<p>Independent retest in progress. The question reference will return with your original workspace.</p>}
+      {note.topic&&!retest&&<QuestionReference key={note.key} id={note.topic.id} expanded={note.key===initialNote}/>}
       {note.key.startsWith(prefix)?<h2>{note.title}</h2>:note.privateKey?<h2>{note.title}</h2>:<div className="note-fields">
         <label>Heading<input placeholder="Untitled" value={note.title} onChange={e=>update({title:e.target.value})}/></label>
         <label>Folder<input list="note-folders" value={note.folder} onChange={e=>update({folder:e.target.value})}/></label>

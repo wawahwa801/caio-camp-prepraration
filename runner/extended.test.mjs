@@ -15,7 +15,10 @@ model.eval()
 torch.save(model.state_dict(), 'model.pt')
 `
 // Small check fixtures exercise the interface. They do not assess the method rubric.
+const featureSolution=id=>labs.find(l=>l.problem.id===id).solution.match(/~~~python\n([\s\S]+?)\n~~~/)[1]
 const fixtures={
+  'D13.7':featureSolution('D13.7'),
+  'D13.9':featureSolution('D13.9'),
   'D03.3':`for c,gamma in grid:
     m = make_pipeline(StandardScaler(), SVC(C=c,gamma=gamma)).fit(train,yt)
     scores[c,gamma] = m.score(valid,yv)`,
@@ -87,6 +90,8 @@ output.square().sum().backward()`,
 }
 // Change one output after a valid run to exercise the actual validator.
 const corrupt={
+  'D13.7':'clean["missing"]=clean.km.isna().astype(int)',
+  'D13.9':'predictions["product"]=[12,16,14,26]*3',
   'D03.3':'scores[.1,"scale"]=-1',
   'D11.2':'accuracies.pop()',
   'D12.1':'baseline_pred.pop()',
@@ -118,11 +123,17 @@ const corrupt={
 }
 const send=(project,source,action='test')=>run({project,source,mode:'quick',action})
 try {
-  assert.equal(labs.length,31)
+  assert.equal(labs.length,33)
   assert.deepEqual(Object.keys(fixtures).sort(),labs.map(l=>l.problem.id).sort())
   await assert.rejects(send('D03.1',''),/Invalid/)
   await send('D16.3','value=3','cell')
   assert.equal((await send('D16.4','print(value)','cell')).output,'3\n')
+  // D19 reuses a project folder across fresh kernels. Old files must never
+  // turn the same incomplete program into a successful test.
+  const missingSave='scores=[.60,.66]'
+  const missing=await send('D19.3',missingSave)
+  assert.equal(missing.status,'failed')
+  assert.equal(missing.diagnostic.actual,'No file')
   let failed=0
   for(const {problem:{id,projectId}} of labs){
     const starter=labs.filter(l=>l.problem.projectId===projectId).map(l=>l.starter).join('\n# %%\n')
@@ -133,6 +144,14 @@ try {
       continue
     }
     console.log(id,result.check)
+    if(id==='D19.3'){
+      const stale=await send(id,missingSave)
+      assert.equal(stale.status,'failed')
+      assert.equal(stale.diagnostic.actual,'Earlier checkpoint')
+      assert.equal(stale.check,undefined)
+      const again=await send(id,starter+'\n'+fixtures[id])
+      assert.equal(again.status,'ok',again.output)
+    }
     if(id==='D25.3'){
       const text=await send(id,'checks={"shape":"False"}')
       assert.equal(text.status,'failed')

@@ -134,7 +134,6 @@ export function ReviewPanel({openSolution,problem,title,response,misconception,f
   openSolution:()=>void;problem:Problem,title:string,response:Record<string,string>,misconception:string,fix:string,entries:Review[],save:Save,days:number,setDays:(n:number)=>void;usedHelp:boolean;hasDraft:boolean
 }){
   const next=entries.reduce((n,e)=>n+e.checks.length,0)
-  const max=problem.rubric.reduce((total,r)=>total+r.max,0)
   const ordered=entries.slice().sort((a,b)=>b.attempt.submittedAt.localeCompare(a.attempt.submittedAt))
   const active=ordered.find(e=>e.checks.length&&!e.checks.at(-1)?.grade)
   function suggestion(e:Review){

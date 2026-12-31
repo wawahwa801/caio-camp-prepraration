@@ -13,12 +13,12 @@ import {expand} from './curriculum/exercise'
 
 export const lessons = [...pytorch,...tabular,...scheduled.map(expand),...practice.map(expand),...extraPractice.map(expand),...independentPractice.map(expand),...appliedPractice.map(expand)]
   .map(lesson=>({...lesson,problem:{...lesson.problem,priority:campPriority[lesson.problem.id]??lesson.problem.priority}}))
-  .sort((a,b)=>a.problem.id.localeCompare(b.problem.id))
+  .sort((a,b)=>a.problem.id.localeCompare(b.problem.id,'en',{numeric:true}))
 export const phases:Record<string,string>={
   D01:'Foundation repair', D07:'Independent work', D12:'Extended practice',
   D19:'Competition practice', D26:'Rehearsal'
 }
-export const mockDays = new Set(['D12','D13','D19','D23','D26'])
+export const mockDays = new Set(['D12','D19','D23','D26'])
 export const isPractice=(id:string)=>id.includes('.P')
 export const studyIntro=(day:string)=>plans[day]?.intro
 const slugs = ['foundations','build','experiment','validate','extend']

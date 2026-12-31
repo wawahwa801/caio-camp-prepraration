@@ -70,6 +70,32 @@ pd.DataFrame({'ID':rows.ID,'target':model.predict(features)}).to_csv('submission
     print(task, 'fresh process regenerated', len(ids), 'rows and rejected reversal', round(perf_counter()-start,2), 's')
 
 
+def delivery_features():
+    # Independent reconstruction from the raw measurements, after dropping
+    # the duplicate. The validation median must not affect the training fill.
+    km = pd.Series([1500/1000, 3, None, 0, None, 90, None, 500/1000, None])
+    clean = pd.DataFrame(dict(parcel=list("ABCDEFGHI"),
+                              km=km.fillna(km[:5].median()), missing=km.isna().astype(int)))
+    verify('D13.7', clean=clean)
+
+    # Reconstruct the grid from its generating rule, then solve by least
+    # squares rather than using the reference solution's sklearn estimator.
+    i = np.arange(12)
+    depot, rain, rush = i % 3, i // 2 % 2, i % 2
+    y = 12 + 2*rain + 4*rush + 8*rain*rush + depot - 1
+    design = np.column_stack((np.ones(len(i)), rain, rush, rain*rush))
+    pred = np.empty((12, 2))
+    scores = []
+    for d in range(3):
+        valid = depot == d
+        for j in range(2):
+            x = design[:, :3+j]
+            coef = np.linalg.lstsq(x[~valid], y[~valid], rcond=None)[0]
+            pred[valid, j] = x[valid] @ coef
+        scores.append(np.abs(pred[valid] - y[valid, None]).mean(axis=0))
+    verify('D13.9', predictions=pd.DataFrame(pred, columns=['raw', 'product']), scores=scores)
+
+
 def income():
     ids = labs.prepare('D12.1')
     data = pd.read_csv('train.csv', dtype={'sector': object})
@@ -189,7 +215,7 @@ def network():
             print(gradients)
             verify('D16.4', gradients=gradients)
             assert any(abs(a+b)>1e-4 for a,b in gradients.values())
-            verify('D25.3', checks={k:np.isclose(a,b) for k,(a,b) in gradients.items()})
+            verify('D25.3', checks={k:bool(np.isclose(a,b)) for k,(a,b) in gradients.items()})
     verify('D16.5', curves=curves)
 
 
@@ -358,5 +384,5 @@ def vision():
 
 if __name__ == '__main__':
     with TemporaryDirectory() as folder, chdir(folder):
-        for task in (income, grid, network, messages, sensors, inference, searches, vision):
+        for task in (income, delivery_features, grid, network, messages, sensors, inference, searches, vision):
             task()

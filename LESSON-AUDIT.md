@@ -1,4 +1,30 @@
-# Lesson quality review · 22 December 2026
+# Lesson quality review
+
+## December 31 · From a first step to a checkable answer
+
+I compared the opening questions, ungraded practice prompts and answer checks across all 58 sections on 27 days. The review asked whether a learner could identify a first step, whether the explanation answered every part, and whether the named data and tools matched the lesson. I revised 25 answer checks, clarified selected prompts and added a distinct starting hint to each section.
+
+**Try it** now has two independent controls. **Get a starting hint** suggests a first action, such as writing the denominator beside a fraction. **Check your approach** gives the explanation. Neither changes the learner’s marks. Use the [chapter inventory](CHAPTERS.md) for the full set, including answers.
+
+### What changed in the lessons
+
+| Sections | Earlier difficulty | What to try now |
+| --- | --- | --- |
+| D01–D04 | A correct row count could hide a swapped prediction. Some checks left the comparison implicit. | Trace two ID and prediction pairs through a sort, calculate both sets of slopes after doubling the input, and recover the prior by weighting conditional probabilities. |
+| D05–D06 | The instructions referred to a shared D05 project and mixed two input shapes. | Inspect separate tensor and image batches. Reload the image model in D05.3. On D06, compare matched folds with and without a missingness flag. |
+| D07–D09 | The proof prompt left the clauses unspecified. The queue trace skipped the stale removal. | Identify premises and the negated goal. In D08, record both A entries and explain why only one expands. In D09, swap the target class and recount false positives and misses. |
+| D10–D13 | The gradient check gave a decimal without its factors. A proof repair pointed to the retired D13 paper. | Multiply the logit gradient by the slope through the active ReLU. Revisit D07 for proof work. Carry stable IDs from D12 exports into the new D13 delivery log. |
+| D14–D18 | Several checks omitted an intermediate boundary, a coordinate change or a calculation convention. | Compute both cluster boundaries, recover the original points before comparing reconstructions, distinguish rounding from a ReLU crossing, and state the TF and IDF conventions. |
+| D19–D23 | The plan left the remaining time implicit. The probability check required a second calculation to obtain the joint rows. | Account for the final 115 minutes, verify all eight switch probabilities sum to one and compare signed site errors with overall RMSE. |
+| D24–D27 | The influence of the larger group was left implicit. The proof outline lacked a concrete example. | Explain why A contributes twice B’s weight in pooled recall. Separate a directly checked route cost from the conditional claim of optimality. Use a new input to test a repair. |
+
+### Verification and limits
+
+The [timeline checks](timeline.test.mjs) require unique starting hints, reproduce the queue trace, compute both conditional branches of the joint distribution and check the rehearsal budget. The [browser walkthrough](chapter-browser.test.mjs) opens every hint and answer independently by keyboard. A separate Chrome pass opened both across all 58 sections at 320, 390 and 1,280 CSS pixels. No horizontal overflow or failed requests surfaced in the 174 section and width combinations.
+
+The [first reading checklist](FIRST-READ-REVIEW.md) remained at 580/580. It measures the presence of specific supports. This review did not independently solve every exercise or measure learning gains. The following historical ratings were not rescored.
+
+## December 22 · Earlier editorial review
 
 The unit of review was a complete study day. For each of the 27 days I traced the main explanations, what a learner is expected to know beforehand, the examples, the checks and the transition to practice. [CHAPTERS.md](CHAPTERS.md) contains all 58 section transcripts, including spoilers. [COVERAGE.md](COVERAGE.md) lists the prerequisites, examples and deliverables for the 300 exercise IDs. [STAGE-3.md](STAGE-3.md) distinguishes the selected curriculum from the entire national syllabus.
 
@@ -49,7 +75,7 @@ Read across each row. The last column is an independent way to probe the teachin
 | D10 | Trace one hidden unit before the matrix equations. Compare hand, central difference and autograd on the same loss. | The smooth example gives about −0.5493 three ways. At the ReLU corner the two one-sided slopes differ. |
 | D11 | Rebuild the loop, isolate training state and compare controlled runs. The wildlife case switches from splitting to evaluation to a weight update. | Duplicating the data does not double a mean gradient. For the fox with negative input, increase its score by decreasing its weight. |
 | D12 | Specify the scoring contract before comparing model changes. Protect the link from a template ID to its prediction. | Sorting the two columns independently can preserve both multisets and still corrupt every prediction. |
-| D13 | State a loop invariant and its base case. Distinguish an unsupported lemma from a false conclusion when reviewing a proof. | The list [5] refutes initialization at zero. A conditional derivation remains conditional until the missing lemma is established. |
+| D13 | Separate known inputs from later outcomes. Preserve identities while cleaning and compare derived features. | Both labs check ordered outputs. The product comparison uses three held-out depots. |
 | D14 | Use one ruler for distance, divide responsibility by row, update means by column, compare density with centroid partitions and derive a projection. | Effective counts sum to four. The largest responsibility change need not flip a label. The horizontal projection retains 8/10 of variation. |
 | D15 | Start with synchronous sweeps, then replace a complete transition model by a sample. Contrast a true ending with a recording cutoff. | The exit ties the delayed reward at γ = 0.6. The same observed reward can send Q to 2.5 or 1.75. |
 | D16 | Translate D10 to array operations and verify each coordinate before interpreting the loss curve. | A common gradient factor suggests a reduction mistake. A discrepancy restricted to one column suggests indexing. Check the recorded location before changing the step. |

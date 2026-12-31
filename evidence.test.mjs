@@ -6,7 +6,7 @@ try{
  const {calculationEvidence}=await server.ssrLoadModule('/src/curriculum/HandCalculation.tsx')
  const {schemas,supplemental}=await server.ssrLoadModule('/src/curriculum/calculations.ts')
  const forms={...schemas,...supplemental}
- assert.equal(Object.keys(forms).length,144)
+ assert.equal(Object.keys(forms).length,147)
  for(const [id,form] of Object.entries(forms)){
    const check=(values,reason='')=>calculationEvidence(id,form.labels.map((name,i)=>name+' = '+(values[i]??'')).join('\n')+'\n'+form.last+'\n'+reason,undefined,'question')
    const why='I checked the signs by substitution.'

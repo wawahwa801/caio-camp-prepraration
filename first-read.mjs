@@ -45,4 +45,10 @@ const out={score:points(rows)/rows.length,points:points(rows),possible:rows.leng
  criteria:Object.fromEntries(criteria.map((k,i)=>[k,rows.filter(r=>r.earned[i]).length])),
  days:Object.fromEntries(Object.keys(data).map(day=>[day,rows.filter(r=>r.day===day).map(r=>({id:r.id,score:points([r]),gaps:criteria.filter((_,i)=>!r.earned[i])}))]))}
 console.log(JSON.stringify(out,null,2))
-if(!process.argv[2])assert.ok(out.score>9.8,'Review the missing supports above')
+if(!process.argv[2]){
+  // A long section can disappear in the course-wide average.
+  for(const row of rows){
+    assert.ok(row.max<=140,`${row.id} has ${row.max} words between headings (limit 140)`)
+  }
+  assert.ok(out.score>9.8,'Review the missing supports above')
+}

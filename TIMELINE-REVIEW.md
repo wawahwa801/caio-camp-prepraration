@@ -6,7 +6,7 @@ The [current teaching review](TEACHING-REVIEW.md) covers the revision of all 58 
 
 For the current review, including all 12 runnable examples and the section refreshers, see [Lesson quality review](LESSON-AUDIT.md).
 
-Reviewed local revision `a8752cd`. The 27 chapters contain 58 teaching sections, 415 inventory rows and eight local Python examples. The original bank had 150 distinct IDs. The first expansion added 25 optional exercises across 16 days. The second added 50 across 22 days. The third added 75 across all 27 days, bringing the total to 300. The curriculum comparison uses the Timeline paragraphs and shared checklists as its reference. The section fingerprints are a regression check for changes to the reviewed material.
+Reviewed local revision `a8752cd`. At that revision the 27 chapters contained 58 teaching sections, 415 inventory rows and eight local Python examples. The current edition has 12 demonstrations across the same number of chapters, sections and rows. The original bank had 150 distinct IDs. The first expansion added 25 optional exercises across 16 days. The second added 50 across 22 days. The third added 75 across all 27 days, bringing the total to 300. The curriculum comparison uses the Timeline paragraphs and shared checklists as its reference. The section fingerprints are a regression check for changes to the reviewed material.
 
 The initial comparison found gaps in two-step descent, nonlinear separation, device placement, AC-3, saturation, fold dispersion, minibatch SGD, causal masking, HMM scaling, weighted A* and delete relaxation. The chapter text now addresses those topics. The EM example now states all four observations before asking for a prediction. The browser review also caught and verified fixes for next-section navigation after confirmation and layout overflow in the convolution illustration.
 
@@ -26,15 +26,15 @@ Each of the 58 topics opens with a guiding question, a three-paragraph explanati
 | D02 | D02-1–2 | Chain-rule gradients, finite difference and two manual descent steps. |
 | D03 | D03-1–3 | Standalone margin geometry, a 3×3 Gram matrix, a PSD counterexample and a nine-setting grid. |
 | D04 | D04-1–2 | Joint table and hidden-class marginalization give the same posterior as an odds update. |
-| D05 | D05-1–3 | Batch shape, autograd, device placement and a local save/reload with a 2×10 output. |
+| D05 | D05-1–3 | Compare the D05.2 tensor batch with D05.3 images, then reload the D05.3 checkpoint and compare two rows of ten logits. |
 | D06 | D06-1–2 | Fold-local median, paired F1 differences and the ordered prediction contract. |
 | D07 | D07-1–2 | Clause elimination, substitution and soundness before the proof exercises. |
-| D08 | D08-1–2 | A* expansion table, alpha-beta bound and AC-3 queue updates. |
+| D08 | D08-1–2 | Dijkstra queue removals including a stale entry, A* expansion table, alpha-beta bound and AC-3 queue updates. |
 | D09 | D09-1–2 | ROC and precision–recall sweep, calibration and three corrected split designs. |
 | D10 | D10-1–2 | Shared hidden node, softmax loss and a numerical gradient around −0.5493. |
 | D11 | D11-1–2 | Accumulated gradients, dropout and evaluation mode before a blind rebuild. |
 | D12 | D12-1–2 | Mean baseline, fold dispersion and a valid fallback for the tabular rehearsal. |
-| D13 | D13-1–2 | A worked invariant, independent paper routes and post-submission proof review. |
+| D13 | D13-1–2 | Replacement for the old paper slot at 152–156. Audit a delivery log, fit cleanup rules, design features and test an interaction across depots. |
 | D14 | D14-1–4 | Two EM updates, three fits on the same 161 points and a rank-one PCA reconstruction. |
 | D15 | D15-1–2 | Bellman sweeps give [0, 5] then [4, 5]. The browser follows the separate exercise through confirmation. |
 | D16 | D16-1–2 | Stable forward pass, minibatch procedure, passing finite differences and falling fixture loss. |
@@ -63,11 +63,11 @@ Each of the 58 topics opens with a guiding question, a three-paragraph explanati
 
 ## Verification and limits
 
-- `CAIO_TEST_PORT=46270 CAIO_LABS=1 npm test` passed. It walks every chapter with outbound requests blocked, rejects model-review requests, runs all eight demonstrations and checks chapter layout at 200% CSS zoom. The full suite also visits every bank route and verifies saved drafts, optional budgets, timed isolation, retakes and recovery.
+- `CAIO_TEST_PORT=46270 CAIO_LABS=1 npm test` passed at the reviewed revision. It walked every chapter with outbound requests blocked, rejected model-review requests, ran all eight demonstrations available then and checked chapter layout at 200% CSS zoom. The full suite also visits every bank route and verifies saved drafts, optional budgets, timed isolation, retakes and recovery.
 - `node runner/test.mjs`, `node runner/projects.test.mjs`, `node runner/extended.test.mjs` and `node runner/examples.test.mjs` passed with the local Python sandbox. Tests use small fixtures including a prepared FashionMNIST subset. The suite uses accelerated deadlines.
 - Coverage is based on the document and a separate code and content pass in this session. The browser walkthrough checks availability, order, worked outputs and selected calculations. It does not measure how well a learner can solve every task unaided. See the expanded concept and depth audit below for the paragraph cross-reference and follow-up teaching.
 - Demo edits last until reload. Running a demo restarts the shared Python worker in an example directory. Graded files and saved work stay intact. The demo controls are outside the timed interfaces.
-- The selected expansion stops at 300 questions. The original 116 scheduled IDs and timed papers are unchanged.
+- The current bank contains 300 questions, including 116 scheduled questions. D13.6–D13.10 replace D13.1–D13.5. The old IDs remain reserved for the archive. The four active papers are on D12, D19, D23 and D26.
 
 ## Expanded concept and depth audit
 

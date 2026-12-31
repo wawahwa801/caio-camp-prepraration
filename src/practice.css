@@ -7,3 +7,8 @@
 .practice-hub pre{white-space:pre-wrap;word-break:break-word}
 .practice-hub summary{padding:.7em 0}
 .practice-hub details{margin:.6em 0;border-top:1px solid #484d58}
+.set-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:8px}
+.set-options>div{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#121419;border:1px solid #424652;border-radius:10px}
+.set-options button{margin:0;text-align:left;color:#acf1df;background:transparent;border:0;padding:8px 2px;flex:1}
+.set-options button:hover{color:white;text-decoration:underline}
+.set-options small{color:#c8cdd7;white-space:nowrap}

@@ -43,6 +43,11 @@ function decorate(source:string,tree:ReturnType<typeof parser.parse>,caret:numbe
   return {parts,line:errors.size?source.slice(0,errors.values().next().value!).split('\n').length:0}
 }
 
+export function PythonExample({code}:{code:string}){
+  const tokens=useMemo(()=>decorate(code,parser.parse(code),-1).parts,[code])
+  return <code className="python-example">{tokens}</code>
+}
+
 export function PythonEditor({value,assist=false,...props}:ComponentPropsWithRef<'textarea'>&{value:string;assist?:boolean}){
   const [caret,move]=useState(-1)
   const [list,setList]=useState(-1)

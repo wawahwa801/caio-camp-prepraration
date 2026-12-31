@@ -98,7 +98,7 @@ function validate(key,value){
     if(a.round!==undefined)check(Number.isInteger(a.round)&&a.round>=0&&a.round<=a.attempts.length)
     if(a.retest!==undefined){
       const r=a.retest
-      check(isObject(r)&&(a.round>0||a.round===0&&r.workspaceId!==undefined)&&text(r.answer)&&text(r.source)&&optionalText(r.project)&&optionalText(r.runs))
+      check(isObject(r)&&(a.round>0||a.round===0&&r.workspaceId!==undefined)&&text(r.answer)&&text(r.source)&&optionalText(r.working)&&optionalText(r.project)&&optionalText(r.runs))
       if(r.exposedSets!==undefined)check(Array.isArray(r.exposedSets)&&r.exposedSets.every(k=>typeof k==='string'&&/^v1\/mix\/[a-f0-9-]{36}$/.test(k)))
       if(r.workspaceId!==undefined)check(typeof r.workspaceId==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(r.workspaceId))
       if(r.project!==undefined)validate(key.replace(/Assessment$/,'Project'),r.project)

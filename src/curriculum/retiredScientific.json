@@ -1,0 +1,46 @@
+{
+  "D13.1": {
+    "title": "Prove uniqueness in least squares",
+    "prompt": "Optimization: let f(w)=1/2||Aw−b||² with A=[[1,1],[1,-1]] and b=(2,0). Find minimizer w*, gradient and Hessian, and show whether minimizer is unique."
+  },
+  "D13.2": {
+    "title": "Solve a Bellman fixed point",
+    "prompt": "Markov decision process: state S has action a leading terminal with reward 4; action b gives reward 1 and transitions back to S with probability .5 or terminal with probability .5. γ=.5. Find V*(S), optimal action, and justify your Bellman equation."
+  },
+  "D13.3": {
+    "title": "Minimize clustering distortion",
+    "prompt": "Clustering: points (0,0),(0,2),(6,0),(6,2). Run one K-means iteration for k=2 from centers (0,0) and (6,0): assignments, new means, and within-cluster squared-error objective. Then discuss local minima and initialization."
+  },
+  "D13.4": {
+    "title": "Bound a sample mean",
+    "prompt": "Theory/proof: assume independent Bernoulli variables X1,...,Xn with P(Xi=1)=p. Show E[mean]=p, Var(mean)=p(1−p)/n and derive Chebyshev bound for P(|mean−p|≥ε). State what independence is used for."
+  },
+  "D13.5": {
+    "title": "Investigate a generalization gap",
+    "prompt": "Written synthesis: a classifier reaches 99% train accuracy but 70% val accuracy. Design three distinct hypotheses (capacity, leakage, shift), a diagnostic for each, and a defensible model-selection protocol. Present a 1-page answer under timed conditions."
+  },
+  "D13.P1": {
+    "title": "Rule out a board transformation",
+    "prompt": "Four lights start off in a line. A move toggles two adjacent lights. Prove that exactly three lit lights are unreachable. Is every pair of lit positions reachable? Give a construction."
+  },
+  "D13.P2": {
+    "title": "Prove a median minimizes travel",
+    "prompt": "For a≤b≤c≤d≤e prove that the sum of distances to t is uniquely minimized at c. Apply the same argument to four sorted observations and identify every minimizer, including ties."
+  },
+  "D13.P3": {
+    "title": "Repair a strict inequality claim",
+    "prompt": "A proof claims that the mean of xᵢ² strictly exceeds the square of the mean whenever at least one xᵢ is nonzero. Refute it, derive the exact nonnegative gap for n≥1 and characterize strictness."
+  },
+  "D13.P4": {
+    "title": "Budget a two-stage proof",
+    "prompt": "You have 20 minutes. Proof A offers 3 marks in 8 minutes, then 4 more in another 8. Proof B offers 4 marks in 10 minutes, then 2 more in another 4. Steps are indivisible and ordered. List all optimal schedules up to order and prove optimality."
+  },
+  "D13.P5": {
+    "title": "Prove a transfer problem from scratch",
+    "prompt": "Show that any seven distinct integer timestamps contain two whose difference is divisible by six. Prove the count is sharp and generalize to modulus m≥2."
+  },
+  "D13.P6": {
+    "title": "Recover a missing base case",
+    "prompt": "A student proves 2ⁿ≥n² for all positive integers by checking n=1 and using 2n²≥(n+1)² for n≥3. Identify every failed case and give a valid proof on the eventual range."
+  }
+}

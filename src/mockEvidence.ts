@@ -34,9 +34,6 @@ export function labIssue(runs:Entry[],id:string,source:string,project:Project,st
 }
 
 const prompts:Record<string,string>={
- 'D13.1':'Show how you found the minimizer.', 'D13.2':'Show the continuation term for each choice.',
- 'D13.3':'Explain how points were assigned.', 'D13.4':'State where independence enters the argument.',
- 'D13.5':'Connect each possible cause to a diagnostic.',
  'D26.1':'Show which assumption justifies your curvature claim.', 'D26.2':'Account for both sources of a positive result.',
  'D26.3':'Show your frontier order.', 'D26.4':'State what must be fixed before sampling.',
  'D26.5':'Show which units transmit a gradient.', 'D26.6':'Explain how the evaluation data influenced the decision.',

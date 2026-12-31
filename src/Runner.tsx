@@ -13,9 +13,11 @@ import './runner.css'
 
 export type Setup={packages:Record<string,string>;free:number;adult:string;fashion:string;epochs:number[]}
 export type RubricFeedback={criterion:string;line:number;quote:string;comment:string;hint?:string;check?:string}
-export async function request(body:object):Promise<Result & {replay?:import('./LabInspector').Replay;feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
+export async function request(body:object,confirmRestart=false):Promise<Result & {replay?:import('./LabInspector').Replay;feedback?:RubricFeedback;archive?:string;setup?:Setup}>{
   try {
     const {token,isolatedAttempts,buildId,liveNotebook}=await (await fetch('/api/session')).json()
+    if(confirmRestart&&liveNotebook&&!confirm('Restart the kernel and clear live variables in '+liveNotebook+'? Your code and files will stay saved.'))
+      return {status:'runner-error',message:'Restart cancelled. Notebook variables preserved.'}
     if(typeof __BUILD_ID__!=='undefined'&&buildId!==__BUILD_ID__&&(!('action' in body)||body.action!=='stop'))
       throw Error('Save your work, restart Start CAIO.command and reload this page to match the installed lessons.')
     if(liveNotebook&&'action' in body&&body.action==='run'&&'project' in body&&
@@ -43,7 +45,8 @@ function ValidationGrid({grid}:{grid:number[][]}){
   </table>
 }
 export const stopRun=()=>request({action:"stop"})
-export function Runner({retest,deadline,remaining,id,source,history,save,edit,workspace,update,busy,setBusy}:{
+export function Runner({retest,deadline,remaining,id,source,history,save,edit,workspace,update,busy,setBusy,reference}:{
+  reference?:React.ReactNode
   retest?:string;deadline?:number;remaining?:string;id:string;source:string;history?:string;workspace?:string;busy:boolean
   save:(value:string)=>void;edit:(source:string)=>void;update:(value:string)=>void;setBusy:(active:boolean)=>void
 }){
@@ -80,6 +83,7 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   const cells=source.split(divider)
   const [searching,search]=useState(false)
   const root=useRef<HTMLElement>(null)
+  const help=useRef<HTMLDialogElement>(null)
   const [expanded,expand]=useState(false)
   const recent=useRef<HTMLTextAreaElement|null>(null)
   const pageTop=useRef(0)
@@ -205,8 +209,8 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
   }
 
   async function execute(action:string,cell?:number){
-    if(action==='stop'){
-      const result=await request({action})
+    if(action==='stop'||action==='restart'){
+      const result=await request({action:'stop'},action==='restart')
       setNotice(result.message??'Kernel cleared. Files and drafts remain.')
       return
     }
@@ -299,7 +303,18 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
     {expanded&&<div className="edit-actions">
       <button onClick={()=>resizeEditor(false)}>Exit full screen</button>
       <button disabled={busy} onClick={()=>execute('run')}>Run all</button>
-      <button onClick={()=>execute('stop')}>Stop</button>
+      <button disabled={!busy} onClick={()=>execute('stop')}>Stop</button>
+      {reference&&!simulation&&!retest&&<>
+        <button aria-haspopup="dialog" onClick={()=>{help.current?.showModal();help.current?.scrollTo(0,0)}}>Syntax</button>
+        <dialog ref={help} aria-label="Coding reference" className="editor-reference"
+          onKeyDown={e=>e.stopPropagation()} onClose={()=>recent.current?.focus({preventScroll:true})}>
+          <div className="dialog-heading">
+            <h2>{id} · Reference</h2>
+            <button onClick={()=>help.current?.close()}>Close</button>
+          </div>
+          {reference}
+        </dialog>
+      </>}
       {remaining&&<small>{remaining} left</small>}
     </div>}
     <div className="setup">
@@ -359,10 +374,10 @@ export function Runner({retest,deadline,remaining,id,source,history,save,edit,wo
       {!expanded&&<button disabled={busy} onClick={()=>execute('run')}>Run all</button>}
       {!notebook&&file==='main.py'&&<button disabled={busy} onClick={()=>execute('cell')}>Run cell</button>}
       <button disabled={busy} className="run-test" title="Run the whole program in a fresh Python process and check this task" onClick={()=>execute('test')}>Test</button>
-      {!expanded&&<button onClick={()=>execute('stop')}>Stop</button>}
-      <button disabled={busy} onClick={()=>execute('stop')}>Restart kernel</button>
-      <button disabled={busy} onClick={()=>execute('export')}>Download project</button>
-      <div className="runner-downloads">
+      {!expanded&&<button disabled={!busy} onClick={()=>execute('stop')}>Stop</button>}
+      <button disabled={busy} title="Clear live Python variables and keep your files" onClick={()=>execute('restart')}>Restart kernel</button>
+      <div className="runner-downloads" role="group" aria-label="Project files">
+        <button disabled={busy} onClick={()=>execute('export')}>Download project</button>
         <a download="main.py" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(source)}>Download main.py</a>
         {supportsCsv&&<button type="button" aria-expanded={viewCsv} aria-controls={csvPanel}
           onClick={()=>setViewCsv(open=>!open)}>{viewCsv?'Hide submission.csv':'View submission.csv'}</button>}

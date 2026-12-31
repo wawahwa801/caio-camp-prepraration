@@ -32,7 +32,7 @@
           "answer": "It would put the minimum somewhere from 12 to 14. A cheaper route might still exist."
         },
         "heading": "What would settle the claim?",
-        "check": "Try C independently. For B, state which result from A you are assuming and show the conditional argument. Keep the missing proof of A visible. Check whether each assertion rests on a given fact, a proved step or a clearly marked assumption. A valid route establishes an upper bound on the minimum. A proof that every route costs at least that much completes the argument.",
+        "check": "Solve C using the original data. Write “Assuming the result of A…” before B and name the exact result you need. Keep A marked unfinished. On your own diagram, check that every arrow points from a result to a part that actually uses it.",
         "signposts": [
           "",
           "",
@@ -47,7 +47,8 @@
           "correct": 0,
           "repair": "Substitution already establishes equality. Try writing the difference as a square to cover every other value."
         },
-        "bridge": "Keep the evidence for each claim. The same habit will help you trace a prediction back to its input."
+        "bridge": "Keep the evidence for each claim. The same habit will help you trace a prediction back to its input.",
+        "practiceHint": "Draw an arrow only when a later part needs an earlier result. Which part has no incoming arrow?"
       },
       {
         "anchor": "D01-2",
@@ -79,7 +80,7 @@
           "answer": "One ID could appear twice while another is missing. Check for duplicates before comparing the set and order of IDs."
         },
         "heading": "Trace a prediction back to its input",
-        "check": "Give IDs 7 and 9 distinct expected predictions, such as 0.2 and 0.8. Compare each pair after the sort. Checking IDs alone would accept a file with swapped predictions.",
+        "check": "Start with (9, 0.8) and (7, 0.2). Sorting whole rows gives (7, 0.2) and (9, 0.8). Sorting just the IDs gives (7, 0.8) and (9, 0.2). Both files pass an ID-order check. Comparing the prediction for ID 7 catches the error.",
         "signposts": [
           "",
           "",
@@ -95,7 +96,8 @@
           "correct": 1,
           "repair": "Both files have length two. Read the first ID in each to expose the mismatch."
         },
-        "bridge": "Record the first check that failed. That gives you a small, specific skill to practise again."
+        "bridge": "Record the first check that failed. That gives you a small, specific skill to practise again.",
+        "practiceHint": "Start with the larger ID first and give each ID a different prediction. Write the pairs before sorting."
       }
     ],
     "lines": [
@@ -137,7 +139,7 @@
           "answer": "Every trip costs 0.1 more, regardless of distance. For this trip the new residual is −1.9 and the loss is 3.61."
         },
         "heading": "Follow a small change through the loss",
-        "check": "At x = 2, w = b = 0 and y = 1, the linear prediction is 0. Its squared-error gradient is −4 for w and −2 for b. The logistic probability is 0.5, so the corresponding gradients are −1 and −0.5. Increasing b by h shifts every score by exactly h. Doubling x doubles the two weight slopes here. The bias slopes stay fixed because w = 0 keeps the score unchanged.",
+        "check": "At x = 2 the linear prediction is zero. Squared error gives slopes (−4, −2) for (w, b). The logistic probability is 0.5, giving slopes (−1, −0.5). At x = 4 these become (−8, −2) and (−2, −0.5). Only the weight slopes double. With w = 0 the score stays fixed, and increasing b by h still raises it by h.",
         "signposts": [
           "",
           "",
@@ -157,7 +159,8 @@
           "correct": 1,
           "repair": "The intercept adds 0.1 once. The weight change acts on all three units of x, adding 0.3."
         },
-        "bridge": "A slope tells you which way to move. Now decide how far to go without overshooting."
+        "bridge": "A slope tells you which way to move. Now decide how far to go without overshooting.",
+        "practiceHint": "Find how the score changes with each parameter. Then multiply each change by the loss slope at that score."
       },
       {
         "anchor": "D02-2",
@@ -215,7 +218,8 @@
           "correct": 0,
           "repair": "The update subtracts a negative slope. A step size of 1.5 moves three units when you need only one."
         },
-        "bridge": "When you fit a classifier, ask how changing the loss changes the boundary you learn."
+        "bridge": "When you fit a classifier, ask how changing the loss changes the boundary you learn.",
+        "practiceHint": "Write the contour as a distance from its centre. For the slope check, change just one coordinate."
       }
     ],
     "lines": [
@@ -271,7 +275,8 @@
           "correct": 1,
           "repair": "Use the sign to classify first. Only then compare the signed score with one to measure the shortfall."
         },
-        "bridge": "A straight margin works here. How could the same rule separate a ring from its centre?"
+        "bridge": "A straight margin works here. How could the same rule separate a ring from its centre?",
+        "practiceHint": "Solve once for each margin line. To decide the class, compare the score with zero."
       },
       {
         "anchor": "D03-2",
@@ -334,7 +339,8 @@
           "correct": 0,
           "repair": "The diagonal terms contribute 1 + 1. With coefficients 1 and −1, the off-diagonal terms subtract four. That gives a negative result."
         },
-        "bridge": "Once a kernel is valid, you still have to choose the scale at which points look similar."
+        "bridge": "Once a kernel is valid, you still have to choose the scale at which points look similar.",
+        "practiceHint": "Pair the first input with each column in turn. For vectors, combine matching coordinates before adding one."
       },
       {
         "anchor": "D03-3",
@@ -364,7 +370,7 @@
           "answer": "A distance of one kilometre becomes 1,000 in metres. Without rescaling, the choice of unit alone could make that feature dominate the comparison."
         },
         "heading": "Read a grid one comparison at a time",
-        "check": "For example, training and validation scores of 100% and 81% leave a gap of 19 percentage points. A second setting at 92% and 87% validates better and has a smaller gap. Prefer the second on this split. Check stability on matched folds before treating a small gain as reliable. Leave the test set untouched.",
+        "check": "Suppose the two settings score 100% and 92% on training, then 81% and 87% on validation. Their gaps are 19 and 5 percentage points. The second wins this pair. Compare its validation accuracy with the other seven before selecting a setting. Save both C and γ with the winning score. Keep the test set untouched.",
         "signposts": [
           "",
           "",
@@ -379,7 +385,8 @@
           "correct": 0,
           "repair": "The exponent is negative. A larger γ makes it more negative at every nonzero distance."
         },
-        "bridge": "Compare training and validation together. A tighter fit can make predictions worse on new rows."
+        "bridge": "Compare training and validation together. A tighter fit can make predictions worse on new rows.",
+        "practiceHint": "Write C beside each row of your results table and γ above each column. Which comparisons vary only γ?"
       }
     ],
     "lines": [
@@ -422,7 +429,7 @@
           "answer": "Given A, you keep the ten A cards. Six have a signal, so the answer is six out of ten. The same six cards appear in both calculations."
         },
         "heading": "Use the same table for three different questions",
-        "check": "Four of the 25 quiet cards are A. The total chance of A is (15/40)(6/15) + (25/40)(4/25) = 10/40. The signal and quiet cases partition the whole deck.",
+        "check": "Among quiet cards the probability is 4/25 = 0.16. Weight each conditional probability by how often its group occurs. This gives (15/40)(6/15) + (25/40)(4/25) = 10/40 = 0.25. As a check, count the ten A cards directly.",
         "signposts": [
           "",
           "",
@@ -437,7 +444,8 @@
           "correct": 1,
           "repair": "Restrict the deck to what you observed. Starting with the A cards answers the reverse question."
         },
-        "bridge": "Keep the odds 6 to 9. A second clue will change them by a factor you can calculate."
+        "bridge": "Keep the odds 6 to 9. A second clue will change them by a factor you can calculate.",
+        "practiceHint": "Make a two-by-two table. Circle the cards still possible after hearing “quiet” before choosing a denominator."
       },
       {
         "anchor": "D04-2",
@@ -473,7 +481,7 @@
           "answer": "The weights become 0.8 × 0.2 and 0.2 × 0.8. They are equal, so the two boxes are equally likely again."
         },
         "heading": "Which probabilities may you multiply?",
-        "check": "Without T, the class probability is again 6/15. In the fork, observing the common cause closes that path. In the lamp example, observing the common effect opens it. Check the arrowheads before deciding which rule applies.",
+        "check": "Removing the evidence about T leaves the signal alone, so the probability of A falls from 2/3 to 6/15. In a fork X ← C → Y, observing C blocks the path. In a collider X → C ← Y, observing C opens the path. For example, if the lamp is on and one switch is off, the other must be on.",
         "signposts": [
           "",
           "",
@@ -490,7 +498,8 @@
           "correct": 1,
           "repair": "One count goes to present and one to absent. The total grows by two even though the hit count grows by one."
         },
-        "bridge": "Before combining clues in a classifier, ask whether one simply repeats the other."
+        "bridge": "Before combining clues in a classifier, ask whether one simply repeats the other.",
+        "practiceHint": "Undo the last likelihood multiplier. Then follow the arrowheads along each three-node path."
       }
     ],
     "lines": [
@@ -546,7 +555,8 @@
           "correct": 1,
           "repair": "Both receive the slope of the square, but the path through w also multiplies by x."
         },
-        "bridge": "Look for those same roles in a layer. Each weight multiplies an input, while each bias adds once."
+        "bridge": "Look for those same roles in a layer. Each weight multiplies an input, while each bias adds once.",
+        "practiceHint": "Label each axis before flattening. Which axis must still identify a particular image?"
       },
       {
         "anchor": "D05-2",
@@ -564,7 +574,7 @@
         "requires": "Batch shape",
         "lesson": "A Dataset answers an indexing question. Ask for item i and it returns one image and its label, perhaps the integer 7. A DataLoader chooses indices, retrieves pairs and stacks them. A batch of eight gives an image tensor [8,1,28,28] and a target vector [8]. Split the indices first. Shuffle the training indices without breaking the image–label pairs.\n\nPyTorch calls a reusable part of a model a module. Create learnable layers once, in the constructor of an nn.Module. This registers them so the optimizer can find their parameters. Define the route through the layers in forward. Calling model(x) runs that route. Constructing a fresh layer inside forward would lose the weights learned on previous calls.\n\nFlatten to 784 coordinates. Linear(784,64) computes 64 weighted sums plus biases for each image. ReLU replaces negative responses by zero. Linear(64,10) converts the remaining responses into ten raw scores called logits. Reusing both layers across all rows is what lets an update from one example affect the next.\n\nFor label 7, CrossEntropyLoss reads column 7, the eighth column when counting from one. It handles the conversion from logits to log probabilities internally. Passing probabilities into it would normalize twice. Keep the model, inputs and targets on the same device. For the CPU lab, move the model to CPU and keep the returned tensors from x.to(\"cpu\") and y.to(\"cpu\").",
         "example": "The first layer stores 64 × 784 weights and 64 biases regardless of batch size. The final layer produces [8,10] raw logits. CrossEntropyLoss pairs each row with one integer label from 0 to 9. Applying softmax first would change the loss.",
-        "practice": "Use the shared D05 project. Inspect one batch before fitting, check target dtype and range, and explain which layer would reject 783 features.",
+        "practice": "Inspect one batch from each of D05.2 (seeded tensors) and D05.3 (FashionMNIST). Compare input shape, target dtype and possible labels. Which layer in the image model would reject 783 features?",
         "problems": [
           "D05.2",
           "D05.P2",
@@ -582,7 +592,7 @@
           "answer": "The same weights are reused. The output grows from eight rows of ten scores to sixteen rows of ten scores."
         },
         "heading": "Follow one label through the network",
-        "check": "The first Linear layer expects a row of length 784. A row of 783 cannot pair every feature with its weight. For class indices, check that y has shape [B], uses torch.long and contains integers from 0 through 9.",
+        "check": "D05.2 uses rows with 20 features and three possible labels (0, 1, 2). D05.3 uses images shaped [B,1,28,28] and ten possible labels (0 through 9). Both use torch.long targets of shape [B]. Flattening the images gives 784 features per row. A row of 783 fails at the first Linear layer expecting 784.",
         "signposts": [
           "",
           "",
@@ -598,7 +608,8 @@
           "correct": 0,
           "repair": "Match each label to its image. The first dimension must still count eight examples after the last layer."
         },
-        "bridge": "Now that one batch has valid scores and labels, follow the update and decide which weights to keep."
+        "bridge": "Now that one batch has valid scores and labels, follow the update and decide which weights to keep.",
+        "practiceHint": "Print the shapes of the batch and the first layer’s weights. Which dimensions must agree for multiplication?"
       },
       {
         "anchor": "D05-3",
@@ -616,7 +627,7 @@
         "requires": "Loss and gradients",
         "lesson": "One pass through the training examples is an epoch. Call model.train() first. For each ordinary minibatch, clear old gradients with optimizer.zero_grad(), run the model and calculate mean loss. Call loss.backward() to compute gradients. Only optimizer.step() applies them. Inspect a nonzero gradient and its weight before and after that step.\n\nSGD subtracts the learning rate times the gradient. Adam also remembers a smoothed direction and squared magnitude for each coordinate. Compare learning rates with the starting weights and batches fixed. Then try weight decay, which discourages large parameters. Keeping these changes separate makes a failed run easier to interpret.\n\nFor validation use model.eval() to change the behaviour of layers such as dropout and batch normalization. Use torch.no_grad() to avoid storing a backward graph. To average losses, multiply each batch mean by its row count, sum, then divide by the total row count. This prevents a short final batch from receiving the same influence as a full one.\n\nSave the weights as soon as the validation loss improves. A reference to a live model can follow later updates. Serialize its state or copy the tensors, then load the chosen state into a fresh instance of the same architecture. Compare outputs in evaluation mode on a fixed input before the final test.",
         "example": "The smallest loss is 0.49, so save epoch two. The seeded demonstration keeps weights in memory. Check for a finite loss and a [2,10] output. In the FashionMNIST project, save the winning weights to model.pt and load them with weights_only=True.",
-        "practice": "In the shared project, reload the selected checkpoint and compare its logits on the same two images in evaluation mode. If they differ, what should you inspect first?",
+        "practice": "In the D05.3 FashionMNIST project, reload model.pt into a fresh copy of the model. Compare its logits with the saved epoch’s logits on the same two images in evaluation mode. If they differ, what should you inspect first?",
         "problems": [
           "D05.3",
           "D05.4",
@@ -650,7 +661,8 @@
           "correct": 0,
           "repair": "The last weights reflect more updates. Only epoch two achieved the lowest observed validation loss."
         },
-        "bridge": "Save the recipe as well as the weights. Tomorrow the preprocessing itself will learn from training rows."
+        "bridge": "Save the recipe as well as the weights. Tomorrow the preprocessing itself will learn from training rows.",
+        "practiceHint": "Save the exact two input tensors and a copy of the scores before reloading. Compare one row at a time."
       }
     ],
     "lines": [
@@ -708,7 +720,8 @@
           "correct": 1,
           "repair": "Including 100 shifts the median to 5 and lets a held-out row influence preparation. Fit on the three training amounts."
         },
-        "bridge": "Freeze the split and the preprocessing recipe. You can now compare models on exactly the same rows."
+        "bridge": "Freeze the split and the preprocessing recipe. You can now compare models on exactly the same rows.",
+        "practiceHint": "Mark each operation as learning a value or applying one. Which of those operations may read validation rows?"
       },
       {
         "anchor": "D06-2",
@@ -749,7 +762,7 @@
           "answer": "The average gain is 0.01. Report both differences too, because the direction of the change depends on which examples were held out."
         },
         "heading": "What would each model have to learn?",
-        "check": "If the median is 20, ordinary imputation gives 20 for both rows. Before filling, record 1 for missing and 0 for present. Now the rows contain (20,1) and (20,0). Keep the split and baseline fixed, refit each fold and report the paired score changes. Compare exported IDs row by row because a set comparison can hide duplicates.",
+        "check": "If the median is 20, pair the filled amount with a flag computed before filling. The missing row becomes (20,1) and the observed row (20,0). Refit on identical training folds with and without the flag. Subtract the baseline score on each matching validation fold. A mixture of gains and losses deserves investigation before keeping the feature.",
         "signposts": [
           "",
           "",
@@ -765,7 +778,8 @@
           "correct": 0,
           "repair": "Six is the sum across two folds. Divide by two before reporting a typical change."
         },
-        "bridge": "State exactly what your evidence supports. A positive average alone cannot establish improvement for every group."
+        "bridge": "State exactly what your evidence supports. A positive average alone cannot establish improvement for every group.",
+        "practiceHint": "Pause just before filling the blank. What fact about the original row will disappear?"
       }
     ],
     "lines": [
@@ -791,7 +805,7 @@
         "requires": "Boolean OR and negation",
         "lesson": "A formula is satisfiable if at least one assignment makes it true. It is valid if every assignment does. Premises entail a conclusion when every assignment satisfying all the premises also satisfies the conclusion. To disprove entailment, look for one row of the truth table where the premises hold and the conclusion fails.\n\nA ⇒ B fails only when A is true and B false. This matches ¬A ∨ B. A clause joins literals (variables or their negations) with OR. Conjunctive normal form (CNF) joins clauses with AND.\n\nTo reach CNF, first push negations inward. By De Morgan’s rules, ¬(A ∨ B) means ¬A ∧ ¬B. Then distribute OR over AND. For example, A ∨ (B ∧ C) becomes (A ∨ B) ∧ (A ∨ C).\n\nResolution combines two clauses with opposite occurrences of a variable. Given A and ¬A ∨ B, the second clause must obtain its truth from B. Add ¬B as the negated goal and resolve once more. Nothing remains in the last clause. An OR with no possible true literal is false, proving that a counterexample is impossible.",
         "example": "If A is true, ¬A ∨ C forces C. If A is false, A ∨ B forces B. Those cases cover every possibility, so B ∨ C follows. Resolution records this result by cancelling the complementary pair A and ¬A.",
-        "practice": "Label each clause as premise, rewrite, negated goal or resolvent. Give a satisfying assignment that shows A⇒B alone cannot entail B.",
+        "practice": "For premises A and A ⇒ B, prove B by refutation. Label each clause as premise, rewrite, negated goal or resolvent. Give an assignment showing why A ⇒ B alone cannot establish B.",
         "problems": [
           "D07.1",
           "D07.2",
@@ -809,7 +823,7 @@
           "answer": "Rain would force the path to be wet. That possibility is excluded, so it did not rain."
         },
         "heading": "Prove a conclusion by ruling out its failure",
-        "check": "Take A false and B false. The implication is true because its premise fails, yet B is false. This explains exactly why the separate premise A was needed. In a longer proof, justify every new clause by naming both parents.",
+        "check": "A and A ⇒ B are premises. Rewrite the rule as ¬A ∨ B. Resolving it with A gives B. For a refutation add ¬B as the negated goal and resolve with B to obtain the empty clause. Without the separate premise A, the assignment A false, B false satisfies the rule while falsifying B.",
         "signposts": [
           "",
           "",
@@ -825,7 +839,8 @@
           "correct": 1,
           "repair": "Try A true, B false and C true. Both premises hold even though B fails."
         },
-        "bridge": "Next replace a letter with a statement about an object. Keep track of which object the proof concerns."
+        "bridge": "Next replace a letter with a statement about an object. Keep track of which object the proof concerns.",
+        "practiceHint": "To disprove entailment, look for a row where the premise holds and the conclusion fails."
       },
       {
         "anchor": "D07-2",
@@ -858,7 +873,7 @@
           "answer": "No. Matching the first position fixes x as Pip. That same choice fails in the second position."
         },
         "heading": "Carry one substitution through the whole proof",
-        "check": "For a direct proof, Bird(kiwi) and the first rule yield Animal(kiwi). Apply the second rule with y = kiwi for the chain. For a refutation add ¬NeedsFood(kiwi) and resolve with the derived fact to reach the empty clause.",
+        "check": "Substitute x = kiwi in the first rule to obtain Animal(kiwi). With y = kiwi the second rule gives NeedsFood(kiwi). For a refutation add ¬NeedsFood(kiwi). Resolving that clause with the derived fact yields the empty clause.",
         "signposts": [
           "",
           "",
@@ -873,7 +888,8 @@
           "correct": 0,
           "repair": "Denying the given fact produces a trivial conflict. Deny the conclusion you actually want to prove."
         },
-        "bridge": "Carry the same substitution through every line, just as a search must preserve the identity of a state."
+        "bridge": "Carry the same substitution through every line, just as a search must preserve the identity of a state.",
+        "practiceHint": "Substitute the individual’s name before using each rule. For refutation, write the opposite of the desired conclusion."
       }
     ],
     "lines": [
@@ -898,7 +914,7 @@
         "requires": "Nonnegative edge costs",
         "lesson": "Keep a table g of the cheapest route found so far to each state. Relaxing an edge means comparing the stored cost with the candidate cost through the current state. On improvement, update the parent and cost and push a fresh queue entry. When an older entry comes out with a worse stored route, discard it.\n\nDijkstra orders the queue by g for nonnegative edge costs. A* orders it by $f=g+h$, where h estimates the remaining cost. A heuristic is admissible when it never exceeds the true remaining cost. Assume h is zero at the goal. A generated goal supplies a candidate. Stop when a current goal entry is removed at minimum priority.\n\nConsistency requires $h(u)\\le c(u,v)+h(v)$ on every edge. Add g(u) to both sides. The priority computed along this path cannot fall on the next step.\n\nSuppose a cheaper path to the popped state existed. Its first unexpanded point would be waiting with priority at most the cheaper path’s final priority. Both paths end with the same h, so the expensive entry could not come first. With an admissible but inconsistent estimate, reopen a state when its cost improves.\n\nUse a fixed tie rule, such as alphabetical order after equal priority. This makes traces reproducible. A different tie rule can change how many states you expand even if the optimal cost stays the same.",
         "example": "Take h(A) = 2, h(B) = 3 and h(G) = 0. The queue holds A(4,6) and B(1,4), where entries show (cost, priority). B leaves first. Its edge improves A to (2,4). The last edge from A to G costs 3, so the route costs 5.",
-        "practice": "Use S → A (4), S → B (1), B → A (1), A → G (3). Set h = 0. In what order do states leave the queue? Explain what happens to the older A entry.",
+        "practice": "Use S → A (4), S → B (1), B → A (1), A → G (3). Set h = 0 and push a new entry on every improvement. List every queue removal, including stale entries. Which entry do you skip and why?",
         "problems": [
           "D08.1",
           "D08.P1",
@@ -917,7 +933,7 @@
           "answer": "Starting at the goal and following those records backward reconstructs the actual route. A total alone does not identify the roads."
         },
         "heading": "Separate the queue key from the best known cost",
-        "check": "With h = 0, remove S, B, A at cost 2 and G at cost 5. The old A entry at cost 4 is stale. Marking A final when first generated would keep the cost-4 route and miss the cheaper path through B.",
+        "check": "With a fresh entry for each improvement, the pop order is S(0), B(1), A(2), A(4), G(5). The second A is stale because its cost 4 exceeds the recorded 2. Discard it without expanding its edges. The route reconstructed from the best costs is S → B → A → G.",
         "signposts": [
           "",
           "Which route comes out first?",
@@ -934,7 +950,8 @@
           "correct": 0,
           "repair": "Discovery only gives one route. Add the two edges through B and compare their sum with 4."
         },
-        "bridge": "Replacing a route was safe because both paths reached A. Next ask when a whole branch can be discarded."
+        "bridge": "Replacing a route was safe because both paths reached A. Next ask when a whole branch can be discarded.",
+        "practiceHint": "Keep the queue and the best cost so far in separate columns. Check the cost again when an entry comes out."
       },
       {
         "anchor": "D08-2",
@@ -987,7 +1004,8 @@
           "correct": 1,
           "repair": "MIN can still choose 4 even if its other option is 100. Compare the best possible branch value with the guarantee."
         },
-        "bridge": "For every skipped branch or deleted value, name the bound or constraint that made the decision safe."
+        "bridge": "For every skipped branch or deleted value, name the bound or constraint that made the decision safe.",
+        "practiceHint": "Write MAX’s best guaranteed value before entering each branch. For the chain, ask which neighbours can support each value."
       }
     ],
     "lines": [
@@ -1031,7 +1049,7 @@
           "answer": "It correctly handles 90 of 100 messages, yet catches zero of the ten spam messages. Accuracy alone can hide a complete failure on the smaller class."
         },
         "heading": "Read several metrics from the same four counts",
-        "check": "At a threshold of 0.6 the first three scores count as positive. Positive F1 is 4/5. Treating negative as the target gives 2/3. In the imbalanced example, always predicting negative gets 99% accuracy while missing the only positive. For the area calculation, average precision uses steps at recall increases. Linear interpolation can give a different PR area.",
+        "check": "The first three scores predict positive. For positives, two hits, one false alarm and no misses give F1 = 4/5. For negatives, one hit, no false alarms and one miss give F1 = 2/3. In a separate set with 99 negatives and one positive, always predicting negative gets 99 of 100 right and misses the only positive.",
         "signposts": [
           "",
           "",
@@ -1049,7 +1067,8 @@
           "correct": 1,
           "repair": "The highest positive beats both negatives. The lower positive still beats the last negative."
         },
-        "bridge": "You can now measure ranking. Check whether the examples used to measure it resemble future cases."
+        "bridge": "You can now measure ranking. Check whether the examples used to measure it resemble future cases.",
+        "practiceHint": "Make one confusion table. For the second F1, read it again with the other class as the target."
       },
       {
         "anchor": "D09-2",
@@ -1103,7 +1122,8 @@
           "correct": 0,
           "repair": "Stratifying by label can still put the same person in both groups. A model could then recognize them."
         },
-        "bridge": "Write down what must be unseen before trusting any comparison, including training curves in later labs."
+        "bridge": "Write down what must be unseen before trusting any comparison, including training curves in later labs.",
+        "practiceHint": "For each design, name one fact the model would lack at deployment. Trace where it enters training."
       }
     ],
     "lines": [
@@ -1160,7 +1180,8 @@
           "correct": 1,
           "repair": "Softmax exponentiates every score. A score of zero contributes exp(0) = 1 to the denominator."
         },
-        "bridge": "Keep the probabilities and the hidden value. They are exactly the quantities the backward pass needs."
+        "bridge": "Keep the probabilities and the hidden value. They are exactly the quantities the backward pass needs.",
+        "practiceHint": "Evaluate the hidden input before applying ReLU. Which parameters can still change a logit when the activation is zero?"
       },
       {
         "anchor": "D10-2",
@@ -1196,7 +1217,7 @@
           "answer": "It tells us which side of the ReLU bend we used. On the negative side a small input change leaves the output at zero."
         },
         "heading": "Derive one entry before writing the matrix",
-        "check": "For the two-class example with x = 2 and the second class correct, raising the first weight raises the correct logit through a positive connection. The slope should therefore be negative. Evaluate the same loss at 0.5 ± h and divide the difference by 2h. Expect approximately −0.5493.",
+        "check": "The correct class has probability 3/4, so its logit slope is 3/4 − 1 = −1/4. The active ReLU passes the factor 2 ln 3 back to the first weight. The product is −(ln 3)/2 ≈ −0.5493. Increasing that weight helps the correct class. Compare autograd with the centred difference in double precision to reduce rounding error.",
         "signposts": [
           "",
           "",
@@ -1213,7 +1234,8 @@
           "correct": 0,
           "repair": "The log of the normalizing sum contributes 0.75. The true score is also subtracted once. Raising it should reduce loss."
         },
-        "bridge": "Check the sign with a small perturbation before trusting an entire matrix of derivatives."
+        "bridge": "Check the sign with a small perturbation before trusting an entire matrix of derivatives.",
+        "practiceHint": "Increase the first weight slightly. Track the probability of the true class before considering the sign of the loss change."
       }
     ],
     "lines": [
@@ -1255,7 +1277,7 @@
           "answer": "The second piece would see different weights. Its gradient would be measured at a new position on the loss surface."
         },
         "heading": "What survives between batches?",
-        "check": "If weights change, look for a misplaced optimizer step. If only running statistics change, inspect model mode. If both stay still but scores differ, try evaluating the same already transformed tensor twice to separate random preprocessing from model behaviour.",
+        "check": "Weights, biases and batch-normalization running statistics should stay fixed. Use evaluation mode and disable gradient tracking. If weights change, check for an optimizer step. If statistics change, inspect model mode. If only outputs change, try the exact same transformed tensor twice and check for active dropout.",
         "signposts": [
           "",
           "",
@@ -1271,7 +1293,8 @@
           "correct": 1,
           "repair": "Backward accumulates the two gradients. To optimize a mean, give each equal-sized piece half the weight."
         },
-        "bridge": "A scaling mistake changes the effective step size. Eliminate it before comparing optimizers."
+        "bridge": "A scaling mistake changes the effective step size. Eliminate it before comparing optimizers.",
+        "practiceHint": "Compare the input, stored model state and output separately. Which one changes first on a second pass?"
       },
       {
         "anchor": "D11-2",
@@ -1303,7 +1326,7 @@
           "answer": "Either change could explain the difference. Repeat the comparison on matched splits with the same starting weights and training budget."
         },
         "heading": "Turn a training curve into a testable hypothesis",
-        "check": "Use one fresh example for each weak skill. A valid repair explains the decision, works on the new input and includes a check that would have failed on the original mistake. Route implementation gaps to D12 and proof gaps to D13.",
+        "check": "Suppose the mistake was averaging batch means equally. Keep the means at 2 and 6 but change the batch sizes to 3 and 1. Equal weighting still gives 4, while the four examples give (3 × 2 + 1 × 6)/4 = 3. That difference tests your repair. For a proof gap, revisit D07 and try to construct a counterexample.",
         "signposts": [
           "",
           "",
@@ -1319,7 +1342,8 @@
           "correct": 1,
           "repair": "The training loss is improving. Inspect the widening gap and verify that the validation procedure stayed fixed."
         },
-        "bridge": "Keep the split fixed and save the baseline. That will let you interpret score changes in the first practical mock."
+        "bridge": "Keep the split fixed and save the baseline. That will let you interpret score changes in the first practical mock.",
+        "practiceHint": "Choose a new input on which the original mistake and your proposed repair predict different outcomes."
       }
     ],
     "lines": [
@@ -1378,7 +1402,8 @@
           "correct": 1,
           "repair": "The value 4 uses all four rows. Keep the held-out answer out of the fitted constant."
         },
-        "bridge": "Once the baseline works, preserve its predictions and change only one part of the recipe."
+        "bridge": "Once the baseline works, preserve its predictions and change only one part of the recipe.",
+        "practiceHint": "Write what must be new at prediction time. Check whether the same person, event or outcome already appears in training."
       },
       {
         "anchor": "D12-2",
@@ -1430,7 +1455,8 @@
           "correct": 0,
           "repair": "Sorting only the ID column would leave 20 beside the wrong example. Move each prediction with its ID."
         },
-        "bridge": "A reproducible result needs a chain of evidence. A written proof needs the same link between each claim and its justification."
+        "bridge": "A reliable export keeps each prediction attached to its ID. On Day 13, follow the same ID through cleaning and check which values were available at dispatch.",
+        "practiceHint": "Pick one row whose prediction you know. Follow its ID from the saved template through a fresh read of the export."
       }
     ],
     "lines": [
@@ -1443,107 +1469,130 @@
     "blocks": [
       {
         "anchor": "D13-1",
-        "title": "Build a partial proof",
+        "title": "Clean a delivery log without leakage",
         "topics": [
-          "Triage",
-          "lemmas",
-          "invariants",
-          "partial proofs"
+          "Prediction time",
+          "Duplicate records",
+          "Units and missing values",
+          "Categorical encoding"
         ],
-        "requires": "Implication",
-        "lesson": "During the first read, mark independent parts and underline any smaller claim used more than once. Such a claim is a lemma. Proving it once may unlock several parts. To discover an invariant for an algorithm, pause after a few iterations and ask what the current variable means in terms of the original input.\n\nFor a running sum, the tempting statement “the accumulator is the answer” fails halfway through. Replace the whole array with the prefix already processed. The assertion becomes “after k updates, the accumulator is the sum of the first k inputs.” It now makes sense at every step.\n\nAt k = 0, the empty sum is zero. Assume the claim holds after k items. Adding the next item gives exactly the sum of the first k+1. At the end, k equals the array length. If termination is unclear, find a nonnegative integer that decreases every iteration, such as the remaining item count.",
-        "example": "Start with 6. After 4, the smaller value is 4. After 1 it becomes 1. In general, taking the smaller of the prefix minimum and the next entry preserves the claim. At the last entry, the prefix is the whole list.",
-        "practice": "A programmer starts the running minimum at 0 so the loop can accept an empty list. Find the shortest nonempty input that exposes the bug. Repair the algorithm and state what it should do on an empty list.",
-        "problems": [
-          "D13.1",
-          "D13.2",
-          "D13.3",
-          "D13.4",
-          "D13.P1",
-          "D13.P2",
-          "D13.P3"
-        ],
+        "requires": "D06 · training and validation rows",
         "introduction": {
-          "heading": "How do you prove a loop works for any input length?",
+          "heading": "What could the dispatcher have known?",
           "paragraphs": [
-            "Read the numbers 7, 3, 5 and 2 from left to right. You are allowed to keep just one number. If the goal is to return the smallest, you can keep 7, replace it with 3, ignore 5 and finally store 2.",
-            "Now imagine stopping after an arbitrary number of entries. What can you promise about the number you hold? It is the smallest of all entries read so far. A statement that stays true at a chosen point on every pass through a loop is called an invariant.",
-            "A proof needs three links. The first entry is the smallest of the one entry you have seen. If the promise holds before reading another entry, comparing it with the stored minimum preserves the promise. Once every entry has been read, the promise covers the whole list. The trace suggested the argument, and the argument covers any nonempty finite list."
+            "A customer asks how long a parcel will take. The van is about to leave. You know the planned route, the number of stops and the weather. You can make an estimate now, then compare it with the actual journey later.",
+            "An export made at the end of the week puts all those facts in one row. It might even include the final average speed. A model using that speed looks brilliant in testing because someone has already measured how long the trip took.",
+            "Draw a line through the moment the van leaves. To the left, list what you can observe. To the right, put what arrives later. Repeat this for each input, including every ingredient of a calculated column. Using information across that line is one form of data leakage."
           ],
-          "question": "Where would this proof fail for an empty list?",
-          "answer": "There would be no first entry to initialize the stored value. Require a nonempty input or specify how to handle that case separately."
+          "question": "The route was planned yesterday but corrected after delivery. Which version belongs in the training row?",
+          "answer": "Use the snapshot available at dispatch. If only the corrected route survives, leave it out until you can reconstruct the original. An early creation date does not guarantee an early value."
         },
-        "heading": "Discover the invariant by stopping halfway",
-        "check": "Try [5]. The loop keeps 0, which never appeared in the input. The false step is the initial claim that the stored value came from the processed prefix. Return a separate “no result” for empty input. Otherwise start with the first element and process the rest. This restores the base case of the proof.",
-        "signposts": [
-          "",
-          "",
-          "Why does one step prove the whole loop?"
-        ],
+        "heading": "Turn a messy export into one trustworthy row per prediction",
+        "example": "The training distances are 2 km, 6000 m and one blank. After conversion the observed values are 2 and 6. Their median is halfway between them, so the blank becomes 4 with flag 1. A measured validation distance of 4 km keeps flag 0. A validation gap gets 4 with flag 1, even if the other validation trips are very long.",
         "prediction": {
-          "question": "A running minimum has processed 6 and 4 in the list [6,4,1]. What can you claim at this moment?",
+          "question": "Training contains 2 km, 6000 m and a blank. Validation contains 100 km. What fills the blank?",
           "options": [
-            "4 is the minimum so far",
-            "4 is the final minimum"
+            "6 km",
+            "4 km"
           ],
-          "correct": 0,
-          "repair": "The unread 1 can still change the answer. Limit the claim to the prefix already processed."
+          "correct": 1,
+          "repair": "Six is the middle value only if the held-out trip joins the fit. Convert the training units first and average the two middle observations."
         },
-        "bridge": "Use that distinction during marking. Identify exactly where a claim outruns the available evidence."
+        "practice": "Training distances are 500 m, 2 km and ?. Validation distances are 120 km and −4 km. Write the repaired validation pairs and one assertion that would catch a broken cleaning rule.",
+        "check": "The observed training values are 0.5 and 2 km. Their midpoint is 1.25. Keep (120, 0) pending a unit check and use (1.25, 1) for the invalid negative. Replacing 120 with 200 must leave the fill unchanged. Also check that the two validation keys remain in order.",
+        "bridge": "A clean number can still be a poor description of a route. Next, turn those measurements into features that make useful differences easier to learn.",
+        "problems": [
+          "D13.6",
+          "D13.7",
+          "D13.P7",
+          "D13.P9"
+        ],
+        "lesson": "Write the prediction in one sentence. “At dispatch, estimate minutes until delivery for each parcel carried by a new courier.” A row now has a meaning. A parcel identifier is its key. The difference between delivery and dispatch times is the target. Both timestamps need compatible time zones and units.\n\nCount rows, distinct keys, missing values and common category spellings before changing anything. Compare the smallest and largest measurements with the units promised by the source. Keep the raw export untouched. Record how many rows each rule changes so you can explain why the cleaned version differs.\n\nSuppose P7 appears twice. If the export repeated an identical record, keep one. If one entry says 2 km and the other says 20 km, keeping the first makes file order decide reality. Check the source. When you cannot resolve a conflict, set it aside and report which cases you excluded.\n\nTwo different parcels can share a courier. If a courier appears on both sides of a random split, a model might recognize familiar routes. To estimate performance on new couriers, assign whole couriers to folds. For next month’s traffic, use earlier dates for training and later dates for validation.\n\nA fold is one turn at holding out part of the data. Choose the split that matches the real question. Then check it directly. For new couriers the intersection of training and validation courier IDs should be empty. Keep these IDs for checking even when you exclude them from the model.\n\n“ 800 M ” and “0.8 km” describe the same distance. Trim surrounding spaces, normalize case, separate the number from its unit and convert metres to kilometres. Stripping every letter first would turn 800 metres into 800 kilometres. A fixed conversion such as dividing by 1000 requires no training data.\n\nA question mark, an empty cell and a negative route length need attention. Check the data dictionary for special codes. A negative distance is impossible here. A negative temperature is perfectly plausible. Preserve a reason for each failed conversion. A genuine zero must survive unless the source defines it as a missing code.\n\nImagine three known training distances of 2, 4 and 12 km. A simple replacement for a gap is the median, the middle observed value after sorting. Here it is 4 km. Replacing an unknown value with an estimate is called imputation. It makes a numeric input usable but does not recover the actual distance.\n\nFirst create a missingness flag. A measured 4 becomes the pair (4, 0). An unknown distance becomes (4, 1). If gaps occur mostly when scanners are overloaded, the flag may help predict delays. If a new depot has different equipment, that relationship can break.\n\nLearn the median separately inside each training fold. Apply it unchanged to that fold’s validation rows. A held-out value of 100 would change the pooled median to 8. Even without seeing any labels you would have let the evaluation rows influence the fitted rule. If every training value is missing, use a predefined fallback or omit that feature.\n\nA distance of 600 km could be a unit error or a legitimate long journey. Check the original record before removing it. If confirmed, keep a raw copy. Compare a transformation with the original and check long journeys separately. Automatically deleting hard cases can make validation look easier than deployment.\n\nScaling is another learned transformation. Subtracting the training mean and dividing by the training standard deviation puts measurements on comparable scales. It helps when a method uses distances. For a constant column there is no spread to divide by. Drop it or use a transformer that safely handles zero variance.\n\nA depot is a name. Encoding north, east and west as 1, 2 and 3 would suggest an ordering and equal gaps. One-hot encoding instead gives each category a column. With columns north, east, west, a parcel from east becomes (0, 1, 0). An ordered rating can use ranks if the ordering really carries meaning.\n\nNormalize names with an explicit rule, then learn a vocabulary on the training rows. Freeze its order. Reserve an OTHER column for rare or unseen names and decide how to handle blanks. A new category cannot receive a reliable learned weight merely because you created a new column for it.\n\nIn a pipeline, the training call learns statistics and column meanings. The validation call only applies them. Check the resulting row count, key order, column order, units and remaining gaps. Make a tiny test containing a new category, a missing value and a real zero. Trace all three before fitting a model.",
+        "signposts": [
+          "Start with a key and a question",
+          "",
+          "When two rows disagree",
+          "Which rows should travel together?",
+          "",
+          "Read the units before reading the numbers",
+          "",
+          "How can a model use an empty cell?",
+          "",
+          "Fit the median on each training fold",
+          "How much should you trust an extreme value?",
+          "",
+          "Give categories stable meanings",
+          "",
+          "Test the pipeline on three tricky rows"
+        ],
+        "practiceHint": "Convert the training distances to kilometres first. Decide which entries are invalid before estimating a replacement."
       },
       {
         "anchor": "D13-2",
-        "title": "Review a scientific round",
+        "title": "Engineer features and measure their value",
         "topics": [
-          "Official and local routes",
-          "time allocation",
-          "missed marks",
-          "Unseen replacement"
+          "Rates and transformations",
+          "Cyclic time",
+          "Interactions",
+          "Paired validation"
         ],
-        "requires": "Proof structure",
-        "lesson": "Choose the official paper or the local rehearsal. Keep the results separate. For the official route budget 210 minutes for attempts and 60 for review. For a local simulation follow its displayed clock. If you recognize a question before beginning, use an unseen replacement where possible, record the source and distinguish that practice from a comparable official result.\n\nFor a minimum problem, draw two columns on scratch paper. On one side build a feasible candidate. On the other side prove a lower bound on every candidate. When the numbers meet, the proof is complete. If one side stalls, state the strongest conclusion the other side supports and finish any independent parts.\n\nDuring review mark each claim as given, proved or assumed. Suppose a later calculation uses an unproved bound. Temporarily grant the exact inequality and check the rest of the calculation. If it now works, the repair belongs at the earlier lemma. If it still fails, locate the second error separately.",
-        "example": "A feasible solution at 7 puts the minimum at or below 7. A universal lower bound puts it at or above 7. Together they pin it down. When reviewing a proof, mark which of these two directions is missing.",
-        "practice": "After submission classify lost marks as concept, incomplete derivation, arithmetic or sign, or justification. Rewrite two weak arguments from assumptions to conclusion.",
-        "problems": [
-          "D13.5",
-          "D13.P4",
-          "D13.P5",
-          "D13.P6"
-        ],
+        "requires": "Clean numeric columns and a validation split",
         "introduction": {
-          "heading": "How can a marked paper tell you what to practise?",
+          "heading": "Why can two equally long routes take different amounts of time?",
           "paragraphs": [
-            "Suppose two students lose the same number of marks on a question about the shortest route. One never finds a route. The other finds the correct route but gives no reason that every alternative is at least as long. Their next practice tasks should differ.",
-            "Read your solution as a sequence of claims. Underline the first one a reader could reasonably challenge. Did you understand what the question asked? Did you choose a useful representation? Did you justify the step, or did an arithmetic error spoil an otherwise correct argument?",
-            "Choose a new question that needs the same missing skill in a different setting. A student who omitted the lower bound might practise proving a minimum cost in a scheduling problem. Record how long the reasoning takes without the original solution in view."
+            "One van drives 6 km to deliver two parcels. A second drives 6 km and stops at twelve addresses. Every stop takes time to park, walk and scan. A model given only distance must make the same prediction for both vans.",
+            "Adding the planned stop count gives the model another fact. Dividing that count by distance gives it a different way to use facts it already has. The first van makes about 0.33 stops per kilometre. The second makes 2. This derived measurement describes how tightly packed the route is.",
+            "Feature engineering means choosing or constructing the inputs a model sees. Begin with an explanation of what might change the outcome. Turn that explanation into a measurement, then design a comparison that could show you were wrong."
           ],
-          "question": "Why keep the unfinished work from a timed attempt?",
-          "answer": "It can show that you had the right idea but ran out of time, which calls for a different repair from learning the idea for the first time."
+          "question": "Can the model calculate stop density if the driver records the actual stop count only at the end?",
+          "answer": "Use the planned stop count and planned distance available at dispatch. If no count exists then, test a different feature. A good explanation cannot make an unavailable input usable."
         },
-        "heading": "Separate the missing idea from the marks it affected",
-        "check": "An effective rewrite replaces a vague phrase such as “clearly optimal” with the actual inequality and a construction meeting it. Change the numbers or a constraint and try again before calling the reasoning independent.",
-        "signposts": [
-          "",
-          "",
-          "Find the first point where the proof breaks"
-        ],
+        "heading": "Choose a transformation that matches the pattern",
+        "example": "Three equally sized depots have baseline errors of 6, 4 and 5 minutes. With the feature they become 4, 5 and 3. The gains are 2, −1 and 2 minutes, averaging one minute. The second depot got worse. Check its input quality and route mix before recommending a rollout.",
         "prediction": {
-          "question": "You found a feasible solution costing 7. What would settle whether it is optimal?",
+          "question": "At one depot MAE changes from 4 to 5 minutes. What gain should you report?",
           "options": [
-            "A second feasible solution costing 8",
-            "A lower bound of 7 on every solution"
+            "−1 minute",
+            "+1 minute"
           ],
-          "correct": 1,
-          "repair": "Another candidate only compares two solutions. A lower bound rules out every cheaper option."
+          "correct": 0,
+          "repair": "Gain is baseline error minus new error. A larger error means the candidate made this depot worse."
         },
-        "bridge": "When clustering, distinguish a step that improves the current grouping from a proof of global optimality."
+        "practice": "An experiment adds a log count and a rush-hour interaction while changing the model and split. Validation error falls by two minutes. Design a smaller experiment that isolates the interaction.",
+        "check": "Keep a fixed split and a fixed model. Fit both versions with the same raw inputs and logged count. Add only the product to the second. Compare the two errors on each held-out group. To test whether the log matters too, repeat the pair without it.",
+        "bridge": "Distance also depends on representation. In clustering, changing the units of one feature can change which points end up together.",
+        "problems": [
+          "D13.8",
+          "D13.9",
+          "D13.10",
+          "D13.P8"
+        ],
+        "lesson": "Two stops in 1 km and twenty stops in 10 km both give 2 stops per kilometre. One trip still involves much more work. Start with the original measurements and add density as a candidate. This lets the model use both the amount of work and how closely the stops are spaced.\n\nWhen distance is zero, a rate has no defined value. Record that fact, leave the ratio missing and apply a training-only fallback. Dividing by a tiny number instead can create an enormous artificial feature. Very short real routes also deserve a check for unstable ratios.\n\nSuppose most vans carry fewer than ten parcels and a few carry hundreds. A histogram would stretch far to the right. If the first few parcels add the most overhead, try $z=\\ln(1+x)$ for a nonnegative count $x$. In Python, log1p computes this directly. Zero stays zero.\n\nGoing from 0 to 9 parcels increases the transformed value by $\\ln 10$. Going from 9 to 99 adds the same amount because 100 divided by 10 is also 10. A straight line in the transformed count can therefore express diminishing increases in minutes. Check whether this shape fits the problem.\n\nAnother choice is a bin, such as “requires a second van” above a capacity of 40. A binary indicator can describe a sudden jump. Binning alone throws away differences within each bin. Keep the original count when those differences still matter. If you choose boundaries from data, fit them within training folds.\n\nA raw hour column puts 23 and 0 far apart. Imagine the hand of a 24-hour clock starting at the right and turning counterclockwise. At hour $h$ it has travelled the fraction $h/24$ of a full turn. In radians its angle is $\\theta=2\\pi h/24$. Use both coordinates $(\\cos\\theta,\\sin\\theta)$.\n\nMidnight is (1, 0), 06:00 is (0, 1), noon is (−1, 0) and 18:00 is (0, −1). Either coordinate by itself merges distinct times. The pair keeps nearby times close across midnight. One pair gives a linear model one smooth daily wave. Separate peak-hour indicators may better capture two sharp rush periods.\n\nImagine a dry route takes 10 minutes outside rush hour and 15 during it. Rain adds 2 minutes on an empty road. If the effects simply add, a rainy rush-hour trip should take 17 minutes. Suppose it takes 23. Where could those six extra minutes enter a linear model?\n\nWrite $r=1$ for rain and $p=1$ for peak traffic, with zero for absence. Multiplying these flags makes $rp$ equal one only when both conditions hold. The model $10+2r+5p+6rp$ fits the four cases. The rain effect is now 2 minutes off peak and 8 at peak. This dependence is called an interaction.\n\nThe model still multiplies each input by a weight and adds the results. The new input itself is nonlinear. The same idea lets a squared distance term capture a curve. Adding every possible square and product creates many columns, especially with categories. Start with one hypothesis you can explain.\n\nA courier’s recent average delivery time might capture local knowledge. For each row, collect only journeys whose outcomes were reported before that dispatch. A van that left earlier might still be on the road. Sort by when the information arrived and test the exact cutoff with a hand-built example.\n\nA category average of the target creates a similar trap. A depot with a single parcel would reveal that parcel’s answer. For independent rows, build training encodings using other folds and fit the final map on training data for validation. Respect group and time restrictions throughout. Use a training fallback for unfamiliar depots.\n\nWrite a baseline with the cleaned inputs. Freeze the split, model settings and metric. Add one candidate, refit both pipelines on each training fold and predict the very same held-out rows. Keeping the pairs together prevents a change in route difficulty from looking like an improvement in the model.\n\nFor delivery time, mean absolute error is $\\mathrm{MAE}=\\frac{1}{n}\\sum_i|y_i-\\hat y_i|$. Each row contributes its miss in minutes, regardless of direction. Subtract candidate MAE from baseline MAE within each fold. A positive difference means the new feature reduced error.\n\nLook at individual differences before averaging. Check rare routes, missing readings and new depots. If one fold accounts for the whole gain, find out why. Repeated experiments can tune you to the validation set. Freeze the final choices before assessing them once on untouched data.",
+        "signposts": [
+          "Keep the scale behind a rate",
+          "",
+          "Compress a long tail",
+          "",
+          "What changes when the van fills up?",
+          "Put time on a circle",
+          "",
+          "Let one input change another’s effect",
+          "",
+          "Choose one interaction to test",
+          "Build history without borrowing future outcomes",
+          "",
+          "Run a comparison you can interpret",
+          "",
+          ""
+        ],
+        "practiceHint": "Write down both recipes side by side. Cross out every difference except the feature you want to test."
       }
     ],
     "lines": [
       152,
       156
     ],
-    "pass": "Make an attempt on every part. If a step remains open, label the assumption and show which conclusions depend on it. After the paper, rewrite two weak arguments from premises to conclusion."
+    "pass": "Clean a table without leaking information, design prediction-time features and verify a paired error comparison on held-out depots."
   },
   "D14": {
     "blocks": [
@@ -1565,7 +1614,8 @@
         "problems": [
           "D14.1",
           "D14.P4",
-          "D14.P8"
+          "D14.P8",
+          "D14.P10"
         ],
         "introduction": {
           "heading": "How can a model find groups without an answer key?",
@@ -1578,7 +1628,7 @@
           "answer": "After moving the points, a person near the old dividing line may be closer to the other group. Their assignment needs another look."
         },
         "heading": "Why the two updates belong together",
-        "check": "In the worked example 3 crosses the boundary after the first update. Changing just one feature’s units can change the partition in several dimensions. If there is only one feature and every value and centre is rescaled together, all distances change by the same factor and the assignments stay fixed.",
+        "check": "The first boundary is (0 + 4)/2 = 2. Sending the tie left gives groups [0,2] and [3,9], with means 1 and 6. Their boundary is 3.5, so 3 moves left. Scaling everything by 100 moves the boundaries to 200 and 350 without changing assignments. Scaling just one feature can change which centre is closest.",
         "signposts": [
           "",
           "",
@@ -1593,7 +1643,8 @@
           "correct": 0,
           "repair": "Recompute distances after moving the centres. Three is now two units from 1 and three from 6."
         },
-        "bridge": "A point near the dividing line changes groups abruptly. How could you keep track of uncertainty about that assignment?"
+        "bridge": "A point near the dividing line changes groups abruptly. How could you keep track of uncertainty about that assignment?",
+        "practiceHint": "Mark the midpoint before moving either centre. After assigning every point, recompute both means together."
       },
       {
         "anchor": "D14-2",
@@ -1645,7 +1696,8 @@
           "correct": 0,
           "repair": "The second Gaussian still assigns positive density near zero. Both machines contribute to the denominator."
         },
-        "bridge": "Keep both responsibilities when clusters overlap. Next compare what happens when the groups curve around one another."
+        "bridge": "Keep both responsibilities when clusters overlap. Next compare what happens when the groups curve around one another.",
+        "practiceHint": "Subtract the two first-machine shares for each observation. Compare the sizes of the changes regardless of direction."
       },
       {
         "anchor": "D14-3",
@@ -1674,7 +1726,7 @@
           "answer": "Separate paths may become connected through dense neighbourhoods and merge into a single cluster."
         },
         "heading": "Can a cluster bend around another one?",
-        "check": "When ε grows, more pairs become neighbours. Noise can join a group and separate groups can merge. If a feature is rescaled, recompute distances before interpreting a fixed radius. For the plotted crescents, inspect the continuity of each arm and the isolated point separately.",
+        "check": "Compare the same points before and after scaling at fixed ε. Then hold that scaling fixed and vary ε. Count noise points separately and check whether the two arms merge. Hard labels conceal how close a point is to an alternative group. For a mixture model, compare shares of 0.51 and 0.99 for the winning group. Both lead to the same hard choice.",
         "signposts": [
           "",
           "Find neighbours along a curve",
@@ -1689,7 +1741,8 @@
           "correct": 1,
           "repair": "A nearest centre always exists in K-means. DBSCAN needs a nearby core point and none lies within 0.25 of 2."
         },
-        "bridge": "Before interpreting a cluster plot, check which distances were lost when the data were projected onto the page."
+        "bridge": "Before interpreting a cluster plot, check which distances were lost when the data were projected onto the page.",
+        "practiceHint": "Draw a radius around a point near the gap. Count neighbours again after changing only one setting."
       },
       {
         "anchor": "D14-4",
@@ -1705,7 +1758,7 @@
         "requires": "Matrix products",
         "lesson": "Principal component analysis (PCA) seeks the axis that preserves the most variation. Subtract each training column’s mean to get X. Project onto unit direction v. The coordinates Xv have mean zero, so their sample variance is their squared length divided by n−1. This equals $v^\\top C v$ for covariance matrix $C=X^\\top X/(n-1)$.\n\nStart in two dimensions with centred points (±2,0) and (0,±1). For a unit direction (a,b), the projected squared lengths sum to $8a^2+2b^2=2+6a^2$. This is largest when the ruler lies horizontally. The cross term vanishes because the two coordinate columns have dot product zero.\n\nAn eigenvector u satisfies $Cu=\\lambda u$. For a unit u, its eigenvalue λ is the variance along that axis. A symmetric covariance matrix has perpendicular unit eigenvectors forming an eigenbasis.\n\nExpress your chosen unit direction v in that basis. Its squared coordinates are nonnegative and sum to one. Projected variance is therefore a weighted average of eigenvalues. No average can beat the largest, so choose that eigenvector.\n\nSingular value decomposition (SVD) writes $X=U\\Sigma V^\\top$. In the reduced form, U has perpendicular unit columns. This makes $U^\\top U=I$, leaving $X^\\top X=V\\Sigma^2V^\\top$. Columns of V give principal directions. Square each singular value and divide by n−1 for its sample variance.",
         "example": "The horizontal sum of squares is 4 + 4 = 8. The vertical sum is 1 + 1 = 2. The shared variance divisor cancels, giving 8/(8 + 2) = 80%. Projecting onto the horizontal axis drops both vertical points to the origin. Mean squared reconstruction error is (0 + 0 + 1 + 1)/4 = 0.5 per row.",
-        "practice": "Project (−2,0), (2,0), (0,1) and (0,−1) onto the horizontal axis. Add the mean (3,1) back. Which two original points are now indistinguishable? What risk does this create for clustering?",
+        "practice": "The centred points are (−2,0), (2,0), (0,1) and (0,−1). Project them onto the horizontal axis, then restore the mean (3,1). Which original points become indistinguishable? Why could that matter for clustering?",
         "problems": [
           "D14.4",
           "D14.5",
@@ -1725,7 +1778,7 @@
           "answer": "The reconstruction is (2, 0). Its vertical error has magnitude 3, contributing 9 to squared reconstruction error."
         },
         "heading": "Choose an axis by the variation it preserves",
-        "check": "After restoring the mean, the reconstructed points are (1,1), (5,1) and two copies of (3,1). A small reconstruction error answers a compression question. For curved groups, separately check whether the projection collapses distinct arms before using it for clustering.",
+        "check": "The centred points (0,1) and (0,−1) both project to (0,0). Their original coordinates were (3,2) and (3,0). Both reconstruct as (3,1). The other reconstructions are (1,1) and (5,1). A clustering method using only the projection can no longer distinguish the first pair.",
         "signposts": [
           "",
           "",
@@ -1742,7 +1795,8 @@
           "correct": 1,
           "repair": "Adding lengths gives two thirds. Variance compares squared lengths, so a displacement of two contributes four times as much as one."
         },
-        "bridge": "Use reconstruction error to describe what your projection discarded before you cluster the compressed points."
+        "bridge": "Use reconstruction error to describe what your projection discarded before you cluster the compressed points.",
+        "practiceHint": "Write each centred point as a horizontal part plus a vertical part. Which pairs share the part you keep?"
       }
     ],
     "lines": [
@@ -1773,7 +1827,8 @@
         "problems": [
           "D15.1",
           "D15.P5",
-          "D15.P7"
+          "D15.P7",
+          "D15.P9"
         ],
         "introduction": {
           "heading": "Why can a move be valuable when it pays nothing immediately?",
@@ -1802,7 +1857,8 @@
           "correct": 0,
           "repair": "Using 4 would read the new value of B in the same sweep. Every update must read the previous table."
         },
-        "bridge": "The table used every transition. Now learn from just the one transition a robot actually sees."
+        "bridge": "The table used every transition. Now learn from just the one transition a robot actually sees.",
+        "practiceHint": "Write the return from each action separately. How many steps elapse before each reward arrives?"
       },
       {
         "anchor": "D15-2",
@@ -1859,7 +1915,8 @@
           "correct": 1,
           "repair": "Four is the target. The gap is two and this update closes only a quarter of it."
         },
-        "bridge": "Separate the target from the update in your code. That same distinction will help you debug gradient steps."
+        "bridge": "Separate the target from the update in your code. That same distinction will help you debug gradient steps.",
+        "practiceHint": "List the two episode numbers under each plotted mean. Which episodes influence two neighbouring points?"
       }
     ],
     "lines": [
@@ -1916,7 +1973,8 @@
           "correct": 0,
           "repair": "Zero logits become ones after exponentiation. The three equal terms still share one unit of probability."
         },
-        "bridge": "A shared shift should leave loss unchanged. Use this as a quick check before testing each derivative."
+        "bridge": "A shared shift should leave loss unchanged. Use this as a quick check before testing each derivative.",
+        "practiceHint": "Begin with the probability row. Which column changes when you subtract the one-hot target?"
       },
       {
         "anchor": "D16-2",
@@ -1953,7 +2011,7 @@
           "answer": "Both evaluations may round to the same stored loss. Their computed difference then vanishes even if the exact mathematical values differ."
         },
         "heading": "Decide whether a mismatch is a bug",
-        "check": "A common ratio across nearly every failed coordinate suggests a missing mean or an extra division. Errors confined to one column suggest an indexing fault. If gradient checks pass but validation loss rises while training loss falls, inspect overfitting and the split before rewriting the derivative.",
+        "check": "If a perturbation crosses zero at a ReLU, retry away from the bend. If only tiny steps fail, the two losses may round to the same number. Try a larger step and double precision. A common factor across many coordinates suggests a missing batch average. A single failing column suggests an index error.",
         "signposts": [
           "",
           "",
@@ -1968,7 +2026,8 @@
           "correct": 0,
           "repair": "The interval straddles two slopes. Move both endpoints to the positive side to test the ordinary derivative."
         },
-        "bridge": "Before training a larger network, check a small input whose output you can work out by hand."
+        "bridge": "Before training a larger network, check a small input whose output you can work out by hand.",
+        "practiceHint": "Record both perturbed losses and the sign of each hidden input. Did either perturbation cross a ReLU bend?"
       }
     ],
     "lines": [
@@ -2028,7 +2087,8 @@
           "correct": 1,
           "repair": "Each patch has three channels. A filter needs 27 weights before adding its bias, even when it produces a single output channel."
         },
-        "bridge": "Reusing weights lets a feature appear in many places. Whether a transformed image keeps its label is a separate question."
+        "bridge": "Reusing weights lets a feature appear in many places. Whether a transformed image keeps its label is a separate question.",
+        "practiceHint": "Draw one channel as a grid. Count the valid window starts along a single edge before considering the other channels."
       },
       {
         "anchor": "D17-2",
@@ -2067,7 +2127,7 @@
           "answer": "Inspect the corresponding rows of the confusion matrix and a few misclassified images. Check whether cropping removed details such as sleeves or hems."
         },
         "heading": "Distinguish a useful transformation from a changed label",
-        "check": "Compare the same image IDs before and after changing one transformation. If a class loses recall, inspect newly misclassified examples for cropped evidence or reversed labels. Check that the reloaded class names still correspond to the same output columns.",
+        "check": "For each true class, divide the number correct by the number of validation images of that class. Subtract old recall from new recall. The most negative change identifies the largest drop. If none is negative, report that. Inspect the changed images for lost details and verify that class names still match output columns.",
         "signposts": [
           "",
           "",
@@ -2083,7 +2143,8 @@
           "correct": 1,
           "repair": "Precision also needs the coats and other garments wrongly predicted as shirts. Those appear in other rows."
         },
-        "bridge": "Keep the meaning of each row explicit. Text models also depend on a stable mapping from observations to columns."
+        "bridge": "Keep the meaning of each row explicit. Text models also depend on a stable mapping from observations to columns.",
+        "practiceHint": "Group images by true label. For each group, pair the old and new predictions by image ID."
       }
     ],
     "lines": [
@@ -2108,7 +2169,7 @@
         "requires": "Counts and logarithms",
         "lesson": "On a compact day use 35 minutes here and 40 for cosine and attention. The 90-minute plan reserves another 15 minutes for corrections. Use longer sessions for implementation and error analysis.\n\nA tokenizer chooses the units you count. A unigram records a token by itself. Bigrams record pairs of adjacent tokens in order. The same idea extends to n-grams, consecutive runs of n tokens. Longer sequences retain more order but leave fewer examples of each pattern.\n\nTerm frequency (TF) counts appearances in one document. Inverse document frequency (IDF) rewards rarity across documents. For N training pages, let df count pages containing the word. Multiply its raw count by $\\ln(N/df)$ to get TF-IDF.\n\nA word on every page gets weight zero because ln 1 = 0. Fit vocabulary and frequencies on training text. If every query term has zero weight, its vector has zero length. Choose a fallback before dividing by that length for cosine similarity.\n\nA bigram language model asks a different question. Given the previous token, what comes next? If “very” precedes red three times and blue once, their estimated probabilities are 3/4 and 1/4. With three possible successors including green, add one to every count. Now the probabilities are 4/7, 2/7 and 1/7. The added mass lets the model handle an unseen transition.\n\nTry counting “helpful” and “not helpful” after removing “not”. Both rows now look identical. Neither logistic regression nor Naive Bayes can recover the missing distinction. Keeping the negation and adding a “not helpful” bigram gives the model a way to recognize the phrase.",
         "example": "With raw term counts the weight is 2 ln(3/1). In a language model you count possible next words instead. Suppose the prefix appears twice and four successors are possible. Add one to every count. A previously unseen successor gets probability 1/(2 + 4).",
-        "practice": "In “red fish” and “blue fish”, calculate the unsmoothed TF-IDF weights for “red” and “fish”. What changes if “red” occurs twice on the same page?",
+        "practice": "Use raw term counts, IDF = ln(number of documents / documents containing the word) and no vector normalization. In “red fish” and “blue fish”, find the weights of “red” and “fish” in the first document. What changes if “red” appears twice there?",
         "problems": [
           "D18.1",
           "D18.P3",
@@ -2144,7 +2205,8 @@
           "correct": 0,
           "repair": "Count pages for document frequency. The repeated word changes only the within-page count."
         },
-        "bridge": "Counts tell you how often a word appears. To distinguish its meanings, look at the words around it."
+        "bridge": "Counts tell you how often a word appears. To distinguish its meanings, look at the words around it.",
+        "practiceHint": "Keep separate counts for occurrences on this page and pages containing the word. Which count changes on repetition?"
       },
       {
         "anchor": "D18-2",
@@ -2198,7 +2260,8 @@
           "correct": 1,
           "repair": "Zeroing the value leaves three quarters of the weight wasted. Exclude the forbidden score before normalizing."
         },
-        "bridge": "Masking stops future words leaking into a prediction. During evaluation, keep related examples from leaking across the split."
+        "bridge": "Masking stops future words leaking into a prediction. During evaluation, keep related examples from leaking across the split.",
+        "practiceHint": "Make a table with one row per token. Put the score and the value in different columns before applying the mask."
       }
     ],
     "lines": [
@@ -2240,7 +2303,7 @@
           "answer": "A crop and its original share most of their content. Keeping all training variations on the training side prevents a near copy from reaching validation."
         },
         "heading": "Decide what the next example will have in common",
-        "check": "Show one pair of related examples that must stay together. Then report both the majority-class score and a metric that can reveal rare-class failure. If the rare class is absent from validation, state that its recall cannot be measured there.",
+        "check": "Keep two crops of one photo together, or two messages from one template. Count distinct sources and examples per class in each split. If a class has no validation examples, you cannot estimate its recall there. Revisit the split before comparing your baseline and candidate. The three blocks use 185 minutes, leaving 115 of the 300 minutes.",
         "signposts": [
           "",
           "",
@@ -2255,7 +2318,8 @@
           "correct": 0,
           "repair": "Nine out of ten describes overall accuracy. Restrict the denominator to the one actual positive for recall."
         },
-        "bridge": "Preserve the class order with the model so you can repeat this check after reloading."
+        "bridge": "Preserve the class order with the model so you can repeat this check after reloading.",
+        "practiceHint": "Find two rows with a shared source. Count independent sources per class as well as individual rows."
       },
       {
         "anchor": "D19-2",
@@ -2305,7 +2369,8 @@
           "correct": 1,
           "repair": "The two numbers stayed fixed. The name attached to column zero changed, so the same maximum now names a different animal."
         },
-        "bridge": "After verifying that the score is reproducible, ask how much confidence the sample size justifies."
+        "bridge": "After verifying that the score is reproducible, ask how much confidence the sample size justifies.",
+        "practiceHint": "Build a two-by-two table of correct and incorrect outcomes before and after the change. Inspect both off-diagonal cells."
       }
     ],
     "lines": [
@@ -2334,7 +2399,8 @@
         "problems": [
           "D20.1",
           "D20.P5",
-          "D20.P6"
+          "D20.P6",
+          "D20.P8"
         ],
         "introduction": {
           "heading": "How much should we trust an error rate measured on a sample?",
@@ -2365,7 +2431,8 @@
           "correct": 1,
           "repair": "Try −6 ≤ −2. Dividing both sides by −2 gives 3 ≥ 1. Your result should put a lower limit on sample size."
         },
-        "bridge": "More candidate models cost more evidence. How can you describe the flexibility of a family with infinitely many settings?"
+        "bridge": "More candidate models cost more evidence. How can you describe the flexibility of a family with infinitely many settings?",
+        "practiceHint": "Start from the upper bound on the failure probability. Watch the inequality direction when dividing by a negative number."
       },
       {
         "anchor": "D20-2",
@@ -2420,7 +2487,8 @@
           "correct": 0,
           "repair": "Preserve the order but move all scores close to 0.5. The labels still rank perfectly while confidence changes."
         },
-        "bridge": "To reason about uncertainty, specify the event and the evidence behind each probability."
+        "bridge": "To reason about uncertainty, specify the event and the evidence behind each probability.",
+        "practiceHint": "First calculate one squared error for each distinct score. Then ask how many examples support each estimated frequency."
       }
     ],
     "lines": [
@@ -2468,7 +2536,7 @@
           "answer": "Only the off-off combination leaves it dark. That happens one quarter of the time, so the lamp glows three quarters of the time."
         },
         "heading": "Read a graph as a recipe for a probability table",
-        "check": "B’s blanket is A, D and C. The fork through A is open unless A is observed. The collider through D opens on observing D. For the enumeration, given A = 1 the four B,C probabilities for 00, 01, 10, 11 are 0.04, 0.16, 0.16, 0.64. Reverse these for A = 0 and multiply each row by 0.5. Only 00 fails the OR test.",
+        "check": "In B,C order 00, 01, 10, 11 the joint probabilities for A = 0 are 0.32, 0.08, 0.08, 0.02. For A = 1 they are 0.02, 0.08, 0.08, 0.32. Only 00 gives D = 0. Each row of four sums to 0.5. The fork through A stays open. Observing D also opens the collider path through D.",
         "signposts": [
           "",
           "",
@@ -2485,7 +2553,8 @@
           "correct": 0,
           "repair": "The product 0.8 × 0.8 counts only both on. The lamp fails only when both switches are off."
         },
-        "bridge": "Carry the normalized posterior forward. In a hidden chain it becomes the starting belief for the next prediction."
+        "bridge": "Carry the normalized posterior forward. In a hidden chain it becomes the starting belief for the next prediction.",
+        "practiceHint": "Make four rows for each value of A. Multiply the two conditional factors within each row before applying the OR rule."
       },
       {
         "anchor": "D21-2",
@@ -2537,7 +2606,8 @@
           "correct": 0,
           "repair": "Staying contributes 0.60. Switching from the other state adds 0.2 × 0.25 = 0.05."
         },
-        "bridge": "When several paths reach one state, decide whether you need their total probability or the cheapest route."
+        "bridge": "When several paths reach one state, decide whether you need their total probability or the cheapest route.",
+        "practiceHint": "Keep the sum of the weights in the margin. What question does that sum answer before you divide by it?"
       }
     ],
     "lines": [
@@ -2595,7 +2665,8 @@
           "correct": 1,
           "repair": "The beam discarded B altogether. A priority queue that retained B could still explore it."
         },
-        "bridge": "Before comparing speed, establish whether the search preserves every route required for a valid plan."
+        "bridge": "Before comparing speed, establish whether the search preserves every route required for a valid plan.",
+        "practiceHint": "Pick a small maze and trace reachable cells by hand. Make sure the two searches allow the same moves."
       },
       {
         "anchor": "D22-2",
@@ -2652,7 +2723,8 @@
           "correct": 0,
           "repair": "The relaxed move preserves the original location. It still does nothing to establish the unlocked goal."
         },
-        "bridge": "Use a relaxed cost as a lower bound. Verify the actual deliverable against the original requirements."
+        "bridge": "Use a relaxed cost as a lower bound. Verify the actual deliverable against the original requirements.",
+        "practiceHint": "Inspect the last action needed to reach A. For the constraint triangle, distinguish a partner on one edge from a complete assignment."
       }
     ],
     "lines": [
@@ -2709,7 +2781,8 @@
           "correct": 1,
           "repair": "Two readings from one site share its conditions. Seeing that site during training makes the test easier than deployment."
         },
-        "bridge": "Keep site IDs for evaluation even if the model never sees them. They let you inspect where errors concentrate."
+        "bridge": "Keep site IDs for evaluation even if the model never sees them. They let you inspect where errors concentrate.",
+        "practiceHint": "Keep an untouched copy of the template. Compare the saved file against that copy instead of another sorted list."
       },
       {
         "anchor": "D23-2",
@@ -2747,7 +2820,7 @@
           "answer": "Each square is 9. Their mean is 9 and its square root is 3, so the error is three degrees despite the zero signed mean."
         },
         "heading": "Which change deserves the credit?",
-        "check": "Show the signed means, +3 and −3. RMSE is 3 at both sites. It captures the size of the misses but hides which way to correct each offset.",
+        "check": "With prediction minus observation, site means of +3 and −3 indicate overprediction and underprediction respectively. Overall signed error averages to zero, but RMSE = √((9 + 9 + 9 + 9)/4) = 3. Show both site means to identify the direction of each offset. Check more examples before treating it as persistent.",
         "signposts": [
           "",
           "What changed on the same examples?",
@@ -2763,7 +2836,8 @@
           "correct": 1,
           "repair": "The sum is zero even though each prediction misses by three. Examine magnitude and direction separately."
         },
-        "bridge": "Use the same subgroup check when a recommendation system reports one impressive average."
+        "bridge": "Use the same subgroup check when a recommendation system reports one impressive average.",
+        "practiceHint": "Make two columns for each site, one for signed errors and one for squares. Which column preserves direction?"
       }
     ],
     "lines": [
@@ -2821,7 +2895,8 @@
           "correct": 0,
           "repair": "Three would give both values the same weight. The second key receives three times the weight of the first."
         },
-        "bridge": "A weighted average describes what the model combines. Evaluation asks whose outcomes that average may conceal."
+        "bridge": "A weighted average describes what the model combines. Evaluation asks whose outcomes that average may conceal.",
+        "practiceHint": "Compute the first coordinate for both rows before mixing the second coordinate. Reuse each row’s weights."
       },
       {
         "anchor": "D24-2",
@@ -2864,7 +2939,7 @@
           "answer": "No. If each group had four relevant books, retrieving four for one group and one for the other gives recalls of 100 percent and 25 percent."
         },
         "heading": "What can a recommendation score conceal?",
-        "check": "Selection rates agree at 4/10. The recalls are 3/4 and 1/2. The pooled recall is 4/6, which weights groups by their numbers of relevant books. Averaging the two recalls equally instead gives 5/8. Decide which population your reported metric represents.",
+        "check": "Both selection rates are 4/10. Recall is 3/4 for A and 1/2 for B. Pooled recall is (3 + 1)/(4 + 2) = 4/6. A contributes four of the six relevant books, so its recall has twice the weight of B’s. Giving the groups equal weight yields (3/4 + 1/2)/2 = 5/8.",
         "signposts": [
           "",
           "What can a model learn by rebuilding a reading history?",
@@ -2881,7 +2956,8 @@
           "correct": 0,
           "repair": "Four out of ten measures selection. Recall divides relevant recommendations by all relevant items in that group."
         },
-        "bridge": "When choosing a repair, measure what went wrong in the affected group before ranking fixes."
+        "bridge": "When choosing a repair, measure what went wrong in the affected group before ranking fixes.",
+        "practiceHint": "Write the denominator beside every fraction. For a pooled rate, combine the underlying counts before dividing."
       }
     ],
     "lines": [
@@ -2935,7 +3011,8 @@
           "correct": 0,
           "repair": "The largest single loss need not be the largest recoverable total. Count independent losses once each."
         },
-        "bridge": "Turn the leading cause into a new test that would fail if the old rule were still in use."
+        "bridge": "Turn the leading cause into a new test that would fail if the old rule were still in use.",
+        "practiceHint": "Write the residual and its derivative side by side. Reverse the convention in both columns."
       },
       {
         "anchor": "D25-2",
@@ -2983,7 +3060,8 @@
           "correct": 1,
           "repair": "Averaging the two means directly gives the lone example the same influence as three examples. Recover the totals first."
         },
-        "bridge": "During the theory paper, note which repairs survive new numbers without relying on a familiar layout."
+        "bridge": "During the theory paper, note which repairs survive new numbers without relying on a familiar layout.",
+        "practiceHint": "Turn each mean back into a total using its group size. Count how many observations contributed overall."
       }
     ],
     "lines": [
@@ -3004,10 +3082,10 @@
           "checking",
           "Paper assembly"
         ],
-        "requires": "D13 triage",
+        "requires": "D01 · written reasoning",
         "lesson": "Before starting the external rehearsal, choose five or six unseen multipart problems spanning several areas, such as optimization, inference, search, kernels, evaluation and an unfamiliar synthesis. Replace recognized prompts and record the source and marking criteria separately from local attempts.\n\nFor a 300-minute paper, spend the first 20 minutes identifying dependencies. Use minutes 20–180 for accessible work, 180–270 for harder arguments and partial results, and the last 30 for checks. Mark the independent parts you can start even when an earlier proof is unfinished.\n\nA question worth 12 marks in 30 minutes averages 2.5 minutes per mark. Ten minutes stuck on a two-mark lemma is a reason to reassess. Write exactly what is missing, state what would follow if it were true and move to an independent part. On returning, a precise missing inequality is easier to attack than an empty page.",
         "example": "Write “Assuming the bound from A” and use it to work B. Mark the missing proof on your outline. If a later part needs only B, continue under the same assumption. Return to A during the proof slot.",
-        "practice": "On a blank outline, mark one result used by two later parts. Suppose its proof stalls. What can you write down without pretending the proof is finished?",
+        "practice": "On a blank outline, mark a result needed by a later part. Suppose its proof stalls. Write one claim you can check directly and one conclusion that still depends on the missing proof.",
         "problems": [
           "D26.1",
           "D26.2",
@@ -3029,7 +3107,7 @@
           "answer": "At minute 270, or four hours and thirty minutes after the start. Use that boundary when deciding whether to begin another long argument."
         },
         "heading": "Plan for the parts you can still solve",
-        "check": "Your outline should distinguish prerequisites from merely adjacent parts. Label the required lemma and its direction. A later calculation can still be checked conditionally, but it cannot retroactively establish the assumption it uses.",
+        "check": "For example, label A as the unproved claim “Every route costs at least 12.” In B, verify an actual route costs 12. In C, write “If A holds, the route in B is optimal because it attains the lower bound.” The route cost is independently checkable. The optimality claim remains conditional.",
         "signposts": [
           "",
           "",
@@ -3044,7 +3122,8 @@
           "correct": 1,
           "repair": "An unmarked assumption hides the gap. State exactly which result B relies on so the later steps can be checked."
         },
-        "bridge": "During review, find the first unsupported implication before rewriting the whole proof."
+        "bridge": "During review, find the first unsupported implication before rewriting the whole proof.",
+        "practiceHint": "Draw arrows from the shared result to each dependent part. Which calculation could a reader verify under an explicit assumption?"
       },
       {
         "anchor": "D26-2",
@@ -3092,7 +3171,8 @@
           "correct": 0,
           "repair": "Both proposed directions include the boundary. A point strictly to one side can distinguish them."
         },
-        "bridge": "Use the same test tomorrow. Rebuild the rule and check a case where a plausible alternative fails."
+        "bridge": "Use the same test tomorrow. Rebuild the rule and check a case where a plausible alternative fails.",
+        "practiceHint": "Place the boundary on a number line. Try a point strictly on one side in the original inequality."
       }
     ],
     "lines": [
@@ -3146,7 +3226,8 @@
           "correct": 1,
           "repair": "Five is the target. The estimate moves only halfway from 4 toward it."
         },
-        "bridge": "Use a changed condition such as termination to test whether you remembered the rule or just the number."
+        "bridge": "Use a changed condition such as termination to test whether you remembered the rule or just the number.",
+        "practiceHint": "Write two targets before updating either estimate. Which target can depend on the next state?"
       },
       {
         "anchor": "D27-2",
@@ -3194,7 +3275,8 @@
           "correct": 0,
           "repair": "File presence tests storage. Send a known example through the entire pipeline to test its meaning."
         },
-        "bridge": "Finish with a clean run, a verified output and a short list of any checks you still cannot explain."
+        "bridge": "Finish with a clean run, a verified output and a short list of any checks you still cannot explain.",
+        "practiceHint": "Choose a specific failure you might miss on a normal run. What is the smallest input on which you know the correct result?"
       }
     ],
     "lines": [

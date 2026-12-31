@@ -97,10 +97,10 @@
   ],
   "D13-1": [
     {
-      "title": "A persuasive pattern",
-      "prompt": "A student claims that n²+n+41 is prime for every nonnegative integer n after trying n from 0 to 9. Find a failure without testing every larger number.",
-      "hint": "Choose n so every term shares the constant factor.",
-      "answer": "At n = 41 the expression equals 41 × 43. Both factors exceed one. One counterexample settles a universal claim. The ten successful tests could never establish it."
+      "title": "An impossible improvement",
+      "prompt": "A scaler is fitted on every row before a train and validation split. No labels were used. Explain the leak and give a small example in which the training mean changes.",
+      "hint": "Add one very large observation only to validation.",
+      "answer": "Training values of 2 and 4 have mean 3. Pooling a validation value of 90 gives mean 32. Even the transformed training values now depend on the held-out example. Split first and reuse only the training mean and scale for both transformations."
     }
   ],
   "D14-2": [

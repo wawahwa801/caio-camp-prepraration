@@ -16,7 +16,7 @@ Lesson status is New, Practising or Independent. Independent requires full unaid
 
 Timeline completion uses only Priority and Core questions. Camp priority is derived from the course on every load. Changing a requirement leaves the original grades, retry history and mock records intact. The three optional evidence records use `v1/evidence/D12.5`, `v1/evidence/D19.5` and `v1/evidence/D23.5`. They are included in private folder backups. Changing the written evidence clears its self-check.
 
-Reading positions use `reading/1/Dxx` in browser local storage. They contain a section or exercise identifier, element index and vertical offset. They stay out of the private folder. Diagram predictions and D00 choices live in memory.
+Reading positions use `reading/1/Dxx` in browser local storage except for the replacement Day 13 lesson, which uses `reading/2/D13`. This keeps old paper bookmarks separate. They contain a section or exercise identifier, element index and vertical offset. They stay out of the private folder. Diagram predictions and D00 choices live in memory.
 
 ## Integration
 
@@ -52,13 +52,15 @@ In Learn, choose **Note heading** after selecting a passage to link the highligh
 
 ## Private importer
 
+Both the original and current 116-question rosters are recognized. Responses for D13.1–D13.5 keep their original keys and appear in **Previous Day 13 · Scientific round archive**. They do not populate D13.6–D13.10 or count toward the replacement lesson.
+
 The separate importer accepts a private UTF-8 JSON file with five arrays of paragraph strings named questions, solutions, notes, errors and study. Keep the file outside the repository and close the app. First run `node private-import.mjs --preview /absolute/path/to/private-file.json`. Review candidate IDs, line counts and any uncertain paragraph boundaries. Fix duplicate, unknown or unpaired IDs before proceeding. Preview prints no answer text and creates no archive or revision.
 
 Run `node private-import.mjs /absolute/path/to/private-file.json` to apply the import. The importer checks question and solution IDs, archives original paragraphs under imports and adds nonempty responses and notes by stable key. Re-import preserves edited values and reports conflicting IDs. Inspect ambiguous boundaries before import. This parser assumes each numbered question occupies one paragraph followed by response lines. Blank tabs create no entries. Original question and solution text stays outside the app. Imported responses appear in the private notebook and under **Imported response · ungraded** on the matching question. They never replace lesson drafts or execute code.
 
 ## Verification
 
-Run `npm test`, or `CAIO_LABS=1 npm test` with the local Python environment prepared. Tests use disposable profiles and synthetic records. They cover duplicate imports, conflicting edits, interrupted and corrupt copies, stale writes, fresh-browser recovery, rollback, annotation reattachment, assessments, checked retries, space budgets, shared attachments, offline previews and notebook exports. The Stream 4 suite also checks 1,500 generated variants, daily answer examples, edits during an upload, a simulated quota failure, legacy JSON, checksum rejection and D25 ranking.
+Run `npm test`, or `CAIO_LABS=1 npm test` with the local Python environment prepared. Tests use disposable profiles and synthetic records. They cover duplicate imports, conflicting edits, interrupted and corrupt copies, stale writes, fresh-browser recovery, rollback, annotation reattachment, assessments, checked retries, space budgets, shared attachments, offline previews and notebook exports. The Stream 4 suite also checks 3,000 generated variants, daily answer examples, edits during an upload, a simulated quota failure, legacy JSON, checksum rejection and D25 ranking.
 
 
 ## Attempt history
@@ -92,7 +94,7 @@ For a synthetic restore, begin with `{"v1/session/D18":"15","v1/D18.1/Learn":"sa
 
 ## Independent retests
 
-Existing assessment records remain valid. A fresh retest stores a round boundary and a separate answer, Python source, project and run history inside the problem’s Assessment record. The boundary is the number of submissions before the fresh attempt. Only later submissions affect assistance for this round. Backup validation checks that boundary and applies the existing project and run checks to the nested workspace. Original editor files and graded review entries stay separate. Confirming a decision and returning to the original workspace ends the temporary workspace. Export any retest project you wish to keep before leaving it.
+Existing assessment records remain valid. A fresh retest stores a round boundary and a separate answer, scratchpad, Python source, project and run history inside the problem’s Assessment record. The optional `retest.working` string holds text and image references. Older retests without this field open with an empty pad. Submission copies the working into the attempt, so later edits leave that copy intact. The boundary is the number of submissions before the fresh attempt. Only later submissions affect assistance for this round. Backup validation checks that boundary and applies the existing project and run checks to the nested workspace. Original editor files and graded review entries stay separate. Confirming a decision and returning to the original workspace ends the temporary workspace. Export any retest project you wish to keep before leaving it.
 
 A code retest has a persistent workspace identifier. The kernel runs under `~/Library/Application Support/CAIO/retests/<identifier>/work/projects/` with separate files and checkpoints. A prior saved retest without an identifier uses a stable problem and round directory. Browser backup restores the retest's draft and recorded history. Export important generated artifacts separately before leaving a retest.
 

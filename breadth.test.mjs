@@ -73,7 +73,7 @@ try{
  assert.equal(count,14)
  const click=t=>p.getByRole('button',{name:t,exact:true}).click()
  const menu=p.locator('.variant-menu')
- await day('D13')
+ await day('D26')
  await menu.locator('summary').click()
  await p.getByLabel('Official task ID').fill('sample-01')
  await click('Mark seen')
@@ -128,7 +128,7 @@ out['label'] = ((test[cols].values[:,None,:]-means)**2).sum(2).argmin(1)`:"\nout
  console.log('Backup status',await p.locator('.backup').first().innerText().then(t=>t.slice(0,120)))
  const history=Object.entries(state.records).filter(([k])=>k.startsWith('v1/variant/')).map(([,v])=>JSON.parse(v))
  assert.equal(history.length,5)
- assert.equal(state.records['v1/seen/D13'],'sample-01')
+ assert.equal(state.records['v1/seen/D26'],'sample-01')
  assert.equal(history.filter(x=>x.finished&&x.rubric.length===4).length,5)
  assert.notDeepEqual(...history.filter(x=>x.day==='D26').map(x=>x.questions))
  for(const record of history.filter(x=>x.csv)){

@@ -182,18 +182,18 @@
     "correct": 1
   },
   "D13-1": {
-    "title": "Find a proof by asking what survives a move",
-    "context": "Imagine a board with ten lit squares. A move flips exactly two different squares. Could you reach a position with one lit square? Searching every sequence would be a formidable graph problem. Look instead for a quantity that each edge of the graph preserves. Such a quantity is an invariant.",
-    "predict": "What survives every legal move?",
+    "title": "Why can cleaner data give a worse estimate?",
+    "context": "A depot loses its distance readings whenever the scanners overheat. The busiest shifts are the most likely to overheat. Those shifts also have the longest delays. A teammate deletes every incomplete row and reports a lower validation error.",
+    "predict": "What population does that score describe?",
     "choices": [
-      "Parity of the lit count",
-      "The lit count itself"
+      "All dispatches",
+      "Dispatches with recorded distances"
     ],
-    "why": "Flipping two dark squares adds two. Flipping two lit squares removes two. Flipping one of each leaves the count unchanged. Those three cases cover every move.",
-    "method": "Turn the observation into induction. Let P(k) say that after any k moves the count is even. P(0) holds because ten is even. Assume P(k) and take any legal next move. Each possible change is even, so P(k+1) follows. Thus one lit square is unreachable. Notice the order of discovery. We looked for an obstruction starting from the target, then wrote the proof forwards from the initial condition.",
-    "change": "Is every even target reachable if moves are restricted to two squares in the same row?",
-    "answer": "No. Each row now has its own parity invariant. On a two-row board starting dark, one lit square in each row has even total but is impossible. A necessary condition need not be sufficient.",
-    "correct": 0
+    "why": "The rows that disappeared are precisely the ones likely to be difficult. Deletion changes the set of trips in the evaluation. An accurate estimate for the remaining subset can still be a poor forecast for all customers.",
+    "method": "Keep the same validation parcels for each candidate. Fit a median on the observed training distances, impute the gaps and try a missingness flag. Compare errors separately for measured and missing distances, then weight the two groups by their expected frequencies. If the deployment system can decline predictions, report its coverage as well as its error.",
+    "change": "What would you check after a firmware upgrade eliminates almost all gaps?",
+    "answer": "The old flag may have acted as a proxy for congestion. Once nearly every reading is present, that signal vanishes. Test on later shifts, including busy ones. Try an available load measurement in place of the scanner fault.",
+    "correct": 1
   },
   "D14-1": {
     "title": "A cluster depends on the ruler",

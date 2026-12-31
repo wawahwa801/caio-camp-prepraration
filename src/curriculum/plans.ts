@@ -174,20 +174,18 @@ export const plans: Record<string, {
     "intro": "Use one project for the five tasks. Freeze IDs, target encoding and splits once. Treat macro F1 as primary and balanced accuracy as secondary. A valid simple submission comes first. Record the seed, preprocessing, metric, cost and failure case for each candidate. Keep final holdout scores separate."
   },
   "D13": {
-    "title": "Scientific round",
-    "resources": [
-      "R12",
-      "R4",
-      "R13",
-      "R6"
-    ],
+    "title": "Data cleanup and feature engineering",
+    "resources": ["R11", "R9", "R10", "R16", "R17"],
     "schedule": [
-      [210, "Written attempts"],
-      [60, "Analysis and corrections"]
+      [45, "Define a prediction and audit the rows"],
+      [55, "Repair units and missing values in pandas"],
+      [60, "Design and interpret features"],
+      [60, "Compare representations on held-out depots"],
+      [50, "Check deployment shift and review decisions"]
     ],
-    "passRule": "Attempt every part, mark unjustified steps and rewrite two weak arguments.",
-    "refresher": "A sufficient condition proves the claim. A necessary condition alone may leave other possibilities.",
-    "intro": "Choose one route only. For the external route open R12, attempt untouched parts for 210 minutes and spend 60 minutes marking assumptions and corrections. Record part numbers and marks in Notes as Official paper. For the local route use the five practice questions including their own review time. Keep scores separate."
+    "passRule": "Rebuild a cleaned table without leakage, justify each derived feature and measure its contribution on identical held-out groups.",
+    "refresher": "A row is one example. A feature is an input available when making a prediction. A label is the outcome you learn later.",
+    "intro": "A dispatcher needs an arrival estimate before a van leaves. Follow a parcel from a messy export to a prediction, then check whether the feature you designed still helps at a depot the model has never seen."
   },
   "D14": {
     "title": "Clustering and PCA",

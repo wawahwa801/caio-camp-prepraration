@@ -4,6 +4,38 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {backups} from './backups.mjs'
 import {importProfile} from './private-import.mjs'
+import {build} from 'vite'
+
+const papers=await realpath(await mkdtemp(join(tmpdir(),'caio-paper-import-')))
+try{
+  const {output}=await build({logLevel:'silent',build:{ssr:'src/course.ts',write:false}})
+  const {lessons}=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
+  const current=lessons.map(l=>l.problem.id).filter(id=>!id.includes('.P'))
+  const original=current.map(id=>id.startsWith('D13.')?'D13.'+(Number(id.slice(4))-5):id)
+  function profile(ids){
+    const solutions=ids.map(id=>id+' [Core] Example')
+    return {questions:solutions.flatMap(line=>[line,'My answer to '+line]),solutions,notes:[],errors:[],study:[]}
+  }
+  for(const ids of [original,current]){
+    const preview=await importProfile(papers,profile(ids),{preview:true})
+    assert.equal(preview.matched,116)
+    assert.equal(preview.answers,116)
+  }
+  await assert.rejects(importProfile(papers,profile(['D13.11'])),/Unknown question/)
+  const old=profile(original)
+  assert.equal((await importProfile(papers,old)).added,116)
+  assert.equal((await importProfile(papers,old)).added,0)
+  const read=()=>backups(papers)({action:'current'})
+  assert.equal((await read()).records['v1/private/D13.6'],undefined)
+  const conflict=profile(['D13.1'])
+  conflict.questions[1]='Revised response'
+  assert.deepEqual((await importProfile(papers,conflict)).conflicts,['D13.1'])
+  assert.equal((await importProfile(papers,profile(current))).added,5)
+  const {records}=await read()
+  for(const id of ['D13.1','D13.5','D13.6','D13.10'])
+    assert.equal(records['v1/private/'+id],'My answer to '+id+' [Core] Example')
+  console.log('Original and replacement rosters import separately with stable keys')
+}finally{await rm(papers,{recursive:true,force:true})}
 
 const base=await realpath(await mkdtemp(join(tmpdir(),'caio-storage-')))
 try {

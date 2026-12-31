@@ -4,9 +4,13 @@ import {existsSync,mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs'
 import {build} from 'vite'
 import {runtime} from './runtime.mjs'
 
-const {output}=await build({logLevel:'silent',build:{ssr:'src/course.ts',write:false}})
-const course=await import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
-const lessons=course.lessons.filter(l=>/^D0[56]\.[1-5]$/.test(l.problem.id))
+async function load(name){
+  const {output}=await build({logLevel:'silent',build:{ssr:'src/'+name+'.ts',write:false}})
+  return import('data:text/javascript;base64,'+Buffer.from(output[0].code).toString('base64'))
+}
+const {solutionSteps}=await load('solutionSteps')
+const {lessons}=await load('course')
+const lesson=id=>lessons.find(l=>l.problem.id===id)
 const dir=mkdtempSync('/private/tmp/caio-')
 const {run,stop}=runtime(dir)
 async function check(project,source,action='test',expected='ok',mode='quick'){
@@ -15,9 +19,12 @@ async function check(project,source,action='test',expected='ok',mode='quick'){
   assert.equal(result.status,expected,JSON.stringify(result).slice(-1500))
   return result
 }
-function example(i){
-  return lessons[i].solution.split('\n\n').slice(1,-1).join('\n\n')
+function blocks(id){
+  const code=solutionSteps(lesson(id).solution).flatMap(step=>step.code?[step.code]:[])
+  assert.ok(code.length,id+' needs an executable example')
+  return code
 }
+const example=id=>blocks(id).join('\n')
 try {
   mkdirSync(dir+'/backup')
   writeFileSync(dir+'/backup/dummy','private')
@@ -38,7 +45,7 @@ try {
   stop()
   await job
   await check('D05.2','assert "x" not in globals()','cell')
-  await check('D05.2',lessons[1].starter+lessons[1].solution.slice(lessons[1].solution.indexOf('class Net')))
+  await check('D05.2',lesson('D05.2').starter+example('D05.2'))
   for(const [id,wrong] of Object.entries({
     'D05.2':'import torch\nmodel=torch.nn.Linear(20,1)',
     'D05.3':'import torch\nmodel=torch.nn.Sequential(torch.nn.Flatten(),torch.nn.Linear(784,8))\ntorch.save(model.state_dict(),"model.pt")',
@@ -56,12 +63,12 @@ try {
     if(id==='D06.3')assert.match(rejected.diagnostic.label,/fit_time · fold 1/)
   }
   for(const mode of ['fallback',process.env.FULL?'full':'quick']){
-    const result=await check('D05.3',lessons[2].starter+example(2),'test','ok',mode)
+    const result=await check('D05.3',lesson('D05.3').starter+example('D05.3'),'test','ok',mode)
     console.log(result.output.slice(-200))
   }
   // Stop a real FashionMNIST job at the first completed epoch.
-  const [init,loop]=example(2).split('for epoch in range(3):')
-  const prefix=lessons[2].starter+init
+  const [init,loop]=example('D05.3').split('for epoch in range(3):')
+  const prefix=lesson('D05.3').starter+init
   const jobSource=prefix+'for epoch in range(3):'+loop.split('\nmodel.load_state_dict')[0]+`
     save_checkpoint(epoch+1, model, opt, accuracy=acc)
     open("epoch-ready", "w").close()
@@ -82,39 +89,18 @@ with torch.no_grad():
     hits=sum((model(x).argmax(1)==y).sum().item() for x,y in validation)
 assert hits/len(valid)==state['extra']['accuracy']
 `,'run')
-  await check('D05.4',lessons[3].starter,'test','failed')
-  await check('D05.4',lessons[3].starter.replace('128, 8','128, 10'))
-  const stopping=example(4).split('\n').map(line=>'        '+line).join('\n')
-  await check('D05.5',lessons[4].starter+`
-import copy
-for rate in rates:
-    torch.manual_seed(42)
-    model = nn.Sequential(nn.Flatten(), nn.Linear(784,128), nn.ReLU(), nn.Linear(128,10))
-    opt = torch.optim.Adam(model.parameters(), lr=rate)
-    loss = nn.CrossEntropyLoss()
-    best, stale = float("inf"), 0
-    for epoch in range(1, 9):
-        model.train()
-        for x, y in batches:
-            opt.zero_grad()
-            loss(model(x), y).backward()
-            opt.step()
-        model.eval()
-        with torch.no_grad():
-            val_loss = sum(loss(model(x), y).item()*len(y) for x,y in validation)/len(valid)
-${stopping}
-    model.load_state_dict(state)
-    sweep.append((rate,42,best_epoch,best,epoch))
-print(sweep)
-`)
-  const pre=example(6).split('for clf')[0]
+  await check('D05.4',lesson('D05.4').starter,'test','failed')
+  await check('D05.4',lesson('D05.4').starter.replace('128, 8','128, 10'))
+  // Run the actual sweep, including its checkpoint selection, as printed in the lesson.
+  await check('D05.5',lesson('D05.5').starter+example('D05.5'))
+  const pre=blocks('D06.2')[0]+'\n'
   const textScores=await check('D06.2','scores=[.7,.6,"0.8",.9,.5]','test','failed')
   assert.equal(textScores.diagnostic.label,'test_score · fold 3')
   assert.equal(textScores.diagnostic.expected,'a number')
-  const folds=await check('D06.2',lessons[6].starter+example(6))
+  const folds=await check('D06.2',lesson('D06.2').starter+example('D06.2'))
   console.log(folds.output.slice(-300))
-  await check('D06.3',lessons[7].starter+pre+example(7))
-  const exportCode=lessons[8].starter+pre+'chosen = make_pipeline(pre, LogisticRegression())\n'+example(8)
+  await check('D06.3',lesson('D06.3').starter+pre+example('D06.3'))
+  const exportCode=lesson('D06.4').starter+pre+example('D06.4')
   await check('D06.4',exportCode)
   const missing=await check('D06.3','result=[.8]*5','test','failed')
   assert.match(missing.diagnostic.expected,/fit_time/)
