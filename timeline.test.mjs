@@ -190,3 +190,20 @@ response('D24-2','5/8')
 close((2*2+6*4)/(2+4),14/3)
 response('D25-2','14/3')
 console.log('All practice responses present and revised numerical examples checked')
+
+// Check quantities in the opening questions independently from the examples.
+function openingAnswer(anchor,expected){
+  const block=inventory[anchor.slice(0,3)].blocks.find(b=>b.anchor===anchor)
+  assert.ok(block.introduction.answer.includes(String(expected)),anchor+' should explain '+expected)
+}
+openingAnswer('D03-3',(1000**2).toLocaleString('en-US'))
+openingAnswer('D05-2',(28*28*64).toLocaleString('en-US'))
+openingAnswer('D05-2',(16*64).toLocaleString('en-US'))
+openingAnswer('D06-2',((.12-.10)/2).toFixed(2))
+openingAnswer('D06-2',((25*.12-100*.10)/125).toFixed(3).replace('-','−'))
+openingAnswer('D09-1','0/0')
+openingAnswer('D10-1',(Math.log(.75)-Math.log(.25)).toFixed(2))
+openingAnswer('D16-1',(1/(1+Math.exp(-2))).toFixed(3))
+openingAnswer('D23-2',' = '+Math.sqrt([3,3,-3,-3].reduce((sum,v)=>sum+v*v,0)/4)+' degrees')
+openingAnswer('D27-1',' = '+(4+.5*(2-4))+'.')
+console.log('Revised opening calculations and edge cases passed')

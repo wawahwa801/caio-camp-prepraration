@@ -4,6 +4,12 @@ The 27 days span five phases. There are 116 scheduled question and solution pair
 
 All scheduled objectives are timeline priorities. Fifteen additional exercises count toward completion. The remaining 169 supplements are enrichment. The [official overview](https://iaiocanada.com/caio-2026-27/) and [preparation page](https://iaiocanada.com/prepare/) describe two selection days with five-hour rounds. Topics and time allocations here are practice choices. D12 and D23 are shortened rehearsals. D19 and D26 have five-hour budgets. All four support untimed study and timed simulation.
 
+## How to follow the course
+
+**Home** lists the five phases in calendar order. Expand a phase to open a session. **Required exercises** on the lesson shows the Priority and Core tasks in chapter order. Numeric IDs identify saved work, so their order can differ from the study sequence. D04, D09, D14, D20, D21, D22 and D24 contain such pairings. The official session allowance and shorter budgets can defer work without removing it from the course.
+
+Use **Jump to… → Day checkpoint** to compare your work with the day’s pass condition. Each day also has one ungraded [recall question](src/curriculum/recall.ts) that changes an input or assumption and links back to the relevant explanation. See the [lesson audit](LESSON-AUDIT.md) for the revised examples and the [final sessions](#competition-practice-and-rehearsal) for both schedules.
+
 ## Integrated Timeline chapters
 
 Learn presents each day as one continuous lesson. Each concept leads straight into its related practice, including the full workspace for each coding problem. Problem search includes the teaching titles and topics. The existing exercise headings, calculation fields, Python starters, submission records and retry IDs retain their roles. Chapter checks carry no marks. Each editable demonstration runs in its own local directory and starts a fresh process. Prediction, code and interpretation drafts remain in memory while navigating. Reload clears them. The graded project and global notebook use their existing persistent stores.
@@ -100,7 +106,25 @@ On the same five stratified folds of 240 development rows, majority and logistic
 | D26 | Theory mock | 300 | 6 | 6 | Attempt all six parts, justify each proof and check signs, dimensions and response format. |
 | D27 | Readiness review | 90–150 | 4 | 4 | Explain your workflow and execute the essential checks from memory. |
 
-The study plan and problem estimates describe the same minutes. Defer Enrichment first. D18 offers a 90-minute theory core and retains the 75-minute compact route. D25 and D27 show their full budgets plus instructions for shorter sessions. Day 13 replaces the extra scientific paper. Day 26 retains the theory rehearsal.
+The study plan and problem estimates describe the same minutes. Defer Enrichment first. D18 offers a 90-minute theory core and retains the 75-minute compact route. D25 and D27 show their full budgets plus instructions for shorter sessions. Day 13 replaces the extra scientific paper. D26 retains the theory rehearsal. The table lists stable lesson IDs. The calendar order is described below.
+
+### Competition practice and rehearsal
+
+The default sequence follows D19–D24 with D26, D25 and D27. Competition practice covers 32 required exercises in 1,560 required minutes out of 1,650. Rehearsal covers 12 in 525 minutes out of 720. With **Fixed dates**, D25 returns to competition practice. Both routes include 44 required exercises in 2,085 minutes out of 2,370 before official sessions.
+
+| Lesson | Practice sequence and purpose |
+| --- | --- |
+| D19 | Check D18.3 before the standard text mock. Use the separate image variant for vision work. |
+| D20 | Pair D20.2 with D20.P4 on shattering. Spend the last ten minutes comparing two groups with equal accuracy and different miss rates. |
+| D21 | Follow D21.1–2 with D21.4 and D21.P5 on elimination and factor size. Then do D21.3 with D21.P8 on filtering. |
+| D22 | Test the heuristic from D22.1 in D22.3 before chance nodes, backtracking and planning. The required work fills 270 minutes. |
+| D23 | Use the less familiar sensor or delivery task. Save grouped errors for D24 and keep the final 35 minutes for delivery. |
+| D24 | Pair D24.1 with D24.4 on attention and masking. Compare group rates in D24.3 and D24.P2 before reconstructing ratings in D24.2. Use the review allowance for a short theory paper or the prerequisite you missed. |
+| D26 | Keep 300 minutes together, including scanning and checking. Confirm each result so missed marks can inform repair. |
+| D25 | Allocate 35 minutes to ranking errors, 45 to changed retakes and 60 to a rebuild. On fixed dates, use another 60 minutes for D25.4 when available. |
+| D27 | Use 25 minutes each for recall and file checks, then 35 for one failed derivation. Keep the rest light. |
+
+[Planner ordering](src/studyOrder.ts) preserves lesson and assessment IDs. The [D24 mini papers](src/MiniTheory.tsx) are optional and outside the 300 graded exercises. Their prompts and deadlines are separate from every full simulation.
 
 ### Day 13 · Data cleanup and feature engineering
 

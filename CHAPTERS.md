@@ -86,9 +86,9 @@ A dataset is a table of examples. Each row usually describes one example, and ea
 
 Start a practice run with just two rows whose correct answers you can track by hand. Keep the original file untouched. Save the instructions and the output separately, then reopen the output as a fresh table. Follow one ID from the input all the way through. Write down the first place where its value or position differs from what you expected.
 
-**Quick check**　Both files contain two rows. What could still be wrong?
+**Quick check**　Both files have two rows and the same IDs in order. What could still be wrong?
 
-**Reasoning**　One ID could appear twice while another is missing. Check for duplicates before comparing the set and order of IDs.
+**Reasoning**　The predictions could be swapped. If A should receive 80 and B should receive 95, the rows (A, 95) and (B, 80) pass both file checks. Trace one known ID from the model output to the reopened file.
 
 #### Trace a prediction back to its input
 
@@ -448,9 +448,9 @@ A radial basis function, or RBF, gives a similarity of 1 at zero distance. As di
 
 There is a second choice. The parameter C controls the cost of violating the margin. Try three choices for gamma and three for C. Pair every gamma with every C to make nine combinations. Give each combination the same training and validation examples, so an easier split cannot make one setting look better.
 
-**Quick check**　Why rescale measurements before computing distance?
+**Quick check**　Suppose just one feature changes from kilometres to metres. What happens to its contribution to squared Euclidean distance?
 
-**Reasoning**　A distance of one kilometre becomes 1,000 in metres. Without rescaling, the choice of unit alone could make that feature dominate the comparison.
+**Reasoning**　A difference of 1 becomes 1,000. Its squared contribution grows from 1 to 1,000,000 and can dominate the other features. Fit a scaler on the training fold and reuse those same parameters on validation.
 
 #### Read a grid one comparison at a time
 
@@ -702,9 +702,9 @@ Flatten one 28 by 28 image by reading each row in order. This gives 784 numbers.
 
 The last layer combines those responses into ten scores called logits. Each position has a fixed meaning, such as coat or sandal. During training the target tells us the index of the correct category. The same network processes every image, so what it learns from one pair of shoes can help with the next.
 
-**Quick check**　Does doubling the batch size double the learned weights?
+**Quick check**　The same 784-to-64 layer receives sixteen images instead of eight. How many weights and hidden responses does it have now?
 
-**Reasoning**　The same weights are reused. The output grows from eight rows of ten scores to sixteen rows of ten scores.
+**Reasoning**　The layer still stores 784 × 64 = 50,176 weights and 64 biases. Each of the sixteen rows uses those weights, so the hidden output now contains 16 × 64 = 1,024 responses. The final layer will return sixteen rows of ten scores.
 
 #### Follow one label through the network
 
@@ -901,9 +901,9 @@ Divide the examples into groups called folds. For each round, keep one fold for 
 
 Start with a simple reference model, called a baseline. For a score where higher is better, subtract its score from the new score on each matching fold. A positive difference means a gain on that particular group. Look at the individual differences before averaging them.
 
-**Quick check**　If one fold gains 0.12 and another loses 0.10, what should you report?
+**Quick check**　Accuracy rises by 0.12 on a fold of 25 cases and falls by 0.10 on a fold of 100. Does the average accuracy improve?
 
-**Reasoning**　The average gain is 0.01. Report both differences too, because the direction of the change depends on which examples were held out.
+**Reasoning**　Giving the two folds equal weight gives (0.12 − 0.10)/2 = 0.01. By case, the first fold gains three correct predictions and the second loses ten. The combined change is −7/125 = −0.056. State which average answers your question.
 
 #### What would each model have to learn?
 
@@ -1236,9 +1236,9 @@ Imagine 100 messages, ten of them spam. The filter flags twelve messages and eig
 
 Precision asks how many flagged messages really were spam, or 8 out of 12. Recall asks how much of the actual spam we caught, or 8 out of 10. The numerators match because both questions count successful catches. Each question uses a different population for comparison.
 
-**Quick check**　What would a filter that never flags anything score?
+**Quick check**　What are accuracy, recall and precision for a filter that never flags anything?
 
-**Reasoning**　It correctly handles 90 of 100 messages, yet catches zero of the ten spam messages. Accuracy alone can hide a complete failure on the smaller class.
+**Reasoning**　It gets 90 of 100 messages right, so accuracy is 90%. Recall is 0/10 = 0%. Precision would be 0/0 because there are no flagged messages. If software reports zero, state that convention explicitly.
 
 #### Read several metrics from the same four counts
 
@@ -1374,9 +1374,9 @@ Follow one input through this process. Multiply 2 by a weight of 0.5 and add a b
 
 Now imagine the two output scores are 0 and ln 3. Softmax turns each score into a positive weight by exponentiating it. The exponential undoes the natural logarithm, so the weights are 1 and 3. Dividing by their total gives probabilities of one quarter and three quarters.
 
-**Quick check**　If the first flower is correct, why is the loss larger?
+**Quick check**　How much larger is the cross-entropy loss if the first flower is correct instead of the second?
 
-**Reasoning**　Cross-entropy for one labelled example takes the negative logarithm of the probability assigned to the correct class. A probability of 0.25 incurs a greater penalty than 0.75.
+**Reasoning**　The losses are −ln(1/4) and −ln(3/4). Subtracting gives ln(3) ≈ 1.10. The less probable class costs more because the negative logarithm decreases as the assigned probability increases.
 
 #### Why stack two layers?
 
@@ -1506,9 +1506,9 @@ For an ordinary update, clear the old gradients. Run the model on the batch and 
 
 Sometimes you want the running total. If a large batch will not fit in memory, split it into two equal pieces. Divide each piece’s mean loss by two before calling backward. Keep the buffers between pieces and step once at the end. This gives each row the same weight when the individual computations are independent.
 
-**Quick check**　Why does stepping after the first piece change the calculation?
+**Quick check**　Suppose the second piece is twice as large as the first. Should you still divide each mean loss by two?
 
-**Reasoning**　The second piece would see different weights. Its gradient would be measured at a new position on the loss surface.
+**Reasoning**　Weight the means by 1/3 and 2/3 so that every row has the same influence. Keep the parameters fixed through both backward passes. An early optimizer step would evaluate the second gradient at different weights.
 
 #### What survives between batches?
 
@@ -2086,9 +2086,9 @@ DBSCAN starts with a different question. Around each point, draw a neighbourhood
 
 A point within reach of a core can join the cluster even if its own neighbourhood is sparse. Such a border point cannot extend the chain on its own. Points left outside every cluster are marked as noise. In the plots, follow one crescent from end to end and watch where its assigned group changes.
 
-**Quick check**　What happens if the radius becomes very large?
+**Quick check**　Keep the minimum neighbour count fixed. If the radius grows until every point can reach every other point directly, what happens?
 
-**Reasoning**　Separate paths may become connected through dense neighbourhoods and merge into a single cluster.
+**Reasoning**　If there are enough points to meet the minimum, every point is now a core point and all belong to one cluster. If even the whole dataset is too small to meet the minimum, every point stays noise.
 
 #### Can a cluster bend around another one?
 
@@ -2361,9 +2361,9 @@ Imagine dividing every entry of a list of positive weights by the same positive 
 
 Choose the largest score in each row as the constant. The largest shifted score is zero, so its exponential is 1. All other exponentials lie between zero and one. Keep the row dimension when computing the maximum so that each example gets its own shift.
 
-**Quick check**　What do scores of 1,002 and 1,000 become?
+**Quick check**　For scores of 1,002 and 1,000, what does subtracting the maximum do to the probability of the first class?
 
-**Reasoning**　Subtracting 1,002 leaves 0 and −2. The first class still has the larger score and the difference is still 2.
+**Reasoning**　The new scores are 0 and −2. The first probability is 1/(1 + exp(−2)) ≈ 0.881. Both original exponentials were divided by the same positive factor, so the ratio stays the same without evaluating exp(1,002).
 
 #### Build the forward pass so you can reverse it
 
@@ -2492,9 +2492,9 @@ You just used the filter [−1, 1]. Multiply the left entry of each pair by −1
 
 In an image, the window has height and width and usually spans several colour channels. A filter combines a small patch into one response. Arranging responses at their window locations produces a feature map. The stride tells you how many positions to move the window each time.
 
-**Quick check**　Why did four inputs produce only three responses?
+**Quick check**　With four inputs and a two-entry filter, what changes if the stride increases from one to two without padding?
 
-**Reasoning**　There are three complete adjacent pairs. A fourth window would need an extra value beyond the right edge, which padding could supply.
+**Reasoning**　Number the inputs from 1 to 4. Stride one visits (1, 2), (2, 3) and (3, 4). Stride two visits (1, 2) and (3, 4). The filter keeps its two weights even though the output shrinks.
 
 #### Count the windows separately from the weights
 
@@ -2880,7 +2880,7 @@ After verifying that the score is reproducible, ask how much confidence the samp
 
 ### D20-1 · Bound the gap
 
-Practice sequence D20.1, D20.P5, D20.P6, D20.P8 · Advanced · Requires Expectation and logarithms
+Practice sequence D20.1, D20.P5, D20.P6, D20.P8, D20.P1, D20.P2 · Advanced · Requires Expectation and logarithms
 
 **Quick refresher**　A binary classifier makes 3 errors in 20 examples. What is its average zero-one loss? What is ln 1?
 
@@ -2946,7 +2946,7 @@ More candidate models cost more evidence. How can you describe the flexibility o
 
 ### D20-2 · Test capacity
 
-Practice sequence D20.2, D20.3, D20.4, D20.5, D20.P1, D20.P2, D20.P3, D20.P4, D20.P7 · Intermediate · Requires Binary labels
+Practice sequence D20.2, D20.P4, D20.3, D20.4, D20.P3, D20.5, D20.P7 · Intermediate · Requires Binary labels
 
 **Quick refresher**　Two points can each receive label 0 or 1. How many ways can you label the pair?
 
@@ -2960,9 +2960,9 @@ There are four possible ways to give two dots binary labels. The missing pair is
 
 A family shatters a set of points if it can express every labelling of that set, allowing a different rule for each labelling. VC dimension asks for the largest size of a set the family can shatter. It describes flexibility before we choose a particular trained rule.
 
-**Quick check**　Can these thresholds shatter one dot?
+**Quick check**　Can these thresholds shatter one dot? What does the missing two-dot pattern tell you about VC dimension?
 
-**Reasoning**　Yes. Put the cutoff just below the dot to predict one or just above it to predict zero.
+**Reasoning**　Put the cutoff on either side of one dot to produce both labels. For any two distinct ordered dots the pattern (1, 0) is impossible. So one point can be shattered and no pair can. The VC dimension is 1.
 
 #### What can a model express, and what does its score mean?
 
@@ -3021,7 +3021,7 @@ To reason about uncertainty, specify the event and the evidence behind each prob
 
 ### D21-1 · Eliminate a hidden variable
 
-Practice sequence D21.1, D21.2, D21.P3, D21.P4, D21.P5, D21.P7 · Advanced · Requires D04 conditional probability
+Practice sequence D21.1, D21.2, D21.4, D21.P5, D21.P3, D21.P4, D21.P7, D21.P2 · Advanced · Requires D04 conditional probability
 
 **Quick refresher**　How do you turn a conditional probability into a joint probability?
 
@@ -3088,7 +3088,7 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D21-1`.
 
 ### D21-2 · Filter a hidden chain
 
-Practice sequence D21.3, D21.4, D21.5, D21.P1, D21.P2, D21.P6, D21.P8 · Intermediate · Requires Total probability
+Practice sequence D21.3, D21.P8, D21.5, D21.P1, D21.P6 · Intermediate · Requires Total probability
 
 **Quick refresher**　A hidden state is equally likely to be rainy or dry. A coat appears with probability 0.8 in rain and 0.2 when dry. How often does a coat appear?
 
@@ -3161,7 +3161,7 @@ When several paths reach one state, decide whether you need their total probabil
 
 ### D22-1 · Compare search budgets
 
-Practice sequence D22.1, D22.P3, D22.P5, D22.P8 · Intermediate · Requires D08 frontier
+Practice sequence D22.1, D22.3, D22.P1, D22.P2, D22.P3, D22.P5, D22.P8 · Intermediate · Requires D08 frontier
 
 **Quick refresher**　One frontier entry has paid 5 and estimates 2 left. Another has paid 2 and estimates 6 left. Which comes first?
 
@@ -3175,9 +3175,9 @@ Measure three things separately. How expensive was the route found? How many pos
 
 A beam search keeps a limited number of candidates at each level. Iterative deepening takes another approach. Search within a cost limit, return to the start and try again with a larger limit. It can revisit positions, trading extra computation for a smaller working memory.
 
-**Quick check**　Why give every algorithm the very same generated maze?
+**Quick check**　Two solvers use the same maze. One counts every queue removal and the other counts only expanded states. Is the comparison fair?
 
-**Reasoning**　A different wall layout changes the difficulty. Reusing the layout lets you attribute differences in search effort to how the algorithms explore it.
+**Reasoning**　A stale entry can be removed without expanding a state. Agree on the counting rule, tie order and goal test. Check that both paths are legal and have the same optimal cost before comparing expansion counts.
 
 #### Which routes does the search keep?
 
@@ -3219,7 +3219,7 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D22-1`.
 
 ### D22-2 · Plan under uncertainty
 
-Practice sequence D22.2, D22.3, D22.4, D22.5, D22.P1, D22.P2, D22.P4, D22.P6, D22.P7, D22.P9 · Advanced · Requires D08 pruning
+Practice sequence D22.2, D22.4, D22.5, D22.P4, D22.P6, D22.P7, D22.P9 · Advanced · Requires D08 pruning
 
 **Quick refresher**　In a game, two branches can pay 3 or 7. What would justify using 3 rather than an average?
 
@@ -3366,9 +3366,9 @@ For each row subtract the actual temperature from the prediction. A positive res
 
 Group the residuals by building and compare them with a baseline on the same rows. If a new feature reduces error at one site while increasing it elsewhere, inspect what the feature measures at each location. The finding suggests an investigation. It cannot establish the cause by itself.
 
-**Quick check**　What is the root mean squared error for residuals of 3, 3, −3 and −3?
+**Quick check**　The residuals are 3, 3, −3 and −3 degrees. The first two come from site A and the last two from B. What does the pooled mean hide?
 
-**Reasoning**　Each square is 9. Their mean is 9 and its square root is 3, so the error is three degrees despite the zero signed mean.
+**Reasoning**　The pooled signed mean is zero, while the site means are +3 and −3. The root mean squared error is √((9 + 9 + 9 + 9)/4) = 3 degrees. The magnitude alone cannot tell you which site has the positive bias.
 
 #### Which change deserves the credit?
 
@@ -3433,7 +3433,7 @@ Use the same subgroup check when a recommendation system reports one impressive 
 
 ### D24-1 · Scale attention
 
-Practice sequence D24.1, D24.P3, D24.P7, D24.P8 · Advanced · Requires D18 dot products
+Practice sequence D24.1, D24.4, D24.P3, D24.P7, D24.P8, D24.P1 · Advanced · Requires D18 dot products
 
 **Quick refresher**　A query has four coordinates and there are three matching keys. How many scores do you get?
 
@@ -3494,7 +3494,7 @@ Python demonstration in [demos.json](src/curriculum/demos.json) under `D24-1`.
 
 ### D24-2 · Check what averages hide
 
-Practice sequence D24.2, D24.3, D24.4, D24.5, D24.P1, D24.P2, D24.P4, D24.P5, D24.P6, D24.P9 · Intermediate · Requires Matrix factors and rates
+Practice sequence D24.3, D24.P2, D24.2, D24.5, D24.P4, D24.P5, D24.P6, D24.P9 · Intermediate · Requires Matrix factors and rates
 
 **Quick refresher**　A reader likes two of five suggested books. There are eight relevant books in all. Which denominator measures coverage of the relevant books?
 
@@ -3675,7 +3675,7 @@ On the two-hour plan, use 35 minutes for the audit, 45 for two retests and 40 to
 
 **Check your approach**　With batch means 2 and 6 and sizes 2 and 4, the overall mean is (4+24)/6 = 14/3. Equal weighting would give 4. The true value must sit closer to 6, because that batch contains twice as many rows.
 
-During the theory paper, note which repairs survive new numbers without relying on a familiar layout.
+Check the repair on a new input. Record what changed and what you would check first if the same mistake returned.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -3797,7 +3797,7 @@ After submission, classify each gap by its first cause. A missing premise needs 
 
 **Check your approach**　Dividing by −3 gives x ≥ −4. Test zero. The original says 0 ≤ 12, which is true. The mistaken rule x ≤ −4 would reject zero. At x = −4 both rules agree, so checking equality alone cannot detect this error.
 
-Use the same test tomorrow. Rebuild the rule and check a case where a plausible alternative fails.
+Take the first unsupported step to your next repair session. Change one assumption and solve again without opening the original answer.
 
 | Day | Block | Concept or skill | Priority | Practice | Review |
 |---|---|---|---|---|---|
@@ -3836,9 +3836,9 @@ Suppose the estimate is 4 and the episode ends with reward 2. The target is 2 be
 
 Now replace the numbers with names. The new estimate equals the old estimate plus the learning rate times the difference between target and old estimate. Test extreme learning rates. A rate of zero should preserve what you knew. A rate of one should take the new target completely.
 
-**Quick check**　If your formula gives 5 for the halfway update, what went wrong?
+**Quick check**　A halfway update takes 4 to 5 with a target of 2. Which quick check catches the error before you redo the arithmetic?
 
-**Reasoning**　Five is farther from the target than the starting value. Check whether you subtracted the target from the estimate and moved in the wrong direction.
+**Reasoning**　A halfway update must lie between 2 and 4. Getting 5 means the estimate moved away from its target. Check the order of subtraction. The correct change is half of (2 − 4), giving 4 − 1 = 3.
 
 #### Recall the condition that makes a formula true
 

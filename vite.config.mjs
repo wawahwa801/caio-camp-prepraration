@@ -9,7 +9,7 @@ export default ({isSsrBuild})=>isSsrBuild?{}:({
   if(id.includes('/node_modules/katex/'))return 'math'
   if(id.includes('/node_modules/react-dom/'))return 'react-dom'
   if(/\/curriculum\/(reasoning|transfer|readiness|mastery)\.json$/.test(id))return "guided"
-  if(/\/curriculum\/(?:(inventory|partitions|demos)\.json|(foundations|plans|calculations)\.ts)$/.test(id))return 'chapters'
+  if(/\/curriculum\/(?:(inventory|partitions|demos)\.json|(foundations|plans|calculations|recall)\.ts)$/.test(id))return 'chapters'
   if(/\/curriculum\/\w*[Pp]ractice\.ts$/.test(id))return 'practice'
   if(id.endsWith('/curriculum/scheduled.ts'))return 'exercises'
  }}}}

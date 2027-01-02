@@ -7,7 +7,7 @@ const groups={
   'Curriculum and answer checks':'curriculum timeline teaching-audit first-read snippets mastery practice runner/reviewer',
   'Lesson interactions':'support chapter-browser reasoning stage-browser breadth continuity lesson-flow worked-steps alignment',
   'Navigation and access':'launcher planner navigation keyboard syllabus editor-offline polish concept-notes passage',
-  'Practice and assessment':'stage-run variants-run grid-evidence submission evidence mock-expiry retest phase-a phase-bc release practice-browser feedback-window',
+  'Practice and assessment':'stage-run variants-run grid-evidence submission evidence mock-expiry retest phase-a phase-bc release practice-browser feedback-window competition',
   'Persistence and integration':'backups recovery isolation integration stream4 backup-size acknowledgement test'
 }
 const dir=mkdtempSync(join(tmpdir(),'caio-site-audit-'))

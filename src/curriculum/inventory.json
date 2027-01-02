@@ -76,8 +76,8 @@
             "A dataset is a table of examples. Each row usually describes one example, and each column records something about it. An identifier, or ID, tells you which example the row belongs to. The target is the answer you want to predict. A model is a rule that uses information available about a row to estimate that answer.",
             "Start a practice run with just two rows whose correct answers you can track by hand. Keep the original file untouched. Save the instructions and the output separately, then reopen the output as a fresh table. Follow one ID from the input all the way through. Write down the first place where its value or position differs from what you expected."
           ],
-          "question": "Both files contain two rows. What could still be wrong?",
-          "answer": "One ID could appear twice while another is missing. Check for duplicates before comparing the set and order of IDs."
+          "question": "Both files have two rows and the same IDs in order. What could still be wrong?",
+          "answer": "The predictions could be swapped. If A should receive 80 and B should receive 95, the rows (A, 95) and (B, 80) pass both file checks. Trace one known ID from the model output to the reopened file."
         },
         "heading": "Trace a prediction back to its input",
         "check": "Start with (9, 0.8) and (7, 0.2). Sorting whole rows gives (7, 0.2) and (9, 0.8). Sorting just the IDs gives (7, 0.8) and (9, 0.2). Both files pass an ID-order check. Comparing the prediction for ID 7 catches the error.",
@@ -366,8 +366,8 @@
             "A radial basis function, or RBF, gives a similarity of 1 at zero distance. As distance grows, similarity falls toward zero. The parameter gamma controls how quickly. With a large gamma even a small move can leave the neighbourhood of a training point. This lets a classifier draw tiny regions around individual examples, including examples that were labelled incorrectly.",
             "There is a second choice. The parameter C controls the cost of violating the margin. Try three choices for gamma and three for C. Pair every gamma with every C to make nine combinations. Give each combination the same training and validation examples, so an easier split cannot make one setting look better."
           ],
-          "question": "Why rescale measurements before computing distance?",
-          "answer": "A distance of one kilometre becomes 1,000 in metres. Without rescaling, the choice of unit alone could make that feature dominate the comparison."
+          "question": "Suppose just one feature changes from kilometres to metres. What happens to its contribution to squared Euclidean distance?",
+          "answer": "A difference of 1 becomes 1,000. Its squared contribution grows from 1 to 1,000,000 and can dominate the other features. Fit a scaler on the training fold and reuse those same parameters on validation."
         },
         "heading": "Read a grid one comparison at a time",
         "check": "Suppose the two settings score 100% and 92% on training, then 81% and 87% on validation. Their gaps are 19 and 5 percentage points. The second wins this pair. Compare its validation accuracy with the other seven before selecting a setting. Save both C and γ with the winning score. Keep the test set untouched.",
@@ -588,8 +588,8 @@
             "Flatten one 28 by 28 image by reading each row in order. This gives 784 numbers. One hidden unit multiplies each number by a learned weight, adds up the products and adds a bias. A ReLU then keeps positive results and replaces negative ones with zero. Using 64 units gives 64 different responses to the same image.",
             "The last layer combines those responses into ten scores called logits. Each position has a fixed meaning, such as coat or sandal. During training the target tells us the index of the correct category. The same network processes every image, so what it learns from one pair of shoes can help with the next."
           ],
-          "question": "Does doubling the batch size double the learned weights?",
-          "answer": "The same weights are reused. The output grows from eight rows of ten scores to sixteen rows of ten scores."
+          "question": "The same 784-to-64 layer receives sixteen images instead of eight. How many weights and hidden responses does it have now?",
+          "answer": "The layer still stores 784 × 64 = 50,176 weights and 64 biases. Each of the sixteen rows uses those weights, so the hidden output now contains 16 × 64 = 1,024 responses. The final layer will return sixteen rows of ten scores."
         },
         "heading": "Follow one label through the network",
         "check": "D05.2 uses rows with 20 features and three possible labels (0, 1, 2). D05.3 uses images shaped [B,1,28,28] and ten possible labels (0 through 9). Both use torch.long targets of shape [B]. Flattening the images gives 784 features per row. A row of 783 fails at the first Linear layer expecting 784.",
@@ -758,8 +758,8 @@
             "Divide the examples into groups called folds. For each round, keep one fold for scoring and train on the others. Repeat until each fold has had a turn. Fit the preprocessing again inside each round. Record which rows went into every fold so the next model can run the same course.",
             "Start with a simple reference model, called a baseline. For a score where higher is better, subtract its score from the new score on each matching fold. A positive difference means a gain on that particular group. Look at the individual differences before averaging them."
           ],
-          "question": "If one fold gains 0.12 and another loses 0.10, what should you report?",
-          "answer": "The average gain is 0.01. Report both differences too, because the direction of the change depends on which examples were held out."
+          "question": "Accuracy rises by 0.12 on a fold of 25 cases and falls by 0.10 on a fold of 100. Does the average accuracy improve?",
+          "answer": "Giving the two folds equal weight gives (0.12 − 0.10)/2 = 0.01. By case, the first fold gains three correct predictions and the second loses ten. The combined change is −7/125 = −0.056. State which average answers your question."
         },
         "heading": "What would each model have to learn?",
         "check": "If the median is 20, pair the filled amount with a flag computed before filling. The missing row becomes (20,1) and the observed row (20,0). Refit on identical training folds with and without the flag. Subtract the baseline score on each matching validation fold. A mixture of gains and losses deserves investigation before keeping the feature.",
@@ -1045,8 +1045,8 @@
             "Imagine 100 messages, ten of them spam. The filter flags twelve messages and eight of those are spam. Write the four counts down. It catches eight spam messages, misses two, incorrectly flags four ordinary messages and correctly leaves 86 alone. Arranging these counts by actual and predicted class gives a confusion matrix.",
             "Precision asks how many flagged messages really were spam, or 8 out of 12. Recall asks how much of the actual spam we caught, or 8 out of 10. The numerators match because both questions count successful catches. Each question uses a different population for comparison."
           ],
-          "question": "What would a filter that never flags anything score?",
-          "answer": "It correctly handles 90 of 100 messages, yet catches zero of the ten spam messages. Accuracy alone can hide a complete failure on the smaller class."
+          "question": "What are accuracy, recall and precision for a filter that never flags anything?",
+          "answer": "It gets 90 of 100 messages right, so accuracy is 90%. Recall is 0/10 = 0%. Precision would be 0/0 because there are no flagged messages. If software reports zero, state that convention explicitly."
         },
         "heading": "Read several metrics from the same four counts",
         "check": "The first three scores predict positive. For positives, two hits, one false alarm and no misses give F1 = 4/5. For negatives, one hit, no false alarms and one miss give F1 = 2/3. In a separate set with 99 negatives and one positive, always predicting negative gets 99 of 100 right and misses the only positive.",
@@ -1160,8 +1160,8 @@
             "Follow one input through this process. Multiply 2 by a weight of 0.5 and add a bias of zero. The result is 1. ReLU passes it through unchanged. This intermediate result is called a hidden activation because it is produced inside the network, between the input and the prediction.",
             "Now imagine the two output scores are 0 and ln 3. Softmax turns each score into a positive weight by exponentiating it. The exponential undoes the natural logarithm, so the weights are 1 and 3. Dividing by their total gives probabilities of one quarter and three quarters."
           ],
-          "question": "If the first flower is correct, why is the loss larger?",
-          "answer": "Cross-entropy for one labelled example takes the negative logarithm of the probability assigned to the correct class. A probability of 0.25 incurs a greater penalty than 0.75."
+          "question": "How much larger is the cross-entropy loss if the first flower is correct instead of the second?",
+          "answer": "The losses are −ln(1/4) and −ln(3/4). Subtracting gives ln(3) ≈ 1.10. The less probable class costs more because the negative logarithm decreases as the assigned probability increases."
         },
         "heading": "Why stack two layers?",
         "check": "At x = −2, the hidden input is −1, so the single ReLU outputs zero. With zero output biases both logits are zero, giving probabilities 1/2 each. The hidden weight receives no gradient through the closed gate. Output biases can still change.",
@@ -1273,8 +1273,8 @@
             "For an ordinary update, clear the old gradients. Run the model on the batch and measure how far the predictions are from the targets. Calling backward adds a gradient to each participating parameter’s buffer. Only when the optimizer takes a step do those stored directions change the parameters.",
             "Sometimes you want the running total. If a large batch will not fit in memory, split it into two equal pieces. Divide each piece’s mean loss by two before calling backward. Keep the buffers between pieces and step once at the end. This gives each row the same weight when the individual computations are independent."
           ],
-          "question": "Why does stepping after the first piece change the calculation?",
-          "answer": "The second piece would see different weights. Its gradient would be measured at a new position on the loss surface."
+          "question": "Suppose the second piece is twice as large as the first. Should you still divide each mean loss by two?",
+          "answer": "Weight the means by 1/3 and 2/3 so that every row has the same influence. Keep the parameters fixed through both backward passes. An early optimizer step would evaluate the second gradient at different weights."
         },
         "heading": "What survives between batches?",
         "check": "Weights, biases and batch-normalization running statistics should stay fixed. Use evaluation mode and disable gradient tracking. If weights change, check for an optimizer step. If statistics change, inspect model mode. If only outputs change, try the exact same transformed tensor twice and check for active dropout.",
@@ -1722,8 +1722,8 @@
             "DBSCAN starts with a different question. Around each point, draw a neighbourhood of radius ε. Count the observations inside, including the point itself in the convention used here. A point with enough neighbours is a core point. Nearby core points can connect into a cluster that bends around a curve.",
             "A point within reach of a core can join the cluster even if its own neighbourhood is sparse. Such a border point cannot extend the chain on its own. Points left outside every cluster are marked as noise. In the plots, follow one crescent from end to end and watch where its assigned group changes."
           ],
-          "question": "What happens if the radius becomes very large?",
-          "answer": "Separate paths may become connected through dense neighbourhoods and merge into a single cluster."
+          "question": "Keep the minimum neighbour count fixed. If the radius grows until every point can reach every other point directly, what happens?",
+          "answer": "If there are enough points to meet the minimum, every point is now a core point and all belong to one cluster. If even the whole dataset is too small to meet the minimum, every point stays noise."
         },
         "heading": "Can a cluster bend around another one?",
         "check": "Compare the same points before and after scaling at fixed ε. Then hold that scaling fixed and vary ε. Count noise points separately and check whether the two arms merge. Hard labels conceal how close a point is to an alternative group. For a mixture model, compare shares of 0.51 and 0.99 for the winning group. Both lead to the same hard choice.",
@@ -1953,8 +1953,8 @@
             "Imagine dividing every entry of a list of positive weights by the same positive number. Each entry shrinks, but its share of the total stays the same. For example, 20 and 80 give the same shares as 1 and 4. Subtracting a constant before exponentiating has exactly this common scaling effect.",
             "Choose the largest score in each row as the constant. The largest shifted score is zero, so its exponential is 1. All other exponentials lie between zero and one. Keep the row dimension when computing the maximum so that each example gets its own shift."
           ],
-          "question": "What do scores of 1,002 and 1,000 become?",
-          "answer": "Subtracting 1,002 leaves 0 and −2. The first class still has the larger score and the difference is still 2."
+          "question": "For scores of 1,002 and 1,000, what does subtracting the maximum do to the probability of the first class?",
+          "answer": "The new scores are 0 and −2. The first probability is 1/(1 + exp(−2)) ≈ 0.881. Both original exponentials were divided by the same positive factor, so the ratio stays the same without evaluating exp(1,002)."
         },
         "heading": "Build the forward pass so you can reverse it",
         "check": "Start with three copies of 1/3 and subtract one in the true column. The row [−2/3, 1/3, 1/3] sums to zero. If yours does not, inspect the normalization axis and the target index. If the output is correct but an earlier layer fails, check the saved ReLU mask and the original output weights.",
@@ -2067,8 +2067,8 @@
             "You just used the filter [−1, 1]. Multiply the left entry of each pair by −1 and the right entry by 1, then add them. Sliding the same two numbers across the row means the detector can recognize a rise wherever it occurs. This reuse is called weight sharing.",
             "In an image, the window has height and width and usually spans several colour channels. A filter combines a small patch into one response. Arranging responses at their window locations produces a feature map. The stride tells you how many positions to move the window each time."
           ],
-          "question": "Why did four inputs produce only three responses?",
-          "answer": "There are three complete adjacent pairs. A fourth window would need an extra value beyond the right edge, which padding could supply."
+          "question": "With four inputs and a two-entry filter, what changes if the stride increases from one to two without padding?",
+          "answer": "Number the inputs from 1 to 4. Stride one visits (1, 2), (2, 3) and (3, 4). Stride two visits (1, 2) and (3, 4). The filter keeps its two weights even though the output shrinks."
         },
         "heading": "Count the windows separately from the weights",
         "check": "Eight pixels along each spatial axis give four nonoverlapping windows of width two. There are sixteen output positions per channel. Pooling never combines the eight channels, so the output has eight maps of size 4 × 4.",
@@ -2400,7 +2400,9 @@
           "D20.1",
           "D20.P5",
           "D20.P6",
-          "D20.P8"
+          "D20.P8",
+          "D20.P1",
+          "D20.P2"
         ],
         "introduction": {
           "heading": "How much should we trust an error rate measured on a sample?",
@@ -2451,13 +2453,11 @@
         "practice": "With labels [1,1,0,0], compare scores [0.9,0.9,0.2,0.2] and [0.6,0.6,0.4,0.4]. Which model has the smaller mean squared probability error? What can four rows tell you about future calibration?",
         "problems": [
           "D20.2",
+          "D20.P4",
           "D20.3",
           "D20.4",
-          "D20.5",
-          "D20.P1",
-          "D20.P2",
           "D20.P3",
-          "D20.P4",
+          "D20.5",
           "D20.P7"
         ],
         "introduction": {
@@ -2467,8 +2467,8 @@
             "There are four possible ways to give two dots binary labels. The missing pair is (1, 0). Once the left dot is to the right of the cutoff, the right dot must be there too. No amount of training can make this particular family of rules express the missing pair.",
             "A family shatters a set of points if it can express every labelling of that set, allowing a different rule for each labelling. VC dimension asks for the largest size of a set the family can shatter. It describes flexibility before we choose a particular trained rule."
           ],
-          "question": "Can these thresholds shatter one dot?",
-          "answer": "Yes. Put the cutoff just below the dot to predict one or just above it to predict zero."
+          "question": "Can these thresholds shatter one dot? What does the missing two-dot pattern tell you about VC dimension?",
+          "answer": "Put the cutoff on either side of one dot to produce both labels. For any two distinct ordered dots the pattern (1, 0) is impossible. So one point can be shattered and no pair can. The VC dimension is 1."
         },
         "heading": "What can a model express, and what does its score mean?",
         "check": "Average squared differences from the labels. The first model gives (0.01 + 0.01 + 0.04 + 0.04)/4 = 0.025. The second gives 0.16. That comparison holds on this sample. For each bin of predicted scores, compare the average predicted probability with the observed fraction positive. Include the number of independent groups. Separate a tiny bin with a noisy estimate from a persistent discrepancy across many independent examples.",
@@ -2520,10 +2520,12 @@
         "problems": [
           "D21.1",
           "D21.2",
+          "D21.4",
+          "D21.P5",
           "D21.P3",
           "D21.P4",
-          "D21.P5",
-          "D21.P7"
+          "D21.P7",
+          "D21.P2"
         ],
         "introduction": {
           "heading": "When can learning one fact change what another fact means?",
@@ -2572,12 +2574,10 @@
         "practice": "A second observation gives unnormalized weights [0.52,0.07]. Normalize them. The first observation had probability 0.5. Find the probability of observing both symbols and explain why it differs from the posterior.",
         "problems": [
           "D21.3",
-          "D21.4",
+          "D21.P8",
           "D21.5",
           "D21.P1",
-          "D21.P2",
-          "D21.P6",
-          "D21.P8"
+          "D21.P6"
         ],
         "introduction": {
           "heading": "How do we track something we cannot observe directly?",
@@ -2635,6 +2635,9 @@
         "practice": "Run both priority searches on the same seeded mazes with identical tie rules. If one finds no path, what must you check before comparing expansion counts?",
         "problems": [
           "D22.1",
+          "D22.3",
+          "D22.P1",
+          "D22.P2",
           "D22.P3",
           "D22.P5",
           "D22.P8"
@@ -2646,8 +2649,8 @@
             "Measure three things separately. How expensive was the route found? How many positions did the algorithm expand by examining their neighbours? How many records did it have to store at its busiest moment? A search can be excellent on one measure and disappointing on another.",
             "A beam search keeps a limited number of candidates at each level. Iterative deepening takes another approach. Search within a cost limit, return to the start and try again with a larger limit. It can revisit positions, trading extra computation for a smaller working memory."
           ],
-          "question": "Why give every algorithm the very same generated maze?",
-          "answer": "A different wall layout changes the difficulty. Reusing the layout lets you attribute differences in search effort to how the algorithms explore it."
+          "question": "Two solvers use the same maze. One counts every queue removal and the other counts only expanded states. Is the comparison fair?",
+          "answer": "A stale entry can be removed without expanding a state. Agree on the counting rule, tie order and goal test. Check that both paths are legal and have the same optimal cost before comparing expansion counts."
         },
         "heading": "Which routes does the search keep?",
         "check": "For each fixed maze, compare whether a route exists, its cost and the number of expanded states. Equal costs with different tied paths are acceptable. A disagreement about reachability calls for checking neighbour generation and pruning before comparing speed.",
@@ -2686,11 +2689,8 @@
         "practice": "The robot must finish in A with the door unlocked. It can only unlock in B. What if leaving B locks the door? Then try giving three pairwise unequal variables just two values. Can AC-3 alone detect this contradiction?",
         "problems": [
           "D22.2",
-          "D22.3",
           "D22.4",
           "D22.5",
-          "D22.P1",
-          "D22.P2",
           "D22.P4",
           "D22.P6",
           "D22.P7",
@@ -2816,8 +2816,8 @@
             "For each row subtract the actual temperature from the prediction. A positive residual means the prediction overshot. A negative one means it fell short. Keep the sign when looking for systematic bias, then take absolute values or squares when measuring typical error size.",
             "Group the residuals by building and compare them with a baseline on the same rows. If a new feature reduces error at one site while increasing it elsewhere, inspect what the feature measures at each location. The finding suggests an investigation. It cannot establish the cause by itself."
           ],
-          "question": "What is the root mean squared error for residuals of 3, 3, −3 and −3?",
-          "answer": "Each square is 9. Their mean is 9 and its square root is 3, so the error is three degrees despite the zero signed mean."
+          "question": "The residuals are 3, 3, −3 and −3 degrees. The first two come from site A and the last two from B. What does the pooled mean hide?",
+          "answer": "The pooled signed mean is zero, while the site means are +3 and −3. The root mean squared error is √((9 + 9 + 9 + 9)/4) = 3 degrees. The magnitude alone cannot tell you which site has the positive bias."
         },
         "heading": "Which change deserves the credit?",
         "check": "With prediction minus observation, site means of +3 and −3 indicate overprediction and underprediction respectively. Overall signed error averages to zero, but RMSE = √((9 + 9 + 9 + 9)/4) = 3. Show both site means to identify the direction of each offset. Check more examples before treating it as persistent.",
@@ -2864,9 +2864,11 @@
         "practice": "Use attention rows [1/4,3/4] and [1/2,1/2]. Replace the scalar values by (1,0) and (5,8). Predict both outputs before changing the code. How would you test whether a pretrained encoder helps?",
         "problems": [
           "D24.1",
+          "D24.4",
           "D24.P3",
           "D24.P7",
-          "D24.P8"
+          "D24.P8",
+          "D24.P1"
         ],
         "introduction": {
           "heading": "What are queries, keys and values actually doing?",
@@ -2917,12 +2919,10 @@
         "example": "Reader factors (2,1) and book factors (1,3) give a score of 5 by dot product. Now check who benefits. Each group sees four recommendations among ten books. A receives three of its four relevant books. B receives one of its two. Use those counts in the comparison below.",
         "practice": "Each group receives four recommendations among ten books. A gets three of four relevant books, B gets one of two. Compare selection, recall, pooled recall and equally weighted mean recall. Which group has more influence on pooled recall?",
         "problems": [
-          "D24.2",
           "D24.3",
-          "D24.4",
-          "D24.5",
-          "D24.P1",
           "D24.P2",
+          "D24.2",
+          "D24.5",
           "D24.P4",
           "D24.P5",
           "D24.P6",
@@ -3060,7 +3060,7 @@
           "correct": 1,
           "repair": "Averaging the two means directly gives the lone example the same influence as three examples. Recover the totals first."
         },
-        "bridge": "During the theory paper, note which repairs survive new numbers without relying on a familiar layout.",
+        "bridge": "Check the repair on a new input. Record what changed and what you would check first if the same mistake returned.",
         "practiceHint": "Turn each mean back into a total using its group size. Count how many observations contributed overall."
       }
     ],
@@ -3171,7 +3171,7 @@
           "correct": 0,
           "repair": "Both proposed directions include the boundary. A point strictly to one side can distinguish them."
         },
-        "bridge": "Use the same test tomorrow. Rebuild the rule and check a case where a plausible alternative fails.",
+        "bridge": "Take the first unsupported step to your next repair session. Change one assumption and solve again without opening the original answer.",
         "practiceHint": "Place the boundary on a number line. Try a point strictly on one side in the original inequality."
       }
     ],
@@ -3207,8 +3207,8 @@
             "Suppose the estimate is 4 and the episode ends with reward 2. The target is 2 because there are no more rewards. The correction needed to reach that target is 2 minus 4, which is −2. Taking half the correction gives 4 + 0.5 × (−2) = 3.",
             "Now replace the numbers with names. The new estimate equals the old estimate plus the learning rate times the difference between target and old estimate. Test extreme learning rates. A rate of zero should preserve what you knew. A rate of one should take the new target completely."
           ],
-          "question": "If your formula gives 5 for the halfway update, what went wrong?",
-          "answer": "Five is farther from the target than the starting value. Check whether you subtracted the target from the estimate and moved in the wrong direction."
+          "question": "A halfway update takes 4 to 5 with a target of 2. Which quick check catches the error before you redo the arithmetic?",
+          "answer": "A halfway update must lie between 2 and 4. Getting 5 means the estimate moved away from its target. Check the order of subtraction. The correct change is half of (2 − 4), giving 4 − 1 = 3."
         },
         "heading": "Recall the condition that makes a formula true",
         "check": "With a successor value of 12 the continuing target is 2 + 0.5 × 12 = 8. Moving halfway from 4 gives 6. The terminal target stays at 2 and the update stays at 3, because no future rewards can follow the terminal state.",

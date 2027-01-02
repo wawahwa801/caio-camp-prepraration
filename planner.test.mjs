@@ -15,8 +15,45 @@ try{
     assert.equal(routeFor(tasks,id,values,()=>false).next.id,id)
   }
   assert.deepEqual(studyPlan('D18',new Map([['v1/budget/D18','90']])).map(([n])=>n),[35,40,15])
-  assert.equal(routeFor(tasks,'D25.3',new Map([['v1/budget/D25','120']]),id=>id==='D25.1'||id==='D25.2').next.id,'D26.1')
-  const carried=new Map([['v1/budget/D25','120'],['v1/settings/carry25','D27']])
+  const {studyDays,orderKey}=await server.ssrLoadModule('/src/studyOrder.ts')
+  const tail=map=>studyDays(map).slice(-3).map(d=>d.id)
+  const {default:inventory}=await server.ssrLoadModule('/src/curriculum/inventory.json')
+  const {recall}=await server.ssrLoadModule('/src/curriculum/recall.ts')
+  assert.deepEqual(Object.keys(recall),days.map(d=>d.id))
+  const labels=['The minimum is seven or eight','−6','Its hinge loss','2/3','x.reshape(x.shape[0], -1)','3','Knows(Li, Li)',
+    'No, the child is worth at most 4','Precision rises and recall falls','2','3/4 and 1/4','0.3 then 0.8',
+    'No, the outcome was still unknown','4','2/3','Test away from zero on both sides','76','3',
+    'No, some original errors may have improved','0.05','A','No, a diagonal can cost 1 instead of 2','1.4',
+    '5','The export','−2 times −3','Decode a known case using the saved class order']
+  for(const [i,{id}] of days.entries()){
+    const check=recall[id]
+    assert.equal(check.options[check.correct],labels[i],id)
+    assert.equal(new Set(check.options).size,2)
+    assert.ok(inventory[id].blocks.some(b=>b.anchor===check.anchor))
+  }
+  for(const setting of ['fixed','theory']){
+    const map=new Map([[orderKey,setting]])
+    const expected=studyDays(map).flatMap(d=>inventory[d.id].blocks.flatMap(b=>b.problems))
+      .filter(id=>required.some(t=>t.id===id))
+    assert.equal(expected.length,114)
+    assert.deepEqual(routeFor(tasks,'D01.1',map,()=>false).left.map(x=>x.id),expected)
+    for(const [i,id] of expected.entries())
+      assert.equal(routeFor(tasks,id,map,x=>x===id).next.id,expected[(i+1)%114],id)
+  }
+  assert.deepEqual(tail(values),['D26','D25','D27'])
+  for(const setting of [['v1/settings/start','2026-12-10'],['v1/session/D25','15'],['v1/session/D26','10'],[orderKey,'fixed']]){
+    assert.deepEqual(tail(new Map([setting])),['D25','D26','D27'])
+    assert.deepEqual(tail(new Map([setting,[orderKey,'theory']])),tail(values))
+  }
+  for(const [id,next] of [['D20.2','D20.P4'],['D21.2','D21.4'],['D21.P5','D21.3'],['D22.1','D22.3'],
+    ['D24.1','D24.4'],['D24.4','D24.3'],['D24.P2','D24.2'],['D24.2','D26.1'],['D26.6','D25.1'],['D25.3','D27.1']])
+    assert.equal(routeFor(tasks,id,values,x=>x===id).next.id,next,id)
+  assert.equal(reviewMinutes('D24',values),45)
+  const short=new Map([['v1/budget/D25','120']])
+  assert.equal(routeFor(tasks,'D25.3',short,()=>false).next.id,'D27.1')
+  short.set(orderKey,'fixed')
+  assert.equal(routeFor(tasks,'D25.3',short,()=>false).next.id,'D26.1')
+  const carried=new Map([...short,['v1/settings/carry25','D27']])
   assert.equal(routeFor(tasks,'D26.6',carried,id=>!['D25.3','D27.1'].includes(id)).next.id,'D25.3')
   assert.equal(routeFor(tasks,'D01.1',carried,()=>false).next.id,'D01.1')
   assert.equal(routeFor(tasks,'D25.3',carried,id=>id<'D25.3').next.id,'D26.1')

@@ -1,0 +1,16 @@
+.final-path{display:grid;gap:.2rem;padding:.75rem 1rem;border-left:3px solid #82d8c4;background:#17252a;border-radius:0 .65rem .65rem 0}
+.final-path strong,.mini-clock{color:#93e6d4}
+.final-path small{color:#bbcad3}
+.competition-tools{margin:1rem 0;overflow-wrap:anywhere}
+.competition-tools>details,.final-order{border:1px solid #404958;border-radius:.6rem;padding:0 .9rem;margin:.5rem 0;background:#171a21}
+.competition-tools summary,.final-order>summary{line-height:1.5;cursor:pointer;padding:.7rem 0;color:#bbe1f5}
+.competition-tools>details[open]{padding-bottom:.85rem}
+.competition-tools>details[open]>summary{border-bottom:1px solid #394450}
+.competition-tools button{margin:.3rem .45rem .3rem 0;text-align:left;white-space:normal}
+.competition-tools .mini-theory>summary{color:#ffd193}
+.competition-tools .mini-theory{border-color:#66543d}
+.mini-clock{display:flex;gap:1rem;justify-content:space-between;background:#12282a;padding:.65rem .9rem;border-radius:.45rem;font-variant-numeric:tabular-nums}
+.mini-question textarea{width:100%;min-height:7rem;resize:vertical}
+.mini-question blockquote{margin:.5rem 0;padding:.6rem 1rem;white-space:pre-wrap;border-left:3px solid #6384ac}
+.mini-question+.mini-question{border-top:1px solid #394450;margin-top:.85rem}
+.final-order select{width:100%;min-width:0}

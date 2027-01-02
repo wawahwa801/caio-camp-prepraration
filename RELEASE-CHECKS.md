@@ -2,6 +2,41 @@
 
 The current guide has 300 exercises. Tests use disposable profiles and project directories. This review did not cover a disconnected Finder start after reboot, VoiceOver or physical phones.
 
+## January 1, 2027 · Course navigation and lesson review
+
+**All 57 suites passed in a single clean run of `npm run audit:site`.** The run covered 8 curriculum and answer suites, 9 lesson interaction suites, 9 navigation and access suites, 13 practice and assessment suites, 8 persistence and integration suites and 10 Python lab suites. All 300 offline exercise routes passed, including restart and draft recovery.
+
+Build `243de99e49896001` includes the [lesson improvements](LESSON-AUDIT.md), [competition sequence](COMPETITION-REVIEW.md) and the course map in Home. Use **Home → Release and setup** to check the installed build. Save and verify any open work before restarting an older guide with **Start CAIO.command**.
+
+### Findings and fixes
+
+| Finding | Change | Verification |
+| --- | --- | --- |
+| Resume could skip required practice next to its lesson on D04, D09 and D14. | All days use the chapter order for planning. Work retains its original ID. | Checked every required transition on both calendars, 228 transitions including wraparound. |
+| Phase totals did not lead to the days they counted. Short plans left deferred work hard to find. | Expand a phase in Home to open a day. Expand Required exercises in Learn to see links, minutes and deferrals. | Opened D26 and D04 from Home and followed D04.P6 to its workspace at each tested width. Opening D26 left the timer off. |
+| Learners could read the pass condition without trying a fresh case. | Added an ungraded checkpoint question with reasoning and a link back to each lesson. Revised 14 opening calculations and examples. | The chapter walkthrough tries both choices, follows the link and checks reset behaviour. Closed-note explanations stay hidden until requested. |
+| Changing days could show D25 and D27 corrections together. | Gave the new exercise list and the competition panel distinct React keys. | The regression test submits a missed theory question, opens both days and checks for one panel with the right guidance each time. |
+
+### Release evidence
+
+The first run passed 52 of 57 suites. It exposed the duplicate correction panel. The large-backup test timed out, and three Python browser tests failed after a source edit changed the server build ID while the browser assets still carried the previous ID. The final audit used a fresh export of the staged files with the installed dependencies and a separate test port. No user study records were used.
+
+- The clean export and workspace produced 28 byte-identical production files. Strict TypeScript checks, including unused declarations, passed.
+- Desktop Chrome checked all 27 days at 320, 390 and 1,280 CSS pixels with required lists, exercise references and checkpoint feedback open. All 900 formula instances rendered. No duplicate IDs, horizontal page overflow, page exceptions, failed responses or external requests were observed.
+- The full D05.3 training exercise and the cached FashionMNIST editor restart passed separately. The [verification instructions](README.md#verification) distinguish these two checks from the site audit.
+- Historical reports from [December 27](SITE-AUDIT-2026-12-27.md) and [December 28](SITE-AUDIT-2026-12-28.md) are included for context. Private planning links are omitted.
+
+## January 1, 2027 · Competition practice and rehearsal
+
+**All 57 suites passed across the audit and targeted reruns.** The full `npm run audit:site` run passed 56 of 57 suites, including all ten Python suites. The navigation test began a second search while the notebook was still taking focus. The test now waits for the new heading and focus before typing. Navigation passed twice after this change. The expanded competition test also passed separately with labs enabled.
+
+Build `875299b1324a3993` implements the [final-session review](COMPETITION-REVIEW.md). The original 27 lesson IDs, 300 graded exercises, 114 required exercises and four full simulation durations remain unchanged.
+
+- The [planner tests](planner.test.mjs) check both calendar orders, older dates and reservations, lesson pairings, short budgets and deferred rebuilds. A separate Chrome walkthrough restored an older synthetic profile, switched the order and compared the saved theory response, repair draft and official minutes. All original values matched.
+- The [competition walkthrough](competition.test.mjs) checks prerequisite links, the D24 draft after reload, submission, timeout, paper switching, calendar jumps and the D25 budget adjustment. A missed simulation question opened its original review from both repair and readiness. Home counted 32 and 12 required tasks in the final two phases on the new plan, and 35 and 9 on fixed dates.
+- Chrome rendered all 27 days at 320, 390 and 1,280 CSS pixels. All 900 formula instances rendered. The check found no page overflow, duplicate IDs, failed responses or external requests. These are desktop browser widths. A physical phone and VoiceOver remain untested.
+- Strict TypeScript checking with unused local and parameter checks passed. The [backup tests](backups.test.mjs) accepted both order settings and valid mini papers and rejected invalid deadlines, response counts and order names.
+
 ## December 31 · Lesson review and starting hints
 
 **All 56 suites passed in one run** of `npm run audit:site`. This included 8 curriculum and answer checks, 9 lesson interaction suites, 9 navigation and access suites, 12 practice and assessment suites, 8 persistence and integration suites and 10 Python lab suites. All 300 exercise routes worked offline.

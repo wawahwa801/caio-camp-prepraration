@@ -1,5 +1,35 @@
 # Lesson quality review
 
+## January 1, 2027 · Lesson order and recall
+
+The review covered 27 days, 58 teaching sections and all 300 exercise placements. The lesson text, each day’s required list, Resume and the syllabus now follow the same progression. The 114 requirements and the 186 enrichment exercises keep their IDs, estimates and grades.
+
+### What changed
+
+Three early days still followed numeric IDs in the planner. On D04 the probability table and conditional-rate checks now precede the second scheduled exercise. D09 pairs ROC ties with the threshold lesson. D14 puts the responsibility update before the partition comparison and the covariance exercise with PCA. In the later phase, D20, D21, D22 and D24 follow the [competition review](COMPETITION-REVIEW.md).
+
+Fourteen opening questions now ask learners to calculate a change or explain a failed assumption. The [chapter inventory](CHAPTERS.md) records the prompts and reasoning.
+
+| Sections | What the learner checks |
+| --- | --- |
+| D01-2, D03-3 | Detect swapped predictions even when the ID column passes. Quantify how changing units affects a squared distance. |
+| D05-2, D06-2 | Count weights separately from activations. Compare the average fold gain with accuracy pooled over unequal folds. |
+| D09-1, D10-1, D11-1 | Explain an empty precision denominator, calculate a difference in log losses and weight unequal batches. |
+| D14-3, D16-1, D17-1 | Check the DBSCAN minimum count, compute stable softmax and trace a stride change. |
+| D20-2, D22-1, D23-2, D27-1 | Bound threshold capacity, agree on search counters, diagnose opposing site biases and test an update against its endpoints. |
+
+### Applying a rule to a new case
+
+Each day ends with a two-choice [recall question](src/curriculum/recall.ts), a reason and a return link. D05 asks what happens when a three-image batch is reshaped into eight rows. The operation succeeds because 2,352 is divisible by eight, yet the resulting rows no longer correspond to images. D19 asks why a five-point drop in paired accuracy can hide eight new mistakes and three recoveries.
+
+A quick check tests one distinction. Keep the original day pass condition for a complete demonstration. These controls add no graded attempts, journal entries or scheduled minutes. The D24 mini papers are a separate timed activity with saved drafts.
+
+### Evidence and limits
+
+- The [planner tests](planner.test.mjs) compare each required transition with the chapter inventory on both calendars, including wraparound. The 246 explicit exercise references found in prerequisite fields all point to earlier work on both routes. D20.1, D21.2 and D26.1 still name optional earlier exercises. The guide provides shorter preparation checks for those skills.
+- The [offline walkthrough](chapter-browser.test.mjs) opens the checkpoint, tries both answers, follows the return link and clears the choice on every day. On protected days it first verifies that the extra case is absent until explanations are shown.
+- The first-reading checklist still finds all ten supports in every section. This structural result does not establish learning gains. The review did not independently solve every graded exercise or test with students.
+
 ## December 31 · From a first step to a checkable answer
 
 I compared the opening questions, ungraded practice prompts and answer checks across all 58 sections on 27 days. The review asked whether a learner could identify a first step, whether the explanation answered every part, and whether the named data and tools matched the lesson. I revised 25 answer checks, clarified selected prompts and added a distinct starting hint to each section.

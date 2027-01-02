@@ -40,6 +40,15 @@ try{
 const base=await realpath(await mkdtemp(join(tmpdir(),'caio-storage-')))
 try {
   const run=backups(base)
+  const mini={deadline:Date.now(),submitted:false,answers:['one','','three']}
+  const verifyMini=(paper,order='theory')=>run({action:'verify',file:{schema:1,records:{
+    'v1/miniTheory/1/0':JSON.stringify(paper),'v1/settings/finalOrder':order
+  }}})
+  await verifyMini(mini)
+  await verifyMini({...mini,submitted:true},'fixed')
+  await assert.rejects(verifyMini({...mini,answers:['one']}))
+  await assert.rejects(verifyMini({...mini,deadline:-1}))
+  await assert.rejects(verifyMini(mini,'unknown'))
   // A learner can see a mixed solution or mock before making a Learn attempt.
   const fields={round:0,hints:0,attempts:[],retest:{workspaceId:'new',answer:'',source:'',exposedSets:['v1/mix/'+'a'.repeat(36)]}}
   const verifyRetest=()=>run({action:'verify',file:{schema:1,records:{'v1/D15.3/Assessment':JSON.stringify(fields),'v1/settings/carry25':'D27'}}})

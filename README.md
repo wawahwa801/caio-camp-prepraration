@@ -4,22 +4,40 @@ The revised lessons use **Start CAIO.command** and your existing progress and ba
 
 27 days · 300 exercises · 114 required · 40 Python labs · contract v1
 
-### Trying a lesson
+[Start](#start-the-guide) · [Navigation](#finding-your-way) · [Competition and rehearsal](#competition-practice-and-rehearsal) · [Calendar](#calendar-and-simulations) · [Python setup](#local-python-labs) · [Backups](STORAGE.md) · [Verification](#verification)
+
+## Start the guide
+
+On macOS install Node.js 20.19 or newer with npm and Google Chrome. Double-click **Start CAIO.command** in Finder. First launch needs internet for npm packages. Keep the terminal open and press Ctrl+C there to stop. Subsequent launches rebuild from local files. For a manual start run `npm ci`, `npm run build`, then `npm start` and visit http://127.0.0.1:4173/. Keep the same Chrome profile and origin.
+
+New profiles start on D01. The private catch-up import starts on D05. **Home** shows the resume link, checkpoint, due corrections and all four rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block.
+
+On startup, a saved optional draft reopens in its extension. Home recommends required work separately. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status.
+
+Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
+
+For a first introduction, open **D00** from Home or D01. The optional 45–60 minute lesson explores agents, decision making and four interactive environments. It leaves the calendar and progress untouched.
+
+## Trying a lesson
+
+Open **Required exercises** below the lesson introduction for direct links in study order. Each entry shows its full estimate. **Deferred** means the exercise does not fit the selected plan. You can still open it. A rebuild moved from D25 is marked **Reserved on D27**. The list and the study plan share the same time budget.
 
 Each of the 58 main sections ends with an ungraded **Try it**. Write down your first step. If you get stuck, open **Get a starting hint**. The answer stays closed until you choose **Check your approach**. You can open either one independently. These controls leave grades and retry history unchanged.
 
-For example, in D08 keep a list of every entry removed from the queue. Circle the entries you actually expand. Compare both lists with the explanation and account for the difference. The [lesson review](LESSON-AUDIT.md) describes the latest changes and their checks.
+To finish, use **Jump to… → Day checkpoint** and try **One more case** from memory. Choose an answer to see the reasoning. **Revisit** returns to the relevant lesson and **Try again** clears your choice. These 27 checks are ungraded. Choices reset when you leave the lesson. On closed-note days, reveal day explanations after your attempt to see the check.
 
-### Finding your way
+For example, in D08 keep a list of every entry removed from the queue. Circle the entries you actually expand. Compare both lists with the explanation and account for the difference. The [lesson review](LESSON-AUDIT.md) covers these checks. See [Competition practice and rehearsal](#competition-practice-and-rehearsal) for the final nine sessions.
 
-- **Home** puts Resume first. The timeline counts assisted completions. The independent total requires full credit without help and no outstanding retry.
+## Finding your way
+
+- **Home** puts Resume first. Expand any of the five phase names to open a day. Session numbers show calendar order. Each day lists its budget and independent progress. The timeline counts assisted completions. The independent total requires full credit without help and no outstanding retry.
 - On a wide screen, lessons expand below the day summary. Drag the divider beside the timeline to resize it, or click it to hide or restore the days. With the divider focused, use the left and right arrows to resize and Enter to toggle. The width stays in effect as you change days until you reload.
 - **Jump to…** opens a problem or a visible lesson topic in the current day. On a phone, swipe across the days or use **Choose day**. **Day tools** takes you to the outline, study plan and backups below the lesson.
 - **Problems** opens with ⌘ K or Ctrl K. Type at least two characters to search passages, formulas, Python examples and saved notes too. Choose a result type and press Enter in the search box to open its first match. Choose **Clear filters** to include notes while keeping your search. **Reset** clears both the filters and the query. Escape closes the search dialog.
 - Open **Formula and notation** under a question to see the equation and how to read it. All 40 Python labs include short syntax examples. **Copy** puts a pattern on the clipboard and leaves your draft alone. In the full-screen editor, use **Syntax**. Search for a method such as `zero_grad` under **Problems → Python** to jump to an example. These aids stay hidden during timed attempts and independent retests.
 - **Math scratchpad** opens under the problem on smaller screens. An independent retest starts with a blank pad. Attach drawings before submitting so they appear with your working in **Solution**. Returning to the original workspace restores your earlier draft. In the editor, **Stop** interrupts active work. **Restart kernel** asks before discarding live notebook variables. **Run all** and **Test** still run in fresh processes.
 
-### Optional study tools · December 30
+## Optional study tools
 
 Open **Learn → Study tools** beside Quick review. On a diagnostic or mock day, finish the attempt before revealing explanations. Closing Study tools clears its temporary exercise and simulation state. Keep lasting notes in Notes.
 
@@ -32,7 +50,7 @@ In a regular Python editor open **Inspect a run**. Choose an executable main.py 
 
 To graph a training metric, call `report("loss", float(loss), 0, direction="min")` once per epoch. Inspect the final variables, tensor shapes and DataFrame previews. Filter and sort the preview without changing the original data. CSV checks inspect structure and template IDs when available. Use **Test** for the task-specific checks. Inspection is disabled in timed simulations and independent retests. It does not record a grade or add to run history.
 
-### December 29 study update
+## Required practice and grading
 
 The 49 Priority and 65 Core exercises include 15 supplemental questions. The other 186 exercises are enrichment. Older grades stay in place. The ten newest Core questions use 145 minutes of existing study time. Find them in Problems by ID.
 
@@ -57,7 +75,7 @@ Run **Test** after editing code, including any helper files. A comment or empty 
 
 For D12.5, D19.5 and D23.5, include your written report, describe the export or alternative artifact under **Practical readiness** and check it before submission. **Solution** shows the frozen evidence. The report length is advisory. If you change the evidence, submit again. Starting an independent retest keeps the evidence notes and clears the confirmation so you can check the new work. Incomplete attempts remain available for review and the error log. Saved marks are preserved. Older unconfirmed submissions may need to be resubmitted for evidence checks.
 
-### December 27 study update
+## Search and review
 
 Select a passage in the main lesson or a worked example, choose its concept and use **Add to notes**. In **Problems**, type part of the explanation to open that passage. Subject, difficulty, priority and status filters also narrow lesson passages and formulas to matching exercises. Clear filters to include personal notes. Search lists teaching locations, including worked examples. It keeps hints, checkpoint answers and grading keys out of results. **Syllabus → Complete syllabus → Evidence and shared notes** included 146 focused ungraded checks on December 27. The current edition has 156. Try one before expanding its reasoning. A related exercise score covers the work requested by that exercise.
 
@@ -65,6 +83,7 @@ Partial attempts still go to review. Replace filler or a pasted question with yo
 
 See [Verification](#verification) for the full local audit and individual checks.
 
+## Practice guides
 
 [Practice hub and release walkthrough](PRACTICE-GUIDE.md) covers blind sessions, evidence, retests, keyboard help and printable formulas. Start with **Home → Release and setup**. Use **Practice hub** between lessons and before a rehearsal. New sessions are optional and preserve your course marks.
 
@@ -76,11 +95,7 @@ See [Verification](#verification) for the full local audit and individual checks
 
 The timeline covers five phases. Optional exercises appear in expandable **Extension** panels beside their concepts. Open a panel to work there without switching schedules. A direct exercise link opens its panel automatically. D12, D19, D23 and D26 lead with the official CAIO mock and also offer untimed practice and local timed simulations. D13 is a regular lesson on data cleanup and feature engineering. [Coverage, credits and integration notes](CURRICULUM.md) describe what is available.
 
-On macOS install Node.js 20.19 or newer with npm and Google Chrome. Double-click **Start CAIO.command** in Finder. First launch needs internet for npm packages. Keep the terminal open and press Ctrl+C there to stop. Subsequent launches rebuild from local files. For a manual start run `npm ci`, `npm run build`, then `npm start` and visit http://127.0.0.1:4173/. Keep the same Chrome profile and origin.
-
-New profiles start on D01. The private catch-up import starts on D05. **Home** shows the resume link, checkpoint, due corrections and all four rehearsals. Opening a rehearsal from Home leaves the timer off until you confirm. A direct link such as `#/day/06/experiment/D06.3` takes precedence over the saved block. On startup, a saved optional draft reopens in its extension. Home recommends required work separately. If the saved problem has full unaided credit and no pending retry, the next required problem opens, wrapping to earlier unfinished work. Use Problems (⌘ K) to find any exercise by topic, ID, subject, difficulty, priority or status. Each edit saves to IndexedDB in this browser. Use one tab. Saved locally confirms the browser write. Wait for Verified in Local backup before quitting to ensure the folder copy is current. See [local backup and private import](STORAGE.md). Drafts never imply completion.
-
-For a first introduction, open **D00** from Home or D01. The optional 45–60 minute lesson explores agents, decision making and four interactive environments. It leaves the calendar and progress untouched.
+## Progress, reading and notes
 
 **Home → Practical readiness** displays the final D12, D19 and D23 evidence checks separately. Blank mock answers cannot receive full credit. For a mock coding task, run **Test** on the current version for that question and include the requested explanation. For D19.3, record at least two validation macro F1 scores in `scores` and save the selected estimator to `model.joblib` during **Test**. A file from a previous run cannot satisfy this check. You still decide the marks in the rubric. Declare outside help before confirming your grade. Assistance stays attached to the current round until an independent retest.
 
@@ -100,17 +115,29 @@ Every lesson includes an editable reference in **Notes**. Use **Drawing pad** an
 
 See [integration audit and verification results](RELEASE-CHECKS.md) for remaining limitations.
 
-## Using the new study tools
+## Planning and submission tools
 
 After running a program that writes **submission.csv**, open **View submission.csv** beside **Download main.py**. Search by ID or page through the original order. You can also inspect earlier files in Run history and the frozen export after a practical simulation. Declare outside help separately for each mock answer before confirming its marks.
 
-Use **Choose day** to set a planned budget. If D25 is too short, you can reserve a full 60-minute rebuild on D27 when at least 145 personal minutes are available. The guide keeps one schedule without tracking study time. Short sessions can leave work pending. Mock countdowns and hint delays still apply.
+Use **Choose day** to set a planned budget. Leave 140 personal minutes on D25 for the audit, two retakes and a rebuild. If you have less time, the planner offers to increase the budget when it can fit around official sessions. Reserving the 60-minute rebuild on D27 needs 145 personal minutes there and leaves only five minutes free on a full D27.
 
 The syllabus includes 15 additional interactive examples. Ten existing optional exercises have deeper checks. Timed labs require a successful Test with edited code for each task receiving full credit. You still review and score your work.
 
 Open **Syllabus → Camp preparation → IAIO webinar guide** to find the matching lesson and practice. In **Complete syllabus**, read the scope beside related scores. Expand the optional derivations in D03, D10, D14, D15, D20 and D21. D14, D16, D21 and D24 include a case that asks for a metric and a split before revealing a comparison.
 
 See the [Phase B and C report](RELEASE-CHECKS.md) for tested behavior and remaining device checks.
+
+## Competition practice and rehearsal
+
+New plans finish with **D24 → D26 Theory mock → D25 Targeted repair → D27 Readiness review**. Take the full five hours on session 25, confirm your marks, then use **Theory corrections** on D25 to find the most expensive misses. Change the inputs and solve two problems again without notes. Save D27 for one derivation, recall, a file check and logistics.
+
+If the five-hour slot must stay on session 26, open **Choose day → Final sessions → Fixed dates**. Try the optional D25.4 proof before the paper and use D27.3 to correct one theory error. Existing calendars with a start date or official time on D25 or D26 keep this order until you switch. Budgets and reservations follow the lesson ID when you switch. Check the resulting dates before starting.
+
+- On **D19–D23**, check text preprocessing before D19, especially after a short D18. On D20 compare subgroup errors for ten minutes. On D23 record group sizes and misses before the final 35-minute delivery block.
+- On **D24**, bring that table to the fairness exercises. Try the attention and curvature checks. The optional **Mini theory mock** takes 25 of the usual 45 review minutes. If you need the full 35-minute curvature exercise, schedule the paper separately.
+- Each **mini paper** has three questions. A 25-minute clock starts when you choose **Start paper** and continues while away. Submission or expiry locks the drafts and opens worked comparisons. Paper B offers a separate fresh attempt. Neither paper affects grades, completion or the six-part D26 simulation.
+
+See the [placement review](COMPETITION-REVIEW.md) for the reasons behind this order and the [curriculum](CURRICULUM.md) for exercise pairings.
 
 ## Study and final review
 
@@ -234,14 +261,16 @@ Run `npm test` with port 4173 free, Chrome installed and Python 3 available for 
 
 ## Verification
 
-Run `npm run audit:site` after lab setup. Keep the Mac awake with Chrome installed, the Python environment prepared and the Adult dataset cached. The command builds into `.audit-dist` and runs 56 suites using temporary learner profiles. The setup recovery and Python reference checks are included. The command prints the log directory and returns a failure status if any suite fails.
+Run `npm run audit:site` after lab setup. Keep the Mac awake with Chrome installed, the Python environment prepared and the Adult dataset cached. The command builds into `.audit-dist` and runs 57 suites using temporary learner profiles. The setup recovery and Python reference checks are included. The command prints the log directory and returns a failure status if any suite fails.
 
 The full training run and cached dataset editor test below are separate checks.
 
-For individual checks after setup, disconnect from the network and run the following commands.
+For individual checks after setup, run `npm run build` first. Stop any running guide before using the default port for tests. These checks can then run offline.
 
 ```sh
 node curriculum.test.mjs
+node planner.test.mjs
+node --require ./chrome-test-exit.cjs competition.test.mjs
 .venv/bin/python -IB runner/setup_test.py
 CAIO_LABS=1 npm test
 CAIO_LABS=1 CAIO_CACHED_LAB=1 npm run test:editor

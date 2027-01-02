@@ -29,6 +29,10 @@ const Guide=lazy(()=>import('./StudySupport').then(m=>({default:m.Guide})))
 const Practice=lazy(()=>import('./Practice'))
 const MathPreview=lazy(()=>import('./NotePreview'))
 import {LeakageOrder} from './LeakageOrder'
+import {Competition} from './Competition'
+import {PhaseMap,RequiredList,Recall} from './StudyMap'
+import {validMini} from './miniTheoryRecord.mjs'
+import {studyDays,studyTasks} from './studyOrder'
 import {reviewMinutes,routeFor,Planner,Priorities,studyPlan,plannedMinutes,Tradeoffs,trade} from './Planner'
 import {projectFor} from './labs'
 import {delaysFor,unlockedAt,matchesTest} from './access'
@@ -85,6 +89,10 @@ async function start(){
   const journal=new Map<string,Entry>()
   let damaged=false
   for(const [k,value] of Object.entries(records)){
+    if(k.startsWith('v1/miniTheory/')){
+      try{if(!validMini(JSON.parse(value)))damaged=true}
+      catch{damaged=true}
+    }
     if(k.startsWith('v1/mix/')){
       try{if(!validMix(k,JSON.parse(value)))throw Error()}
       catch{damaged=true;continue}
@@ -500,9 +508,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
   const [mockOpen,setMockOpen]=useState(!!initialMock&&!initialMock.finishedAt)
   const item=items.find(x=>x.url===route)??first
   const {id,day}=item
-  const dayIndex=days.indexOf(day)
-  const previousDay=items.find(x=>x.day===days[dayIndex-1])
-  const nextDay=items.find(x=>x.day===days[dayIndex+1])
+  const calendar=studyDays(values)
+  const dayIndex=calendar.indexOf(day)
+  const previousDay=items.find(x=>x.day===calendar[dayIndex-1])
+  const nextDay=items.find(x=>x.day===calendar[dayIndex+1])
   const closedDay=mockDays.has(day.id)||['D01','D25','D27'].includes(day.id)
   const [revealedDay,revealDay]=useState('')
   const hideTeaching=(closedDay||day.id==='D11')&&revealedDay!==day.id
@@ -581,16 +590,18 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
     }
     return 'New'
   }
-  const counts=useMemo(()=>days.map(d=>{
-    const group=sequence.filter(x=>x.day===d&&x.priority!=='Enrichment')
+  const ordered=useMemo(()=>studyTasks(sequence,values),[calendar])
+  const counts=useMemo(()=>calendar.map(d=>{
+    const group=ordered.filter(x=>x.day===d&&x.priority!=='Enrichment')
     const done=group.filter(x=>independent(x.id,all)).length
     const finished=group.filter(x=>independent(x.id,all,true)).length
     return {group,done,finished,pct:Math.round(100*finished/group.length)+'%'}
-  }),[records])
+  }),[records,calendar,ordered])
   const chapterClips=useMemo(()=>Array.from(records.values()).filter(e=>e.kind==='quote').filter(q=>q.block.startsWith(day.id+'-')),[records,day.id])
   const required=counts[dayIndex].group
   const complete=counts[dayIndex].done
-  const resume=resumeTarget(item,all,values)
+  const {slots,next}=routeFor(sequence,id,values,target=>independent(target,all))
+  const resume=next??item
   const passage=(block:string,text:string)=><Passage block={block} text={text} quotes={quotes}/>
   useEffect(()=>{
     const current=document.querySelector<HTMLElement>('nav [aria-current]')
@@ -903,12 +914,10 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         <button className="resume-study" onClick={()=>{home.current?.close();openProblem(resume.url)}}>Resume {resume.id} · {resume.title}</button>
         <p>{resume.day.id} checkpoint · {resume.day.passRule}</p>
         <h3>Required practice · {counts.reduce((n,c)=>n+c.done,0)} of {counts.reduce((n,c)=>n+c.group.length,0)} independent</h3>
-        <div className="overview">{Object.entries(phases).map(([start,name],i)=>{
-          const end=Object.keys(phases)[i+1]??'D28'
-          const group=sequence.filter(x=>x.day.id>=start&&x.day.id<end&&x.priority!=='Enrichment')
-          const done=group.filter(x=>independent(x.id,all)).length
-          return <section key={start}>{name}<progress aria-label={name} value={done} max={group.length}/><small>{done} / {group.length} independent</small></section>
-        })}</div>
+        <PhaseMap calendar={calendar} counts={counts} values={values} open={d=>{
+          home.current?.close()
+          openDay(items.find(x=>x.day===d)!.url)
+        }}/>
         <button onClick={()=>{home.current?.close();intro.current?.showModal()}}>D00 · Foundations of AI and agents · optional</button>
         <Release busy={runnerBusy} setBusy={setRunnerBusy}/>
         <section className="readiness"><h3>Practical readiness · {Object.keys(practicalEvidence).filter(id=>independent(id,all)&&checkedArtifact(id)).length} / 3 self-checked</h3>
@@ -930,7 +939,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           {Object.entries(modules).map(([anchor,[name,minutes]])=>{
             const d=anchor.slice(0,3)
             const available=reviewMinutes(d,values)
-            const reason=available<minutes?'Defer · '+available+' min after required work and lectures':queue.some(q=>q.problemId.startsWith(d+'.'))?'Review a missed skill':d>=day.id&&d<(days.find(x=>x.id>day.id&&mockDays.has(x.id))?.id??'D28')?'Before next mock':'Optional'
+            const reason=available<minutes?'Defer · '+available+' min after required work and lectures':queue.some(q=>q.problemId.startsWith(d+'.'))?'Review a missed skill':calendar.slice(dayIndex).find(x=>x.id===d||mockDays.has(x.id))?.id===d?'Before next mock':'Optional'
             return <button key={anchor} onClick={()=>explore(anchor)}>{d} · {name} · {minutes} min · {reason}</button>
           })}
         </details>
@@ -978,7 +987,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
       {skipTools}
       <nav id="timeline" aria-label="Timeline">
 
-        {days.map((d,i)=><section key={d.id}>
+        {calendar.map((d,i)=><section key={d.id}>
           {phases[d.id]&&<h3>{phases[d.id]}</h3>}
           <a className="day" aria-current={d===day?'page':undefined}
             onClick={e=>{
@@ -1003,7 +1012,8 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         {readingLesson&&<div className="lesson-actions">
           <select aria-label="Jump within this day" value="" onChange={e=>{
             const target=e.target.value
-            if(target.startsWith('#'))openProblem(target)
+            if(target==='checkpoint')reveal('day-checkpoint')
+            else if(target.startsWith('#'))openProblem(target)
             else if(target)followLesson(target)
           }}>
             <option value="" disabled>Jump to…</option>
@@ -1013,6 +1023,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             <optgroup label="Problems">
               {steps.map(q=><option key={q.id} value={q.url}>{q.id} · {q.title}{q.priority==='Enrichment'?' (optional)':''}</option>)}
             </optgroup>
+            <option value="checkpoint">Day checkpoint</option>
           </select>
           {reading.arrived&&<button className="back-to-start restored" onClick={reading.fromTop}>Start from the top</button>}
           <button className="show-day-tools" aria-controls="day-tools" onClick={()=>{
@@ -1032,10 +1043,11 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
         }}>Open alternative delivery rehearsal · untimed</button>}
         {readingLesson&&<div className="day-intro">
           <p>{studyIntro(day.id)??objectives[day.id]}</p>
-          {(!reviewMinutes(day.id,values)||required.reduce((n,q)=>n+q.minutes,0)>=plannedMinutes(day.id,values))&&
-            <p className="camp-note">{mockDays.has(day.id)
-              ?'Use the timed block for the paper. Read worked examples and review mistakes outside that block.'
-              :'Start with the required problems. Save extensions for later and use Choose day to plan any unfinished work.'}</p>}
+          {day.id>='D19'&&<Competition key={day.id} day={day.id} values={values} edit={edit}
+            open={target=>openProblem(items.find(q=>q.id===target)!.url)} queue={queue} review={openReview}/>}
+          <RequiredList key={'required-'+day.id} tasks={required} slots={slots} values={values}
+            done={target=>independent(target,all)} open={openProblem}/>
+          {mockDays.has(day.id)&&<p className="camp-note">Use the timed block for the paper. Read worked examples and review mistakes outside that block.</p>}
           {(closedDay||day.id==='D11')&&<button className="day-explanations" aria-expanded={!hideTeaching}
             onClick={()=>revealDay(hideTeaching?day.id:'')}>
             {hideTeaching?'Show day explanations after your attempt':'Hide day explanations'}
@@ -1045,7 +1057,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
               onToggle={e=>setSupportDay(e.currentTarget.open?day.id:'')}>
               <summary>Study tools · optional</summary>
               {supportDay===day.id&&<Suspense fallback={<small>Opening study tools…</small>}>
-                <Guide day={day.id} tasks={sequence} due={queue.map(q=>q.problemId)} done={(target,help)=>independent(target,all,help)}/>
+                <Guide day={day.id} tasks={ordered} due={queue.map(q=>q.problemId)} done={(target,help)=>independent(target,all,help)}/>
               </Suspense>}
             </details>}
             <label className="example-mode"><input type="checkbox" checked={readThrough} onChange={e=>setReadThrough(e.target.checked)}/> Show all worked steps as I read</label>
@@ -1120,7 +1132,8 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
             :node.step.priority==='Enrichment'
               ?<Extension key={node.step.id} step={node.step} active={node.step.id===id}>{practice(node.step)}</Extension>
               :practice(node.step))}
-          <div className="day-finish"><h2>Day checkpoint</h2><p>{chapterFor(day.id).pass}</p>
+          <div className="day-finish"><h2 id="day-checkpoint" tabIndex={-1}>Day checkpoint</h2><p>{chapterFor(day.id).pass}</p>
+            {!hideTeaching&&<Recall day={day.id} go={followLesson}/>}
             <button onClick={()=>{reading.fromTop();document.querySelector<HTMLButtonElement>('.guide-bar .tabs button')?.focus({preventScroll:true})}}>Back to top ↑</button>
           </div>
         </div>}
@@ -1213,7 +1226,7 @@ function App({initial,journal,damaged,initialMock}:{initial:Map<string,string>,j
           <h3>Theory checklist</h3>
           <p>Reconstruct a derivative, a Bayes update and a kernel calculation. Trace search, logic, EM and a decision rule.</p>
           <h3>Practical checklist</h3>
-          <p>Rebuild the split, preprocessing and training loop. Debug a batch, inspect class errors and verify the export.</p>
+          <p>Trace the split and preprocessing from memory. Reload a saved prediction file and verify its IDs and shape. Confirm that the baseline export still works.</p>
           <Priorities queue={queue}/>
           <h3>Unresolved corrections by marks lost</h3>
           {[...queue].sort((a,b)=>marksLost(b.grade)-marksLost(a.grade)).slice(0,10).map(e=><button key={e.id} onClick={()=>openReview(e)}>{e.problemId} · {e.skill}</button>)}

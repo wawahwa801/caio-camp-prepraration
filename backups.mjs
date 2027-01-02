@@ -1,3 +1,4 @@
+import {validMini} from './src/miniTheoryRecord.mjs'
 import {validMix,categories} from './src/mix.mjs'
 import {validPaper} from './src/paper.mjs'
 import {budgetKey,validBudget,budgetBytes,rotate,usage} from './retention.mjs'
@@ -18,6 +19,7 @@ const validGrade=g=>isObject(g?.credit)&&Number.isFinite(g.max)&&g.max>=0&&
 const validMetric=m=>text(m?.name)&&Number.isFinite(m.value)&&Number.isFinite(m.baseline)&&['min','max'].includes(m.direction)
 function validate(key,value){
   check(typeof value==='string')
+  if(/^v1\/miniTheory\/1\/[01]$/.test(key))return check(validMini(JSON.parse(value)))
   if(key.startsWith('v1/mix/'))return check(validMix(key,JSON.parse(value)))
   if(/^v1\/seen\/D(13|26)$/.test(key))return check(value.split('\n').every(id=>id.length<=60))
   if(/^v1\/variant\/D(12|19|23|26)\/\d+$/.test(key)){
@@ -41,6 +43,7 @@ function validate(key,value){
     const n=Number(value)
     return check(Number.isInteger(n)&&n%5===0&&(key.endsWith('D25')?n>=120&&n<=270:n>=90&&n<=150))
   }
+  if(key==='v1/settings/finalOrder') return check(value==='theory'||value==='fixed')
   if(key==='v1/settings/carry25') return check(value==='D27'||value==='')
   if(key==='v1/settings/start') return check(value===''||(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))))
   if(/^v1\/session\/D\d{2}$/.test(key)) return check(Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=300)

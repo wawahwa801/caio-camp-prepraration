@@ -86,6 +86,8 @@ The database version stays at 1. No rewrite is required. Existing drafts, privat
 | --- | --- |
 | `v1/time/D01` through `v1/time/D27` | Legacy backup compatibility only. The planner ignores these records and creates no new logs. |
 | `v1/budget/D18`, `v1/budget/D25`, `v1/budget/D27` | Decimal strings for the selected minutes. Missing values use the original schedule. |
+| `v1/settings/finalOrder` | `theory` puts D26 before D25. `fixed` keeps D25 first. If absent, a saved start date or positive D25 or D26 official minutes keep the older order. Budgets, drafts and attempts retain their lesson IDs. |
+| `v1/miniTheory/1/0`, `v1/miniTheory/1/1` | D24 papers A and B each store a deadline in milliseconds, three answer strings and a boolean submission flag. The original deadline survives restore. Expired and submitted answers are read-only. The version in the key ties drafts to their original prompts. |
 | `v1/{id}/Assessment` | `outsideHelp` remembers the checkbox. Each new code attempt may contain `verifiedTest`. Older summaries alone cannot unlock comparison early. Only the highest unlocked stage persists across reloads. |
 | `v1/study/{id}/{attemptId}` | `skillId` groups related repairs. Custom skill names take precedence. The response may include the matching project check. |
 | `v1/study/{id}/{quoteId}` | A formula selection uses the existing highlight format with `block` set to `formula`. |

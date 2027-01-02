@@ -1,3 +1,4 @@
+import {orderKey,studyDays,studyTasks} from './studyOrder'
 import {shortRoutes} from './alignment'
 import {useRef,useState} from 'react'
 import {days,lessons,mockDays,schedule} from './course'
@@ -50,26 +51,31 @@ export function eligible(t:{id:string;minutes:number;day:{id:string}},values:Map
 }
 export function routeFor<T extends {id:string;minutes:number;priority:string;day:{id:string}}>(
  tasks:T[],current:string,values:Map<string,string>,complete:(id:string)=>boolean){
+  tasks=studyTasks(tasks,values)
   const index=tasks.findIndex(t=>t.id===current&&t.priority!=='Enrichment')
   const start=index>=0?index:Math.max(0,tasks.findIndex(t=>t.day.id===current.slice(0,3)))
   const left=[...tasks.slice(start),...tasks.slice(0,start)].filter(t=>t.priority!=='Enrichment'&&!complete(t.id))
-  const slots=allocation(tasks,values)
+  const slots=allocateOrdered(tasks,values)
   if(carry25(values)){
     // Place the rebuild just before D27, even if the resume list wraps around.
     const deferred=left.findIndex(t=>t.id==='D25.3')
     if(deferred>=0){
       const [block]=left.splice(deferred,1)
       const position=left.findIndex(t=>t.day.id==='D27')
-      const wrap=left.findIndex(t=>t.day.id<current.slice(0,3))
+      const wrap=left.findIndex(t=>tasks.indexOf(t)<start)
       left.splice(position>=0?position:wrap>=0?wrap:left.length,0,block)
     }
   }
-  return {left,next:left.find(t=>slots.has(t.id))}
+  return {left,slots,next:left.find(t=>slots.has(t.id))}
 }
 
 // Reserve planned minutes in course order, including work already credited.
 // No wall-clock or activity history enters the calculation.
-export function allocation(tasks:{id:string;minutes:number;priority:string;day:{id:string}}[],values:Map<string,string>){
+type PlannedTask={id:string;minutes:number;priority:string;day:{id:string}}
+export function allocation(tasks:PlannedTask[],values:Map<string,string>){
+  return allocateOrdered(studyTasks(tasks,values),values)
+}
+function allocateOrdered(tasks:PlannedTask[],values:Map<string,string>){
   const remaining=new Map<string,number>()
   const slots=new Set<string>()
   for(const t of tasks){
@@ -128,14 +134,22 @@ export function Planner({blocks,current,done,values,edit,open}:{
   const [now,refresh]=useState(today)
   const start=values.get('v1/settings/start')??''
   const index=now-dateIndex(start)
-  const target=days[index]
+  const calendar=studyDays(values)
+  const fixed=calendar===days
+  function setCalendarValue(key:string,value:string){
+    // Pin the displayed order before the first date or reservation is entered.
+    if(!values.has(orderKey))edit(orderKey,fixed?'fixed':'theory')
+    edit(key,value)
+  }
+  const target=calendar[index]
   const day=days.find(d=>d.id===chosen)!
   const total=plannedMinutes(chosen,values)
   const minutesKey='v1/session/'+day.id
   const official=Number(values.get(minutesKey)??0)
-  const due=blocks.filter(x=>!done.has(x.id)&&x.priority!=='Enrichment')
+  const repairBudget=Math.ceil((140+official)/5)*5
+  const unfinished=blocks.filter(x=>!done.has(x.id)&&x.priority!=='Enrichment')
     .map(x=>x.id==='D25.3'&&carry25(values)?{...x,day:days.find(d=>d.id==='D27')!}:x)
-    .sort((a,b)=>a.day.id.localeCompare(b.day.id))
+  const due=studyTasks(unfinished,values)
   const deferredLanguage=blocks.filter(x=>['D18.3','D18.4'].includes(x.id)&&!done.has(x.id))
   const slots=allocation(blocks,values)
   function go(id:string,catchUp=false){
@@ -143,8 +157,8 @@ export function Planner({blocks,current,done,values,edit,open}:{
     dialog.current?.close()
     open(block.url,catchUp)
   }
-  const limit=start?Math.min(index,days.length-1):days.findIndex(d=>d.id===current)
-  const backlog=due.filter(x=>Number(x.day.id.slice(1))<=limit+1)
+  const limit=start?Math.min(index,calendar.length-1):calendar.findIndex(d=>d.id===current)
+  const backlog=due.filter(x=>calendar.findIndex(d=>d.id===x.day.id)<=limit)
   const first=backlog[0]?.day.id
   const feasible=catchUpDay(backlog.filter(x=>slots.has(x.id)),values,target?available(target.id,values):Infinity)
   const next=feasible??first
@@ -163,13 +177,24 @@ export function Planner({blocks,current,done,values,edit,open}:{
     <dialog className="planner" aria-label="Study calendar" ref={dialog}>
       <button className="close" onClick={()=>dialog.current?.close()}>Close</button>
       <h2>Study calendar</h2>
-      <label>First study date<input type="date" value={start} onChange={e=>edit('v1/settings/start',e.target.value)}/></label>
+      <label>First study date<input type="date" value={start} onChange={e=>setCalendarValue('v1/settings/start',e.target.value)}/></label>
       <div className="controls">
         <button disabled={!target} onClick={()=>go(target.id)}>Jump to today</button>
         {target?.id??(!start?'Set a start date to enable calendar jumps.':index<0?'The course starts later.':'All lessons remain available.')}
       </div>
+      <details className="final-order" open={current>='D24'}>
+        <summary>Final sessions · {fixed?'Repair first':'Theory first'}</summary>
+        <label>Final session order
+          <select value={fixed?'fixed':'theory'} onChange={e=>edit(orderKey,e.target.value)}>
+            <option value="theory">Theory first · D26 → D25 → D27</option>
+            <option value="fixed">Fixed dates · D25 → D26 → D27</option>
+          </select>
+        </label>
+        <p>{fixed?'Session 26 keeps the five-hour paper. Use D25.4 for an earlier proof and D27.3 to correct a mock error.':'Session 25 is the five-hour paper. Session 26 uses its mistakes for repairs.'} Lesson IDs, budgets and official minutes stay with their lessons. Check reservations after switching.</p>
+        {Number(values.get('v1/session/D26'))>0&&<p role="alert">D26 needs a separate uninterrupted 300-minute slot.</p>}
+      </details>
       <label>Study day<select value={chosen} onChange={e=>choose(e.target.value)}>
-        {days.map(d=><option key={d.id} value={d.id}>{d.id} · {d.title}</option>)}
+        {calendar.map(d=><option key={d.id} value={d.id}>{d.id} · {d.title}</option>)}
       </select></label>
       {minimum[chosen]&&<label>Study budget
         <select value={total} onChange={event=>edit('v1/budget/'+chosen,event.target.value)}>
@@ -186,11 +211,17 @@ export function Planner({blocks,current,done,values,edit,open}:{
       </section>}
       <label>Official session minutes within this day
         <input type="number" min={0} max={total} value={values.get(minutesKey)??''} placeholder="0"
-          onChange={e=>{if(e.target.validity.valid) edit(minutesKey,e.target.value)}}/>
+          onChange={e=>{if(e.target.validity.valid) setCalendarValue(minutesKey,e.target.value)}}/>
       </label>
       {official>total&&<p role="alert">Your saved lecture takes {official} minutes. Increase the budget or correct the lecture time. No personal work fits.</p>}
       <p>{Math.max(0,total-official)} of {total} minutes available for personal practice.</p>
-      {chosen==='D25'&&total-official<140&&<p>Use the short session for targeted repairs. The three required exercises need 140 minutes in total. Carry unfinished work forward.</p>}
+      {chosen==='D25'&&total-official<140&&<section>
+        <p>The three required repairs need 140 personal minutes. Keep the rebuild here if possible to leave D27 light.</p>
+        {repairBudget<=day.minutes&&<button onClick={()=>{
+          edit('v1/budget/D25',String(repairBudget))
+          if(values.get('v1/settings/carry25'))edit('v1/settings/carry25','')
+        }}>Allow {repairBudget} minutes on D25</button>}
+      </section>}
       {mockDays.has(chosen)&&official>0&&<p>Reserve a separate uninterrupted {total}-minute slot for this mock.</p>}
       {(available('D25',values)<140&&!done.has('D25.3')||values.get('v1/settings/carry25')==='D27')&&<section>
         <h3>Deferred rebuild · D25.3</h3>{done.has('D25.3')&&<p>Rebuild completed. Uncheck the reservation to release the planned time.</p>}

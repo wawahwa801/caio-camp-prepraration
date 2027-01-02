@@ -86,6 +86,9 @@ try{
   await page.getByLabel('Search notebook').fill('D04.1')
   await page.locator('.notebook .result').filter({hasText:'D04.1'}).first().click()
   await page.waitForURL('**/D04.1')
+  // Opening a page focuses the notebook on the next animation frame.
+  await page.getByText('D04.1 · Notebook',{exact:true}).waitFor()
+  await page.locator('.notebook:focus').waitFor()
   await page.getByLabel('Search notebook').fill('D03.2')
   await page.locator('.notebook .result').filter({hasText:'D03.2'}).first().click()
   await page.waitForURL('**/D03.2')

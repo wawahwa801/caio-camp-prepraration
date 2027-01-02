@@ -302,7 +302,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Produce one valid artifact and distinguish clean performance from robustness.",
     "refresher": "A paired evaluation changes the inputs or model while holding the examples fixed.",
-    "intro": "Choose one modality and one project for all five parts. Reserve a final split before tuning. Compare a cheap representation against a stronger candidate, measure robustness on copies and submit the frozen choice. Record methodology and score separately."
+    "intro": "Use the standard text project or choose the image variant. Stay with one project for all five parts. Reserve a final split before tuning. Compare a cheap representation against a stronger candidate, measure robustness on copies and submit the frozen choice. Record methodology and score separately."
   },
   "D20": {
     "title": "Statistical learning",
@@ -313,11 +313,13 @@ export const plans: Record<string, {
       "R17"
     ],
     "schedule": [
-      [60, "Risks"],
-      [60, "PAC bounds"],
-      [45, "Shattering including D20.P4"],
-      [45, "Validation"],
-      [60, "Review prior model"]
+      [15, "Recall expectation and variance"],
+      [40, "Finite-class bound"],
+      [65, "Shattering and the second interval"],
+      [65, "Noise and model capacity"],
+      [60, "Choose the evaluation unit"],
+      [15, "Ranking and calibration"],
+      [10, "Compare subgroup errors before D23"]
     ],
     "passRule": "Derive a simultaneous risk bound, prove a VC dimension and repair validation.",
     "refresher": "Empirical risk is average sample loss. Population risk is expected loss on a new draw.",
@@ -331,11 +333,11 @@ export const plans: Record<string, {
       "R13"
     ],
     "schedule": [
-      [60, "Graphs"],
-      [60, "Elimination including D21.P5"],
-      [45, "Independence"],
-      [60, "Filtering"],
-      [45, "Numerical checks"]
+      [40, "Marginalize the joint"],
+      [45, "Check active paths"],
+      [85, "Elimination, enumeration and factor size"],
+      [80, "Filtering and transition direction"],
+      [20, "Check likelihoods and repair mistakes"]
     ],
     "passRule": "Compute a posterior by elimination and enumeration and normalize a forward message.",
     "refresher": "A conditional table sums to one across the child values for each fixed parent assignment.",
@@ -348,10 +350,11 @@ export const plans: Record<string, {
       "R4"
     ],
     "schedule": [
-      [90, "Heuristics and games"],
-      [60, "Constraints and plans"],
-      [60, "Search lab"],
-      [60, "Traces and proofs"]
+      [40, "Prove a heuristic"],
+      [70, "Benchmark it against Dijkstra"],
+      [45, "Back up chance nodes"],
+      [65, "Restore domains in backtracking"],
+      [50, "Certify the shortest plan"]
     ],
     "passRule": "Verify optimal cost against Dijkstra, solve a constrained grid and justify a minimal plan.",
     "refresher": "A search node stores a state and its path cost. A plan is an ordered list of executable actions.",
@@ -376,7 +379,7 @@ export const plans: Record<string, {
     ],
     "passRule": "Deliver a valid baseline and final artifact with two controlled comparisons and a recovery plan.",
     "refresher": "A primary metric orders candidates. A validity check determines whether an artifact can be scored at all.",
-    "intro": "Select your least reliable workflow and keep one project throughout. Use a fresh dataset and decide the split before fitting. Write the fallback first. Spend remaining budget on measurable changes, then freeze the best defensible result and document the largest unresolved risk."
+    "intro": "Use the sensor project or the delivery variant. Pick the less familiar split and decide how to hold out cases before fitting. Keep a table of errors by group for D24. Write the fallback first. Spend remaining budget on measurable changes, then freeze the best defensible result and document the largest unresolved risk."
   },
   "D24": {
     "title": "Modern machine learning",
@@ -387,16 +390,15 @@ export const plans: Record<string, {
       "R4"
     ],
     "schedule": [
-      [45, "Attention shapes"],
-      [45, "Recommenders"],
-      [45, "Model families"],
-      [45, "Attention code"],
-      [45, "Fairness including D24.P2"],
-      [45, "Review"]
+      [35, "Trace attention shapes"],
+      [70, "Verify masking and gradients"],
+      [80, "Group rates and access to review"],
+      [40, "Recover missing ratings"],
+      [45, "Debrief D23 and rehearse theory or revisit prerequisites"]
     ],
     "passRule": "Verify masked attention, reconstruct missing ratings and interpret two fairness gaps.",
     "refresher": "In ABᵀ each entry compares one row of A with one row of B. Missing labels have no observed loss.",
-    "intro": "Both a text model and a recommender use dot products. In one, a score helps select information. In the other, it predicts a preference. Follow both calculations and ask whose results an average can hide."
+    "intro": "Trace an attention row and test the mask in code. Then use the errors from D23 to ask which group a good average might hide. Finish by reconstructing a missing rating."
   },
   "D25": {
     "title": "Targeted repair",
@@ -405,14 +407,15 @@ export const plans: Record<string, {
       "R3"
     ],
     "schedule": [
-      [75, "Highest loss"],
-      [75, "Second skill"],
-      [75, "Third skill"],
-      [45, "Retest and consolidate"]
+      [35, "Rank errors by recoverable marks"],
+      [45, "Retest two changed questions"],
+      [60, "Rebuild one fragile workflow"],
+      [60, "Optional proof and counterexample"],
+      [70, "Check repairs and consolidate"]
     ],
     "passRule": "Demonstrate three corrected recurring errors on independent retests.",
     "refresher": "Recoverable marks are points a specific feasible repair could restore. Group them by skill before ranking.",
-    "intro": "Choose three skills from the error log. Allocate the audit, retakes, rebuild and proof work within those blocks. For 120 minutes spend 35 on the audit, 45 on two retakes and 40 starting the rebuild. Reserve another 20 later to finish it. Defer the proof sheet and remaining work. Extend D25.4 from 60 to 130 minutes only within the longer plan."
+    "intro": "Choose two missed questions and one fragile workflow. Start with the first step you could not justify, change one condition and solve again without notes. Finish by reproducing a working pipeline or gradient check from a blank file."
   },
   "D26": {
     "title": "Theory mock",
@@ -447,6 +450,6 @@ export const plans: Record<string, {
     ],
     "passRule": "Explain your workflow and execute the essential checks from memory.",
     "refresher": "A readiness check is a short retrieval task with an observable success criterion.",
-    "intro": "Review up to ten unresolved errors. Theory checklist covers linear algebra, derivatives, Bayes, kernels, metrics, logic, search, EM and decision rules. Practical checklist covers split, preprocessing, loop, debugging, per-class evaluation and export. For 90 minutes finish after five minutes of logistics. Extend only for corrections and preparation. Check current organizer rules and avoid new material."
+    "intro": "Recall equations with their assumptions, check the backup export and redo one missed derivation. On the 90-minute plan, spend the last five minutes on logistics. Use any extra time for corrections and preparation. Check the current organizer rules and avoid new material."
   }
 }
